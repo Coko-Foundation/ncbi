@@ -28,7 +28,6 @@ class TocEntry extends XmlBuilder {
     const contribgroup = ContribGroup.contribGroupData(
       this.data.toc.metadata,
       this.context,
-      false,
     )
 
     return [contribgroup]

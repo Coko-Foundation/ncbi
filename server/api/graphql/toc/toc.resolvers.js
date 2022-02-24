@@ -3,7 +3,7 @@
 /* eslint-disable no-param-reassign */
 // const { useTransaction } = require('@coko/server')
 
-const { Toc, User, Errors } = require('@pubsweet/models')
+const { Toc, User, Book, Collection, Errors } = require('@pubsweet/models')
 
 const { useTransaction } = require('@coko/server')
 
@@ -40,9 +40,17 @@ module.exports = {
         id: toc.ownerId,
       })
     },
+    async book(toc) {
+      return toc.bookId ? await Book.query().findOne({ id: toc.bookId }) : null
+    },
+    async collection(toc) {
+      return toc.collectionId
+        ? await Collection.query().findOne({ id: toc.collectionId })
+        : null
+    },
     async tocFiles(toc) {
       return await Toc.getFiles()
-        .where({ 'file_versions.category': 'toc' })
+        .where({ 'file_versions.category': 'converted' })
         .for(toc.id)
         .orderByRaw('file_versions.version_name::int desc')
     },

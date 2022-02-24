@@ -336,6 +336,7 @@ module.exports = {
     sourceSubmissions: 'Source submissions',
     sourceType: 'Source type',
     subtitle: 'Subtitle',
+    suffix: 'Suffix',
     surname: 'Surname',
     sysAdmin: 'System admin',
     tableOfContents: 'Table of Contents',

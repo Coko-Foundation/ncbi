@@ -3,7 +3,11 @@ import { useApolloClient, useMutation, useQuery } from '@apollo/client'
 import { useLocation, matchPath } from 'react-router-dom'
 
 import { NCBI_URLS } from '../graphql/ncbiUrls'
-import { NAVIGATION_ORGANIZATION, NAVIGATION_BOOK } from '../graphql/navigation'
+import {
+  NAVIGATION_ORGANIZATION,
+  NAVIGATION_BOOK,
+  NAVIGATION_COLLECTION,
+} from '../graphql/navigation'
 
 import CurrentUserContext from '../userContext'
 import { getNcbiCookie, isLoggedinToMyNcbi } from '../../ui/common/cookie'
@@ -34,6 +38,11 @@ const Navigation = () => {
       '/organizations/:organizationId/bookmanager/:bookId/toc/:bookComponentId',
   })
 
+  const tocCollectionMatch = matchPath(pathname, {
+    path:
+      '/organizations/:organizationId/collectionmanager/:collectionId/toc/:id',
+  })
+
   const collectionManagerMatch = matchPath(pathname, {
     path: '/organizations/:organizationId/collectionmanager/',
   })
@@ -44,6 +53,7 @@ const Navigation = () => {
 
   const isBookManager = !!bookManagerMatch
   const isTocManager = !!tocMatch
+  const isTocCollectionManager = !!tocCollectionMatch
   const isCollectionManager = !!collectionManagerMatch
 
   const organizationId =
@@ -67,22 +77,41 @@ const Navigation = () => {
     },
   })
 
+  const collectionId =
+    tocCollectionMatch && tocCollectionMatch.params.collectionId
+
+  const { data: collectionData } = useQuery(NAVIGATION_COLLECTION, {
+    skip: !collectionId,
+    variables: {
+      id: collectionId,
+    },
+  })
+
   let showOrganization = false
   let showBackToOrganization = false
-  let showBackToBook = false
   let organizationName = null
+
   let organizationUrl = null
+  let showBackToBook = false
   let bookName = null
   let bookUrl = null
+
+  let showBackToCollection = false
+  let collectionName = null
+  let collectionUrl = null
+
+  const chapterIndependently =
+    bookData?.getBook && bookData.getBook.settings.chapterIndependently
 
   if (organizationData?.getOrganisation) {
     organizationName = organizationData.getOrganisation.name
     organizationUrl = `/organizations/${organizationId}`
 
-    if (
-      isTocManager ||
-      (bookData?.getBook && bookData.getBook.settings.chapterIndependently)
-    ) {
+    if (isTocCollectionManager) {
+      showBackToCollection = true
+      collectionName = collectionData?.getCollection.title
+      collectionUrl = `/organizations/${organizationId}/collectionmanager/${collectionId}`
+    } else if (isTocManager || chapterIndependently) {
       showBackToBook = true
       bookName = bookData?.getBook.title
       bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}`
@@ -147,6 +176,8 @@ const Navigation = () => {
         bookName={bookName}
         bookUrl={bookUrl}
         canViewOrganizationAccess={canViewOrganizationAccess}
+        collectionName={collectionName}
+        collectionUrl={collectionUrl}
         displayName={displayName}
         isSysAdmin={isSysAdmin}
         loginLink="/login"
@@ -155,6 +186,7 @@ const Navigation = () => {
         organizationName={organizationName}
         organizationUrl={organizationUrl}
         showBackToBook={showBackToBook}
+        showBackToCollection={showBackToCollection}
         showBackToOrganization={showBackToOrganization}
         showOrganization={showOrganization}
       />

@@ -85,6 +85,9 @@ const AppBar = ({
   organizationUrl,
   bookName,
   bookUrl,
+  showBackToCollection,
+  collectionUrl,
+  collectionName,
 }) => {
   const userExists = !!displayName
 
@@ -107,6 +110,10 @@ const AppBar = ({
         )}
 
         {showBackToBook && <BackLink to={bookUrl}>Back to {bookName}</BackLink>}
+
+        {showBackToCollection && (
+          <BackLink to={collectionUrl}>Back to {collectionName}</BackLink>
+        )}
       </Side>
 
       <Side>
@@ -153,6 +160,9 @@ AppBar.propTypes = {
   organizationUrl: PropTypes.string,
   bookName: PropTypes.string,
   bookUrl: PropTypes.string,
+  showBackToCollection: PropTypes.bool,
+  collectionUrl: PropTypes.string,
+  collectionName: PropTypes.string,
 }
 
 AppBar.defaultProps = {
@@ -164,6 +174,9 @@ AppBar.defaultProps = {
   organizationUrl: null,
   bookName: null,
   bookUrl: null,
+  showBackToCollection: false,
+  collectionUrl: false,
+  collectionName: null,
 }
 
 export default AppBar

@@ -1,6 +1,6 @@
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
-const { pick } = require('lodash')
+const { pick, flatten } = require('lodash')
 const { BookComponent, Book: BookModel } = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
@@ -40,6 +40,21 @@ class ParseUploadedFile {
         id: bookComponent.id,
       })
 
+      // We need to combine authors, editors and collaborativeAuthors from across
+      // possible multiple contrib-groups into one flat set
+      //
+      const allAuthors = flatten(
+        parsedData.metadata.contributors.map(cg => cg.author),
+      )
+
+      const allEditors = flatten(
+        parsedData.metadata.contributors.map(cg => cg.editor),
+      )
+
+      const allCollab = flatten(
+        parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
+      )
+
       const UpdatedBookComponent = await useTransaction(async trx => {
         const chapter = new Chapter({
           transaction: trx,
@@ -78,10 +93,10 @@ class ParseUploadedFile {
             alt_title: parsedData.metadata.alt_title || metadata.alt_title,
             chapter_number:
               parsedData.metadata.chapter_number || metadata.chapter_number,
-            collaborativeAuthors:
-              parsedData.metadata.collaborativeAuthors ||
-              metadata.collaborativeAuthors,
-            author: parsedData.metadata.author || metadata.author,
+            /// Use the flatten sets from above
+            collaborativeAuthors: allCollab || metadata.collaborativeAuthors,
+            author: allAuthors || metadata.author,
+            editor: allEditors || metadata.editor,
           },
           title: parsedData.metadata.title,
         })

@@ -1,4 +1,5 @@
 const moment = require('moment')
+const omit = require('lodash/omit')
 const { File } = require('@pubsweet/models')
 const Package = require('./package')
 
@@ -10,13 +11,17 @@ class WholeBookPreview extends Package {
 
     this.book = options.book || {}
 
+    const grantsFiltered = (
+      ((options.book || {}).metadata || {}).grants || []
+    ).map(g => omit(g, ['id', 'apply']))
+
     this.data = {
       ...this.data,
       release: options.release || false,
       target_database: options.target_database || 'dev',
       thumb: null,
       main_xml: null,
-      grants: ((options.book || {}).metadata || {}).grants || [],
+      grants: grantsFiltered || [],
     }
   }
 

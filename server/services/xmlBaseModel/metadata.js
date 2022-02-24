@@ -5,7 +5,7 @@
 /* eslint-disable class-methods-use-this */
 const { parseString } = require('xml2js')
 const XmlBase = require('./xmlBase')
-const Contributor = require('./contributor')
+const ContributorGroup = require('./contributorGroup')
 const Abstract = require('./abstract')
 
 class Metadata extends XmlBase {
@@ -26,14 +26,10 @@ class Metadata extends XmlBase {
           location: [`title-group alt-title`],
         },
       },
-      author: {
+      contributors: {
         path: {
-          location: `contrib-group`,
-        },
-      },
-      collaborativeAuthors: {
-        path: {
-          location: `contrib-group`,
+          children: [`contrib-group`],
+          location: `book-part-meta`,
         },
       },
       chapter_number: {
@@ -137,31 +133,17 @@ class Metadata extends XmlBase {
     return new Abstract(value[0], value[0].attribs.id)
   }
 
-  author(value) {
-    const author = []
+  contributors(value) {
+    const contributors = []
 
-    this.xmlObject(value).map((index, v) => {
-      if (
-        this.xmlObject(v).html() &&
-        this.xmlObject(v).has('collab').length === 0
-      ) {
-        author.push(new Contributor(v))
+    // Loop over multiple Contrib Groups
+    value.map((index1, cg) => {
+      if (this.xmlObject(cg).html()) {
+        contributors.push(new ContributorGroup(cg))
       }
     })
 
-    return author
-  }
-
-  collaborativeAuthors(value) {
-    const collabAuthors = []
-
-    this.xmlObject(value).map((index, v) => {
-      if (this.xmlObject(v).has('collab').length > 0) {
-        collabAuthors.push(this.xmlObject(v).find('collab').text())
-      }
-    })
-
-    return collabAuthors
+    return contributors
   }
 }
 

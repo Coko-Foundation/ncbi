@@ -17,6 +17,7 @@ import CurrentUserContext from '../userContext'
 const PUBLISHING = 'publishing'
 const UNPUBLISHED = 'unpublished'
 const PUBLISHFAILED = 'publish-failed'
+const PUBLISHED = 'published'
 
 const getMessage = (status, isCollection) => {
   if (status === PUBLISHING)
@@ -85,11 +86,23 @@ const Toc = () => {
   const previewLink = data?.getToc.metadata?.url
   const isCollection = !!collectionId
 
-  const disablePublishToc =
-    (isCollection
-      ? data?.getToc.status === PUBLISHING
-      : [PUBLISHING, UNPUBLISHED].includes(data?.getToc.status)) ||
-    isUpdatingToc
+  const bookcomponentStatuses =
+    data?.getToc.book?.bookComponents?.map(x => x.status) || []
+
+  // disable publish button
+  //  for collection disable only when toc status is PUBLISHING
+  //  for book enable when at least one component status is PUBLISHED or otherwise disable if toc status is PUBLISHING, UNPUBLISHED
+  let disablePublishToc = true
+
+  if (isCollection) {
+    disablePublishToc = data?.getToc.status === PUBLISHING
+  } else if (
+    bookcomponentStatuses.includes(PUBLISHED) &&
+    data?.getToc.status !== PUBLISHING
+  ) {
+    disablePublishToc = false
+  } else
+    disablePublishToc = [PUBLISHING, UNPUBLISHED].includes(data?.getToc.status)
 
   const status = data?.getToc.status
   const errorData = errors?.getErrors || []
@@ -128,11 +141,14 @@ const Toc = () => {
   const handleDownloadToc = () => {
     const serverUrl = config['pubsweet-client'].baseUrl
 
-    const link = `${serverUrl}/downloadTocXml?id=${bookId}`
+    const link = bookId
+      ? `${serverUrl}/downloadTocXml?id=${bookId}`
+      : `${serverUrl}/downloadCollectionXml?id=${collectionId}`
+
     window.location.href = link
   }
 
-  const disableDownloadToc = (data?.getToc.convertedFile || []).length === 0
+  const disableDownloadToc = (data?.getToc.tocFiles || []).length === 0
 
   return (
     <TocUI
