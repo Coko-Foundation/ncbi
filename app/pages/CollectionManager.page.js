@@ -240,9 +240,6 @@ const CollectionManager = () => {
   const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
   const isEditor = editorForOrganisation.includes(organizationId)
 
-  if (!isSysAdmin || isOrgAdmin) {
-    return 'You do not have sufficient permissions to access this page'
-  }
   // #endregion PERMISSIONS
 
   // #region UI
@@ -259,6 +256,10 @@ const CollectionManager = () => {
   )
 
   const searchGranthubFn = searchValue => Granthub.search(searchValue, PAGE)
+
+  if (!isSysAdmin && !isOrgAdmin) {
+    return 'You do not have sufficient permissions to access this page'
+  }
 
   return (
     <CollectionManagerUI

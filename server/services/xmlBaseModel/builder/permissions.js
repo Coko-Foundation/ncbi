@@ -43,7 +43,9 @@ class Permissions extends XmlBuilder {
         this.data.metadata.licenseType !== 'public-domain' &&
         this.data.metadata.licenseType !== 'other'
       ) {
-        xlink = `xlink:href="https://creativecommons.org/licenses/${this.data.metadata.licenseType.toLowerCase()}/4.0/"`
+        xlink = `xlink:href="https://creativecommons.org/licenses/${(
+          this.data.metadata.licenseType || ''
+        ).toLowerCase()}/4.0/"`
       } else if (
         isOpenAccess &&
         this.data.metadata.licenseType === 'public-domain'
@@ -96,7 +98,7 @@ class Permissions extends XmlBuilder {
         isOpenAccess &&
         this.data.metadata.licenseType === 'public-domain'
       ) {
-        xlink = `xlink:href="https://creativecommons.org/${this.data.metadata.licenseType.toLowerCase()}/zero/1.0/"`
+        xlink = `xlink:href="https://creativecommons.org/publicdomain/zero/1.0/"`
       } else if (isOpenAccess && this.data.metadata.licenseType === 'other') {
         xlink = ``
       }

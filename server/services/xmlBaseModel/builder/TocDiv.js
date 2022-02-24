@@ -88,7 +88,6 @@ class TocDiv extends XmlBuilder {
         const contribgroup = ContribGroup.contribGroupData(
           toc.metadata,
           this.context,
-          true,
         )
 
         if (toc.secondLevel.length > 0) {

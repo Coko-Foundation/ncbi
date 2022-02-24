@@ -6,6 +6,7 @@ const {
 
 const { pubsubManager } = require('pubsweet-server')
 
+const { flatten } = require('lodash')
 const HandleNcbiMessage = require('./handleNcbiMessage')
 const Chapter = require('../CommandService/chapterCommands/chapter')
 
@@ -43,6 +44,21 @@ class BookComponentConversion extends HandleNcbiMessage {
       .throwIfNotFound()
 
     const status = book.workflow === 'pdf' ? 'tagging' : 'converting'
+
+    // We need to combine authors, editors and collaborativeAuthors from across
+    // possible multiple contrib-groups into one flat set
+    //
+    const allAuthors = flatten(
+      parsedData.metadata.contributors.map(cg => cg.author),
+    )
+
+    const allEditors = flatten(
+      parsedData.metadata.contributors.map(cg => cg.editor),
+    )
+
+    const allCollab = flatten(
+      parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
+    )
 
     const chapter = parsedData
       ? new Chapter({
@@ -82,11 +98,10 @@ class BookComponentConversion extends HandleNcbiMessage {
             alt_title: parsedData.metadata.alt_title || metadata.alt_title,
             chapter_number:
               parsedData.metadata.chapter_number || metadata.chapter_number,
-            collaborativeAuthors:
-              parsedData.metadata.collaborativeAuthors ||
-              metadata.collaborativeAuthors,
-            author: parsedData.metadata.author || metadata.author,
-            editor: parsedData.metadata.editor || metadata.editor,
+            /// Use the flatten sets from above
+            collaborativeAuthors: allCollab || metadata.collaborativeAuthors,
+            author: allAuthors || metadata.author,
+            editor: allEditors || metadata.editor,
           },
           status: this.notification.hasErrors() ? 'conversion-errors' : status,
           title: parsedData.metadata.title,
