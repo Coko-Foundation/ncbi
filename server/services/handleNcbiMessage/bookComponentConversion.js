@@ -45,20 +45,26 @@ class BookComponentConversion extends HandleNcbiMessage {
 
     const status = book.workflow === 'pdf' ? 'tagging' : 'converting'
 
-    // We need to combine authors, editors and collaborativeAuthors from across
-    // possible multiple contrib-groups into one flat set
-    //
-    const allAuthors = flatten(
-      parsedData.metadata.contributors.map(cg => cg.author),
-    )
+    let allAuthors = null
+    let allEditors = null
+    let allCollab = null
 
-    const allEditors = flatten(
-      parsedData.metadata.contributors.map(cg => cg.editor),
-    )
+    if (parsedData.metadata.contributors) {
+      // We need to combine authors, editors and collaborativeAuthors from across
+      // possible multiple contrib-groups into one flat set
+      //
+      allAuthors = flatten(
+        parsedData.metadata.contributors.map(cg => cg.author),
+      )
 
-    const allCollab = flatten(
-      parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
-    )
+      allEditors = flatten(
+        parsedData.metadata.contributors.map(cg => cg.editor),
+      )
+
+      allCollab = flatten(
+        parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
+      )
+    }
 
     const chapter = parsedData
       ? new Chapter({
