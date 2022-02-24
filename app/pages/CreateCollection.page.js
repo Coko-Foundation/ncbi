@@ -73,7 +73,7 @@ const CreateCollection = props => {
           groupBooksBy,
           groupBooksOnTOC: groupBooks,
           orderBooksBy,
-          requireApprovalByOrgAdminOrEditor: false,
+          requireApprovalByOrgAdminOrEditor: true,
           tocContributors: toc.contributors,
           tocFullBookCitations: toc.fullBookCitations,
         })
