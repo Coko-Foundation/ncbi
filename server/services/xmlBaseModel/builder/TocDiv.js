@@ -43,6 +43,10 @@ class TocDiv extends XmlBuilder {
   }
 
   get children() {
+    const filteredBookComponents = this.data.tocEntries.filter(
+      bc => bc.metadata.hide_in_TOC !== true,
+    )
+
     if (
       this.data.group === 'alpha-index' &&
       this.data.settings.toc.group_chapters_in_parts === false
@@ -50,7 +54,7 @@ class TocDiv extends XmlBuilder {
       const alphaindexEntries = []
 
       // Sort by first letter - this is AZ ordering on Books with no parts
-      this.groupEntriesByFirstLetter(this.data.tocEntries).map(entryInner =>
+      this.groupEntriesByFirstLetter(filteredBookComponents).map(entryInner =>
         alphaindexEntries.push(
           new TocDiv(
             {
@@ -83,7 +87,7 @@ class TocDiv extends XmlBuilder {
     // All other types of sorting, except 'alpha-index' sorting on Books not organised in parts
     //
 
-    const entries = (this.data.tocEntries || []).map(toc => {
+    const entries = (filteredBookComponents || []).map(toc => {
       if (toc.componentType === 'part') {
         const contribgroup = ContribGroup.contribGroupData(
           toc.metadata,
