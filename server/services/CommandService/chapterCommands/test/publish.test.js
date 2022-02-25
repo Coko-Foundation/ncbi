@@ -17,18 +17,19 @@ const fixtures = {
     title: 'chapter 1',
     type: 'bookComponent',
     status: 'preview',
+    alias: 2,
   },
   errors: [
     {
       type: 'errors',
-      notice_type_name: 'WARN_NO_PDF',
+      noticeTypeName: 'WARN_NO_PDF',
       severity: 'warning',
       assignee: 'Publisher',
-      error_type: 'No PDF for article',
+      errorType: 'No PDF for article',
       message: '<- NO_PDF<br>',
-      job_id: '11111',
-      error_category: 'loading-errors',
-      bcms_id: 3378,
+      jobId: '11111',
+      errorCategory: 'agreementChecks',
+      bcms_id: 2,
     },
   ],
   user: {
@@ -63,5 +64,5 @@ describe('Publish Chapter and Book', () => {
   })
 
   // eslint-disable-next-line jest/expect-expect
-  it('can get Books', async () => {})
+  it('can publish chapter', async () => {})
 })
