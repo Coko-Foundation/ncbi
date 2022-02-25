@@ -54,7 +54,7 @@ class XmlToc extends XmlBuilder {
         if (div.bookComponents && div.bookComponents.length === 0) return ''
 
         const filteredBookComponents = div.bookComponents.filter(
-          bc => bc.metadata.hide_in_TOC !== true,
+          bc => bc.metadata.hideInTOC !== true,
         )
 
         if (
