@@ -44,7 +44,7 @@ class TocDiv extends XmlBuilder {
 
   get children() {
     const filteredBookComponents = this.data.tocEntries.filter(
-      bc => bc.metadata.hide_in_TOC !== true,
+      bc => bc.metadata.hideInTOC !== true,
     )
 
     if (
