@@ -14,6 +14,7 @@ const {
   string,
   stringNullableDefaultEmpty,
   stringNullable,
+  booleanDefaultFalse,
 } = require('../_helpers/types')
 
 const StatusService = require('../../services/statusService/statusService')
@@ -165,6 +166,7 @@ class BookComponent extends BaseModel {
             section_titles: [],
             sub_title: '',
             url: null,
+            hideInTOC: false,
           },
           properties: {
             abstractId: stringNullable,
@@ -265,6 +267,7 @@ class BookComponent extends BaseModel {
             },
             sub_title: stringNullable,
             url: stringNullable,
+            hideInTOC: booleanDefaultFalse,
           },
         },
         ownerId: stringNullable,
