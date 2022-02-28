@@ -53,6 +53,7 @@ class CreateCommand {
     ).insertAndFetch({
       ...this.data,
       divisionId: division.id,
+      publishedDate: null,
     })
 
     await this.updateDivision(createdBookComponent)
