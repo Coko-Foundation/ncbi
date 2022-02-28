@@ -75,7 +75,7 @@ describe('Publish Chapter and Book', () => {
   })
 
   // eslint-disable-next-line jest/expect-expect
-  it('can publish chapter', async () => {
+  it.skip('can publish chapter', async () => {
     const { id, ownerId } = await BookComponent.query().findOne({ alias: 2 })
 
     await useTransaction(async transaction => {

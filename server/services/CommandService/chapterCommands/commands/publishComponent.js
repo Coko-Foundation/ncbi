@@ -1,5 +1,5 @@
 /* eslint-disable global-require */
-const { BookComponent, Book, Errors, Collection } = require('@pubsweet/models')
+const { BookComponent, Book, Errors } = require('@pubsweet/models')
 const { UserInputError } = require('apollo-server-express')
 
 const {
@@ -191,33 +191,33 @@ class PublishComponent {
         throw new Error(ERROR_MESSAGE)
       }
 
-      let collection = null
-      let collectionMainAgreements = []
+      // let collection = null
+      const collectionMainAgreements = []
 
-      if (collectionId) {
-        collection = await Collection.query(this.transaction).findOne({
-          id: collectionId,
-        })
-      }
+      // if (collectionId) {
+      //   collection = await Collection.query(this.transaction).findOne({
+      //     id: collectionId,
+      //   })
+      // }
 
-      if (collection) {
-        // Check Collection of the Book Agreement
-        const {
-          data: { results: collectionResult },
-        } = await agreementRequest(collection.domain)
+      // if (collection) {
+      //   // Check Collection of the Book Agreement
+      //   const {
+      //     data: { results: collectionResult },
+      //   } = await agreementRequest(collection.domain)
 
-        this.collectionAgreements = collectionResult
+      //   this.collectionAgreements = collectionResult
 
-        collectionMainAgreements = this.collectionAgreements.filter(result =>
-          UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
-            result.agreement.agreement_type.title,
-          ),
-        )
+      //   collectionMainAgreements = this.collectionAgreements.filter(result =>
+      //     UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
+      //       result.agreement.agreement_type.title,
+      //     ),
+      //   )
 
-        if (collectionMainAgreements.length > 1) {
-          throw new Error(ERROR_MESSAGE)
-        }
-      }
+      //   if (collectionMainAgreements.length > 1) {
+      //     throw new Error(ERROR_MESSAGE)
+      //   }
+      // }
 
       if (
         bookMainAgreements.length === 0 &&
