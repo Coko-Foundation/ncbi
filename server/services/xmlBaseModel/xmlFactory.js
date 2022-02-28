@@ -125,6 +125,50 @@ class XmlFactory {
 
     return xmlObject.html()
   }
+
+  static async checkHideInTOC(content) {
+    //
+    // find a <?hideTOC ?> PI
+
+    const dataContent = cheerio.load(content, {
+      xmlMode: true,
+      decodeEntities: false,
+      xml: {
+        decodeEntities: false,
+      },
+    })
+
+    // https://jats.nlm.nih.gov/extensions/bits/tag-library/2.0/element/book-part-wrapper.html
+    const hideInTOCLocations = [
+      'book-app',
+      'book-part',
+      'front-matter-part',
+      'preface',
+      'forward',
+    ]
+
+    const foundValues = hideInTOCLocations.map(location => {
+      let foundHideInTOC = false
+
+      if (
+        dataContent(location).get(0) &&
+        dataContent(location).get(0).children
+      ) {
+        dataContent(location)
+          .get(0)
+          // eslint-disable-next-line array-callback-return
+          .children.map(c => {
+            if (c.type === 'directive' && c.name === '?hideTOC?') {
+              foundHideInTOC = true
+            }
+          })
+      }
+
+      return foundHideInTOC
+    })
+
+    return foundValues.some(v => v === true)
+  }
 }
 
 module.exports = XmlFactory

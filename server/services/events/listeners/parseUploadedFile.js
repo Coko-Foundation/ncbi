@@ -97,6 +97,7 @@ class ParseUploadedFile {
             collaborativeAuthors: allCollab || metadata.collaborativeAuthors,
             author: allAuthors || metadata.author,
             editor: allEditors || metadata.editor,
+            hideInTOC: parsedData.metadata.hideInTOC || metadata.hideInTOC,
           },
           title: parsedData.metadata.title,
         })

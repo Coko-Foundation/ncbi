@@ -102,6 +102,7 @@ class BookComponentConversion extends HandleNcbiMessage {
             collaborativeAuthors: allCollab || metadata.collaborativeAuthors,
             author: allAuthors || metadata.author,
             editor: allEditors || metadata.editor,
+            hideInTOC: parsedData.metadata.hideInTOC || metadata.hideInTOC,
           },
           status: this.notification.hasErrors() ? 'conversion-errors' : status,
           title: parsedData.metadata.title,
