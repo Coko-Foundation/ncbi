@@ -1,11 +1,10 @@
+/* eslint-disable import/no-dynamic-require */
 /* eslint-disable no-return-await */
 const { useTransaction } = require('@coko/server')
 
 // Paths are relative to the generated migrations folder
-/* eslint-disable-next-line import/no-unresolved */
-const File = require('../server/models/file/file')
-/* eslint-disable-next-line import/no-unresolved */
-const FileService = require('../server/services/file/fileService')
+const File = require(`${process.cwd()}/server/models/file/file`)
+const FileService = require(`${process.cwd()}/server/services/file/fileService`)
 
 exports.up = async knex => {
   try {
@@ -18,7 +17,6 @@ exports.up = async knex => {
         })
 
       files = files.slice(0, 1000)
-      let counter = 0
 
       await Promise.all(
         files.map(async file => {
@@ -26,15 +24,9 @@ exports.up = async knex => {
             id: file.id,
           })
 
-          counter += 1
-          // eslint-disable-next-line no-console
-          console.log(`${counter}/${files.length}`)
           return await FileService.update(file.id, { content, filename: name })
         }),
       )
-
-      // eslint-disable-next-line no-console
-      console.log('Done')
 
       return true
     })

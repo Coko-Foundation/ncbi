@@ -1,6 +1,6 @@
+/* eslint-disable import/no-dynamic-require */
 // Paths are relative to the generated migrations folder
-/* eslint-disable-next-line import/no-unresolved */
-const FileVersion = require('../server/models/fileVersion/fileVersion')
+const FileVersion = require(`${process.cwd()}/server/models/fileVersion/fileVersion`)
 
 exports.up = async knex => {
   try {
