@@ -7,6 +7,9 @@ const { logger } = require('@coko/server')
 
 const DomainTranslation = require('../../services/domainTranslation/domainTranslation')
 const { domainRequest } = require('../../services/axiosService')
+
+const OrderService = require('../../services/orderService/orderService')
+
 const { model: Organisation } = require('../organisation')
 const { model: File } = require('../file')
 
@@ -31,6 +34,75 @@ class Collection extends BaseModel {
 
   static get tableName() {
     return 'collections'
+  }
+
+  static get orderMappings() {
+    const { model: Book } = require('../book')
+
+    return {
+      field: {
+        idColumn: 'id',
+        column: 'components',
+        foreignColumn: 'id',
+        modelClass: [Book, Collection],
+      },
+      predicate: {
+        modelClass: Collection,
+        idColumn: 'id',
+        foreignColumn: 'id',
+        field: col => {
+          const value = (col.settings || {}).orderBooksBy || 'manual'
+          if (value === 'volume')
+            return {
+              field: 'metadata.volume',
+              type: 'Number',
+              order: 'asc',
+              value: v => v || Infinity,
+            }
+
+          if (value === 'date')
+            return {
+              field: 'metadata.pubDate',
+              type: 'Date',
+              value: ({ date, dateRange }) => {
+                if (date && date.year) {
+                  return `${date.year}-${
+                    parseInt(date.month, 10) - 1 || '00'
+                  }-${date.day || '01'}`
+                }
+
+                if (dateRange && dateRange.startYear) {
+                  return `${dateRange.startYear}-${
+                    parseInt(dateRange.startMonth, 10) - 1 || '00'
+                  }-01`
+                }
+
+                if (dateRange && dateRange.endYear) {
+                  return `${dateRange.endYear}-${
+                    parseInt(dateRange.endMonth, 10) - 1 || '00'
+                  }-01`
+                }
+
+                return null
+              },
+            }
+
+          if (value === 'title')
+            return {
+              field: 'title',
+              type: 'String',
+              value: v => {
+                return v === 'Untitled' ? null : v
+              },
+            }
+
+          return {
+            field: value,
+            type: 'String',
+          }
+        },
+      },
+    }
   }
 
   static get relationMappings() {
@@ -435,8 +507,17 @@ class Collection extends BaseModel {
 
     currentCollection.components.unshift(bookId)
 
-    await Collection.query(transaction).findById(collectionId).patch({
-      components: currentCollection.components,
+    const col = await Collection.query(transaction)
+      .patch({
+        components: currentCollection.components,
+      })
+      .findById(collectionId)
+      .returning('*')
+
+    await OrderService.model(col, {
+      transaction,
+      exclude: itm => itm.settings.isCollectionGroup,
+      deep: true,
     })
 
     await currentCollection.updateCollectionStatus(transaction)

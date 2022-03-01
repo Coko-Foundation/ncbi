@@ -13,7 +13,7 @@ const {
   Toc,
 } = require('@pubsweet/models')
 
-const { SearchService, Domain } = require('../../../services')
+const { SearchService, OrderService, Domain } = require('../../../services')
 
 const getCollections = async (_, args, ctx) => {
   const searchedCollections = new SearchService(Collection, {
@@ -155,12 +155,13 @@ const updateCollectionOrder = async (
     // book object of ids
     const books = await Book.query(trx).whereIn('id', ids)
 
+    const collection = await Collection.query(trx).findOne({
+      id: collectionId,
+    })
+
     // if ids are not books -> changing groups positions
     if (books.length === 0) {
       // collection where [ids] are going
-      const collection = await Collection.query(trx).findOne({
-        id: collectionId,
-      })
 
       const newComponents = cloneDeep(collection.components) || []
       const oldIndex = newComponents.findIndex(x => x === ids[0])
@@ -176,46 +177,57 @@ const updateCollectionOrder = async (
       return await Collection.query(trx).findOne({ id: collectionId })
     }
 
-    const parentCollection = await Collection.query(trx).findOne({
+    let parentCollection = await Collection.query(trx).findOne({
       id: parentCollectionId,
     })
 
-    const allCustomGroups = await Collection.query().whereIn('id', [
-      ...parentCollection.components,
-      parentCollectionId,
-    ])
+    const allCustomGroups =
+      (await Collection.query().whereIn('id', [
+        ...parentCollection.components,
+        parentCollectionId,
+      ])) || []
 
     // adding books to target collection and removing from existing ones
-    await Promise.all(
-      allCustomGroups.map(async group => {
-        if (group.id !== collectionId) {
-          const thisComponents =
-            cloneDeep(group.components).filter(x => !ids.includes(x)) || []
 
-          // remove components if exist
-          if (thisComponents.length !== group.components.length)
-            await Collection.query(trx)
-              .patch({
-                components: thisComponents.filter((value, inx, self) => {
-                  return self.indexOf(value) === inx
-                }),
-              })
-              .where('id', group.id)
-        } else {
-          // add component to targed group
-          const newComponents = cloneDeep(group.components) || []
-          newComponents.splice(index, 0, ...ids)
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0; i < allCustomGroups.length; i++) {
+      const group = allCustomGroups[i]
 
+      if (group.id !== collectionId) {
+        const thisComponents =
+          cloneDeep(group.components).filter(x => !ids.includes(x)) || []
+
+        // remove components if exist
+        if (thisComponents.length !== group.components.length)
+          // eslint-disable-next-line no-await-in-loop
           await Collection.query(trx)
             .patch({
-              components: newComponents.filter((value, inx, self) => {
+              components: thisComponents.filter((value, inx, self) => {
                 return self.indexOf(value) === inx
               }),
             })
-            .where('id', collectionId)
-        }
-      }),
-    )
+            .where('id', group.id)
+      } else {
+        // add component to targed group
+        const newComponents = cloneDeep(group.components) || []
+        newComponents.splice(index, 0, ...ids)
+
+        // eslint-disable-next-line no-await-in-loop
+        await Collection.query(trx)
+          .patch({
+            components: newComponents.filter((value, inx, self) => {
+              return self.indexOf(value) === inx
+            }),
+          })
+          .where('id', collectionId)
+      }
+    }
+
+    parentCollection = await Collection.query(trx).findOne({
+      id: parentCollectionId,
+    })
+
+    await OrderService.model(parentCollection, { transaction: trx, deep: true })
 
     return await Collection.query(trx).findOne({ id: collectionId })
   })
