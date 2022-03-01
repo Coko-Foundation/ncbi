@@ -50,6 +50,7 @@ const CollectionBar = styled.div`
 `
 
 const SelectAll = styled.div`
+  font-weight: bold;
   margin: ${grid(0.5)} ${grid(1)} 0 ${grid(1)};
 `
 // #endregion styled
@@ -169,7 +170,6 @@ const CollectionManagerPage = props => {
     merge && merge.filter(x => collection.components.includes(x.id))
 
   const treeList = getTreeList(rootComponents, collection.components)
-
   const isBookSeriesCollection = collection.collectionType === 'bookSeries'
   const isFundedCollection = collection.collectionType === 'funded'
 
@@ -207,6 +207,24 @@ const CollectionManagerPage = props => {
 
   const updateOrder = item => {
     updateCollectionOrder(item.row.id, item.index)
+  }
+
+  const hasPubDate = pubDate => {
+    const { date, dateRange } = pubDate
+
+    if (date.year) return true
+    if (dateRange.startYear) return true
+    return false
+  }
+
+  const showTOCLabel = row => {
+    const orderSetting = collection.settings.orderBooksBy
+    if (orderSetting === 'title' && !row.title) return true
+    if (orderSetting === 'volume' && !row.metadata.volume) return true
+    if (orderSetting === 'date' && !hasPubDate(row.metadata.pubDate))
+      return true
+
+    return false
   }
 
   return (
@@ -314,11 +332,13 @@ const CollectionManagerPage = props => {
           id={collection.id}
           key={`division${collection.id}`}
           onRowClick={handleClickRow}
+          orderSetting={collectionSettings.orderBooksBy}
           rootComponents={treeList || []}
           rowComponent={CollectionRow}
           selectedRows={selectedRows}
           setCollapsedPart={setCollapsedGroup}
           setSelectedRows={setSelectedRows}
+          showTOCLabel={showTOCLabel}
           testId={collection.title}
           updateOrder={updateOrder}
         />

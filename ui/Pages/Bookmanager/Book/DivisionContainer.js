@@ -41,6 +41,8 @@ class Container extends Component {
       updateOrder,
       rowComponent = Row,
       allowedStatusesToMove,
+      orderSetting,
+      showTOCLabel,
     } = this.props
 
     if (isOver) {
@@ -65,6 +67,7 @@ class Container extends Component {
                 listId={divisionId}
                 moveCard={moveCard}
                 onRowClick={onRowClick}
+                orderSetting={orderSetting}
                 pushOneLevelUp={pushOneLevelUp}
                 removeCard={removeCard}
                 reorderPartComponent={reorderPartComponent}
@@ -76,6 +79,7 @@ class Container extends Component {
                 setPartIsOpen={setPartIsOpen}
                 setPartModalValues={setPartModalValues}
                 setSelectedRows={setSelectedRows}
+                showTOCLabel={showTOCLabel}
                 updateOrder={updateOrder}
               />
             ),

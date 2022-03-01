@@ -64,7 +64,7 @@ module.exports = {
       { FtpSubmitPackageEnd: [] },
       { TocPreviewEnd: [] },
       { FileUpload: ['ParseUploadedFile'] },
-      { BookUpdated: ['CreateTocXml', 'CoverLoadToPMC'] },
+      { BookUpdated: ['CreateTocXml', 'CoverLoadToPMC', 'OrderCollection'] },
       { CollectionUpdated: ['CreateTocXml', 'CoverLoadToPMC'] },
       { CollectionCreated: ['CreateTocXml'] },
     ],
