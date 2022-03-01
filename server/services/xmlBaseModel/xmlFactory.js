@@ -97,13 +97,6 @@ class XmlFactory {
     // needs an xml Loader for xmls to manipulate doc
     const xmlObject = cheerio.load(data, { xml: true })
 
-    if (removeContribGroup) {
-      // There could be mulitple contrib-group tags, which
-      // will end up all having the same contrib entries, unless
-      // we remove them all
-      xmlObject('book-part-meta contrib-group').remove()
-    }
-
     // eslint-disable-next-line no-restricted-syntax
     for (const [key, value] of Object.entries(replacements)) {
       const selectors = key.split(' ')
@@ -121,6 +114,18 @@ class XmlFactory {
       })
 
       xmlObject(key).replaceWith(value)
+    }
+
+    const contribGroups = xmlObject('book-part-meta contrib-group')
+
+    if (removeContribGroup && contribGroups.get().length > 1) {
+      // Dont change the place of contrib-group, or the DTD will
+      // not validate this XML !
+
+      // There could be mulitple contrib-group tags, which
+      // will end up all having the same contrib entries, unless
+      // we remove them all, except the first one!
+      contribGroups.slice(1).remove()
     }
 
     return xmlObject.html()
