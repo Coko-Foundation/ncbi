@@ -11,7 +11,7 @@ import { DragSource, DropTarget } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox } from '../../../components'
-import { Icon } from '../../../components/common'
+import { Icon, TOCLabel } from '../../../components/common'
 import { getLongDate } from '../../../common/utils'
 
 // #region  Styles
@@ -370,11 +370,10 @@ const RowElement = React.forwardRef(
               ? `Ch. No: ${row.metadata.chapter_number}`
               : ''}
 
-            {showTOCLabel && (
-              <Label reverseColor title="Ordering value missing from metadata">
-                TOC ?
-              </Label>
-            )}
+            <TOCLabel
+              excluded={row.metadata.hideInTOC}
+              missing={showTOCLabel}
+            />
           </Row>
           {showRowDetails && (
             <Row onClick={() => onRowClick(row)}>

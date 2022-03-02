@@ -58,6 +58,7 @@ const TOCLabel = props => {
 
   const handleClick = e => e.stopPropagation()
 
+  if (!excluded && !dublicate && !missing) return null
   return (
     <Label
       className={className}
