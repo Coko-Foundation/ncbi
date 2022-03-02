@@ -8,20 +8,19 @@ const isEmpty = require('lodash/isEmpty')
 
 const {
   Book,
-  BookComponent,
+  Division,
   Collection,
   File,
   Organisation,
 } = require('@pubsweet/models')
-// const { logger } = require('@coko/server')
 
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
-const DivisionService = require('../../../division/divisionService')
-const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
 const { model: Events } = require('../../../events/eventService')
 const FileService = require('../../../file/fileService')
 const notify = require('../../../notify')
+
+const OrderService = require('../../../orderService/orderService')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -239,32 +238,16 @@ class UpdateCommand {
       restUpdate.settings.toc.order_chapters_by !==
         book.settings.toc.order_chapters_by
     ) {
-      const divisionService = await DivisionService.getDivision(
-        {
-          bookId: this.id,
-          label: 'body',
-        },
-        this.transaction,
-      )
-
-      const orderService = new BookComponentOrder(divisionService)
-      await orderService.orderBy(restUpdate.settings.toc.order_chapters_by)
-
-      const bookComponents = await BookComponent.query(this.transaction).where({
-        bookId: book.id,
-        componentType: 'part',
+      const division = await Division.query(this.transaction).findOne({
+        bookId: this.id,
+        label: 'body',
       })
 
-      await Promise.all(
-        bookComponents.map(async bc => {
-          // eslint-disable-next-line no-shadow
-          const orderService = new BookComponentOrder({ baseModel: bc })
-          // eslint-disable-next-line no-return-await
-          return await orderService.orderBy(
-            restUpdate.settings.toc.order_chapters_by,
-          )
-        }),
-      )
+      await OrderService.model(division, {
+        transaction: this.transaction,
+        exclude: itm => itm.componentType === 'part',
+        deep: true,
+      })
     }
   }
 
