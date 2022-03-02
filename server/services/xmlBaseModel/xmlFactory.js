@@ -138,6 +138,7 @@ class XmlFactory {
       },
     })
 
+    // https://gitlab.coko.foundation/ncbi/ncbi/-/wikis/Workflows/Word-source-books#placement-in-frontbodyback
     // https://jats.nlm.nih.gov/extensions/bits/tag-library/2.0/element/book-part-wrapper.html
     const hideInTOCLocations = [
       'book-app',
@@ -145,6 +146,7 @@ class XmlFactory {
       'front-matter-part',
       'preface',
       'forward',
+      'dedication',
     ]
 
     const foundValues = hideInTOCLocations.map(location => {
