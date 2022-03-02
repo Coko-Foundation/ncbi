@@ -1,7 +1,13 @@
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
+
 const { pick, flatten } = require('lodash')
-const { BookComponent, Book: BookModel } = require('@pubsweet/models')
+
+const {
+  BookComponent,
+  Book: BookModel,
+  Collection,
+} = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
 
@@ -19,6 +25,8 @@ const Chapter = require('../../CommandService/chapterCommands/chapter')
 const BookPartWrapper = require('../../xmlBaseModel/bookPartWrapper')
 const Book = require('../../xmlBaseModel/book')
 const FileService = require('../../file/fileService')
+
+const OrderService = require('../../orderService/orderService')
 
 const logger = getRawLogger()
 class ParseUploadedFile {
@@ -131,6 +139,19 @@ class ParseUploadedFile {
             title: parsedData.metadata.title,
           })
           .findOne({ id: bookId })
+
+        if (book.collectionId) {
+          logger.info(`Order Collection for book: ${book.id}`)
+
+          const collection = await Collection.query().findOne({
+            id: book.collectionId,
+          })
+
+          await OrderService.model(collection, {
+            exclude: itm => itm.settings.isCollectionGroup,
+            deep: true,
+          })
+        }
       }
 
       pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {

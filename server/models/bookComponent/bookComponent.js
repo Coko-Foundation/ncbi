@@ -29,6 +29,47 @@ class BookComponent extends BaseModel {
     return 'book_component'
   }
 
+  static get orderMappings() {
+    const { model: Book } = require('../book')
+
+    return {
+      field: {
+        idColumn: 'id',
+        column: 'bookComponents',
+        foreignColumn: 'id',
+        modelClass: BookComponent,
+      },
+      predicate: {
+        modelClass: Book,
+        idColumn: 'id',
+        foreignColumn: 'bookId',
+        field: book => {
+          const value = (book.settings.toc || {}).order_chapters_by || 'manual'
+
+          if (value === 'number')
+            return {
+              field: 'metadata.chapter_number',
+              type: 'Number',
+              value: v => v.replace(/\D/g, ''),
+            }
+          if (value === 'title')
+            return {
+              field: 'title',
+              type: 'String',
+              value: v => {
+                return v === 'Untitled' ? null : v
+              },
+            }
+
+          return {
+            field: value,
+            type: 'String',
+          }
+        },
+      },
+    }
+  }
+
   $beforeInsert() {
     super.$beforeInsert()
     this.bookComponentVersionId = this.bookComponentVersionId || uuid.v4()

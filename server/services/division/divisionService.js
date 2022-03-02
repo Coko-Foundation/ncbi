@@ -1,7 +1,8 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 const { Division, BookComponent } = require('@pubsweet/models')
-const BookComponentOrder = require('../bookComponent/bookComponentOrder')
+
+const OrderService = require('../orderService/orderService')
 
 class DivisionService {
   constructor(data, transaction) {
@@ -90,9 +91,12 @@ class DivisionService {
       )
 
     this.baseModel.bookComponents = baseModelComponents
-    const orderService = new BookComponentOrder(this)
 
-    await orderService.orderBy()
+    await OrderService.model(this.baseModel, {
+      transaction: this.transaction,
+      exclude: itm => itm.componentType === 'part',
+      deep: true,
+    })
   }
 
   static async getDivision(data, transaction) {

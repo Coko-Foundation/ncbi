@@ -1,11 +1,53 @@
+/* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
-const { model: Book } = require('../book')
 
 class Division extends BaseModel {
   constructor(properties) {
     super(properties)
     this.type = 'division'
+  }
+
+  static get orderMappings() {
+    const { model: Book } = require('../book')
+    const { model: BookComponent } = require('../bookComponent')
+
+    return {
+      field: {
+        idColumn: 'id',
+        column: 'bookComponents',
+        foreignColumn: 'id',
+        modelClass: BookComponent,
+      },
+      predicate: {
+        modelClass: Book,
+        idColumn: 'id',
+        foreignColumn: 'bookId',
+        field: book => {
+          const value = (book.settings.toc || {}).order_chapters_by || 'manual'
+
+          if (value === 'number')
+            return {
+              field: 'metadata.chapter_number',
+              type: 'Number',
+              value: v => v.replace(/\D/g, ''),
+            }
+          if (value === 'title')
+            return {
+              field: 'title',
+              type: 'String',
+              value: v => {
+                return v === 'Untitled' ? null : v
+              },
+            }
+
+          return {
+            field: value,
+            type: 'String',
+          }
+        },
+      },
+    }
   }
 
   static get tableName() {
@@ -38,6 +80,8 @@ class Division extends BaseModel {
   }
 
   static get relationMappings() {
+    const { model: Book } = require('../book')
+
     return {
       book: {
         join: {
