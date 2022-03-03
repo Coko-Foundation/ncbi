@@ -44,6 +44,9 @@ const Label = styled.span`
 `
 
 const Excluded = styled.div`
+  align-items: center;
+  display: flex;
+  justify-content: center;
   position: absolute;
   width: 100%;
 `
