@@ -118,6 +118,10 @@ const ColumnTitle = styled.div`
   text-align: left;
 `
 
+const ChapterNumber = styled.div`
+  margin: 0 8px 0px 0px;
+`
+
 const MoveIconContainer = styled.span`
   cursor: grab;
   display: inline-flex;
@@ -358,6 +362,11 @@ const RowElement = React.forwardRef(
                 )}
               </CenterSpan>
             </Flex>
+            <ChapterNumber>
+              {row.metadata.chapter_number
+                ? `${row.metadata.chapter_number}`
+                : ''}
+            </ChapterNumber>
             <ColumnTitle
               data-test-id="chapter-title"
               onClick={() => onRowClick(row)}
@@ -366,10 +375,6 @@ const RowElement = React.forwardRef(
               {/* eslint-disable-next-line react/no-danger */}
               <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
             </ColumnTitle>
-            {row.metadata.chapter_number
-              ? `Ch. No: ${row.metadata.chapter_number}`
-              : ''}
-
             {showTOCLabel && (
               <Label reverseColor title="Ordering value missing from metadata">
                 TOC ?
