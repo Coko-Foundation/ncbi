@@ -1,7 +1,7 @@
 import React from 'react'
 import Status from '../../ui/components/Status'
 
-export const Base = () => <Status status="new-version" />
+export const NewVersion = () => <Status status="new-version" />
 export const Error = () => <Status status="error" />
 export const Errors = () => <Status status="errors" />
 export const Query = () => <Status status="query" />
