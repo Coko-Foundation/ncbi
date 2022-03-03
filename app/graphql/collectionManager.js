@@ -20,7 +20,9 @@ const COLLECTION_FIELDS = gql`
         }
         edition
         id
+        publishedDate
         metadata {
+          volume
           pubDate {
             date {
               day
@@ -104,6 +106,7 @@ const COLLECTION_FIELDS = gql`
       otherLicenseType
       pub_loc
       pub_name
+
       pubDate {
         dateRange {
           startYear
@@ -157,6 +160,7 @@ const COLLECTION_FIELDS = gql`
         name
         id
       }
+      publishedDate
       edition
       status
       workflow
@@ -169,6 +173,7 @@ const COLLECTION_FIELDS = gql`
         bookComponentVersionId
       }
       metadata {
+        volume
         pubDate {
           dateType
           publicationFormat

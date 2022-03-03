@@ -27,8 +27,12 @@ const Wrapper = styled.div`
 const Side = styled.div``
 
 const Title = styled.div`
+  align-items: center;
+  display: flex;
+
   > svg {
     margin-right: ${grid(0.5)};
+    min-width: 25px;
   }
 `
 

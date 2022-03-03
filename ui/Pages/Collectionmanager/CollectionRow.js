@@ -6,12 +6,13 @@
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-import { cloneDeep } from 'lodash'
+import { cloneDeep, isEmpty } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox } from '../../components'
-import { Icon } from '../../components/common'
+import { Icon, SvgIcon } from '../../components/common'
+import DisplayInlineEditor from '../../components/wax/DisplayInlneEditor'
 
 // #region  Styles
 const Wrapper = styled.div`
@@ -35,7 +36,9 @@ const BookComponentStyled = styled.div`
 `
 
 const Row = styled.div`
+  box-sizing: border-box;
   display: flex;
+  flex-flow: row wrap;
   justify-content: space-between;
   margin-left: 8px;
   text-align: left;
@@ -46,30 +49,25 @@ const Flex = styled.div`
   display: flex;
 `
 
+const Volume = styled.div`
+  align-content: flex-start;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  min-width: 55px;
+  padding-left: ${grid(1)};
+  padding-right: ${grid(1)};
+`
+
 const Column = styled.div`
   align-items: center;
   display: flex;
-`
-
-const LeftAlign = styled.div`
-  display: flex;
-  flex-grow: 1;
-`
-
-const RightAlign = styled.div`
-  display: flex;
-  flex: 1 1 auto;
-  justify-content: space-evenly;
 `
 
 const CenterSpan = styled.span`
   align-items: center;
   display: flex;
   margin: 0 8px;
-`
-
-const EmptySpace = styled.div`
-  width: 32px;
 `
 
 const Label = styled.span`
@@ -92,19 +90,24 @@ const Label = styled.span`
 `
 
 const ColumnTitle = styled.div`
+  align-items: center;
   display: flex;
   flex: 1 1;
-  flex-direction: column;
+  flex-direction: row;
   font-weight: ${props => (props.type === 'customGroup' ? 700 : 400)};
-  justify-content: center;
   margin: 0px;
   text-align: left;
+`
+
+const Organiation = styled.div`
+  color: #5c5a5a;
+  font-size: 12px;
 `
 
 const MoveIconContainer = styled.span`
   cursor: grab;
   display: inline-flex;
-  padding: calc(${th('gridUnit')} / 2);
+  padding: ${grid(0.5)};
 
   svg {
     height: calc(${props => props.size} * ${th('gridUnit')});
@@ -113,6 +116,19 @@ const MoveIconContainer = styled.span`
   }
 `
 
+const ColumnDates = styled.div`
+  align-items: center;
+  display: flex;
+  flex: 0 0 230px;
+  justify-content: flex-start;
+`
+
+const ColumnLabel = styled.div`
+  align-items: center;
+  display: flex;
+  flex: 0 0 50px;
+  justify-content: flex-start;
+`
 // #endregion
 
 const MoveIcon = forwardRef(
@@ -120,12 +136,21 @@ const MoveIcon = forwardRef(
     const icon = icons.Move
 
     return (
-      <MoveIconContainer color="colorText" ref={ref} role="img" size={size}>
+      <MoveIconContainer
+        color={th('colorText')}
+        ref={ref}
+        role="img"
+        size={size}
+      >
         {icon ? icon({}) : ''}
       </MoveIconContainer>
     )
   },
 )
+
+const Title = styled.div`
+  margin-left: ${grid(1)};
+`
 
 // eslint-disable-next-line no-unused-vars
 const publishedDate = row => {
@@ -147,7 +172,9 @@ const RowElement = React.forwardRef(
       check,
       unCheck,
       onRowClick,
+      showTOCLabel,
       marginChildren,
+      orderSetting,
       children,
       collapsed,
       setCollapsed,
@@ -179,7 +206,35 @@ const RowElement = React.forwardRef(
     const showRowDetails = !isCollectionGroup
     const groupType = isCollectionGroup ? 'customGroup' : 'collection'
 
-    const showTOCLabel = false
+    const getPubDate = pubDate => {
+      const { date, dateRange, dateType } = pubDate
+      let dateOfPublication = '-'
+
+      if (dateType === 'pub') {
+        dateOfPublication = `${date.day}${date.day && '/'}${date.month}${
+          date.month && '/'
+        }${date.year}`
+      } else {
+        const startMonth = !isEmpty(dateRange.startMonth)
+          ? dateRange.startMonth
+          : ''
+
+        const startYear = !isEmpty(dateRange.startYear)
+          ? dateRange.startYear
+          : ''
+
+        const endMonth = !isEmpty(dateRange.endMonth) ? dateRange.endMonth : ''
+
+        const endYear = !isEmpty(dateRange.endYear) ? dateRange.endYear : ''
+        if (startMonth || startYear || endMonth || endYear)
+          dateOfPublication = `${startMonth}${startMonth && '/'}
+       ${startYear}${startYear && endYear && '-'}${endMonth}${
+            endMonth && '/'
+          }${endYear}`
+      }
+
+      return dateOfPublication
+    }
 
     return (
       <Wrapper
@@ -190,24 +245,42 @@ const RowElement = React.forwardRef(
       >
         <BookComponentStyled
           checked={isChecked}
-          marginChildren={marginChildren}
+          // marginChildren={marginChildren}
         >
-          <Row
-            style={{
-              background: isOver && isCollectionGroup ? '#efeaea8a' : 'none',
-            }}
-          >
-            <Flex>
-              {isCollectionGroup && (
-                <Icon color="colorText" onClick={() => setCollapsed()}>
-                  {collapsed ? 'chevron-right' : 'chevron-down'}
-                </Icon>
-              )}
+          {isCollectionGroup && (
+            <Row
+              style={{
+                background: isOver && isCollectionGroup ? '#efeaea8a' : 'none',
+              }}
+            >
+              <Flex>
+                {isCollectionGroup && (
+                  <Icon color={th('colorText')} onClick={() => setCollapsed()}>
+                    {collapsed ? 'chevron-right' : 'chevron-down'}
+                  </Icon>
+                )}
 
-              {canDrag && !showRowDetails && <MoveIcon ref={dragHandlerRef} />}
+                {canDrag && !showRowDetails && (
+                  <MoveIcon ref={dragHandlerRef} />
+                )}
+              </Flex>
+              <ColumnTitle>
+                <DisplayInlineEditor
+                  color={
+                    isCollectionGroup && !collapsed
+                      ? 'colorPrimary'
+                      : 'colorText'
+                  }
+                  content={row.title}
+                />
+              </ColumnTitle>
+            </Row>
+          )}
 
-              <CenterSpan>
-                {showRowDetails && (
+          {!isCollectionGroup && (
+            <Row>
+              <Column>
+                <CenterSpan>
                   <Checkbox
                     checked={isChecked}
                     disabled={disableCheck}
@@ -222,49 +295,71 @@ const RowElement = React.forwardRef(
                       isChecked = !e.target.checked
                     }}
                   />
-                )}
-              </CenterSpan>
-            </Flex>
-            <ColumnTitle
-              data-test-id="chapter-title"
-              onClick={() => onRowClick(row)}
-              type={groupType}
-            >
-              {/* eslint-disable-next-line react/no-danger */}
-              <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
-            </ColumnTitle>
+                </CenterSpan>
+              </Column>
 
-            {showTOCLabel && (
-              <Label reverseColor title="Ordering value missing from metadata">
-                TOC ?
-              </Label>
-            )}
-            {showRowDetails && (
-              <div onClick={() => onRowClick(row)}>
-                <LeftAlign>{isCollectionGroup && <EmptySpace />}</LeftAlign>
-                <RightAlign>
-                  <Column flexgrow={1}>
-                    <Label>
-                      <span>Last Updated:</span>
-                      {moment(row.updated).fromNow()}
-                    </Label>
-                  </Column>
-                  <Column flexgrow={1} onClick={() => onRowClick(row)}>
-                    <CenterSpan>
-                      <Label>
-                        <span>Last Published:</span>
-                        {publishedDate(row)}
-                      </Label>
-                    </CenterSpan>
-                  </Column>
-                  <Column flexgrow={1}>
-                    <Status status={row.status} />
-                  </Column>
-                  <Column flexgrow={2} />
-                </RightAlign>
-              </div>
-            )}
-          </Row>
+              <ColumnTitle
+                data-test-id="chapter-title"
+                onClick={() => onRowClick(row)}
+                type="collection"
+              >
+                <Flex>
+                  <SvgIcon
+                    name={
+                      row.workflow === 'word' || row.chapterIndependently
+                        ? 'bookWithChapters'
+                        : 'book'
+                    }
+                  />
+                </Flex>
+                {orderSetting === 'volume' && (
+                  <Volume>{row.metadata.volume}</Volume>
+                )}
+
+                <Title>
+                  <DisplayInlineEditor content={row.title} />
+                  <Organiation> {row.organisation?.name}</Organiation>
+                </Title>
+              </ColumnTitle>
+
+              {orderSetting === 'date' && (
+                <ColumnDates onClick={() => onRowClick(row)}>
+                  <Label>
+                    <span>Publication Date:</span>
+                    {getPubDate(row.metadata.pubDate)}
+                  </Label>
+                </ColumnDates>
+              )}
+
+              <ColumnDates onClick={() => onRowClick(row)}>
+                <Label>
+                  <span>Last Updated:</span>
+                  {moment(row.updated).fromNow()}
+                </Label>
+              </ColumnDates>
+
+              <ColumnDates onClick={() => onRowClick(row)}>
+                <Label>
+                  <span>Last Published:</span>
+                  {publishedDate(row)}
+                </Label>
+              </ColumnDates>
+
+              <ColumnDates onClick={() => onRowClick(row)}>
+                <Status status={row.status} />
+              </ColumnDates>
+              <ColumnLabel>
+                {showTOCLabel(row) && (
+                  <Label
+                    reverseColor
+                    title="Ordering value missing from metadata"
+                  >
+                    TOC ?
+                  </Label>
+                )}
+              </ColumnLabel>
+            </Row>
+          )}
         </BookComponentStyled>
         {!collapsed ? children : null}
       </Wrapper>

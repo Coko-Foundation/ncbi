@@ -2,11 +2,13 @@ const {
   NcbiNotificationMessage,
   BookComponent,
   Book,
+  Collection,
 } = require('@pubsweet/models')
 
 const { pick } = require('lodash')
 
 const BookComponentConversion = require('./bookComponentConversion')
+const OrderService = require('../orderService/orderService')
 
 class BookXmlConversion extends BookComponentConversion {
   remoteFolderPath = '/convert/xml/book/out'
@@ -50,6 +52,18 @@ class BookXmlConversion extends BookComponentConversion {
       }
 
       await book.$query(this.trx).patch(patchData)
+
+      if (book.collectionId) {
+        const collection = await Collection.query(this.trx).findOne({
+          id: book.collectionId,
+        })
+
+        await OrderService.model(collection, {
+          transaction: this.trx,
+          exclude: itm => itm.settings.isCollectionGroup,
+          deep: true,
+        })
+      }
     }
 
     return dataConversion

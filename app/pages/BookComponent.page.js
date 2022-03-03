@@ -253,6 +253,7 @@ const BookComponentManager = () => {
       onPageClick={onPageClick}
       prevComponent={prevComp}
       searchGranthub={searchGranthubFn}
+      workflow={workflow}
     />
   )
 }
