@@ -14,6 +14,9 @@ export const InProduction = () => <Status status="in-production" />
 export const NewFtp = () => <Status status="newFtp" />
 export const Preview = () => <Status status="preview" />
 export const InReview = () => <Status status="in-review" />
+export const InReviewApprovalAndReview = () => (
+  <Status approved status="in-review" />
+)
 export const Approve = () => <Status status="approve" />
 export const Published = () => <Status status="published" />
 export const Publishing = () => <Status status="publishing" />
@@ -37,5 +40,5 @@ export const Unpublished = () => <Status status="unpublished" />
 
 export default {
   component: Status,
-  title: 'Status/Status',
+  title: 'common/Status',
 }
