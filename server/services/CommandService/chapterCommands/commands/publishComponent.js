@@ -84,15 +84,15 @@ class PublishComponent {
       id: bookComponent.bookId,
     })
 
-    try {
-      await this.hasExactlyOneAgreement(book)
-    } catch (error) {
-      // eslint-disable-next-line no-return-await
-      return await this.publishFailed(bookComponent, {
-        category: 'agreementChecks',
-        error: error.message,
-      })
-    }
+    // try {
+    //   await this.hasExactlyOneAgreement(book)
+    // } catch (error) {
+    //   // eslint-disable-next-line no-return-await
+    //   return await this.publishFailed(bookComponent, {
+    //     category: 'agreementChecks',
+    //     error: error.message,
+    //   })
+    // }
 
     const chapterUpdate = new Chapter({
       status: 'publishing',
@@ -165,7 +165,7 @@ class PublishComponent {
         category === 'agreementChecks' ? 'agreement-check' : 'domain-error',
       assignee: 'PMC',
       severity: 'error',
-      message: error,
+      message: error.toString(),
       bcmsId: bookComponent.alias,
       jobId: crypto.randomBytes(3).toString('hex'),
     })

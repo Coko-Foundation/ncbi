@@ -92,15 +92,15 @@ class PublishComponent {
       id: toc.collectionId,
     })
 
-    try {
-      await this.hasExactlyOneAgreement(book || collection)
-    } catch (error) {
-      // eslint-disable-next-line no-return-await
-      return await this.publishFailed(toc, {
-        category: 'agreementChecks',
-        error: error.message,
-      })
-    }
+    // try {
+    //   await this.hasExactlyOneAgreement(book || collection)
+    // } catch (error) {
+    //   // eslint-disable-next-line no-return-await
+    //   return await this.publishFailed(toc, {
+    //     category: 'agreementChecks',
+    //     error: error.message,
+    //   })
+    // }
 
     const chapterUpdate = new TocService({
       status: 'publishing',
@@ -183,7 +183,7 @@ class PublishComponent {
         category === 'agreementChecks' ? 'agreement-check' : 'domain-error',
       assignee: 'PMC',
       severity: 'error',
-      message: error,
+      message: error.toString(),
       bcmsId: toc.alias,
       jobId: crypto.randomBytes(3).toString('hex'),
     })
