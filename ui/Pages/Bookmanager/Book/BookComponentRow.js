@@ -67,6 +67,8 @@ class BookComponentRow extends Component {
       listId,
       selectedRows,
       allowedStatusesToMove,
+      orderSetting,
+      showTOCLabel,
     } = this.props
 
     const workflow = book?.workflow
@@ -91,12 +93,14 @@ class BookComponentRow extends Component {
         key={`l0${row.id}`}
         listId={listId}
         onRowClick={onRowClick}
+        orderSetting={orderSetting}
         props={this.props}
         row={row}
         selectedRows={selectedRows}
         setCollapsed={() => setCollapsed(row.id)}
         setPartIsOpen={setPartIsOpen}
         setPartModalValues={setPartModalValues}
+        showTOCLabel={showTOCLabel}
         unCheck={this.unCheck}
         updateOrder={updateOrder}
       >
@@ -122,15 +126,17 @@ class BookComponentRow extends Component {
               index={keyL1}
               key={`l1${rowL1.id}`}
               listId={listId}
-              // index={`${index}.${keyL1}`}
               marginChildren="30px"
+              // index={`${index}.${keyL1}`}
               onRowClick={onRowClick}
+              orderSetting={orderSetting}
               props={this.props}
               row={rowL1}
               selectedRows={selectedRows}
               setCollapsed={() => setCollapsed(rowL1.id)}
               setPartIsOpen={setPartIsOpen}
               setPartModalValues={setPartModalValues}
+              showTOCLabel={showTOCLabel}
               unCheck={this.unCheck}
               updateOrder={updateOrder}
             >
@@ -160,10 +166,12 @@ class BookComponentRow extends Component {
                       listId={listId}
                       marginChildren="60px"
                       onRowClick={onRowClick}
+                      orderSetting={orderSetting}
                       props={this.props}
                       row={rowL2}
                       selectedRows={selectedRows}
                       setCollapsed={() => setCollapsed(rowL2.id)}
+                      showTOCLabel={showTOCLabel}
                       unCheck={this.unCheck}
                       updateOrder={updateOrder}
                     />

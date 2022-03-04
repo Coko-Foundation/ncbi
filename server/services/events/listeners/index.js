@@ -5,6 +5,7 @@ const Publish = require('./Publish')
 const CreateTocXml = require('./CreateTocXml')
 const ParseUploadedFile = require('./parseUploadedFile')
 const CoverLoadToPMC = require('./CoverLoadToPMC')
+const OrderCollection = require('./OrderCollection')
 
 module.exports = {
   CreateBotComment,
@@ -14,4 +15,5 @@ module.exports = {
   ParseUploadedFile,
   CreatePreview,
   Publish,
+  OrderCollection,
 }

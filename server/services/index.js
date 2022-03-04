@@ -1,6 +1,6 @@
 const TeamMemberFactory = require('./team/teamMemberFactory')
-const BookComponentOrder = require('./bookComponent/bookComponentOrder')
 const DivisionService = require('./division/divisionService')
+const OrderService = require('./orderService/orderService')
 const SearchService = require('./search/searchService')
 const PackageCollection = require('./ncbiConnectionManager/packageCollection')
 const FileService = require('./file/fileService')
@@ -18,7 +18,7 @@ const StatusService = require('./statusService/statusService')
 
 module.exports = {
   StatusService,
-  BookComponentOrder,
+  OrderService,
   BookPartWrapper,
   Book,
   Chapter,

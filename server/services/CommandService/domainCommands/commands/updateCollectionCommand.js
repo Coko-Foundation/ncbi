@@ -6,13 +6,13 @@ const mergeWith = require('lodash/mergeWith')
 const cloneDeep = require('lodash/cloneDeep')
 const isEmpty = require('lodash/isEmpty')
 
-const { Collection, BookComponent, File } = require('@pubsweet/models')
+const { Collection, File } = require('@pubsweet/models')
 const db = require('@pubsweet/db-manager/src/db')
 
 const FileService = require('../../../file/fileService')
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
-const DivisionService = require('../../../division/divisionService')
-const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
+const OrderService = require('../../../orderService/orderService')
+
 const { domainRequest } = require('../../../axiosService')
 
 const notify = require('../../../notify')
@@ -167,39 +167,17 @@ class UpdateCommand {
     )
   }
 
-  async updateComponentsOrder(restUpdate, book) {
+  async updateComponentsOrder(restUpdate, col) {
     if (
-      book.settings.toc &&
-      restUpdate.settings.toc &&
-      restUpdate.settings.toc.order_chapters_by !==
-        book.settings.toc.order_chapters_by
+      col.settings.orderBooksBy &&
+      restUpdate.settings.orderBooksBy &&
+      restUpdate.settings.orderBooksBy !== col.settings.orderBooksBy
     ) {
-      const divisionService = await DivisionService.getDivision(
-        {
-          bookId: this.id,
-          label: 'body',
-        },
-        this.transaction,
-      )
-
-      const orderService = new BookComponentOrder(divisionService)
-      await orderService.orderBy(restUpdate.settings.toc.order_chapters_by)
-
-      const bookComponents = await BookComponent.query(this.transaction).where({
-        bookId: book.id,
-        componentType: 'part',
+      await OrderService.model(col, {
+        transaction: this.transaction,
+        exclude: itm => itm.settings.isCollectionGroup,
+        deep: true,
       })
-
-      await Promise.all(
-        bookComponents.map(async bc => {
-          // eslint-disable-next-line no-shadow
-          const orderService = new BookComponentOrder({ baseModel: bc })
-          // eslint-disable-next-line no-return-await
-          return await orderService.orderBy(
-            restUpdate.settings.toc.order_chapters_by,
-          )
-        }),
-      )
     }
   }
 

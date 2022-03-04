@@ -2,9 +2,11 @@ const {
   NcbiNotificationMessage,
   BookComponent,
   Book,
+  Collection,
 } = require('@pubsweet/models')
 
 const BookComponentConversion = require('./bookComponentConversion')
+const OrderService = require('../orderService/orderService')
 
 class PdfConversion extends BookComponentConversion {
   remoteFolderPath = '/submit'
@@ -31,10 +33,23 @@ class PdfConversion extends BookComponentConversion {
           .throwIfNotFound()
 
         if (parsedData) {
-          await Book.query(this.trx)
+          const book = await Book.query(this.trx)
             .patch({ title: parsedData.metadata.title })
             .findOne({ id: bookComponent.bookId })
+            .returning('*')
             .throwIfNotFound()
+
+          if (book.collectionId) {
+            const collection = await Collection.query(this.trx).findOne({
+              id: book.collectionId,
+            })
+
+            await OrderService.model(collection, {
+              transaction: this.trx,
+              exclude: itm => itm.settings.isCollectionGroup,
+              deep: true,
+            })
+          }
         }
       }
     }

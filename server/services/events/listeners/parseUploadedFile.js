@@ -1,7 +1,13 @@
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
+
 const { pick, flatten } = require('lodash')
-const { BookComponent, Book: BookModel } = require('@pubsweet/models')
+
+const {
+  BookComponent,
+  Book: BookModel,
+  Collection,
+} = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
 
@@ -19,6 +25,8 @@ const Chapter = require('../../CommandService/chapterCommands/chapter')
 const BookPartWrapper = require('../../xmlBaseModel/bookPartWrapper')
 const Book = require('../../xmlBaseModel/book')
 const FileService = require('../../file/fileService')
+
+const OrderService = require('../../orderService/orderService')
 
 const logger = getRawLogger()
 class ParseUploadedFile {
@@ -40,20 +48,26 @@ class ParseUploadedFile {
         id: bookComponent.id,
       })
 
-      // We need to combine authors, editors and collaborativeAuthors from across
-      // possible multiple contrib-groups into one flat set
-      //
-      const allAuthors = flatten(
-        parsedData.metadata.contributors.map(cg => cg.author),
-      )
+      let allAuthors = null
+      let allEditors = null
+      let allCollab = null
 
-      const allEditors = flatten(
-        parsedData.metadata.contributors.map(cg => cg.editor),
-      )
+      if (parsedData.metadata.contributors) {
+        // We need to combine authors, editors and collaborativeAuthors from across
+        // possible multiple contrib-groups into one flat set
+        //
+        allAuthors = flatten(
+          parsedData.metadata.contributors.map(cg => cg.author),
+        )
 
-      const allCollab = flatten(
-        parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
-      )
+        allEditors = flatten(
+          parsedData.metadata.contributors.map(cg => cg.editor),
+        )
+
+        allCollab = flatten(
+          parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
+        )
+      }
 
       const UpdatedBookComponent = await useTransaction(async trx => {
         const chapter = new Chapter({
@@ -130,6 +144,19 @@ class ParseUploadedFile {
             title: parsedData.metadata.title,
           })
           .findOne({ id: bookId })
+
+        if (book.collectionId) {
+          logger.info(`Order Collection for book: ${book.id}`)
+
+          const collection = await Collection.query().findOne({
+            id: book.collectionId,
+          })
+
+          await OrderService.model(collection, {
+            exclude: itm => itm.settings.isCollectionGroup,
+            deep: true,
+          })
+        }
       }
 
       pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {

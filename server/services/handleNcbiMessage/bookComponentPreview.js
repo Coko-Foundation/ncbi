@@ -7,6 +7,7 @@ const {
   NcbiNotificationMessage,
   BookComponent,
   Book,
+  Division,
 } = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
@@ -20,8 +21,7 @@ const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
 const notify = require('../notify')
 
-const DivisionService = require('../division/divisionService')
-const BookComponentOrder = require('../bookComponent/bookComponentOrder')
+const OrderService = require('../orderService/orderService')
 
 const { Chapter } = require('..')
 
@@ -76,16 +76,16 @@ class BookComponentPreview extends HandleNcbiMessage {
       id: bookComponent.id,
     })
 
-    const divisionService = await DivisionService.getDivision(
-      {
-        bookId: bookComponent.bookId,
-        label: 'body',
-      },
-      this.trx,
-    )
+    const division = await Division.query(this.trx).findOne({
+      bookId: bookComponent.bookId,
+      label: 'body',
+    })
 
-    const orderService = new BookComponentOrder(divisionService)
-    await orderService.orderBy()
+    await OrderService.model(division, {
+      transaction: this.trx,
+      exclude: itm => itm.componentType === 'part',
+      deep: true,
+    })
 
     if (status === 'published') {
       notify('bookComponentPublished', {

@@ -7,6 +7,7 @@ const StreamConsumer = require('./StreamConsumer')
 const BookComponentConversion = require('../handleNcbiMessage/bookComponentConversion')
 const ChapterXmlConversion = require('../handleNcbiMessage/chapterXmlConversion')
 const PdfConversion = require('../handleNcbiMessage/PdfConversion')
+const CoverPreview = require('../handleNcbiMessage/coverPreview')
 const BookXmlConversion = require('../handleNcbiMessage/bookXmlConversion')
 const BookComponentPreview = require('../handleNcbiMessage/bookComponentPreview')
 const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
@@ -23,6 +24,7 @@ const entity = {
   BookComponentPreview,
   FtpSubmitPackage,
   PdfConversion,
+  CoverPreview,
   TocPreview,
 }
 

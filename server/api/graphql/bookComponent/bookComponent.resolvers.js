@@ -42,7 +42,7 @@ const BookMeta = require('../../../services/xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../../../services/xmlBaseModel/xmlFactory')
 
 const DivisionService = require('../../../services/division/divisionService')
-const BookComponentOrder = require('../../../services/bookComponent/bookComponentOrder')
+const OrderService = require('../../../services/orderService/orderService')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
@@ -450,13 +450,15 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
   bookComponent = await bookComponent.$query().patchAndFetch(input)
 
   // if update bookComponent date created and dated updated needs to reorder bookComponents
-  const divisionService = await DivisionService.getDivision({
+  const division = await Division.query().findOne({
     bookId: bookComponent.bookId,
     label: 'body',
   })
 
-  const orderService = new BookComponentOrder(divisionService)
-  await orderService.orderBy()
+  await OrderService.model(division, {
+    exclude: itm => itm.componentType === 'part',
+    deep: true,
+  })
 
   const domains = []
 
@@ -557,8 +559,9 @@ const updateBookComponentOrder = async (
       .patch({ bookComponents: uniq(bookPart.bookComponents) })
       .findOne({ id: partId })
 
-    const orderService = new BookComponentOrder({ baseModel: bookPart })
-    await orderService.orderBy()
+    await OrderService.model(bookPart, {
+      exclude: itm => itm.componentType === 'part',
+    })
   }
 
   await BookComponent.query().patch({ divisionId }).whereIn('id', ids)
@@ -569,14 +572,12 @@ const updateBookComponentOrder = async (
     domains: [book.alias],
   })
 
-  // if update bookComponent date created and dated updated needs to reorder bookComponents
-  const divisionService = await DivisionService.getDivision({
-    bookId,
-    label: 'body',
-  })
+  const division = await Division.query().findOne({ bookId, label: 'body' })
 
-  const orderService = new BookComponentOrder(divisionService)
-  await orderService.orderBy()
+  await OrderService.model(division, {
+    exclude: itm => itm.componentType === 'part',
+    deep: true,
+  })
 
   return book
 }
