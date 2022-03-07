@@ -25,7 +25,7 @@ const Chapter = require('../../CommandService/chapterCommands/chapter')
 const BookPartWrapper = require('../../xmlBaseModel/bookPartWrapper')
 const Book = require('../../xmlBaseModel/book')
 const FileService = require('../../file/fileService')
-
+const XmlFactory = require('../../xmlBaseModel/xmlFactory')
 const OrderService = require('../../orderService/orderService')
 
 const logger = getRawLogger()
@@ -40,6 +40,11 @@ class ParseUploadedFile {
         parsedData = new Book(content.toString())
       } else {
         parsedData = new BookPartWrapper(content.toString())
+
+        // trigger the hide in TOC search
+        parsedData.metadata.hideInTOC = await XmlFactory.checkHideInTOC(
+          content.toString(),
+        )
       }
 
       logger.info(`Parsing Manually Uploaded Converted File`)
