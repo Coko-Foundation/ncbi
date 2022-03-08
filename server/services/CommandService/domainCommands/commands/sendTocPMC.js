@@ -39,6 +39,8 @@ class SendTocPmcCommand {
         'converted',
       )
 
+      let fileAbstract = null
+
       if (convertedFile) {
         let tocEntity = {}
 
@@ -46,6 +48,9 @@ class SendTocPmcCommand {
           tocEntity = await Book.query().findOne({
             id: tocs[i].bookId,
           })
+
+          // Get the related book abstract File object
+          fileAbstract = await tocEntity.getFileAbstract()
         } else if (tocs[i].collectionId) {
           tocEntity = await Collection.query().findOne({
             id: tocs[i].collectionId,
@@ -67,6 +72,11 @@ class SendTocPmcCommand {
         }
 
         if (files.length) {
+          // check for adding a abstact graphic
+          if (fileAbstract && fileAbstract.abstractCover) {
+            files.push(fileAbstract.abstractCover)
+          }
+
           updatedToc = updatedToc.concat({
             isCollection: tocEntity.type === 'collection',
             domain: tocEntity.domain,
