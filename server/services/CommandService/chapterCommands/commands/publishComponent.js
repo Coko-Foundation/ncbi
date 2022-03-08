@@ -1,11 +1,13 @@
 /* eslint-disable global-require */
 const { BookComponent, Book, Errors } = require('@pubsweet/models')
+const { UserInputError } = require('apollo-server-express')
 
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
 const logger = getRawLogger()
+const crypto = require('crypto')
 
 const { agreementRequest } = require('../../../axiosService')
 
@@ -19,12 +21,13 @@ const UNIQUE_ACCEPTABLE_AGGREMENTS = [
   'Additional Title Amendment',
 ]
 
+const ERROR_MESSAGE = `The BCMS cannot find a valid NLM agreement for this content to permit its release to the public Bookshelf site. Contact an NCBI System Admin to resolve the error and try again.`
+
 class PublishComponent {
   constructor(data) {
     this.id = data.id
     this.userId = data.userId
     this.manual = data.manual || true
-    this.agreementError = false
     this.bookAgreements = []
     this.collectionAgreements = []
     this.transaction = data.transaction
@@ -69,8 +72,9 @@ class PublishComponent {
   }
 
   async run() {
-    const Domain = require('../../domainCommands/domain')
     const { Chapter } = require('../../..')
+
+    const Domain = require('../../domainCommands/domain')
 
     let bookComponent = await BookComponent.query(this.transaction).findOne({
       id: this.id,
@@ -80,49 +84,67 @@ class PublishComponent {
       id: bookComponent.bookId,
     })
 
-    await this.hasExactlyOneAgreement(book.domain)
+    // try {
+    //   await this.hasExactlyOneAgreement(book)
+    // } catch (error) {
+    //   // eslint-disable-next-line no-return-await
+    //   return await this.publishFailed(bookComponent, {
+    //     category: 'agreementChecks',
+    //     error: error.message,
+    //   })
+    // }
 
-    if (!this.agreementError) {
-      const chapterUpdate = new Chapter({
-        status: 'publishing',
-        bookComponent,
-        transaction: this.transaction,
-        currentUser: this.userId,
-      })
+    const chapterUpdate = new Chapter({
+      status: 'publishing',
+      bookComponent,
+      transaction: this.transaction,
+      currentUser: this.userId,
+    })
 
-      bookComponent = await chapterUpdate.executeCommand('updateStatus')
+    bookComponent = await chapterUpdate.executeCommand('updateStatus')
 
-      const ukpmc = await this.ukpmcMatchesPmcBook()
-      const openAccess = await this.openAccessMatchesPmcBook()
+    const ukpmc = await this.ukpmcMatchesPmcBook()
+    const openAccess = await this.openAccessMatchesPmcBook()
 
-      // there is an update of the book at the updateStatus command above
-      // which changes the book model status and we need to take the updated one
-      book = await Book.query(this.transaction).findOne({
-        id: bookComponent.bookId,
-      })
+    // there is an update of the book at the updateStatus command above
+    // which changes the book model status and we need to take the updated one
+    book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
 
-      book.metadata.openAccess = openAccess || false
-      book.settings.UKPMC = ukpmc || false
+    book.metadata.openAccess = openAccess || false
+    book.settings.UKPMC = ukpmc || false
 
-      const domain = new Domain({
-        id: book.id,
-        input: book,
-        transaction: this.transaction,
-      })
+    const domain = new Domain({
+      id: book.id,
+      input: book,
+      transaction: this.transaction,
+    })
 
+    try {
       await domain.executeCommand('update')
-
-      const domainChapter = new Chapter({
-        bookComponent,
-        publishType: 'publish',
-        transaction: this.transaction,
-        currentUser: this.userId,
+    } catch (error) {
+      // eslint-disable-next-line no-return-await
+      return await this.publishFailed(bookComponent, {
+        category: 'domainUpdateFailed',
+        error,
       })
-
-      await domainChapter.executeCommand('ingestToPMC')
-
-      return bookComponent
     }
+
+    const domainChapter = new Chapter({
+      bookComponent,
+      publishType: 'publish',
+      transaction: this.transaction,
+      currentUser: this.userId,
+    })
+
+    await domainChapter.executeCommand('ingestToPMC')
+
+    return bookComponent
+  }
+
+  async publishFailed(bookComponent, { error, category }) {
+    const { Chapter } = require('../../..')
 
     const chapterUpdate = new Chapter({
       status: 'publish-failed',
@@ -133,47 +155,93 @@ class PublishComponent {
 
     await chapterUpdate.executeCommand('updateStatus')
 
+    await Errors.query(this.transaction).insert({
+      noticeTypeName:
+        category === 'agreementChecks'
+          ? 'Agreements Check 1'
+          : 'Domain Service',
+      errorType: 'system',
+      errorCategory:
+        category === 'agreementChecks' ? 'agreement-check' : 'domain-error',
+      assignee: 'PMC',
+      severity: 'error',
+      message: error.toString(),
+      bcmsId: bookComponent.alias,
+      jobId: crypto.randomBytes(3).toString('hex'),
+    })
+
     return false
   }
 
-  async hasExactlyOneAgreement(domain) {
+  async hasExactlyOneAgreement({ domain, collectionId }) {
     // Check Book Agreement
-    const {
-      data: { results },
-    } = await agreementRequest(domain)
 
-    this.bookAgreements = results
+    const agreement = await agreementRequest(domain)
 
-    const bookMainAgreements = this.bookAgreements.filter(result =>
-      UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
-        result.agreement.agreement_type.title,
-      ),
-    )
+    if (agreement.status === 200) {
+      this.bookAgreements = agreement.data.results || []
 
-    if (bookMainAgreements.length > 1) {
-      this.agreementError = `The book is linked to more than one agreement of the following types: ${UNIQUE_ACCEPTABLE_AGGREMENTS}`
+      const bookMainAgreements = this.bookAgreements.filter(result =>
+        UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
+          result.agreement.agreement_type.title,
+        ),
+      )
+
+      if (bookMainAgreements.length > 1) {
+        throw new Error(ERROR_MESSAGE)
+      }
+
+      // let collection = null
+      const collectionMainAgreements = []
+
+      // if (collectionId) {
+      //   collection = await Collection.query(this.transaction).findOne({
+      //     id: collectionId,
+      //   })
+      // }
+
+      // if (collection) {
+      //   // Check Collection of the Book Agreement
+      //   const {
+      //     data: { results: collectionResult },
+      //   } = await agreementRequest(collection.domain)
+
+      //   this.collectionAgreements = collectionResult
+
+      //   collectionMainAgreements = this.collectionAgreements.filter(result =>
+      //     UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
+      //       result.agreement.agreement_type.title,
+      //     ),
+      //   )
+
+      //   if (collectionMainAgreements.length > 1) {
+      //     throw new Error(ERROR_MESSAGE)
+      //   }
+      // }
+
+      if (
+        bookMainAgreements.length === 0 &&
+        collectionMainAgreements.length === 0
+      ) {
+        throw new Error(ERROR_MESSAGE)
+      }
+
+      return true
     }
 
-    // // Check Collection of the Book Agreement
-    // this.collectionAgreements = await agreementRequest('gene')
+    if (agreement.status === 401) {
+      throw new Error('Unathorized Access')
+    }
 
-    // const collectionMainAgreements = this.collectionAgreements.filter(
-    //   result =>
-    //     UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
-    //       result.agreement.agreement_type.title,
-    //     ),
-    // )
+    if (agreement.status === 404) {
+      throw new UserInputError("Agreement couldn't be found")
+    }
 
-    // if (collectionMainAgreements.length > 1) {
-    //   this.agreementError = `The book is linked to more than one agreement of the following types: ${UNIQUE_ACCEPTABLE_AGGREMENTS}`
-    // }
+    if (agreement.status === 500) {
+      throw new Error('Get ncbi Agreement Request failed')
+    }
 
-    // if (
-    //   bookMainAgreements.length === 0 &&
-    //   collectionMainAgreements.length === 0
-    // ) {
-    //   this.agreementError = `Neither the book nor the parent collection is linked to an agreement.`
-    // }
+    throw new Error('An Error occurred failed')
   }
 
   async openAccessMatchesPmcBook() {

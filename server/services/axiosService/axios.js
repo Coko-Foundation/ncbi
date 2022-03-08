@@ -1,6 +1,6 @@
 const axios = require('axios')
 
-const { logger } = require('@coko/server')
+// const { logger } = require('@coko/server')
 
 const apiRoot = `${process.env.NCBI_DOMAIN_URL}`
 
@@ -25,7 +25,7 @@ const request = async ({ clientOptions, ...options }) => {
   }
 
   const onError = error => {
-    logger.error(error.response)
+    // logger.error(error.response)
     // logger.error('Request failed:', error.config)
 
     if (error.response) {

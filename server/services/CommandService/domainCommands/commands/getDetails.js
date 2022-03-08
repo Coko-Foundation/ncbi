@@ -33,6 +33,10 @@ class UpdateCommand {
       }
     }
 
+    if (status === 401) {
+      throw new Error('Unathorized Access')
+    }
+
     if (status === 404) {
       throw new UserInputError("Domain couldn't be found", data.body)
     }

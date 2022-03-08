@@ -1,15 +1,12 @@
+/* eslint-disable import/no-dynamic-require */
 /* eslint-disable no-await-in-loop */
 const { useTransaction } = require('@coko/server')
 
 // Paths are relative to the generated migrations folder
-/* eslint-disable-next-line import/no-unresolved */
-const BookComponent = require('../server/models/bookComponent/bookComponent')
-/* eslint-disable-next-line import/no-unresolved */
-const Toc = require('../server/models/toc/toc.js')
-/* eslint-disable-next-line import/no-unresolved */
-const FileService = require('../server/services/file/fileService')
-/* eslint-disable-next-line import/no-unresolved */
-const XmlFactory = require('../server/services/xmlBaseModel/xmlFactory')
+const BookComponent = require(`${process.cwd()}/server/models/bookComponent/bookComponent`)
+const Toc = require(`${process.cwd()}/server/models/toc/toc.js`)
+const FileService = require(`${process.cwd()}/server/services/file/fileService`)
+const XmlFactory = require(`${process.cwd()}/server/services/xmlBaseModel/xmlFactory`)
 
 exports.up = async knex => {
   try {

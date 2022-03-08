@@ -48,9 +48,16 @@ class UpdateCommand {
       transaction: this.transaction,
     })
 
-    const { domain: ncbiBook, model: book } = await domain.executeCommand(
-      'getDetails',
-    )
+    let getDetails = {}
+
+    try {
+      getDetails = await domain.executeCommand('getDetails')
+    } catch (e) {
+      throw new Error(e)
+    }
+
+    const ncbiBook = getDetails.domain
+    const book = getDetails.model
 
     const updateObject = await this.update(ncbiBook)
 
@@ -199,6 +206,10 @@ class UpdateCommand {
 
     if (status === 400) {
       throw new UserInputError('Book invalid User Input', data.body)
+    }
+
+    if (status === 401) {
+      throw new Error('Unathorized Access')
     }
 
     if (status === 500) {

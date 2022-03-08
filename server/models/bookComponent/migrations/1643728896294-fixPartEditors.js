@@ -1,8 +1,8 @@
+/* eslint-disable import/no-dynamic-require */
 const { useTransaction } = require('@coko/server')
 
 // Paths are relative to the generated migrations folder
-/* eslint-disable-next-line import/no-unresolved */
-const BookComponent = require('../server/models/bookComponent/bookComponent')
+const BookComponent = require(`${process.cwd()}/server/models/bookComponent/bookComponent`)
 
 exports.up = async knex => {
   try {
