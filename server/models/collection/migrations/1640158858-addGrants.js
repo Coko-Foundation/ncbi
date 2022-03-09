@@ -1,12 +1,11 @@
+/* eslint-disable import/no-dynamic-require */
 const { useTransaction } = require('@coko/server')
 const { has } = require('lodash')
 
 // Paths are relative to the generated migrations folder
-/* eslint-disable import/no-unresolved */
-const Collection = require('../server/models/collection/collection')
-const Book = require('../server/models/book/book')
-const BookComponent = require('../server/models/bookComponent/bookComponent')
-/* eslint-enable import/no-unresolved */
+const Collection = require(`${process.cwd()}/server/models/collection/collection`)
+const Book = require(`${process.cwd()}/server/models/book/book`)
+const BookComponent = require(`${process.cwd()}/server/models/bookComponent/bookComponent`)
 
 exports.up = async knex => {
   try {

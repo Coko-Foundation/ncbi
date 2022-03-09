@@ -943,19 +943,34 @@ const MESSAGES_SUBSCRIPTION = gql`
 const GET_BOOK_COMPONENT_ERRORS = gql`
   query getErrors($bcmsId: Int, $showHistory: Boolean) {
     getErrors(bcmsId: $bcmsid, showHistory: $showHistory) {
-      id
-      jobId
-      sessionId
-      url
-      status
-      updated
-      errors {
+      ... on JobReportError {
         id
-        noticeTypeName
-        severity
-        assignee
-        message
-        bcmsId
+        jobId
+        sessionId
+        url
+        status
+        updated
+        errors {
+          id
+          noticeTypeName
+          severity
+          assignee
+          message
+          bcmsId
+        }
+      }
+      ... on BcmsReportError {
+        id
+        jobId
+        updated
+        errors {
+          id
+          noticeTypeName
+          severity
+          assignee
+          message
+          bcmsId
+        }
       }
     }
   }
