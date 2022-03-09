@@ -42,6 +42,7 @@ const updateCollection = async (_, { id, input }, ctx) => {
   ctx.connectors.Events.model.notify('CollectionUpdated', {
     domains: [collection.alias],
     cover,
+    bcmsDomains: [collection.domain],
   })
 
   return collection

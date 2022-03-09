@@ -158,13 +158,21 @@ class UpdateCommand {
         this.data.collectionId &&
         this.data.collectionId !== existingCollectionId
       ) {
-        await Collection.addBookToCollection(
+        const col = await Collection.addBookToCollection(
           {
             collectionId: this.data.collectionId,
             bookId: this.id,
           },
           this.transaction,
         )
+
+        cover = col.metadata.applyCoverToBooks ? { id: col.fileCover } : cover
+
+        if (cover.id) {
+          cover = await File.query(this.transaction).findOne({
+            id: cover.id,
+          })
+        }
       }
 
       // check and update if needed
@@ -193,6 +201,7 @@ class UpdateCommand {
         Events.notify('BookUpdated', {
           domains: [book.alias],
           cover,
+          bcmsDomains: [book.domain],
         })
       }
 

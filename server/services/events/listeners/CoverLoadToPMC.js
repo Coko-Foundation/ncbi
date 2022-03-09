@@ -11,7 +11,7 @@ const PackageCollection = require('../../ncbiConnectionManager/packageCollection
 
 const logger = getRawLogger()
 class CoverLoadToPMC {
-  async handle({ cover, domains: [domain] }) {
+  async handle({ cover, domains: [domain], bcmsDomains: [bcmsDomain] }) {
     if (cover) {
       logger.info(`Cover Start loading to PMC with alias ${domain}`)
 
@@ -20,8 +20,8 @@ class CoverLoadToPMC {
           'coverPreview',
           [[cover]],
           {
-            domain: `bcms${domain}collect`,
-            id: `bcms${domain}collect`,
+            domain: bcmsDomain,
+            id: bcmsDomain,
           },
           transaction,
         )

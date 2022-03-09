@@ -472,7 +472,7 @@ class Collection extends BaseModel {
       id: collectionId,
     })
 
-    if (currentCollection.components.includes(bookId)) return
+    if (currentCollection.components.includes(bookId)) return currentCollection
 
     const { data: bookTemplateResponse } = await domainRequest(
       `domains/${book.domainId}`,
@@ -549,6 +549,8 @@ class Collection extends BaseModel {
     }
 
     await Book.query(transaction).findById(bookId).patch(bookPatchData)
+
+    return currentCollection
   }
 
   static async removeBookFromCollection({ collectionId, bookId }, transaction) {
