@@ -29,7 +29,6 @@ module.exports = webpackEnv => {
 
   return {
     context: path.join(__dirname, '..', 'app'),
-    watch: false,
     devServer: {
       historyApiFallback: true,
       host: devServerHost,
