@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /home/node/app
 
-RUN chown -R node:node .
+# RUN chown -R node:node .
 # USER node
 
 # COPY --chown=node:node package.json .
@@ -16,7 +16,7 @@ RUN chown -R node:node .
 # Install development node modules, so that we get linters and test runners
 RUN yarn install --frozen-lockfile --production=false
 
-COPY --chown=node:node . .
+# COPY --chown=node:node . .
 
 ENV NODE_ENV=production
 ENV SERVER_SERVE_CLIENT=true
