@@ -2,6 +2,9 @@ const { db } = require('@coko/server')
 
 // eslint-disable-next-line import/no-extraneous-dependencies
 const { ref, default: DbSeeder } = require('rs-db-seeder')
+
+const { BookComponent } = require('@pubsweet/models')
+
 const faker = require('faker')
 
 const KnexPgStorageWriter = require('./KnexPgStorageWriter')
@@ -22,12 +25,15 @@ const addSeedFactory = () => {
   })
 
   seeder.addFactory({
-    id: 'channel',
-    tableName: 'channels',
-    dataProvider: data => ({
-      name: faker.random.alpha({ count: 10 }),
-      ...data,
-    }),
+    id: 'bookComponent',
+    tableName: 'book_component',
+    dataProvider: data => {
+      return new BookComponent({
+        title: faker.name.title(),
+        ...data,
+      })
+    },
+    refs: [ref('book'), ref('division'), ref('user', 'id', 'owner_id')],
   })
 
   return seeder
