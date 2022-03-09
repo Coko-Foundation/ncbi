@@ -29,13 +29,13 @@ module.exports = webpackEnv => {
 
   return {
     context: path.join(__dirname, '..', 'app'),
+    watch: false,
     devServer: {
       historyApiFallback: true,
       host: devServerHost,
-      hot: true,
+      // hot: true,
       port: devServerPort,
       disableHostCheck: true,
-      watch: false,
       proxy: {
         '/api': serverUrlWithProtocol,
         '/auth': serverUrlWithProtocol,
