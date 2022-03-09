@@ -25,7 +25,7 @@ ENV SERVER_SERVE_CLIENT=true
 
 RUN yarn pubsweet build
 
-# ENTRYPOINT ["sh", "./scripts/setupProdServer.sh"]
+ENTRYPOINT ["sh", "./scripts/setupProdServer.sh"]
 
-# CMD ["node", "./startServer.js"]
-CMD []
+CMD ["node", "./startServer.js"]
+#  CMD []
