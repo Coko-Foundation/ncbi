@@ -33,7 +33,7 @@ module.exports = webpackEnv => {
     devServer: {
       historyApiFallback: true,
       host: devServerHost,
-      // hot: true,
+      hot: true,
       port: devServerPort,
       disableHostCheck: true,
       proxy: {
