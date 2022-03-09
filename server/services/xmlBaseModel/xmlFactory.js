@@ -1,7 +1,7 @@
 /* eslint-disable class-methods-use-this */
 const cheerio = require('cheerio')
 const camelCase = require('lodash/camelCase')
-const { Book, Collection } = require('@pubsweet/models')
+const { Book, Collection, File } = require('@pubsweet/models')
 const XmlToc = require('./builder/xmlToc')
 const XmlCollection = require('./builder/xmlCollection')
 const EntityBuilder = require('./builder')
@@ -20,6 +20,7 @@ class XmlFactory {
           group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
         }),
         collection: await Collection.query().findOne({ id: book.collectionId }),
+        abstractGraphic: await File.query().findOne({ id: book.fileAbstract }),
       },
       // Start with minimal context -- context is for processing flags, different from Object data
       {
@@ -47,6 +48,7 @@ class XmlFactory {
     const bookMeta = new BookMeta(
       {
         ...book,
+        abstractGraphic: await File.query().findOne({ id: book.fileAbstract }),
         collection: await Collection.query().findOne({ id: book.collectionId }),
       },
       { isCollection: false },

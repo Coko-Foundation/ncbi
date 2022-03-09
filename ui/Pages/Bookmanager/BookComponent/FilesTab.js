@@ -5,7 +5,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import CurrentUserContext from '../../../../app/userContext'
-import { getLatestVersionFiles } from '../../../components/FilesSections/common'
+
 import {
   SourceFiles,
   ConvertedFiles,
@@ -30,6 +30,18 @@ import {
   onClickAllFilesDownload,
   onClickSelectedFilesDownload,
 } from '../../../common/utils'
+
+import {
+  areFilesTaged,
+  disableReloadPreview,
+  disabledSubmit,
+  disableUploadSource,
+  disableUploadConverted,
+  disableUploadSupplementary,
+  disableUploadImages,
+  disableUploadSupport,
+  disableUploadPDFs,
+} from '../../../common/statusActions'
 
 const Root = styled.div`
   display: flex;
@@ -172,134 +184,7 @@ const Files = ({ values = {}, canUpload }) => {
       })
   }
 
-  const inReviewConverting = () => {
-    if (status === 'in-review') {
-      return (
-        [('converting', 'loading-preview')].includes(sourceFiles[0].status) ||
-        [('converting', 'loading-preview')].includes(convertedFile[0].status)
-      )
-    }
-
-    return false
-  }
-
-  const disableUploadSource =
-    [
-      'error',
-      'converting',
-      'failed',
-      'loading-preview',
-      'publishing',
-      'publish-failed',
-    ].includes(status) || inReviewConverting()
-
-  const disableUploadConverted =
-    [
-      'error',
-      'submission-errors',
-      'converting',
-      'tagging',
-      'failed',
-      'loading-preview',
-      'publishing',
-      'publish-failed',
-    ].includes(status) || inReviewConverting()
-
-  const disableUploadSupplementary =
-    [
-      'converting',
-      'loading-preview',
-      'failed',
-      'publishing',
-      'published',
-      'publish-failed',
-    ].includes(status) || inReviewConverting()
-
-  const disableUploadImages = disableUploadSupplementary
-
-  const disableUploadSupport =
-    [
-      'converting',
-      'loading-preview',
-      'loading-errors',
-      'failed',
-      'preview',
-      'publishing',
-      'published',
-      'publish-failed',
-    ].includes(status) || inReviewConverting()
-
-  const disableUploadPDFs =
-    [
-      'converting',
-      'tagging',
-      'loading-preview',
-      'failed',
-      'publishing',
-      'published',
-      'publish-failed',
-    ].includes(status) || inReviewConverting()
-
-  const disabledSubmit = () => {
-    if (sourceFiles.length === 0) {
-      return true
-    }
-
-    if (
-      status === 'tagging' ||
-      (status === 'new-upload' && sourceFiles[0].status === 'new-upload') ||
-      status === 'failed'
-    ) {
-      return false
-    }
-
-    if (status === 'in-review') {
-      return sourceFiles[0].status !== 'new-upload'
-    }
-
-    return true
-  }
-
-  const disableReloadPreview = () => {
-    if (
-      status === 'converting' ||
-      (status === 'failed' && convertedFile.length === 0)
-    )
-      return true
-
-    if (convertedFile.length === 0) {
-      return true
-    }
-
-    if (
-      convertedFile.length > 0 &&
-      ['new-upload', 'failed', 'loading-errors'].includes(
-        convertedFile[0].status,
-      )
-    ) {
-      return false
-    }
-
-    if (sourceFiles.length > 0 && sourceFiles[0].status === 'new-upload') {
-      return true
-    }
-
-    if (inReviewConverting()) return true
-
-    return [
-      'submision-errors',
-      'conversion-errors',
-      'error',
-      'converting',
-      'loading-preview',
-      'failed',
-      'tagging',
-      'publishing',
-      'published',
-      'new-book',
-      'publish-failed',
-    ].includes(status)
-  }
+  const statusActionObject = { status, sourceFiles, convertedFile }
 
   // #region  supplementary files
   const [deleteFile, { loading: deletingFile }] = useMutation(DELETE_FILE)
@@ -361,24 +246,6 @@ const Files = ({ values = {}, canUpload }) => {
           title: 'Error uploading file',
         })
       })
-  }
-
-  const areFilesTaged = () => {
-    if (workflow === 'xml' && !chapterIndependently) {
-      const tagedSource =
-        getLatestVersionFiles(sourceFiles).filter(fl => fl.tag === 'main_xml')
-          .length > 0
-
-      // const tagedPdf =
-      //   pdf.length > 0
-      //     ? getLatestVersionFiles(pdf).filter(fl => fl.tag === 'book_pdf')
-      //         .length > 0
-      //     : true
-
-      return tagedSource
-    }
-
-    return true
   }
 
   const sectionProps = {
@@ -456,7 +323,11 @@ const Files = ({ values = {}, canUpload }) => {
     ]
   }
 
-  const isTagged = areFilesTaged()
+  const isTagged = areFilesTaged({
+    workflow,
+    chapterIndependently,
+    sourceFiles,
+  })
   //  //#endregion
 
   return (
@@ -468,7 +339,7 @@ const Files = ({ values = {}, canUpload }) => {
               <>
                 <SourceFiles
                   checkboxColumn={checkboxColumn}
-                  disableUploadButton={disableUploadSource}
+                  disableUploadButton={disableUploadSource(statusActionObject)}
                   files={sourceFiles}
                   hideButtonUpload={canUpload}
                   isUploading={isUploading}
@@ -486,7 +357,9 @@ const Files = ({ values = {}, canUpload }) => {
                 <ConvertedFiles
                   canUpload={isSysAdmin}
                   checkboxColumn={checkboxColumn}
-                  disableUploadButton={disableUploadConverted}
+                  disableUploadButton={disableUploadConverted(
+                    statusActionObject,
+                  )}
                   files={convertedFile}
                   isUploading={isLoadingConv}
                   refetchQueries={refetchQueriesFileVersion}
@@ -507,7 +380,7 @@ const Files = ({ values = {}, canUpload }) => {
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteFile}
                   deletingFile={deletingFile}
-                  disableUploadButton={disableUploadPDFs}
+                  disableUploadButton={disableUploadPDFs(statusActionObject)}
                   files={pdf || []}
                   hideButtonUpload={
                     workflow === 'pdf' ? allowPdfXmlVendor : canUpload
@@ -528,7 +401,9 @@ const Files = ({ values = {}, canUpload }) => {
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
                 deletingFile={deletingFile}
-                disableUploadButton={disableUploadSupplementary}
+                disableUploadButton={disableUploadSupplementary(
+                  statusActionObject,
+                )}
                 files={supplementaryFiles}
                 hideButtonUpload={canUpload}
                 isUploading={isLoadingSup}
@@ -543,7 +418,7 @@ const Files = ({ values = {}, canUpload }) => {
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
                 deletingFile={deletingFile}
-                disableUploadButton={disableUploadImages}
+                disableUploadButton={disableUploadImages(statusActionObject)}
                 files={images || []}
                 isUploading={isLoadingSup}
                 saveFileFn={uploadFilesFn('image')}
@@ -556,7 +431,7 @@ const Files = ({ values = {}, canUpload }) => {
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
                 deletingFile={deletingFile}
-                disableUploadButton={disableUploadSupport}
+                disableUploadButton={disableUploadSupport(statusActionObject)}
                 files={supportFiles || []}
                 hideButtonUpload={workflow === 'pdf' && canUpload}
                 isUploading={isLoadingSup}
@@ -584,7 +459,9 @@ const Files = ({ values = {}, canUpload }) => {
               leftComponent={[
                 <Button
                   disabled={
-                    isLoadingSubmit || reconvertingBc || disableReloadPreview()
+                    isLoadingSubmit ||
+                    reconvertingBc ||
+                    disableReloadPreview(statusActionObject)
                   }
                   key="book"
                   onClick={handleReloadPreview}
@@ -597,7 +474,7 @@ const Files = ({ values = {}, canUpload }) => {
                     !isTagged ||
                     isLoadingSubmit ||
                     reconvertingBc ||
-                    disabledSubmit()
+                    disabledSubmit(statusActionObject)
                   }
                   key="sumbit"
                   onClick={submitComponents}
