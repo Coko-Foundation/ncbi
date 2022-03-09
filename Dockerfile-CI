@@ -5,9 +5,9 @@ RUN apt-get update && apt-get install -y \
     python3 \
     p7zip-full
 
-RUN echo fs.inotify.max_user_instances=524288 | tee -a /etc/sysctl.conf && sysctl -p
-RUN echo fs.inotify.max_user_watches=524288 | tee -a /etc/sysctl.conf && sysctl -p
-RUN echo fs.inotify.max_queued_events=524288 | tee -a /etc/sysctl.conf && sysctl -p
+RUN echo fs.inotify.max_user_instances=524288 | sudo tee -a /etc/sysctl.conf && sysctl -p
+RUN echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf && sysctl -p
+RUN echo fs.inotify.max_queued_events=524288 | sudo tee -a /etc/sysctl.conf && sysctl -p
 
 WORKDIR /home/node/app
 
