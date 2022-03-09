@@ -35,6 +35,7 @@ module.exports = webpackEnv => {
       hot: true,
       port: devServerPort,
       disableHostCheck: true,
+      watch: false,
       proxy: {
         '/api': serverUrlWithProtocol,
         '/auth': serverUrlWithProtocol,
