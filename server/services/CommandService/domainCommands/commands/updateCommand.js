@@ -168,7 +168,7 @@ class UpdateCommand {
 
         cover = col.metadata.applyCoverToBooks ? { id: col.fileCover } : cover
 
-        if (cover.id) {
+        if (cover && cover.id) {
           cover = await File.query(this.transaction).findOne({
             id: cover.id,
           })
