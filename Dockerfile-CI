@@ -45,6 +45,7 @@ COPY --chown=node:node ./config ./config
 COPY --chown=node:node ./scripts ./scripts
 COPY --chown=node:node ./server ./server
 COPY --chown=node:node ./startServer.js .
+COPY --chown=node:node ./package.json .
 
 COPY --from=0 /home/node/app/_build/assets ./_build/assets
 
