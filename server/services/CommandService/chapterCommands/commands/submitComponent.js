@@ -29,6 +29,7 @@ class SubmitComponent {
       status,
       userId: this.currentUser,
       transaction: this.transaction,
+      force: true,
     })
 
     const filesConverted = await BookComponent.latestComponentFiles(
