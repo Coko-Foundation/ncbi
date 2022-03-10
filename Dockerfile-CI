@@ -36,9 +36,9 @@ RUN apt-get update && apt-get install -y p7zip-full
 
 WORKDIR /home/node/app
 
-USER node
-
 COPY --chown=node:node . .
+
+USER node
 
 RUN chmod 777 /home/node/app # please fix this!
 
