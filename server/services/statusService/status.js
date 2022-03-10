@@ -25,9 +25,10 @@ class Status {
     this.userCheck = new UserCheck(this.ownerId, transaction)
   }
 
-  async update() {
+  async update(force) {
     if (await this.validate()) {
-      if (this.entity.status === this.newStatus) return this.entity
+      if (this.entity.status === this.newStatus && force === false)
+        return this.entity
 
       return await this.entity
         .$query(this.transaction)
