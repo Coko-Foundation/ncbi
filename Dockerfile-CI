@@ -11,11 +11,6 @@ WORKDIR /home/node/app
 COPY package.json .
 COPY yarn.lock .
 
-# Install production node modules for server use
-RUN yarn install --frozen-lockfile --production=true
-# Copy to another folder for later use
-RUN mv node_modules production_node_modules
-
 # Install development node modules for building webpack bundle
 RUN yarn install --frozen-lockfile --production=false
 
@@ -52,7 +47,6 @@ COPY --chown=node:node ./server ./server
 COPY --chown=node:node ./startServer.js .
 
 COPY --from=0 /home/node/app/_build/assets ./_build/assets
-COPY --from=0 /home/node/app/production_node_modules ./node_modules
 
 CMD []
 
