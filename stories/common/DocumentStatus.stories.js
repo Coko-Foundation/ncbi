@@ -15,7 +15,7 @@ export const NewFtp = () => <Status status="newFtp" />
 export const Preview = () => <Status status="preview" />
 export const InReview = () => <Status status="in-review" />
 export const InReviewApprovalAndReview = () => (
-  <Status approved status="in-review" />
+  <Status approved={12} revise={21} status="in-review" />
 )
 export const Approve = () => <Status status="approve" />
 export const Published = () => <Status status="published" />
