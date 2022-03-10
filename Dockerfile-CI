@@ -4,8 +4,7 @@ FROM cypress/browsers:node16.13.2-chrome97-ff96
 RUN apt-get update && apt-get install -y \
     make \
     g++ \
-    python3 \
-    p7zip-full
+    python3
 
 WORKDIR /home/node/app
 
