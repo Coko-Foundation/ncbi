@@ -54,7 +54,5 @@ COPY --chown=node:node ./startServer.js .
 COPY --from=0 /home/node/app/_build/assets ./_build/assets
 COPY --from=0 /home/node/app/production_node_modules ./node_modules
 
-ENTRYPOINT ["sh", "./scripts/setupProdServer.sh"]
-
 CMD []
 
