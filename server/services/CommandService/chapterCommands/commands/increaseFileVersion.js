@@ -77,6 +77,7 @@ class IncreaseFileVersionCommand {
       status: this.data.status,
       userId: this.currentUser,
       transaction: this.transaction,
+      force: true,
     })
 
     let fileCover = null
