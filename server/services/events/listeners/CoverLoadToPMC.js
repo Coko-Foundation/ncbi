@@ -1,3 +1,5 @@
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-plusplus */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
@@ -11,31 +13,38 @@ const PackageCollection = require('../../ncbiConnectionManager/packageCollection
 
 const logger = getRawLogger()
 class CoverLoadToPMC {
-  async handle({ cover, domains: [domain], bcmsDomains: [bcmsDomain] }) {
+  async handle({ domains, cover, bcmsDomains }) {
     if (cover) {
-      logger.info(`Cover Start loading to PMC with alias ${domain}`)
+      logger.info(`Cover Load to PMC starting with ${domains}`)
+      logger.info(`We need to load ${domains.length} covers`)
 
-      await useTransaction(async transaction => {
-        const iteration = await PackageCollection.sendForConversion(
-          'coverPreview',
-          [[cover]],
-          {
-            domain: bcmsDomain,
-            id: bcmsDomain,
-          },
-          transaction,
+      for (let i = 0, len = domains.length; i < len; i++) {
+        logger.info(
+          `Cover Start loading to PMC with alias ${domains[i]} and bcmsId ${bcmsDomains[i]}`,
         )
 
-        let msg = await iteration.next()
+        await useTransaction(async transaction => {
+          const iteration = await PackageCollection.sendForConversion(
+            'coverPreview',
+            [[cover]],
+            {
+              domain: bcmsDomains[i],
+              id: bcmsDomains[i],
+            },
+            transaction,
+          )
 
-        while (!msg.done) {
-          const data = msg.value
+          let msg = await iteration.next()
 
-          data.bcmsId = domain
-          // eslint-disable-next-line no-await-in-loop
-          msg = await iteration.next()
-        }
-      })
+          while (!msg.done) {
+            const data = msg.value
+
+            data.bcmsId = domains[i]
+            // eslint-disable-next-line no-await-in-loop
+            msg = await iteration.next()
+          }
+        })
+      }
     }
   }
 }
