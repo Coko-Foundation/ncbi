@@ -622,9 +622,10 @@ class Collection extends BaseModel {
         containingCollections.map(async collect => {
           const thisComponents = without(collect.components, bookId)
 
-          await Collection.query(transaction).findById(collect.id).patch({
-            components: thisComponents,
-          })
+          if ((thisComponents.length, collect.components.length))
+            await Collection.query(transaction).findById(collect.id).patch({
+              components: thisComponents,
+            })
         }),
       )
     } catch (err) {

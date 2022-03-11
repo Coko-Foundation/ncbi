@@ -105,11 +105,11 @@ class UpdateCommand {
       const originalData = book
       const existingCollectionId = originalData.collectionId
 
-      // if changing or removing collection, remove from old collection
+      // if removing thecollection,or changing collection remove book from all containing collection/custom groups
       if (
-        this.data.collectionId === null &&
-        existingCollectionId &&
-        this.data.collectionId !== existingCollectionId
+        (this.data.collectionId === null && existingCollectionId) ||
+        (this.data.collectionId &&
+          this.data.collectionId !== existingCollectionId)
       ) {
         await Collection.removeBookFromCollection(
           {
