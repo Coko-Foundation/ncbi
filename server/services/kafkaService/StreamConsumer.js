@@ -42,7 +42,10 @@ class StreamConsumer {
         .consumer(this.options.consumerGroup)
         .join(
           {
+            id: `bcms-${topic}`,
             format: 'binary',
+            'auto.offset.reset': 'earliest',
+            'auto.commit.enable': 'true',
           },
           // eslint-disable-next-line consistent-return
           async (err, consumerInstance) => {
