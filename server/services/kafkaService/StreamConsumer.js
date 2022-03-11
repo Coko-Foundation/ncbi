@@ -163,7 +163,7 @@ class StreamConsumer {
             logger.error(`Entity is not a Class ${topic} data: ${data}`)
           }
 
-          if (await entity.validateMessage(notification)) {
+          if (notification && (await entity.validateMessage(notification))) {
             entity.setNotification(ncbiParse)
 
             await ActivityLog.query()
