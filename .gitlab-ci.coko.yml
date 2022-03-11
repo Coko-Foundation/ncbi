@@ -81,8 +81,8 @@ test-chrome:
   #   - echo fs.inotify.max_queued_events=524288 | tee -a /etc/sysctl.conf && sysctl -p
   script:
     - cd $WORKDIR
-    - env $(cat .env.ci | xargs) sh ./scripts/setupProdServer.sh
-    - env $(cat .env.ci | xargs) node ./startServer.js
+    - env $(cat .env.ci | xargs) sh ./scripts/setupProdServer.sh &
+    - env $(cat .env.ci | xargs) node ./startServer.js &
     - cypress run --browser chrome --config pageLoadTimeout=100000,watchForFileChanges=false
 
 build_develop_image:
