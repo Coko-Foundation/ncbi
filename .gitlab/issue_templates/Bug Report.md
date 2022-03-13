@@ -27,7 +27,7 @@
 
 ## NCBI's priority feedback 
 
-[Select "Y" for the relevant priority and provide an explanation]
+[Select "Y" or "N" and provide an explanation]
 
 1. This bug is blocking NCBI's work on migration plannning for deployment 1 (Y/N)
 2. This can be prioritised after deployment 1 (Y/N)
