@@ -2,11 +2,11 @@
 
 ## Expected behaviour
 
-[Tell us what should happen]
+[Tell us what should happen. Link to the developed feature issue that describles the expected behaviour if possible]
 
 ## Current behaviour
 
-[Tell us what happens instead of the expected behaviour]
+[Tell us what happens instead of the expected behaviour.]
 
 ## Steps to reproduce
 
@@ -25,9 +25,13 @@
 
 [Not required. Suggest a fix for the bug]
 
-## Priority 
+## NCBI's priority feedback 
 
-[Select "Y" for the relevant priority and provide an explanation]
+[Select "Y" or "N" and provide an explanation]
 
-1. Resolving this bug is required for migration (Y/N)
-2. This can be prioritised after migration (Y/N)
+1. This bug is blocking NCBI's work on migration plannning for deployment 1 (Y/N)
+2. This can be prioritised after deployment 1 (Y/N)
+
+## QA Steps 
+
+[To be complete by Coko]
