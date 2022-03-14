@@ -54,19 +54,21 @@ const updateCollection = async (_, { id, input }, ctx) => {
       .findOne({ collection_id: collection.id })
       .joinEager('books')
 
-    const domains = col.books.map(book => {
-      return book.alias
-    })
+    if (col && col.books) {
+      const domains = col.books.map(book => {
+        return book.alias
+      })
 
-    const bcmsDomains = col.books.map(book => {
-      return book.domain
-    })
+      const bcmsDomains = col.books.map(book => {
+        return book.domain
+      })
 
-    ctx.connectors.Events.model.notify('BookUpdated', {
-      domains,
-      cover,
-      bcmsDomains,
-    })
+      ctx.connectors.Events.model.notify('BookUpdated', {
+        domains,
+        cover,
+        bcmsDomains,
+      })
+    }
   })
 
   return collection
