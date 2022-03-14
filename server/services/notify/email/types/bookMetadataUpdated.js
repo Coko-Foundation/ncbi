@@ -3,16 +3,20 @@ const { flatten } = require('lodash')
 const Organisation = require('../../../../models/organisation/organisation')
 const User = require('../../../../models/user/user')
 
-const { getOrganisationEmailsByTeam, sendEmail } = require('./_helpers')
+const {
+  getOrganisationEmailsByTeam,
+  getObjectEmailsByTeam,
+  sendEmail,
+} = require('./_helpers')
 
 const bookMetadataUpdatedEmail = async context => {
   try {
-    const { bookTitle, organisationId, userId, alias } = context
+    const { bookTitle, organisationId, userId, alias, bookId } = context
 
     const emails = []
     emails.push(await getOrganisationEmailsByTeam(organisationId, 'sysAdmin'))
     emails.push(await getOrganisationEmailsByTeam(organisationId, 'orgAdmin'))
-    emails.push(await getOrganisationEmailsByTeam(organisationId, 'editor'))
+    emails.push(await getObjectEmailsByTeam(bookId, 'editor'))
 
     const organisation = await Organisation.query()
       .findById(organisationId)
