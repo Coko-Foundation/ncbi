@@ -118,6 +118,9 @@ const make = async args => {
           logger.error(`kafka Please wait more time an error occurred ${error}`)
           // eslint-disable-next-line no-await-in-loop
           await restart()
+          // dont keep running this loop after we return from restart!
+          // [ since we are already running the loop inside the new restart call ]
+          break
         }
       } else {
         logger.info('There is an active stream already')
