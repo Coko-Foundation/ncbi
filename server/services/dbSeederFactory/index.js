@@ -3,7 +3,13 @@ const { db } = require('@coko/server')
 // eslint-disable-next-line import/no-extraneous-dependencies
 const { ref, default: DbSeeder } = require('rs-db-seeder')
 
-const { BookComponent } = require('@pubsweet/models')
+const {
+  Book,
+  BookComponent,
+  Division,
+  User,
+  Organisation,
+} = require('@pubsweet/models')
 
 const faker = require('faker')
 
@@ -15,25 +21,68 @@ const addSeedFactory = () => {
 
   seeder.addFactory({
     id: 'user',
-    tableName: 'users',
-    dataProvider: data => ({
-      name: faker.name.firstName(),
-      phone: faker.phone.phoneNumber(),
-      ...data,
-    }),
-    refs: [ref('channel')],
+    tableName: User,
+    dataProvider: data => {
+      const surname = faker.name.lastName()
+      return {
+        email: faker.internet.email(),
+        username: faker.internet.userName(),
+        givenName: `${faker.name.firstName()} ${surname}`,
+        surname,
+        passwordResetToken: '',
+        passwordResetTimestamp: null,
+        ...data,
+      }
+    },
+    refs: [],
   })
 
   seeder.addFactory({
     id: 'bookComponent',
-    tableName: 'book_component',
-    dataProvider: data => {
-      return new BookComponent({
-        title: faker.name.title(),
-        ...data,
-      })
-    },
-    refs: [ref('book'), ref('division'), ref('user', 'id', 'owner_id')],
+    tableName: BookComponent,
+    dataProvider: data => ({
+      title: faker.name.title(),
+      ...data,
+    }),
+    refs: [
+      ref('book', 'id', 'bookId'),
+      ref('division', 'id', 'divisionId'),
+      ref('user', 'id', 'ownerΙd'),
+    ],
+  })
+
+  seeder.addFactory({
+    id: 'division',
+    tableName: Division,
+    dataProvider: data => ({
+      label: 'body',
+      ...data,
+    }),
+    refs: [ref('book', 'id', 'bookId')],
+  })
+
+  seeder.addFactory({
+    id: 'organisation',
+    tableName: Organisation,
+    dataProvider: data => ({ name: faker.name.title(), ...data }),
+    refs: [],
+  })
+
+  seeder.addFactory({
+    id: 'book',
+    tableName: Book,
+    dataProvider: data => ({
+      abstract: faker.lorem.text(),
+      abstractTitle: faker.name.title(),
+      title: faker.name.title(),
+      domain: `bcms${faker.random.number()}`,
+      domainId: `${faker.random.number()}`,
+      ...data,
+    }),
+    refs: [
+      ref('user', 'id', 'ownerId'),
+      ref('organisation', 'id', 'organisationId'),
+    ],
   })
 
   return seeder

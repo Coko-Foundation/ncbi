@@ -67,6 +67,17 @@ describe('Publish Chapter and Book', () => {
 
   beforeEach(async () => {
     await db.raw('BEGIN')
+
+    const user = await seeder.insert('user', {})
+
+    const book = await seeder.insert('book', {
+      user,
+      division: null,
+    })
+
+    const division = await seeder.insert('division', { book })
+
+    await seeder.insert('bookComponent', { book, user, division })
     // const user = new User(fixtures.user)
     // const savedUser = await user.save()
 
