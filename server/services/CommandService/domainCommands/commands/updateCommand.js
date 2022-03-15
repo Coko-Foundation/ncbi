@@ -195,6 +195,7 @@ class UpdateCommand {
             organisationId: updatedBook.organisationId,
             userId: this.user,
             alias: updatedBook.alias,
+            bookId: updatedBook.id,
           })
         }
 
