@@ -564,6 +564,8 @@ class Collection extends BaseModel {
 
   static async removeBookFromCollection({ collectionId, bookId }, transaction) {
     try {
+      if (!collectionId) return
+
       const Book = require('../book/book')
 
       const book = await Book.query(transaction)
@@ -622,7 +624,7 @@ class Collection extends BaseModel {
         containingCollections.map(async collect => {
           const thisComponents = without(collect.components, bookId)
 
-          if ((thisComponents.length, collect.components.length))
+          if (thisComponents.length !== collect.components.length)
             await Collection.query(transaction).findById(collect.id).patch({
               components: thisComponents,
             })
