@@ -12,10 +12,9 @@ const getErrors = async (_, { bcmsId, showHistory }, ctx) => {
 
   const groupedErrors = jobs
     .map(job => {
-      errors = errors.filter(err => err.jobId !== job.jobId)
       // eslint-disable-next-line no-param-reassign
       job.errors = errors.filter(err => err.jobId === job.jobId)
-
+      errors = errors.filter(err => err.jobId !== job.jobId)
       if (job.errors.length > 0) return job
       return null
     })

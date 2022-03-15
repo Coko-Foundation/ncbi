@@ -294,7 +294,12 @@ const createCokoUser = async (_, { input }, ctx) => {
   const User = ctx.connectors.User.model
 
   const allUsers = await User.all()
-  validateUser(allUsers, input)
+
+  try {
+    await validateUser(allUsers, input)
+  } catch (e) {
+    throw new Error(e)
+  }
 
   const query = async trx => {
     if (input.password) {
