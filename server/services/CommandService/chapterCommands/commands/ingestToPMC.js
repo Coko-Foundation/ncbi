@@ -168,6 +168,7 @@ class IngestToPMC {
       status,
       userId: this.currentUser,
       transaction: this.transaction,
+      force: true,
     })
 
     await FileVersion.query(this.transaction)

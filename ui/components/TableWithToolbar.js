@@ -27,6 +27,7 @@ export default ({
   toolBarProps,
   tools,
   variables: initVariables,
+  noPagination,
 }) => {
   const [getData, { data, variables }] = query
     ? useCustomQuery(query)
@@ -152,31 +153,36 @@ export default ({
             </ButtonGroup>
           }
           middleComponent={[
-            <Pagination
-              currentPage={
-                variables ? variables.input.skip / variables.input.take + 1 : 1
-              }
-              key="pagination"
-              onPageChanged={page => {
-                const { currentPage } = page
-                setSelectedRows([])
-                const variable = variables || initVariables
+            !noPagination && (
+              <Pagination
+                currentPage={
+                  variables
+                    ? variables.input.skip / variables.input.take + 1
+                    : 1
+                }
+                key="pagination"
+                onPageChanged={page => {
+                  const { currentPage } = page
+                  setSelectedRows([])
+                  const variable = variables || initVariables
 
-                getData({
-                  variables: merge(variable, {
-                    input: {
-                      skip:
-                        variable.input.take * currentPage - variable.input.take,
-                      take: variable.input.take,
-                    },
-                  }),
-                })
-              }}
-              pageLimit={variables ? parseInt(variables.input.take, 10) : 10}
-              pageNeighbours={1}
-              showFirstPage={false}
-              totalRecords={parseInt(count, 10)}
-            />,
+                  getData({
+                    variables: merge(variable, {
+                      input: {
+                        skip:
+                          variable.input.take * currentPage -
+                          variable.input.take,
+                        take: variable.input.take,
+                      },
+                    }),
+                  })
+                }}
+                pageLimit={variables ? parseInt(variables.input.take, 10) : 10}
+                pageNeighbours={1}
+                showFirstPage={false}
+                totalRecords={parseInt(count, 10)}
+              />
+            ),
           ]}
           rightComponent={
             <ButtonGroup>
