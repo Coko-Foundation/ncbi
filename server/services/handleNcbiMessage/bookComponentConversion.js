@@ -49,7 +49,7 @@ class BookComponentConversion extends HandleNcbiMessage {
     let allEditors = null
     let allCollab = null
 
-    if (parsedData.metadata.contributors) {
+    if (parsedData && parsedData.metadata.contributors) {
       // We need to combine authors, editors and collaborativeAuthors from across
       // possible multiple contrib-groups into one flat set
       //
