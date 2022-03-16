@@ -19,7 +19,7 @@ class OrderCollection {
     for (let i = 0, len = domains.length; i < len; i++) {
       const book = await Book.query().findOne({ alias: domains[i] })
 
-      if (book.collectionId) {
+      if (book && book.collectionId) {
         logger.info(`Order Collection for book: ${book.id}`)
 
         const collection = await Collection.query().findOne({

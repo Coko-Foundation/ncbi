@@ -21,6 +21,7 @@ const HandleNcbiMessage = require('./handleNcbiMessage')
 const { PackageCollection, Domain } = require('..')
 
 const FileService = require('../file/fileService')
+const { model: Events } = require('../events/eventService')
 
 class FtpSubmitPackage extends HandleNcbiMessage {
   remoteFolderPath = '/submit'
@@ -163,6 +164,13 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       await Book.query(this.trx)
         .patch({ fileCover: cover.id })
         .findOne({ id: book.id })
+
+      // Send for FTP upload!
+      Events.notify('BookUpdated', {
+        domains: [book.alias],
+        cover,
+        bcmsDomains: [book.domain],
+      })
     }
   }
 

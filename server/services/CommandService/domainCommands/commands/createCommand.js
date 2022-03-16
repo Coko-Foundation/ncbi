@@ -13,9 +13,11 @@ const {
   BookSettingsTemplate,
   Collection,
   Organisation,
+  File,
 } = require('@pubsweet/models')
 
 const { logger } = require('@coko/server')
+const { model: Events } = require('../../../events/eventService')
 
 const { domainRequest } = require('../../../axiosService')
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
@@ -223,10 +225,26 @@ class CreateCommand {
       if (this.data.collectionId) {
         // make sure this runs after we've patched the book settings, as the
         // collection settings could override the existing ones
-        await Collection.addBookToCollection(
+        const col = await Collection.addBookToCollection(
           { collectionId: this.data.collectionId, bookId: book.id },
           this.transaction,
         )
+
+        let cover = col.metadata.applyCoverToBooks
+          ? { id: col.fileCover }
+          : null
+
+        if (cover && cover.id) {
+          cover = await File.query(this.transaction).findOne({
+            id: cover.id,
+          })
+        }
+
+        Events.notify('BookUpdated', {
+          domains: [book.alias],
+          cover,
+          bcmsDomains: [book.domain],
+        })
       }
 
       /* FIND EDITOR TEAM AND ASSIGN CURRENT USER TO THE CREATED BOOK */

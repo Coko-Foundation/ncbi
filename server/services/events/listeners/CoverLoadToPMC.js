@@ -45,6 +45,8 @@ class CoverLoadToPMC {
           }
         })
       }
+    } else {
+      logger.info(`No cover supplied to CoverLoadToPMC - doing nothing`)
     }
   }
 }
