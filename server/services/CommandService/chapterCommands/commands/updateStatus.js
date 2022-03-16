@@ -50,7 +50,7 @@ class UpdateStatus {
         this.transaction,
       )
 
-      filesUpdate = sourceFiles.map(f => f.id)
+      filesUpdate = (sourceFiles || []).map(f => f.id)
     }
 
     if (convertedFile) {

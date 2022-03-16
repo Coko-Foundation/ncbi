@@ -37,6 +37,8 @@ class UserCheck {
       objectId: organisationId,
     })
 
+    if (!orgTeam) return false
+
     const orgAdminMember = await TeamMember.query(this.transaction).findOne({
       userId: this.ownerId,
       teamId: orgTeam.id,
