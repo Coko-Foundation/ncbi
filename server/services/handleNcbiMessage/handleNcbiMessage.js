@@ -80,7 +80,7 @@ class HandleNcbiMessage {
 
       logger.info(`kafka Parsed Message successfully - job id: ${id}`)
     } catch (e) {
-      logger.error(` ${e} , on job id: ${id}`)
+      logger.error(`HandleNcbiMessage: ${e} , on job id: ${id}`)
       parsedData = null
     }
 
