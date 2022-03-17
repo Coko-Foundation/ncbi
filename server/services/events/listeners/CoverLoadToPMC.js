@@ -9,12 +9,14 @@ const {
   useTransaction,
 } = require('@coko/server')
 
+const File = require('../../../models/file/file')
+
 const PackageCollection = require('../../ncbiConnectionManager/packageCollection')
 
 const logger = getRawLogger()
 class CoverLoadToPMC {
   async handle({ domains, cover, bcmsDomains }) {
-    if (cover) {
+    if (cover && cover instanceof File) {
       logger.info(`Cover Load to PMC starting with ${domains}`)
       logger.info(`We need to load ${domains.length} covers`)
 
