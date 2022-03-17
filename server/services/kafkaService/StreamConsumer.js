@@ -27,50 +27,59 @@ class StreamConsumer {
       instance = this
     }
 
-    instance.options.consumerGroup = `console-consumer-${Math.round(
-      Math.random() * 100000,
-    )}`
+    // instance.options.consumerGroup = `console-consumer-${Math.round(
+    //   Math.random() * 100000,
+    // )}`
 
-    // instance.options.consumerGroup = `console-consumer-${process.env.KAFKA_CONSUMER_GROUP}`
+    instance.options.consumerGroup = `console-consumer-${process.env.KAFKA_CONSUMER_GROUP}`
 
     return instance
   }
 
   subscribeConsumer(topic) {
     const promise = new Promise((resolve, reject) => {
-      this.kafkaRest.consumer(this.options.consumerGroup).join(
-        {
-          format: 'binary',
-        },
-        // eslint-disable-next-line consistent-return
-        async (err, consumerInstance) => {
-          if (err) {
-            logger.error(
-              `kafka Failed to create instance in consumer group : ${err}`,
-            )
+      this.kafkaRest
+        .consumer(this.options.consumerGroup)
+        .join(
+          {
+            id: `bcms-${topic}`,
+            format: 'binary',
+            'auto.offset.reset': 'earliest',
+            'auto.commit.enable': 'true',
+          },
+          // eslint-disable-next-line consistent-return
+          async (err, consumerInstance) => {
+            if (err) {
+              logger.error(
+                `kafka Failed to create instance in consumer group : ${err}`,
+              )
 
-            reject(err)
-          }
+              reject(err)
+            }
 
-          if (consumerInstance) {
-            this.consumerInstance[topic] = consumerInstance
+            if (consumerInstance) {
+              this.consumerInstance[topic] = consumerInstance
 
-            consumerInstance
-              .subscription({
-                topics: [topic],
-              })
-              .then(stream => {
-                logger.info(
-                  `kafka Connected ${this.options.consumerGroup} with topic: ${topic}`,
-                )
+              consumerInstance
+                .subscription({
+                  topics: [topic],
+                })
+                .then(stream => {
+                  logger.info(
+                    `kafka Connected ${this.options.consumerGroup} with topic: ${topic}`,
+                  )
 
-                this.stream[topic] = stream
-                resolve(stream)
-              })
-              .catch(error => reject(error))
-          }
-        },
-      )
+                  this.stream[topic] = stream
+                  resolve(stream)
+                })
+                .catch(error => reject(error))
+            }
+          },
+        )
+        .catch(error => {
+          logger.error(`caught error on consumer.join ${error}`)
+          reject(error)
+        })
     })
 
     return promise
@@ -157,7 +166,7 @@ class StreamConsumer {
             logger.error(`Entity is not a Class ${topic} data: ${data}`)
           }
 
-          if (await entity.validateMessage(notification)) {
+          if (notification && (await entity.validateMessage(notification))) {
             entity.setNotification(ncbiParse)
 
             await ActivityLog.query()

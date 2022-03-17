@@ -1,9 +1,8 @@
 const { logger, useTransaction } = require('@coko/server')
 const cloneDeep = require('lodash/cloneDeep')
 
-// Paths are relative to the generated migrations folder
-/* eslint-disable-next-line import/no-unresolved */
-const Organisation = require('../server/models/organisation/organisation')
+// eslint-disable-next-line import/no-dynamic-require
+const Organisation = require(`${process.cwd()}/server/models/organisation/organisation`)
 
 exports.up = async knex => {
   try {

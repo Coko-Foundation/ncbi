@@ -36,7 +36,12 @@ class StatusService {
     return entity
   }
 
-  static async update({ entity, status, userId, transaction }) {
+  /*
+   *
+   * Force update when is needed
+   *
+   */
+  static async update({ entity, status, userId, transaction, force = false }) {
     const Status = require('./status')
     const model = StatusService.validateArgs({ entity, status, userId })
     const statusInstance = new Status(model, status, transaction)
@@ -49,7 +54,7 @@ class StatusService {
     statusInstance.userCheck.bookId = modelEntity.book
     statusInstance.userCheck.bookComponentId = modelEntity.bookComponent
 
-    return await statusInstance.update()
+    return await statusInstance.update(force)
   }
 
   static async updateEntity(model, item, trx) {

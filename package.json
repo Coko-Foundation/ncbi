@@ -171,6 +171,7 @@
     "enzyme-adapter-react-16": "^1.15.2",
     "enzyme-to-json": "^3.4.4",
     "jest": "^25.1.0",
+    "rs-db-seeder": "^2.3.1",
     "node-dev": "^4.0.0",
     "nodemon": "^2.0.6",
     "standard-version": "5.0.1",

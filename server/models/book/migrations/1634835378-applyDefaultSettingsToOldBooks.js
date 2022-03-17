@@ -1,15 +1,19 @@
+/* eslint-disable import/no-dynamic-require */
 const config = require('config')
 
 const { logger, useTransaction } = require('@coko/server')
 const { cloneDeep, merge, mergeWith, isNil } = require('lodash')
 
 // Paths are relative to the generated migrations folder
-/* eslint-disable import/no-unresolved */
-const Book = require('../server/models/book/book')
-const BookSettingsTemplate = require('../server/models/bookSettingsTemplate/bookSettingsTemplate')
-const { domainRequest } = require('../server/services/axiosService')
-const DomainTranslation = require('../server/services/domainTranslation/domainTranslation')
-/* eslint-enable import/no-unresolved */
+
+const Book = require(`${process.cwd()}/server/models/book/book`)
+const BookSettingsTemplate = require(`${process.cwd()}/server/models/bookSettingsTemplate/bookSettingsTemplate`)
+
+const {
+  domainRequest,
+} = require(`${process.cwd()}/server/services/axiosService`)
+
+const DomainTranslation = require(`${process.cwd()}/server/services/domainTranslation/domainTranslation`)
 
 exports.up = async knex => {
   try {

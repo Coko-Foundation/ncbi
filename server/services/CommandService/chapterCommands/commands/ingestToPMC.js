@@ -73,7 +73,7 @@ class IngestToPMC {
       await this.updateExtractConvertedFile(bookWithAppliedValues)
     }
 
-    const packageFiles = files
+    let packageFiles = files
       .filter(
         file => file.category !== 'converted' && file.category !== 'review',
       )
@@ -83,6 +83,20 @@ class IngestToPMC {
         chapter: this.bookComponent.metadata.book_component_id,
         versionName,
       }))
+
+    // Get the related book abstract File object
+
+    const fileAbstract = await book.getFileAbstract()
+
+    if (fileAbstract.abstractCover) {
+      packageFiles = packageFiles.concat([
+        {
+          ...fileAbstract.abstractCover,
+          versionName: '1',
+          chapter: this.bookComponent.metadata.book_component_id,
+        },
+      ])
+    }
 
     let iteration = {}
 
@@ -154,6 +168,7 @@ class IngestToPMC {
       status,
       userId: this.currentUser,
       transaction: this.transaction,
+      force: true,
     })
 
     await FileVersion.query(this.transaction)

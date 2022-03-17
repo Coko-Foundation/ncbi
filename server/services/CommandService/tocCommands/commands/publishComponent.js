@@ -1,11 +1,13 @@
 /* eslint-disable global-require */
 const { Collection, Book, Errors, Toc } = require('@pubsweet/models')
+const { UserInputError } = require('apollo-server-express')
 
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
 const logger = getRawLogger()
+const crypto = require('crypto')
 
 const { agreementRequest } = require('../../../axiosService')
 
@@ -18,6 +20,8 @@ const UNIQUE_ACCEPTABLE_AGGREMENTS = [
   'NLM LitArch Participation',
   'Additional Title Amendment',
 ]
+
+const ERROR_MESSAGE = `The BCMS cannot find a valid NLM agreement for this content to permit its release to the public Bookshelf site. Contact an NCBI System Admin to resolve the error and try again.`
 
 class PublishComponent {
   constructor(data) {
@@ -80,61 +84,85 @@ class PublishComponent {
       id: this.id,
     })
 
-    const book =
-      (await Book.query(this.transaction).findOne({
-        id: toc.bookId,
-      })) || {}
+    const book = await Book.query(this.transaction).findOne({
+      id: toc.bookId,
+    })
 
-    const collection =
-      (await Collection.query(this.transaction).findOne({
-        id: toc.collectionId,
-      })) || {}
+    const collection = await Collection.query(this.transaction).findOne({
+      id: toc.collectionId,
+    })
 
-    await this.hasExactlyOneAgreement(book.domain || collection.domain)
+    // try {
+    //   await this.hasExactlyOneAgreement(book || collection)
+    // } catch (error) {
+    //   // eslint-disable-next-line no-return-await
+    //   return await this.publishFailed(toc, {
+    //     category: 'agreementChecks',
+    //     error: error.message,
+    //   })
+    // }
 
-    if (!this.agreementError) {
-      const chapterUpdate = new TocService({
-        status: 'publishing',
-        toc,
+    const chapterUpdate = new TocService({
+      status: 'publishing',
+      toc,
+      transaction: this.transaction,
+      currentUser: this.userId,
+    })
+
+    toc = await chapterUpdate.executeCommand('updateStatus')
+
+    const ukpmc = await this.ukpmcMatchesPmcBook()
+    const openAccess = await this.openAccessMatchesPmcBook()
+
+    if (toc.bookId) {
+      book.metadata.openAccess = openAccess || false
+      book.settings.UKPMC = ukpmc || false
+
+      const domain = new Domain({
+        id: book.id,
+        input: book,
         transaction: this.transaction,
-        currentUser: this.userId,
       })
 
-      toc = await chapterUpdate.executeCommand('updateStatus')
-
-      const ukpmc = await this.ukpmcMatchesPmcBook()
-      const openAccess = await this.openAccessMatchesPmcBook()
-
-      if (toc.bookId) {
-        book.metadata.openAccess = openAccess || false
-        book.settings.UKPMC = ukpmc || false
-
-        const domain = new Domain({
-          id: book.id,
-          input: book,
-          transaction: this.transaction,
-        })
-
+      try {
         await domain.executeCommand('update')
-      } else if (toc.collectionId) {
-        collection.metadata.openAccess = openAccess || false
-        collection.settings.UKPMC = ukpmc || false
-
-        const domain = new Domain({
-          id: collection.id,
-          input: collection,
-          transaction: this.transaction,
+      } catch (error) {
+        // eslint-disable-next-line no-return-await
+        return await this.publishFailed(toc, {
+          category: 'domainUpdateFailed',
+          error,
         })
-
-        await domain.executeCommand('updateCollection')
       }
+    } else if (toc.collectionId) {
+      collection.metadata.openAccess = openAccess || false
+      collection.settings.UKPMC = ukpmc || false
 
-      // logger.info(`Start sending Toc xml to be previewed`)
-      const domainToc = new Domain({ toc })
-      await domainToc.executeCommand('sendTocPMC')
+      const domain = new Domain({
+        id: collection.id,
+        input: collection,
+        transaction: this.transaction,
+      })
 
-      return toc
+      try {
+        await domain.executeCommand('updateCollection')
+      } catch (error) {
+        // eslint-disable-next-line no-return-await
+        return await this.publishFailed(toc, {
+          category: 'domainUpdateFailed',
+          error,
+        })
+      }
     }
+
+    // logger.info(`Start sending Toc xml to be previewed`)
+    const domainToc = new Domain({ toc })
+    await domainToc.executeCommand('sendTocPMC')
+
+    return toc
+  }
+
+  async publishFailed(toc, { error, category }) {
+    const TocService = require('../toc')
 
     const chapterUpdate = new TocService({
       status: 'publish-failed',
@@ -145,47 +173,91 @@ class PublishComponent {
 
     await chapterUpdate.executeCommand('updateStatus')
 
+    await Errors.query(this.transaction).insert({
+      noticeTypeName:
+        category === 'agreementChecks'
+          ? 'Agreements Check 1'
+          : 'Domain Service',
+      errorType: 'system',
+      errorCategory:
+        category === 'agreementChecks' ? 'agreement-check' : 'domain-error',
+      assignee: 'PMC',
+      severity: 'error',
+      message: error.toString(),
+      bcmsId: toc.alias,
+      jobId: crypto.randomBytes(3).toString('hex'),
+    })
+
     return false
   }
 
-  async hasExactlyOneAgreement(domain) {
+  async hasExactlyOneAgreement({ domain, collectionId }) {
     // Check Book Agreement
-    const {
-      data: { results },
-    } = await agreementRequest(domain)
 
-    this.bookAgreements = results
+    const agreement = await agreementRequest(domain)
 
-    const bookMainAgreements = this.bookAgreements.filter(result =>
-      UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
-        result.agreement.agreement_type.title,
-      ),
-    )
+    if (agreement.status === 200) {
+      this.bookAgreements = agreement.data.results
 
-    if (bookMainAgreements.length > 1) {
-      this.agreementError = `The book is linked to more than one agreement of the following types: ${UNIQUE_ACCEPTABLE_AGGREMENTS}`
+      const bookMainAgreements = this.bookAgreements.filter(result =>
+        UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
+          result.agreement.agreement_type.title,
+        ),
+      )
+
+      if (bookMainAgreements.length > 1) {
+        throw new Error(ERROR_MESSAGE)
+      }
+
+      // const collection = null
+      const collectionMainAgreements = []
+
+      // if (collectionId) {
+      //   collection = await Collection.query(this.transaction).findOne({
+      //     id: collectionId,
+      //   })
+      // }
+
+      // if (collection) {
+      //   // Check Collection of the Book Agreement
+      //   const {
+      //     data: { results: collectionResult },
+      //   } = await agreementRequest(collection.domain)
+
+      //   this.collectionAgreements = collectionResult
+
+      //   collectionMainAgreements = this.collectionAgreements.filter(result =>
+      //     UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
+      //       result.agreement.agreement_type.title,
+      //     ),
+      //   )
+
+      //   if (collectionMainAgreements.length > 1) {
+      //     throw new Error(ERROR_MESSAGE)
+      //   }
+      // }
+
+      if (
+        bookMainAgreements.length === 0 &&
+        collectionMainAgreements.length === 0
+      ) {
+        throw new Error(ERROR_MESSAGE)
+      }
     }
 
-    // // Check Collection of the Book Agreement
-    // this.collectionAgreements = await agreementRequest('gene')
+    if (agreement.status === 401) {
+      throw new Error('Unathorized Access')
+    }
 
-    // const collectionMainAgreements = this.collectionAgreements.filter(
-    //   result =>
-    //     UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
-    //       result.agreement.agreement_type.title,
-    //     ),
-    // )
+    if (agreement.status === 404) {
+      throw new UserInputError("Agreement couldn't be found")
+    }
 
-    // if (collectionMainAgreements.length > 1) {
-    //   this.agreementError = `The book is linked to more than one agreement of the following types: ${UNIQUE_ACCEPTABLE_AGGREMENTS}`
-    // }
+    if (agreement.status === 500) {
+      throw new Error('Get ncbi Agreement Request failed')
+    }
 
-    // if (
-    //   bookMainAgreements.length === 0 &&
-    //   collectionMainAgreements.length === 0
-    // ) {
-    //   this.agreementError = `Neither the book nor the parent collection is linked to an agreement.`
-    // }
+    throw new Error('An Error occurred failed')
   }
 
   async openAccessMatchesPmcBook() {

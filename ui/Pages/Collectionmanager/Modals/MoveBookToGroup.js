@@ -66,7 +66,7 @@ export default ({
       <Root>
         <Modal isOpen={modalIsOpen}>
           <ModalHeader hideModal={() => setIsOpen(false)}>
-            Move chapters to
+            Move books to
           </ModalHeader>
           <ModalBody>
             {books.map(item => (

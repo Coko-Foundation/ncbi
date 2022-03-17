@@ -7,21 +7,23 @@ const {
   useTransaction,
 } = require('@coko/server')
 
+const File = require('../../../models/file/file')
+
 const PackageCollection = require('../../ncbiConnectionManager/packageCollection')
 
 const logger = getRawLogger()
 class CoverLoadToPMC {
   async handle({ cover, domains: [domain] }) {
-    if (cover) {
-      logger.info(`Cover Start loading to PMC`)
+    if (cover && cover instanceof File) {
+      logger.info(`Cover Start loading to PMC with alias ${domain}`)
 
       await useTransaction(async transaction => {
         const iteration = await PackageCollection.sendForConversion(
           'coverPreview',
           [[cover]],
           {
-            domain: `bcms${domain}`,
-            id: `bcms${domain}`,
+            domain: `bcms${domain}collect`,
+            id: `bcms${domain}collect`,
           },
           transaction,
         )

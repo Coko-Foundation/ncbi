@@ -2,7 +2,7 @@
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
-import { cloneDeep, isEmpty } from 'lodash'
+import { cloneDeep } from 'lodash'
 import { useHistory, useParams } from 'react-router-dom'
 import { th, grid } from '@pubsweet/ui-toolkit'
 
@@ -22,6 +22,12 @@ import {
   Notification,
   Status,
 } from '../../../components'
+
+import {
+  disableReloadPreview,
+  disabledSubmit,
+  disablePublish,
+} from '../../../common/statusActions'
 
 import { canUploadBulk, canPublishMultiple } from '../../../common/userRights'
 import { FilterButton } from '../../Filters'
@@ -146,70 +152,6 @@ const BookManagerPage = () => {
     })
   }
 
-  const inReviewConverting = bc => {
-    if (bc.status === 'in-review') {
-      return (
-        [('converting', 'loading-preview')].includes(
-          bc.sourceFiles[0].status,
-        ) ||
-        [('converting', 'loading-preview')].includes(bc.convertedFile[0].status)
-      )
-    }
-
-    return false
-  }
-
-  const disablePublish = row => {
-    // if we have preview link
-    if (!isEmpty(row.metadata.url)) {
-      return (
-        ![
-          'published',
-          'in-review',
-          'preview',
-          'approved',
-          'publish-failed',
-        ].includes(row?.status) || inReviewConverting(row)
-      )
-    }
-
-    return true
-  }
-
-  const DisablePublish =
-    selectedRows.length > 0 &&
-    selectedRows.filter(x => disablePublish(x)).length > 0
-
-  const body = data?.getBook.divisions.find(div => div.label === 'body')
-  const bodyDivisionId = body?.id
-
-  const allowedStatusesToMove = [
-    'loading-preview',
-    'loading-errors',
-    'preview',
-    'conversion-errors',
-    'publish-failed',
-    'published',
-  ]
-
-  const isAllowedToMoveOne = (item, bodyDivId) =>
-    item.divisionId === bodyDivId && allowedStatusesToMove.includes(item.status)
-
-  const isAllowedToMoveChapters =
-    selectedRows.length > 0 &&
-    selectedRows.every(x => isAllowedToMoveOne(x, bodyDivisionId))
-
-  const { currentUser } = useContext(CurrentUserContext)
-  const canUpload = canUploadBulk({ currentUser, organizationId, bookId })
-
-  const canPublishBc =
-    canPublishMultiple({
-      currentUser,
-      organizationId,
-      bookId: data?.getBook.id,
-      bookComponentId: selectedRows.map(x => x.id),
-    }) && data?.getBook.settings.approvalOrgAdminEditor
-
   const publishBookcompFn = selectedBookComponents => {
     return publishBookComponent({
       refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
@@ -232,6 +174,171 @@ const BookManagerPage = () => {
         })
       })
   }
+
+  const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
+    RECONVERT_FILE,
+  )
+
+  // eslint-disable-next-line no-unused-vars
+  const handleUpdateOrder = ({
+    listId: divisionId,
+    index,
+    row: { id, partId },
+  }) => {
+    const correctDivision =
+      divisionId &&
+      data.getBook.divisions.findIndex(x => x.id === divisionId) > -1
+
+    const correctPart =
+      !partId ||
+      (partId && data.getBook.parts.findIndex(x => x.id === partId) > -1)
+
+    const div =
+      divisionId && data.getBook.divisions.find(x => x.id === divisionId)
+
+    let idPart = partId
+
+    if (div.label !== 'body') {
+      idPart = null
+    }
+
+    if (correctDivision && correctPart) {
+      const dataUpdate = cloneDeep(
+        client.readQuery({
+          query: query.GET_BOOK_USERS,
+          variables: {
+            id: data.getBook.id,
+            input: {
+              skip: 0,
+              sort: { direction: 'asc', field: ['username'] },
+              take: 10,
+            },
+          },
+        }),
+      )
+
+      const updatedData = casheUpdate({
+        dataUpdate: dataUpdate.getBook,
+        divisionId,
+        id,
+        index: index < 0 ? 0 : index,
+        partId: partId || null,
+      })
+
+      client.writeQuery({
+        data: cloneDeep({ getBook: updatedData }),
+        query: query.GET_BOOK_USERS,
+        variables: {
+          id: data.getBook.id,
+          input: {
+            skip: 0,
+            sort: { direction: 'asc', field: ['username'] },
+            take: 10,
+          },
+        },
+      })
+
+      updateBookComponentOrder({
+        refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+        variables: {
+          bookId: data.getBook.id,
+          divisionId,
+          ids: [id],
+          index,
+          partId: idPart,
+        },
+      }).catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not update order',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
+    } else {
+      if (!correctDivision) {
+        Notification({
+          type: 'warning',
+          message: 'Cant drop outside divisions',
+        })
+      }
+
+      if (!correctPart) {
+        Notification({
+          type: 'warning',
+          message: 'Cant drop in a chapter',
+        })
+      }
+    }
+  }
+
+  const handleReloadPreview = () => {
+    reconvertBookComponent({
+      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      variables: {
+        ids: selectedRows.map(selected => selected.id),
+      },
+    })
+  }
+
+  const body = data?.getBook.divisions.find(div => div.label === 'body')
+  const bodyDivisionId = body?.id
+  const { currentUser } = useContext(CurrentUserContext)
+  const canUpload = canUploadBulk({ currentUser, organizationId, bookId })
+
+  const allowedStatusesToMove = [
+    'loading-preview',
+    'loading-errors',
+    'preview',
+    'conversion-errors',
+    'publish-failed',
+    'published',
+  ]
+
+  const disablePublishBtn =
+    selectedRows.length > 0 &&
+    selectedRows.filter(x =>
+      disablePublish({
+        url: x.metadata.url,
+        status: x.status,
+        sourceFiles: x.sourceFiles,
+        convertedFile: x.convertedFile,
+      }),
+    ).length > 0
+
+  const selectedRowsCounter = selectedRows.length
+
+  const disableReloadPreviewBtn =
+    reconvertingBc ||
+    isSubmiting ||
+    (selectedRowsCounter > 0
+      ? selectedRows.filter(item => !disableReloadPreview(item)).length !==
+        selectedRowsCounter
+      : true)
+
+  const isDisabledSubmit =
+    isSubmiting ||
+    reconvertingBc ||
+    (selectedRowsCounter > 0
+      ? selectedRows.filter(item => !disabledSubmit(item)).length !==
+        selectedRowsCounter
+      : true)
+
+  const isAllowedToMoveOne = (item, bodyDivId) =>
+    item.divisionId === bodyDivId && allowedStatusesToMove.includes(item.status)
+
+  const isAllowedToMoveChapters =
+    selectedRows.length > 0 &&
+    selectedRows.every(x => isAllowedToMoveOne(x, bodyDivisionId))
+
+  const canPublishBc =
+    canPublishMultiple({
+      currentUser,
+      organizationId,
+      bookId: data?.getBook.id,
+      bookComponentId: selectedRows.map(x => x.id),
+    }) && data?.getBook.settings.approvalOrgAdminEditor
 
   const getReviewData = () => {
     const userRoles = data?.getBook.teams.filter(
@@ -412,28 +519,6 @@ const BookManagerPage = () => {
   const bodyTreeList =
     data && treeList && getTreeList(bodysection.bookComponents, treeList)
 
-  // returns true if item fills conditions to be disabled
-  const disableSubmit = item => {
-    if (item.sourceFiles.length === 0) {
-      return true
-    }
-
-    if (item.status === 'in-review') {
-      return item.sourceFiles[0].status !== 'new-upload'
-    }
-
-    if (
-      item.status === 'tagging' ||
-      (item.status === 'new-upload' &&
-        item.sourceFiles[0].status === 'new-upload') ||
-      item.status === 'failed'
-    ) {
-      return false
-    }
-
-    return true
-  }
-
   const showHeaderRightComponent = section =>
     section.label === 'body' &&
     data?.getBook?.settings.toc.group_chapters_in_parts
@@ -473,176 +558,8 @@ const BookManagerPage = () => {
     history.push(bookComponentUrl)
   }
 
-  // eslint-disable-next-line no-unused-vars
-  const handleUpdateOrder = ({
-    listId: divisionId,
-    index,
-    row: { id, partId },
-  }) => {
-    const correctDivision =
-      divisionId &&
-      data.getBook.divisions.findIndex(x => x.id === divisionId) > -1
-
-    const correctPart =
-      !partId ||
-      (partId && data.getBook.parts.findIndex(x => x.id === partId) > -1)
-
-    const div =
-      divisionId && data.getBook.divisions.find(x => x.id === divisionId)
-
-    let idPart = partId
-
-    if (div.label !== 'body') {
-      idPart = null
-    }
-
-    if (correctDivision && correctPart) {
-      const dataUpdate = cloneDeep(
-        client.readQuery({
-          query: query.GET_BOOK_USERS,
-          variables: {
-            id: data.getBook.id,
-            input: {
-              skip: 0,
-              sort: { direction: 'asc', field: ['username'] },
-              take: 10,
-            },
-          },
-        }),
-      )
-
-      const updatedData = casheUpdate({
-        dataUpdate: dataUpdate.getBook,
-        divisionId,
-        id,
-        index: index < 0 ? 0 : index,
-        partId: partId || null,
-      })
-
-      client.writeQuery({
-        data: cloneDeep({ getBook: updatedData }),
-        query: query.GET_BOOK_USERS,
-        variables: {
-          id: data.getBook.id,
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['username'] },
-            take: 10,
-          },
-        },
-      })
-
-      updateBookComponentOrder({
-        refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
-        variables: {
-          bookId: data.getBook.id,
-          divisionId,
-          ids: [id],
-          index,
-          partId: idPart,
-        },
-      }).catch(res => {
-        console.error(res)
-
-        Notification({
-          message: 'Could not update order',
-          type: 'danger',
-          title: 'Error',
-        })
-      })
-    } else {
-      if (!correctDivision) {
-        Notification({
-          type: 'warning',
-          message: 'Cant drop outside divisions',
-        })
-      }
-
-      if (!correctPart) {
-        Notification({
-          type: 'warning',
-          message: 'Cant drop in a chapter',
-        })
-      }
-    }
-  }
-
   const canDragItemsInDivision =
     data.getBook.settings?.toc?.order_chapters_by === 'manual'
-
-  const disableReloadPreview = item => {
-    const { convertedFile, sourceFiles, status: thisStatus } = item
-
-    if (
-      thisStatus === 'converting' ||
-      (thisStatus === 'failed' && convertedFile.length === 0)
-    )
-      return true
-
-    if (convertedFile.length === 0) {
-      return true
-    }
-
-    if (
-      convertedFile.length > 0 &&
-      ['new-upload', 'failed', 'loading-errors'].includes(
-        convertedFile[0].status,
-      )
-    ) {
-      return false
-    }
-
-    if (sourceFiles.length > 0 && sourceFiles[0].status === 'new-upload') {
-      return true
-    }
-
-    if (inReviewConverting(item)) return true
-
-    return [
-      'submision-errors',
-      'conversion-errors',
-      'error',
-      'converting',
-      'loading-preview',
-      'failed',
-      'tagging',
-      'publishing',
-      'published',
-      'new-book',
-      'publish-failed',
-    ].includes(thisStatus)
-  }
-
-  const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
-    RECONVERT_FILE,
-  )
-
-  const handleReloadPreview = () => {
-    reconvertBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
-      variables: {
-        ids: selectedRows.map(selected => selected.id),
-      },
-    })
-  }
-
-  const selectedRowsCounter = selectedRows.length
-
-  const disableReloadPreviewBtn =
-    reconvertingBc ||
-    isSubmiting ||
-    (selectedRowsCounter > 0
-      ? selectedRows.filter(item => !disableReloadPreview(item)).length !==
-        selectedRowsCounter
-      : true)
-
-  const isDisabledSubmit =
-    isSubmiting ||
-    reconvertingBc ||
-    (selectedRowsCounter > 0
-      ? selectedRows.filter(item => !disableSubmit(item)).length !==
-        selectedRowsCounter
-      : true)
 
   if (loading || !treeList) return null
 
@@ -774,7 +691,7 @@ const BookManagerPage = () => {
               <Button
                 dataTestId="book-comp-publish"
                 disabled={
-                  selectedRows.length === 0 || publishing || DisablePublish
+                  selectedRows.length === 0 || publishing || disablePublishBtn
                 }
                 loading={publishing}
                 onClick={() => {

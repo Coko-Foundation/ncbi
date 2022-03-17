@@ -153,6 +153,10 @@ class UpdateCommand {
       throw new UserInputError('Book invalid User Input', data.body)
     }
 
+    if (status === 401) {
+      throw new Error('Unathorized Access')
+    }
+
     if (status === 500) {
       throw new Error('Creating ncbi Book Request failed', data.body)
     }

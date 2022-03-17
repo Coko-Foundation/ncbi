@@ -46,6 +46,10 @@ const bookComponent = {
       by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
       status: 'new-upload',
     },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'publish-failed',
+    },
   ],
   'in-review': [
     {
@@ -75,6 +79,10 @@ const bookComponent = {
     {
       by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
       status: 'loading-preview',
+    },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'publish-failed',
     },
   ],
 }
@@ -114,6 +122,10 @@ const fileVersion = {
     {
       by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
       status: 'loading-preview',
+    },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'publish-failed',
     },
   ],
   // 'new-upload': [
