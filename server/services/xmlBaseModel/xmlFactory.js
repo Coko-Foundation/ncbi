@@ -1,10 +1,8 @@
 /* eslint-disable class-methods-use-this */
 const cheerio = require('cheerio')
-const camelCase = require('lodash/camelCase')
 const { Book, Collection, File } = require('@pubsweet/models')
 const XmlToc = require('./builder/xmlToc')
 const XmlCollection = require('./builder/xmlCollection')
-const EntityBuilder = require('./builder')
 const BookMeta = require('./builder/bookMeta')
 
 class XmlFactory {
@@ -93,44 +91,6 @@ class XmlFactory {
     dataContent(collectionMetaXml).prependTo('book-part-wrapper')
 
     return dataContent.html()
-  }
-
-  static replaceXmlTags(data, replacements, removeContribGroup) {
-    // needs an xml Loader for xmls to manipulate doc
-    const xmlObject = cheerio.load(data, { xml: true })
-
-    // eslint-disable-next-line no-restricted-syntax
-    for (const [key, value] of Object.entries(replacements)) {
-      const selectors = key.split(' ')
-
-      selectors.forEach(selector => {
-        if (xmlObject(selector).get().length === 0) {
-          const appendTo = key.split(selector)
-          const entity = camelCase(selector)
-
-          if (EntityBuilder[entity]) {
-            const xmlEntity = new EntityBuilder[entity]({})
-            xmlObject(xmlEntity.build()).appendTo(appendTo[0])
-          }
-        }
-      })
-
-      xmlObject(key).replaceWith(value)
-    }
-
-    const contribGroups = xmlObject('book-part-meta contrib-group')
-
-    if (removeContribGroup && contribGroups.get().length > 1) {
-      // Dont change the place of contrib-group, or the DTD will
-      // not validate this XML !
-
-      // There could be mulitple contrib-group tags, which
-      // will end up all having the same contrib entries, unless
-      // we remove them all, except the first one!
-      contribGroups.slice(1).remove()
-    }
-
-    return xmlObject.html()
   }
 }
 
