@@ -29,9 +29,9 @@
 
 [Select "Y" or "N" and provide an explanation]
 
-1. This bug is blocking NCBI's work on migration plannning for deployment 1 (Y/N)
+1. This bug is blocking NCBI's work on migration planning for deployment 1 (Y/N)
 2. This can be prioritised after deployment 1 (Y/N)
 
 ## QA Steps 
 
-[To be complete by Coko]
+[To be completed by Coko once dev is done]
