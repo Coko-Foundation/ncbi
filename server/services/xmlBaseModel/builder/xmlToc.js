@@ -57,6 +57,8 @@ class XmlToc extends XmlBuilder {
           bc => bc.metadata.hideInTOC !== true,
         )
 
+        if (filteredBookComponents.length === 0) return ''
+
         if (
           div.label === 'body' &&
           this.data.settings.toc.order_chapters_by === 'title'
