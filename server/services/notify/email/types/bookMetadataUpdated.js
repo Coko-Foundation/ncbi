@@ -28,7 +28,7 @@ const bookMetadataUpdatedEmail = async context => {
     content = `
       ${user.givenName} ${user.surname} in <i>${organisation.name}</i> has modified metadata in <i>${bookTitle}</i> (bcms${alias}).
       <br/>
-      Please review that these changes meet NCBI Bookshelf style guidelines and if necessary reload all documents to apply the changes.
+      Please review that these changes meet NCBI Bookshelf expectations for proper citations and if necessary reload all documents to apply the changes.
       <br/>
       If you have any questions about this email or your preview, please contact the NCBI Bookshelf at booksauthors@ncbi.nlm.nih.gov.
       <br/>
