@@ -50,7 +50,7 @@ class BookComponent extends BaseModel {
             return {
               field: 'metadata.chapter_number',
               type: 'Number',
-              value: v => v.replace(/\D/g, ''),
+              value: v => (v ? v.replace(/\D/g, '') : 0),
             }
           if (value === 'title')
             return {
