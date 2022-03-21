@@ -186,16 +186,13 @@ const BooksCollectionsPage = ({
     },
     {
       cellRenderer: () => ({ rowData }) => {
-        let iconName = 'book'
+        let iconName = ''
         const typeBook = rowData.__typename?.toLowerCase()
 
         if (typeBook === 'book')
-          if (
-            rowData.workflow === 'word' ||
-            rowData.settings.chapterIndependently
-          ) {
-            iconName = 'bookWithChapters'
-          }
+          iconName = rowData.settings.chapterIndependently
+            ? 'bookWithChapters'
+            : 'book'
 
         if (typeBook === 'collection') {
           iconName = 'collection'
@@ -484,7 +481,6 @@ const BooksCollectionsPage = ({
 
               const bcId =
                 pageType === 'bookmanager' &&
-                (rowData.workflow === 'xml' || rowData.workflow === 'pdf') &&
                 !rowData.settings.chapterIndependently
                   ? rowData.bookComponents[0]?.bookComponentVersionId
                   : ''

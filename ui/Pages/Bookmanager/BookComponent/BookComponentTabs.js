@@ -187,21 +187,29 @@ const BookComponentTabs = props => {
 
   let sections = null
 
+  const isMultiChapterBook = book?.settings.chapterIndependently
+
   switch (book.workflow) {
     case 'word':
-      sections = isOldVersion
-        ? [previewTab, filesTab, metadataTab, errorsTab]
-        : [previewTab, manageTeamTab, filesTab, metadataTab, errorsTab]
+      if (isOldVersion) {
+        sections = isMultiChapterBook
+          ? [previewTab, filesTab, metadataTab, errorsTab]
+          : [previewTab, filesTab, errorsTab]
+      } else {
+        sections = isMultiChapterBook
+          ? [previewTab, manageTeamTab, filesTab, metadataTab, errorsTab]
+          : [previewTab, filesTab, errorsTab]
+      }
 
       break
     case 'xml':
-      sections = book.settings.chapterIndependently
+      sections = isMultiChapterBook
         ? [previewTab, manageTeamTab, filesTab, metadataTab, errorsTab]
         : [previewTab, filesTab, errorsTab]
 
       break
     case 'pdf':
-      sections = book.settings.chapterIndependently
+      sections = isMultiChapterBook
         ? [
             previewTab,
             manageTeamTab,

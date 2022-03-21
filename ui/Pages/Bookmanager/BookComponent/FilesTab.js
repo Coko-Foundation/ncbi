@@ -62,7 +62,59 @@ const Dropdown = styled(uiDropdown)`
   background: white;
 `
 
-const Files = ({ values = {}, canUpload }) => {
+const handleShow = (
+  key,
+  chapterIndependently,
+  conversionWorkflow,
+  hasUploadRight,
+  isPDF2XMLVendor,
+  isSysAdmin,
+) => {
+  if (!hasUploadRight) return false
+
+  const isWholeBook = !chapterIndependently
+  const isPdf = conversionWorkflow === 'pdf'
+  const isXml = conversionWorkflow === 'xml'
+
+  const mapper = {
+    source: true,
+    converted: isSysAdmin,
+    supplementary: true,
+    bookShelfDisplayPdf: isPdf && (isPDF2XMLVendor || isSysAdmin),
+    images: isWholeBook,
+    support: isPdf,
+    review: false,
+
+    //  tags for source and  display pdfs
+    tags: isXml && isWholeBook,
+  }
+
+  if (typeof mapper[key] === 'undefined') {
+    console.error(` Requested key ${key} does not exist!`)
+  }
+
+  return mapper[key]
+}
+
+const Files = ({ values = {}, canUpload: hasUploadRight }) => {
+  const {
+    sourceFiles,
+    convertedFile,
+    supplementaryFiles,
+    supportFiles,
+    images,
+    pdf,
+    reviewsFiles,
+    id,
+    status,
+    bookId,
+    versionName,
+    workflow: conversionWorkflow,
+    chapterIndependently,
+    bookStatus,
+    bookComponentVersionId,
+  } = values
+
   const { currentUser } = useContext(CurrentUserContext)
   // Both workflows allow file uploads in the UI, however in the PDF workflow only System admins and the PDF2XML vendor have permission to do this.
   const { isPDF2XMLVendor, isSysAdmin } = currentUser.auth
@@ -78,26 +130,8 @@ const Files = ({ values = {}, canUpload }) => {
     SUBMIT_BOOK_COMPONENTS,
   } = query
 
-  const {
-    sourceFiles,
-    convertedFile,
-    supplementaryFiles,
-    supportFiles,
-    images,
-    pdf,
-    reviewsFiles,
-    id,
-    status,
-    bookId,
-    versionName,
-    workflow,
-    chapterIndependently,
-    bookStatus,
-    bookComponentVersionId,
-  } = values
-
-  const allowPdfXmlVendor =
-    workflow === 'pdf' && (isPDF2XMLVendor || isSysAdmin)
+  const isWord = conversionWorkflow === 'word'
+  const isXml = conversionWorkflow === 'xml'
 
   const [uploadBookComponent, { loading: isUploading }] = useMutation(
     UPLOAD_CONVERT_FILE,
@@ -249,12 +283,9 @@ const Files = ({ values = {}, canUpload }) => {
   }
 
   const sectionProps = {
-    workflow,
-    type:
-      workflow !== 'word' && !chapterIndependently ? 'Book' : 'Book Component',
+    workflow: conversionWorkflow,
+    type: isWord && !chapterIndependently ? 'Book' : 'Book Component',
   }
-
-  const showBookShelfPdf = workflow !== 'word'
 
   const [submitComponentsFn, { loading: isLoadingSubmit }] = useMutation(
     SUBMIT_BOOK_COMPONENTS,
@@ -282,7 +313,7 @@ const Files = ({ values = {}, canUpload }) => {
 
   const getSourceFileMatch = name => {
     const namearr = name.split('.')
-    return workflow === 'xml' ? `${namearr[0]}.bxml` : `${namearr[0]}.xml`
+    return isXml ? `${namearr[0]}.bxml` : `${namearr[0]}.xml`
   }
 
   const validateSourceUpload = filesuploaded => {
@@ -290,7 +321,7 @@ const Files = ({ values = {}, canUpload }) => {
       return validateFileName(filesuploaded, values.metadata.filename)
     }
 
-    return validateWholeBookSourceFiles(filesuploaded, workflow)
+    return validateWholeBookSourceFiles(filesuploaded, conversionWorkflow)
   }
 
   const optionsDownload = selectedRows => {
@@ -324,7 +355,7 @@ const Files = ({ values = {}, canUpload }) => {
   }
 
   const isTagged = areFilesTaged({
-    workflow,
+    workflow: conversionWorkflow,
     chapterIndependently,
     sourceFiles,
   })
@@ -338,24 +369,45 @@ const Files = ({ values = {}, canUpload }) => {
             <Wrapper>
               <>
                 <SourceFiles
+                  canUpload={handleShow(
+                    'source',
+                    chapterIndependently,
+                    conversionWorkflow,
+                    hasUploadRight,
+                    isPDF2XMLVendor,
+                    isSysAdmin,
+                  )}
                   checkboxColumn={checkboxColumn}
                   disableUploadButton={disableUploadSource(statusActionObject)}
                   files={sourceFiles}
-                  hideButtonUpload={canUpload}
                   isUploading={isUploading}
                   refetchQueries={refetchQueriesFileVersion}
                   saveFileVersion={saveFileVersion}
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
-                  showTags={workflow === 'xml' && !chapterIndependently}
+                  showTags={handleShow(
+                    'tags',
+                    chapterIndependently,
+                    conversionWorkflow,
+                    hasUploadRight,
+                    isPDF2XMLVendor,
+                    isSysAdmin,
+                  )}
                   updateTagFile={saveTagFile}
                   validateUpload={validateSourceUpload}
                   versionName={versionName}
                 />
 
                 <ConvertedFiles
-                  canUpload={isSysAdmin}
+                  canUpload={handleShow(
+                    'converted',
+                    chapterIndependently,
+                    conversionWorkflow,
+                    hasUploadRight,
+                    isPDF2XMLVendor,
+                    isSysAdmin,
+                  )}
                   checkboxColumn={checkboxColumn}
                   disableUploadButton={disableUploadConverted(
                     statusActionObject,
@@ -375,29 +427,49 @@ const Files = ({ values = {}, canUpload }) => {
                   versionName={versionName}
                 />
               </>
-              {showBookShelfPdf && (
+              {!isWord && (
                 <SupplementaryFiles
+                  canUpload={handleShow(
+                    'bookShelfDisplayPdf',
+                    chapterIndependently,
+                    conversionWorkflow,
+                    hasUploadRight,
+                    isPDF2XMLVendor,
+                    isSysAdmin,
+                  )}
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteFile}
                   deletingFile={deletingFile}
                   disableUploadButton={disableUploadPDFs(statusActionObject)}
                   files={pdf || []}
-                  hideButtonUpload={
-                    workflow === 'pdf' ? allowPdfXmlVendor : canUpload
-                  }
                   isUploading={isLoadingSup}
                   multipleUpload={!chapterIndependently}
                   saveFileFn={uploadFilesFn('pdf')}
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
-                  showTags={workflow === 'xml' && !chapterIndependently}
+                  showTags={handleShow(
+                    'tags',
+                    chapterIndependently,
+                    conversionWorkflow,
+                    hasUploadRight,
+                    isPDF2XMLVendor,
+                    isSysAdmin,
+                  )}
                   title="Bookshelf Display PDFs"
                   updateTagFile={saveTagFile}
                   versionName={versionName}
                 />
               )}
               <SupplementaryFiles
+                canUpload={handleShow(
+                  'supplementary',
+                  chapterIndependently,
+                  conversionWorkflow,
+                  hasUploadRight,
+                  isPDF2XMLVendor,
+                  isSysAdmin,
+                )}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
                 deletingFile={deletingFile}
@@ -405,7 +477,6 @@ const Files = ({ values = {}, canUpload }) => {
                   statusActionObject,
                 )}
                 files={supplementaryFiles}
-                hideButtonUpload={canUpload}
                 isUploading={isLoadingSup}
                 saveFileFn={uploadFilesFn('supplement')}
                 sectionProps={sectionProps}
@@ -414,7 +485,14 @@ const Files = ({ values = {}, canUpload }) => {
                 versionName={versionName}
               />
               <Images
-                canUpload={canUpload}
+                canUpload={handleShow(
+                  'images',
+                  chapterIndependently,
+                  conversionWorkflow,
+                  hasUploadRight,
+                  isPDF2XMLVendor,
+                  isSysAdmin,
+                )}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
                 deletingFile={deletingFile}
@@ -428,12 +506,19 @@ const Files = ({ values = {}, canUpload }) => {
                 versionName={versionName}
               />
               <Support
+                canUpload={handleShow(
+                  'support',
+                  chapterIndependently,
+                  conversionWorkflow,
+                  hasUploadRight,
+                  isPDF2XMLVendor,
+                  isSysAdmin,
+                )}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
                 deletingFile={deletingFile}
                 disableUploadButton={disableUploadSupport(statusActionObject)}
                 files={supportFiles || []}
-                hideButtonUpload={workflow === 'pdf' && canUpload}
                 isUploading={isLoadingSup}
                 saveFileFn={uploadFilesFn('support')}
                 sectionProps={sectionProps}
@@ -447,7 +532,7 @@ const Files = ({ values = {}, canUpload }) => {
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
-                workflow={workflow}
+                workflow={conversionWorkflow}
               />
             </Wrapper>
 
