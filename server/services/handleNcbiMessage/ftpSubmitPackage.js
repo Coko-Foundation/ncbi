@@ -4,6 +4,7 @@ const {
   NcbiNotificationMessage,
   Book,
   Organisation,
+  File,
 } = require('@pubsweet/models')
 
 const {
@@ -165,10 +166,14 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         .patch({ fileCover: cover.id })
         .findOne({ id: book.id })
 
+      const fileCover = await File.query(this.transaction).findOne({
+        id: cover.id,
+      })
+
       // Send for FTP upload!
       Events.notify('BookUpdated', {
         domains: [book.alias],
-        cover,
+        cover: fileCover,
         bcmsDomains: [book.domain],
       })
     }
