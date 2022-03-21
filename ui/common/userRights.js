@@ -25,13 +25,11 @@ export const hasOneModifierRole = ({
   const isEditorForBook = editorForBook.includes(bookId)
   const isAuthorForBook = authorForBook.includes(bookId)
 
-  const isEditorForBookComponent = editorForBookComponent.includes(
-    bookComponentId,
-  )
+  const isEditorForBookComponent =
+    bookComponentId && editorForBookComponent.includes(bookComponentId)
 
-  const isAuthorForBookComponent = authorForBookComponent.includes(
-    bookComponentId,
-  )
+  const isAuthorForBookComponent =
+    bookComponentId && authorForBookComponent.includes(bookComponentId)
 
   return oneOf(
     isSysAdmin,
@@ -138,4 +136,30 @@ export const isOnlyPreviewer = ({
     previewerForBookComponent.includes(bookComponentId)
 
   return !hasOneofModifierRoles && isPreviewer
+}
+
+export const canModifyBook = ({ currentUser, organizationId, bookId }) => {
+  const hasOneofModifierRoles = hasOneModifierRole({
+    currentUser,
+    organizationId,
+    bookId,
+  })
+
+  const { isPDF2XMLVendor } = currentUser.auth
+
+  return hasOneofModifierRoles || isPDF2XMLVendor
+}
+
+export const canViewBook = ({ currentUser, organizationId, bookId }) => {
+  const hasOneofModifierRoles = hasOneModifierRole({
+    currentUser,
+    organizationId,
+    bookId,
+  })
+
+  const { previewerForBook, isPDF2XMLVendor } = currentUser.auth
+
+  const isPreviewer = previewerForBook.includes(bookId)
+
+  return hasOneofModifierRoles || isPreviewer || isPDF2XMLVendor
 }
