@@ -11,6 +11,9 @@ import {
   Button as DefaultButton,
   SvgIcon as DefaultSvgIcon,
 } from './common'
+
+import DisplayInlineEditor from './wax/DisplayInlneEditor'
+
 import Logo from '../../public/bcms-logo.png'
 
 // #region styled
@@ -109,10 +112,17 @@ const AppBar = ({
           <BackLink to={organizationUrl}>Back to {organizationName}</BackLink>
         )}
 
-        {showBackToBook && <BackLink to={bookUrl}>Back to {bookName}</BackLink>}
+        {showBackToBook && (
+          <BackLink to={bookUrl}>
+            Back to <DisplayInlineEditor color="#fff" content={bookName} />
+          </BackLink>
+        )}
 
         {showBackToCollection && (
-          <BackLink to={collectionUrl}>Back to {collectionName}</BackLink>
+          <BackLink to={collectionUrl}>
+            Back to{' '}
+            <DisplayInlineEditor color="#fff" content={collectionName} />
+          </BackLink>
         )}
       </Side>
 
