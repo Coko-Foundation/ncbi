@@ -418,7 +418,9 @@ const makeValidations = (variant, submissionType) => {
                 } else {
                   isValid =
                     moment(startYear, 'YYYY', true).isValid() &&
-                    moment(endYear, 'YYYY', true).isValid()
+                    moment(endMonth, 'MM', true).isValid() &&
+                    moment(endYear, 'YYYY', true).isValid() &&
+                    moment(startMonth, 'MM', true).isValid()
                 }
               } else {
                 isValid =
@@ -431,8 +433,11 @@ const makeValidations = (variant, submissionType) => {
             }
 
             if (isDate) {
-              const { year } = val
-              isValid = moment(year, 'YYYY', true).isValid()
+              const { year, month } = val
+
+              isValid =
+                moment(year, 'YYYY', true).isValid() &&
+                moment(month, 'MM', true).isValid()
             }
 
             return isValid
