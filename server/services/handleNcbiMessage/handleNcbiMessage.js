@@ -9,7 +9,6 @@ const FileService = require('../file/fileService')
 
 const BookPartWrapper = require('../xmlBaseModel/bookPartWrapper')
 const Book = require('../xmlBaseModel/book')
-const XmlFactory = require('../xmlBaseModel/xmlFactory')
 
 const logger = getRawLogger()
 
@@ -77,11 +76,6 @@ class HandleNcbiMessage {
         parsedData = new Book(content.toString())
       } else {
         parsedData = new BookPartWrapper(content.toString())
-
-        // trigger the hide in TOC search
-        parsedData.metadata.hideInTOC = await XmlFactory.checkHideInTOC(
-          content.toString(),
-        )
       }
 
       logger.info(`kafka Parsed Message successfully - job id: ${id}`)
