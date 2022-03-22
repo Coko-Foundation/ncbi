@@ -54,7 +54,7 @@ module.exports = {
       { published: ['CreateBotComment', 'CreateTocXml'] },
       { newFileVersion: ['CreateBotComment'] },
       { messageSend: ['NotifyUsers'] },
-      { BookComponentUpdated: ['CreateTocXml', 'UpdateXmlFile'] },
+      { BookComponentUpdated: ['CreateTocXml'] },
       { BookComponentOrderUpdated: ['CreateTocXml'] },
       { BookComponentConversionEnd: ['CreatePreview'] },
       { BookXmlConversionEnd: ['CreatePreview'] },
