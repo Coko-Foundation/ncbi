@@ -11,13 +11,10 @@ const {
   Book,
   TeamMember,
   BookSettingsTemplate,
-  Collection,
   Organisation,
-  File,
 } = require('@pubsweet/models')
 
 const { logger } = require('@coko/server')
-const { model: Events } = require('../../../events/eventService')
 
 const { domainRequest } = require('../../../axiosService')
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
@@ -40,6 +37,9 @@ class CreateCommand {
   }
 
   async run() {
+    // eslint-disable-next-line global-require
+    const Domain = require('../domain')
+
     // CREATE BOOK
     const {
       settings: settingsAfterCreate,
@@ -213,39 +213,21 @@ class CreateCommand {
       const patchData = {
         domain,
         domainId: String(domainId),
+        collectionId: this.data.collectionId,
         ...valuesToStore,
       }
 
-      const book = await Book.query(this.transaction)
-        .patch(patchData)
-        .findById(id)
-        .returning('*')
+      const domainUpdate = new Domain({
+        id,
+        domainId,
+        input: patchData,
+        transaction: this.transaction,
+        addBookToCollection: !!this.data.collectionId,
+      })
 
-      // HANDLE BOOK BELONGING TO COLLECTION
-      if (this.data.collectionId) {
-        // make sure this runs after we've patched the book settings, as the
-        // collection settings could override the existing ones
-        const col = await Collection.addBookToCollection(
-          { collectionId: this.data.collectionId, bookId: book.id },
-          this.transaction,
-        )
+      await domainUpdate.executeCommand('update')
 
-        let cover = col.metadata.applyCoverToBooks
-          ? { id: col.fileCover }
-          : null
-
-        if (cover && cover.id) {
-          cover = await File.query(this.transaction).findOne({
-            id: cover.id,
-          })
-        }
-
-        Events.notify('BookUpdated', {
-          domains: [book.alias],
-          cover,
-          bcmsDomains: [book.domain],
-        })
-      }
+      const book = await Book.query(this.transaction).findOne({ id })
 
       /* FIND EDITOR TEAM AND ASSIGN CURRENT USER TO THE CREATED BOOK */
       const teamEditor = teams.find(team => team.role === 'editor')

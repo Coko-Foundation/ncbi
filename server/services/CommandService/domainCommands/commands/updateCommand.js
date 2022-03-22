@@ -36,6 +36,7 @@ class UpdateCommand {
     this.fileAbstract = data.input && data.input.fileAbstract
     this.transaction = data.transaction
     this.user = data.user
+    this.addBookToCollection = data.addBookToCollection
   }
 
   async run() {
@@ -46,6 +47,7 @@ class UpdateCommand {
       entity: 'Book',
       id: this.id,
       transaction: this.transaction,
+      domainId: this.data.domainId,
     })
 
     let getDetails = {}
@@ -61,8 +63,10 @@ class UpdateCommand {
 
     const updateObject = await this.update(ncbiBook)
 
+    const domainId = this.data.domainId ? this.data.domainId : book.domainId
+
     const { status, data } = await domainRequest(
-      `domains/${book.domainId}/`,
+      `domains/${domainId}/`,
       'PATCH',
       updateObject,
     )
@@ -155,8 +159,9 @@ class UpdateCommand {
 
       // if changing or adding to collection, add to new collection
       if (
-        this.data.collectionId &&
-        this.data.collectionId !== existingCollectionId
+        (this.data.collectionId &&
+          this.data.collectionId !== existingCollectionId) ||
+        this.addBookToCollection === true
       ) {
         const col = await Collection.addBookToCollection(
           {
