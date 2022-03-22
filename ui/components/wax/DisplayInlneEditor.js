@@ -8,6 +8,8 @@ import { Wax } from 'wax-prosemirror-core'
 import configInline from './configInline'
 
 const WrapperEdditor = styled.div`
+  display: inline-block;
+
   .ProseMirror {
     color: ${props => th(props.color)};
   }

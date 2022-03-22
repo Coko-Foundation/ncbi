@@ -108,14 +108,14 @@ const BookComponentManager = () => {
 
   const isMultiChapterBook = book?.settings.chapterIndependently
   const workflow = book?.workflow
-  const isWord = workflow === 'word'
+  // const isWord = workflow === 'word'
 
   const filename = bookComponent?.metadata?.filename
   const isPart = bookComponent?.componentType === 'part'
 
   let iconName = 'book'
 
-  if (isWord || isMultiChapterBook) {
+  if (isMultiChapterBook) {
     iconName = 'bookWithChapters'
   }
 

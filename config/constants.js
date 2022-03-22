@@ -99,7 +99,7 @@ module.exports = {
       // wholeBook and chapterProcessed also exist on the root level of book
       chapterProcessed: 'Individual chapters',
       name: 'Submission type',
-      wholeBook: 'Whole book',
+      wholeBook: 'Complete books and documents',
     },
     subtitle: 'Subtitle',
     supportMultiplePublishedVersions: 'Support multiple published versions',

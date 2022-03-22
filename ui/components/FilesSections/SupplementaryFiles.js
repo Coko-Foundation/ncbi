@@ -45,7 +45,7 @@ const SupplementaryFiles = ({
   selectedRows,
   setSelectedRows,
   checkboxColumn,
-  hideButtonUpload,
+  canUpload,
   multipleUpload = true,
   versionName = 1,
   updateTagFile,
@@ -163,7 +163,7 @@ const SupplementaryFiles = ({
           return count > 1
         }
 
-        if (!(isMaxfileVersion(rowData) && hideButtonUpload)) return null
+        if (!(isMaxfileVersion(rowData) && canUpload)) return null
 
         return (
           <FlexSpace>
@@ -207,7 +207,7 @@ const SupplementaryFiles = ({
       columns={[checkboxColumn].concat(columns)}
       data={dataTable || []}
       headerRightComponent={[
-        hideButtonUpload && (
+        canUpload && (
           <span
             disabled={disableUploadButton}
             key="upload_btn"

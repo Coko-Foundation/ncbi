@@ -141,9 +141,8 @@ const StepOne = props => {
 
           const submissionTypeOptions = [
             {
-              label: 'Whole book',
+              label: 'Complete books and documents',
               value: 'wholeBook',
-              disabled: conversionWorkflow === 'word',
             },
             {
               label: 'Individual chapters',

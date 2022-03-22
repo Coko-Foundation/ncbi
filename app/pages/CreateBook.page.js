@@ -138,14 +138,10 @@ const CreateBook = props => {
         const {
           settings,
           bookComponents,
-          workflow: responseWorkflow,
+          // workflow: responseWorkflow,
         } = responseData
 
-        if (
-          ['xml', 'pdf'].includes(responseWorkflow) &&
-          !settings.chapterIndependently &&
-          bookComponents.length > 0
-        ) {
+        if (!settings.chapterIndependently && bookComponents.length > 0) {
           const bookComponentId = bookComponents[0].bookComponentVersionId
           history.push(`bookmanager/${bookId}/${bookComponentId}`)
         } else {

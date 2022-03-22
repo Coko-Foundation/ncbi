@@ -18,11 +18,12 @@ const Wrapper = styled.div`
   flex-wrap: wrap;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
-  width: 100%;
+  max-width: 100%;
 `
 
 const Main = styled.div`
   display: flex;
+  max-width: 100%;
 `
 
 const TopMenu = styled.div`
@@ -31,6 +32,7 @@ const TopMenu = styled.div`
   flex-grow: 1;
   height: 32px;
   margin-right: 1px;
+  max-width: 100%;
   user-select: none;
   z-index: 999;
 
@@ -41,15 +43,18 @@ const TopMenu = styled.div`
 
 const EditorArea = styled.div`
   flex-grow: 1;
+  max-width: 100%;
 `
 
 const WaxSurfaceScroll = styled.div`
   border: none;
   box-sizing: border-box;
   display: flex;
-  overflow-y: none;
+  height: 100%;
+  max-width: 100%;
+  overflow-y: auto;
   position: relative;
-  width: 100%;
+
   /* PM styles for main content*/
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
@@ -57,25 +62,27 @@ const WaxSurfaceScroll = styled.div`
 `
 
 const EditorContainer = styled.div`
-  font-feature-settings: 'tnum';
-  font-variant: tabular-nums;
   height: 100%;
-  line-height: 1.5715;
-  width: 100%;
+  max-width: 100%;
+  min-width: 99%;
+  position: relative;
 
   .ProseMirror {
-    border-top: none;
-    counter-reset: footnote 0;
-    font-feature-settings: 'liga' 0;
-    font-size: ${th('fontSizeBase')};
-    font-variant-ligatures: none;
-    line-height: 12px;
-    margin-right: ${grid(1)};
-    overflow-x: auto;
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 100%;
+    overflow-wrap: break-word;
     padding: ${grid(1)};
-    white-space: pre;
-    width: 497px;
-    word-wrap: break-word;
+    white-space: normal;
+    width: 100%;
+    word-break: break-word;
+
+    p {
+      max-width: 100%;
+      min-width: 0;
+      white-space: normal;
+      word-break: break-word;
+    }
   }
 `
 
