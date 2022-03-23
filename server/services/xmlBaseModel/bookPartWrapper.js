@@ -30,6 +30,19 @@ class BookPartWrapper extends XmlBase {
           location: `named-book-part-body`,
         },
       },
+      hideInTOC: {
+        path: {
+          location: [
+            `book-part-wrapper`,
+            `book-part`,
+            `book-app`,
+            'front-matter-part',
+            'preface',
+            'forward',
+            'dedication',
+          ],
+        },
+      },
     }
   }
 
@@ -51,6 +64,10 @@ class BookPartWrapper extends XmlBase {
   namedBookPartBody(value) {
     if (!value) return null
     return new Body(value)
+  }
+
+  hideInTOC(value) {
+    return value.includes('?hideTOC?')
   }
 }
 

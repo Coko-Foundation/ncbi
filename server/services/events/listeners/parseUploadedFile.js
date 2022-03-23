@@ -25,7 +25,6 @@ const Chapter = require('../../CommandService/chapterCommands/chapter')
 const BookPartWrapper = require('../../xmlBaseModel/bookPartWrapper')
 const Book = require('../../xmlBaseModel/book')
 const FileService = require('../../file/fileService')
-
 const OrderService = require('../../orderService/orderService')
 
 const logger = getRawLogger()
@@ -111,6 +110,7 @@ class ParseUploadedFile {
             collaborativeAuthors: allCollab || metadata.collaborativeAuthors,
             author: allAuthors || metadata.author,
             editor: allEditors || metadata.editor,
+            hideInTOC: parsedData.hideInTOC || metadata.hideInTOC,
           },
           title: parsedData.metadata.title,
         })

@@ -53,6 +53,12 @@ class XmlToc extends XmlBuilder {
       .map(div => {
         if (div.bookComponents && div.bookComponents.length === 0) return ''
 
+        const filteredBookComponents = div.bookComponents.filter(
+          bc => bc.metadata.hideInTOC !== true,
+        )
+
+        if (filteredBookComponents.length === 0) return ''
+
         if (
           div.label === 'body' &&
           this.data.settings.toc.order_chapters_by === 'title'
@@ -62,7 +68,7 @@ class XmlToc extends XmlBuilder {
               attributes: [{ 'content-type': div.label }],
               group: 'alpha-index',
               emitPI: true,
-              tocEntries: div.bookComponents,
+              tocEntries: filteredBookComponents,
               settings: this.data.settings,
               partBased: false,
             },
@@ -75,7 +81,7 @@ class XmlToc extends XmlBuilder {
         const tD = new TocDiv(
           {
             attributes: [{ 'content-type': div.label }],
-            tocEntries: div.bookComponents,
+            tocEntries: filteredBookComponents,
             settings: this.data.settings,
             group_chapters_in_parts: this.data.settings.toc
               .group_chapters_in_parts,
