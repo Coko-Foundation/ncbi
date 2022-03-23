@@ -23,6 +23,8 @@ const UNIQUE_ACCEPTABLE_AGGREMENTS = [
 
 const ERROR_MESSAGE = `The BCMS cannot find a valid NLM agreement for this content to permit its release to the public Bookshelf site. Contact an NCBI System Admin to resolve the error and try again.`
 
+const ENABLE_AGREEMENTS = process.env.DEBUG
+
 class PublishComponent {
   constructor(data) {
     this.id = data.id
@@ -92,15 +94,17 @@ class PublishComponent {
       id: toc.collectionId,
     })
 
-    // try {
-    //   await this.hasExactlyOneAgreement(book || collection)
-    // } catch (error) {
-    //   // eslint-disable-next-line no-return-await
-    //   return await this.publishFailed(toc, {
-    //     category: 'agreementChecks',
-    //     error: error.message,
-    //   })
-    // }
+    try {
+      if (ENABLE_AGREEMENTS === true) {
+        await this.hasExactlyOneAgreement(book || collection)
+      }
+    } catch (error) {
+      // eslint-disable-next-line no-return-await
+      return await this.publishFailed(toc, {
+        category: 'agreementChecks',
+        error: error.message,
+      })
+    }
 
     const chapterUpdate = new TocService({
       status: 'publishing',
@@ -209,33 +213,33 @@ class PublishComponent {
         throw new Error(ERROR_MESSAGE)
       }
 
-      // const collection = null
-      const collectionMainAgreements = []
+      let collection = null
+      let collectionMainAgreements = []
 
-      // if (collectionId) {
-      //   collection = await Collection.query(this.transaction).findOne({
-      //     id: collectionId,
-      //   })
-      // }
+      if (collectionId) {
+        collection = await Collection.query(this.transaction).findOne({
+          id: collectionId,
+        })
+      }
 
-      // if (collection) {
-      //   // Check Collection of the Book Agreement
-      //   const {
-      //     data: { results: collectionResult },
-      //   } = await agreementRequest(collection.domain)
+      if (collection) {
+        // Check Collection of the Book Agreement
+        const {
+          data: { results: collectionResult },
+        } = await agreementRequest(collection.domain)
 
-      //   this.collectionAgreements = collectionResult
+        this.collectionAgreements = collectionResult
 
-      //   collectionMainAgreements = this.collectionAgreements.filter(result =>
-      //     UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
-      //       result.agreement.agreement_type.title,
-      //     ),
-      //   )
+        collectionMainAgreements = this.collectionAgreements.filter(result =>
+          UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
+            result.agreement.agreement_type.title,
+          ),
+        )
 
-      //   if (collectionMainAgreements.length > 1) {
-      //     throw new Error(ERROR_MESSAGE)
-      //   }
-      // }
+        if (collectionMainAgreements.length > 1) {
+          throw new Error(ERROR_MESSAGE)
+        }
+      }
 
       if (
         bookMainAgreements.length === 0 &&
