@@ -64,6 +64,7 @@ class Collection extends BaseModel {
             return {
               field: 'metadata.pubDate',
               type: 'Date',
+              order: 'asc',
               value: ({ date, dateRange }) => {
                 if (date && date.year) {
                   return `${date.year}-${
@@ -83,7 +84,7 @@ class Collection extends BaseModel {
                   }-01`
                 }
 
-                return null
+                return 'Infinity'
               },
             }
 
