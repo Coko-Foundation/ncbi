@@ -152,7 +152,7 @@ const Toc = () => {
 
   return (
     <TocUI
-      canPublishToc={canViewTabs}
+      canPublishToc={bookId ? canViewTabs : isSysAdmin}
       canViewTabs={canViewTabs}
       disableDownloadToc={disableDownloadToc}
       disablePublishToc={disablePublishToc}

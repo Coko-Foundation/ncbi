@@ -28,7 +28,7 @@ const Source = ({
   selectedRows,
   setSelectedRows,
   checkboxColumn,
-  hideButtonUpload,
+  canUpload,
   versionName: bcVersion,
   updateTagFile,
   showTags = false,
@@ -115,7 +115,7 @@ const Source = ({
       columns={[checkboxColumn].concat(columns)}
       data={dataTable || []}
       headerRightComponent={[
-        hideButtonUpload && (
+        canUpload && (
           <span
             disabled={disableUploadButton}
             key="upload_btn"

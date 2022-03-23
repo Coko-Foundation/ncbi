@@ -188,7 +188,7 @@ const handleShow = (
     chapterLevelAffiliationStyle: isTemplate || isBookSettings,
     citationSelfUrl: isTemplate || isBookSettings,
     citationType:
-      isChapterProcessed &&
+      (isChapterProcessed || isWordWorkflow) &&
       (isTemplate || (isWordWorkflow && (isNewBook || isBookSettings))),
     collection: isBookSettings,
     contentType: isBookSettings && inCollection && inFundedCollection,
@@ -226,7 +226,7 @@ const handleShow = (
     specialPublisherLinkText: isTemplate || isBookSettings,
     specialPublisherLinkUrl: isTemplate || isBookSettings,
     submissionType: isBookSettings,
-    supportMultiplePublishedVersions: isChapterProcessed,
+    supportMultiplePublishedVersions: isChapterProcessed || isWordWorkflow,
     // template: isTemplate,
     tocAltTitle: isTemplate || isBookSettings,
     tocChapterLevelDates: true,
@@ -249,13 +249,11 @@ const handleShow = (
     publishingSettings: true,
     landingPageLinks: isTemplate || isBookSettings,
     landingPageDownloads: isBookSettings,
-    landingPageTableOfContents: true,
+    landingPageTableOfContents: !(isWholeBook && isWordWorkflow),
     displayContent: isTemplate || isBookSettings,
     displayMetadata: isTemplate || isBookSettings,
     displayReferenceCitations:
-      isTemplate ||
-      (isNewBook && isChapterProcessed && isWordWorkflow) ||
-      isBookSettings,
+      isTemplate || (isNewBook && isWordWorkflow) || isBookSettings,
     archivingAndUpdating: isBookSettings && isWholeBook,
   }
 

@@ -6,7 +6,7 @@ import { Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
 import BookComponentPage from './BookComponentPage'
 
-const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
+// const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
 const BookManagerPage = ({
   history,
@@ -27,11 +27,10 @@ const BookManagerPage = ({
 
   if (loading) return <Spinner label="Loading data..." pageLoader />
 
-  const workflow = data?.getBook.workflow
   const chapterIndependently = data?.getBook.settings.chapterIndependently
 
   // 1. word, 2. pdf chapter procesed , 3.xml chapter procesed
-  if (workflow === WORD || chapterIndependently)
+  if (chapterIndependently)
     return (
       <BookChapterProccessed
         history={history}
@@ -39,7 +38,7 @@ const BookManagerPage = ({
       />
     )
   // 4. pdf(book procesed),  5.xml (book procesed)
-  if ((!chapterIndependently && workflow === PDF) || workflow === XML)
+  if (!chapterIndependently)
     return (
       <BookComponentPage
         history={history}
