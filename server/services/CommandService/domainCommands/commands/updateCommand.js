@@ -164,13 +164,13 @@ class UpdateCommand {
         }
 
         Events.notify('BookUpdated', {
-          domains: [book.alias],
+          domains: [updatedBook.alias],
           cover: this.data.fileCover
             ? await File.query(this.transaction).findOne({
                 id: this.data.fileCover,
               })
             : null,
-          bcmsDomains: [book.domain],
+          bcmsDomains: [updatedBook.domain],
         })
       }
 
