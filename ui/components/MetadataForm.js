@@ -379,6 +379,52 @@ const makeValidations = (variant, submissionType) => {
     publicationDateType:
       (isCollection || isChapterProcessed) &&
       yup.string().nullable().required('Publication date type is required'),
+    dateCreated: yup
+      .object()
+      .shape({
+        day: yup.string().nullable(),
+        month: yup.string().nullable(),
+        year: yup.string().nullable(),
+      })
+      .test(
+        'date-required',
+        'If day is provided then month must be provided too',
+        function validateDateOfPublication(val, { parent }) {
+          const { day, month, year } = val
+          let isValid = false
+          if (day) {
+            isValid =
+              moment(year, 'YYYY', true).isValid() &&
+              moment(month, 'MM', true).isValid()
+          } else {
+            isValid = moment(year, 'YYYY', true).isValid()
+          }
+          return isValid
+        },
+      ),
+    dateUpdated: yup
+      .object()
+      .shape({
+        day: yup.string().nullable(),
+        month: yup.string().nullable(),
+        year: yup.string().nullable(),
+      })
+      .test(
+        'date-required',
+        'If day is provided then month must be provided too',
+        function validateDateOfPublication(val, { parent }) {
+          const { day, month, year } = val
+          let isValid = false
+          if (day) {
+            isValid =
+              moment(year, 'YYYY', true).isValid() &&
+              moment(month, 'MM', true).isValid()
+          } else {
+            isValid = moment(year, 'YYYY', true).isValid()
+          }
+          return isValid
+        },
+      ),
     dateOfPublication:
       (isCollection || isChapterProcessed) &&
       yup
@@ -434,10 +480,7 @@ const makeValidations = (variant, submissionType) => {
 
             if (isDate) {
               const { year, month } = val
-
-              isValid =
-                moment(year, 'YYYY', true).isValid() &&
-                moment(month, 'MM', true).isValid()
+              isValid = moment(year, 'YYYY', true).isValid()
             }
 
             return isValid
@@ -485,6 +528,30 @@ const makeValidations = (variant, submissionType) => {
               return startYear <= endYear
             }
 
+            return isValid
+          },
+        )
+        .test(
+          'date-required',
+          'If day is provided then month must be provided too',
+          function validateDateOfPublication(val, { parent }) {
+            const { publicationDateType } = parent
+            if (!publicationDateType) return false
+
+            const { day, month, year } = val
+            const type = publicationDateType.split('-')[0]
+            const isDate = type === 'pub'
+
+            let isValid = false
+            if (isDate) {
+              if (day) {
+                isValid =
+                  moment(year, 'YYYY', true).isValid() &&
+                  moment(month, 'MM', true).isValid()
+              } else {
+                isValid = moment(year, 'YYYY', true).isValid()
+              }
+            }
             return isValid
           },
         ),
