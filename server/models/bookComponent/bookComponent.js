@@ -455,7 +455,7 @@ class BookComponent extends BaseModel {
         1,
       )
 
-      versionName = parseInt(maxElement.versionName, 10) + 1
+      versionName = (parseInt(maxElement.versionName, 10) + 1).toString()
     }
 
     return await BookComponent.relatedQuery('files', transaction)
