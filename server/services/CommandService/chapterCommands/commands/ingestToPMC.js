@@ -100,7 +100,17 @@ class IngestToPMC {
 
     let iteration = {}
 
-    if (book.settings.chapterIndependently) {
+    let processAsChapter = null
+
+    if (book.workflow === 'word') {
+      processAsChapter = true
+    } else if (book.settings.chapterIndependently) {
+      processAsChapter = true
+    } else {
+      processAsChapter = false
+    }
+
+    if (processAsChapter) {
       iteration = await PackageCollection.sendForConversion(
         'preview',
         [packageFiles],
