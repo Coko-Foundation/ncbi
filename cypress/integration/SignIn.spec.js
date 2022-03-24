@@ -1,11 +1,6 @@
 const { admin } = require('../support/credentials')
 
 describe('Ncbi Sign in  ', () => {
-  before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
-  })
-
   it('Logs in the user succesfully ', () => {
     cy.visit('/login')
 
