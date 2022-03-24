@@ -16,7 +16,12 @@ const FileService = require('../file/fileService')
 const logger = getRawLogger()
 
 const USER = 'coko'
-const USER_EMAIL = ['jkopanas@gmail.com', 'ncbi@dionementis.com']
+
+const USER_EMAIL = [
+  'jkopanas@gmail.com',
+  'ncbi@dionementis.com',
+  'christi.1415@gmail.com',
+]
 
 class Package {
   constructor(options = {}) {

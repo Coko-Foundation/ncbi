@@ -443,6 +443,10 @@ export const validateWholeBookSourceFiles = (files, workflow) => {
       )
     }
 
+    if (workflow === 'word' && filename !== 'toc') {
+      file.errors.push('Filename should be toc.doc or toc.docx')
+    }
+
     if (workflow === 'pdf') {
       const regexNoNumbers = new RegExp('^[0-9]')
 

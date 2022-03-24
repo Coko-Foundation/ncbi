@@ -11,7 +11,7 @@ import { DragSource, DropTarget } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox } from '../../components'
-import { Icon, SvgIcon } from '../../components/common'
+import { Icon, SvgIcon, TOCLabel } from '../../components/common'
 import DisplayInlineEditor from '../../components/wax/DisplayInlneEditor'
 
 // #region  Styles
@@ -126,7 +126,7 @@ const ColumnDates = styled.div`
 const ColumnLabel = styled.div`
   align-items: center;
   display: flex;
-  flex: 0 0 50px;
+  flex: 0 0 70px;
   justify-content: flex-start;
 `
 // #endregion
@@ -349,14 +349,7 @@ const RowElement = React.forwardRef(
                 <Status status={row.status} />
               </ColumnDates>
               <ColumnLabel>
-                {showTOCLabel(row) && (
-                  <Label
-                    reverseColor
-                    title="Ordering value missing from metadata"
-                  >
-                    TOC ?
-                  </Label>
-                )}
+                <TOCLabel missing={showTOCLabel(row)} />
               </ColumnLabel>
             </Row>
           )}

@@ -313,9 +313,19 @@ class BookMeta extends XmlBuilder {
               mixedCitationText,
             )}</mixed-citation></p></notes>`
           case 'geneticCounseling':
-            return `<notes notes-type='ednotes'><p content-type="genetic_counseling">${noteTitlePlain}</p>${noteDescriptionStripped}</notes>`
+            // eslint-disable-next-line no-case-declarations
+            const gcTitle = noteTitlePlain
+              ? `<p content-type="genetic_counseling">${noteTitlePlain}</p>`
+              : ''
+
+            return `<notes notes-type='ednotes'>${gcTitle}${noteDescriptionStripped}</notes>`
           case 'resources':
-            return `<notes notes-type='ednotes'><p content-type="resources">${noteTitlePlain}</p>${noteDescriptionStripped}</notes>`
+            // eslint-disable-next-line no-case-declarations
+            const resTitle = noteTitlePlain
+              ? `<p content-type="resources">${noteTitlePlain}</p>`
+              : ''
+
+            return `<notes notes-type='ednotes'>${resTitle}${noteDescriptionStripped}</notes>`
           case 'manuscriptFinalVersionNote':
             return `<notes>${noteTitle}${noteDescription}</notes>`
           default:

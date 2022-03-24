@@ -102,7 +102,9 @@ class OrderModel {
       if (alpha && bhta) {
         if (type === 'Number') {
           diff = alpha - bhta
-        } else if (type === 'String' || type === 'Date') {
+        } else if (type === 'Date') {
+          diff = alpha.localeCompare(bhta)
+        } else if (type === 'String') {
           alpha = alpha.replace(/<[^>]*>?/gm, '').toUpperCase()
 
           bhta = bhta.replace(/<[^>]*>?/gm, '').toUpperCase()
@@ -163,19 +165,24 @@ class OrderModel {
     if (predicate.field !== 'manual')
       items = await this.sortOrOrder(items, predicate)
 
+    const updatedField = items.map(
+      itm => itm[this.orderMappings.field.foreignColumn],
+    )
+
+    if (_.isEqual(this.entity[this.fieldArray], updatedField)) return []
+
     // eslint-disable-next-line no-return-await
     await this.entity.constructor
       .query(this.transaction)
       .patch({
-        [this.fieldArray]: items.map(
-          itm => itm[this.orderMappings.field.foreignColumn],
-        ),
+        [this.fieldArray]: updatedField,
       })
       .findOne({
         [this.orderMappings.field.idColumn]: this.entity[
           this.orderMappings.field.idColumn
         ],
       })
+      .debug()
 
     return items
   }

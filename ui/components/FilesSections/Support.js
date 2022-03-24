@@ -19,7 +19,7 @@ const Support = ({
   selectedRows,
   setSelectedRows,
   checkboxColumn,
-  hideButtonUpload,
+  canUpload,
   disableUploadButton,
   saveFileFn,
   isUploading,
@@ -95,7 +95,7 @@ const Support = ({
           return count > 1
         }
 
-        if (!isMaxfileVersion(rowData) && hideButtonUpload) return null
+        if (!isMaxfileVersion(rowData) && canUpload) return null
 
         return (
           <FlexSpace>
@@ -125,7 +125,7 @@ const Support = ({
       columns={[checkboxColumn].concat(columns)}
       data={dataTable || []}
       headerRightComponent={[
-        hideButtonUpload && (
+        canUpload && (
           <span
             disabled={disableUploadButton}
             key="upload_btn"

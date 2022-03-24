@@ -1,9 +1,10 @@
 /* eslint-disable react/prop-types */
-import React from 'react'
+import React, { useContext } from 'react'
 import styled from 'styled-components'
 import { useParams } from 'react-router-dom'
 import { Icon, Link } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
+import CurrentUserContext from '../../../app/userContext'
 
 import {
   BookHeader,
@@ -17,6 +18,7 @@ import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 import { BookComponentTabs } from './BookComponent'
 import BookComponentPart from './BookComponent/BookPartComponent'
 import { LastPublishedDate, StatusView } from './bookManagerFunctions'
+import { canModifyBook } from '../../common/userRights'
 
 const Wrapper = styled.div`
   display: flex;
@@ -120,17 +122,28 @@ const BookComponentPage = props => {
 
   if (loadingBook || loadingBookComponent)
     return <FixedLoader title="Loading data..." />
+  const { currentUser } = useContext(CurrentUserContext)
+
+  const hasOneModifierRoles = canModifyBook({
+    currentUser,
+    organizationId,
+    bookId: book.id,
+  })
+
+  const hasEditRight = hasOneModifierRoles || currentUser?.auth.isPDF2XMLVendor
 
   return (
     <Wrapper>
       {!book?.settings.chapterIndependently && (
         <BookHeader
           childrenRight={
-            <ButtonGroup>
-              <BookMetadata book={book} />
-              <BookSettings book={book} />
-              <BookTeams book={book} />
-            </ButtonGroup>
+            hasEditRight && (
+              <ButtonGroup>
+                <BookMetadata book={book} />
+                <BookSettings book={book} />
+                <BookTeams book={book} />
+              </ButtonGroup>
+            )
           }
           title={book.title}
           type={iconName}

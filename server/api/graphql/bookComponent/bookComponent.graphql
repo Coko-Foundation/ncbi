@@ -102,6 +102,7 @@ type MetadataBookComponent {
   section_titles: [String]
   sub_title: String
   url: String
+  hideInTOC: Boolean
 }
 
 input UpdateBookComponentInput {

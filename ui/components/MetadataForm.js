@@ -81,11 +81,15 @@ const handlePermissions = (
   applyPermissionsFromParent,
   applyPublisherFromParent,
   inCollection,
+  conversionWorkflow,
 ) => {
   if (readOnly) return false
   if (readOnlyValues.includes(key)) return false
 
-  const isWholeBook = variant === 'book' && submissionType === 'wholeBook'
+  const isWholeBook =
+    variant === 'book' &&
+    submissionType === 'wholeBook' &&
+    conversionWorkflow !== 'word'
 
   const mapper = {
     abstract: true,
@@ -150,7 +154,11 @@ const handleShow = (
 ) => {
   const isBook = variant === 'book'
   const isCollection = variant === 'collection'
-  const isChapterProcessed = isBook && submissionType === 'chapterProcessed'
+
+  const isChapterProcessed =
+    isBook &&
+    (submissionType === 'chapterProcessed' || conversionWorkflow === 'word')
+
   // const isWholeBook = isBook && submissionType === 'wholeBook'
   const isWord = isBook && conversionWorkflow === 'word'
   const isXML = isBook && conversionWorkflow === 'xml'
@@ -623,10 +631,15 @@ const CollectionMetadataForm = props => {
 
   const validations = makeValidations(variant, submissionType)
 
-  const isWholeBook = variant === 'book' && submissionType === 'wholeBook'
+  const isWholeBook =
+    variant === 'book' &&
+    submissionType === 'wholeBook' &&
+    conversionWorkflow !== 'word'
 
   const titleSectionLabel =
-    variant === 'book' && submissionType === 'wholeBook'
+    variant === 'book' &&
+    submissionType === 'wholeBook' &&
+    conversionWorkflow !== 'word'
       ? 'Title & IDs'
       : 'Title, Abstract & IDs'
 
@@ -667,6 +680,7 @@ const CollectionMetadataForm = props => {
       applyPermissionsFromParent,
       applyPublisherFromParent,
       inCollection,
+      conversionWorkflow,
     )
 
   const show = key =>

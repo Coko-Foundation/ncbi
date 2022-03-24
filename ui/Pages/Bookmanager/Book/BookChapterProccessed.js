@@ -5,6 +5,12 @@ import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { cloneDeep } from 'lodash'
 import { useHistory, useParams } from 'react-router-dom'
 import { th, grid } from '@pubsweet/ui-toolkit'
+import {
+  canModifyBook,
+  canUploadBulk,
+  canPublishMultiple,
+  canViewBook,
+} from '../../../common/userRights'
 
 import DivisionContainer from './DivisionContainer'
 import query from '../graphql'
@@ -29,7 +35,6 @@ import {
   disablePublish,
 } from '../../../common/statusActions'
 
-import { canUploadBulk, canPublishMultiple } from '../../../common/userRights'
 import { FilterButton } from '../../Filters'
 import { ConfirmPublishing, ConfirmReviewPublish } from '../BookComponent'
 import {
@@ -561,6 +566,18 @@ const BookManagerPage = () => {
   const canDragItemsInDivision =
     data.getBook.settings?.toc?.order_chapters_by === 'manual'
 
+  const hasEditRight = canModifyBook({
+    currentUser,
+    organizationId,
+    bookId: data?.getBook.id,
+  })
+
+  const hasViewRoles = canViewBook({
+    currentUser,
+    organizationId,
+    bookId: data?.getBook.id,
+  })
+
   if (loading || !treeList) return null
 
   return (
@@ -571,31 +588,32 @@ const BookManagerPage = () => {
         setIsOpen={setPartIsOpen}
         values={modalValues}
       />
-
       <BookHeader
         childrenRight={
-          <ButtonGroup>
-            <BookMetadata book={data && data.getBook} />
-            <BookSettings book={data && data.getBook} />
-            <BookTeams book={data && data.getBook} />
-            <Button
-              data-test-id="book-toc"
-              icon={<Status hideText status={tocComponent?.status} />}
-              iconPosition="end"
-              onClick={() => {
-                const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}/toc/${tocComponent?.id}`
+          hasEditRight && (
+            <ButtonGroup>
+              <BookMetadata book={data && data.getBook} />
+              <BookSettings book={data && data.getBook} />
+              <BookTeams book={data && data.getBook} />
+              <Button
+                data-test-id="book-toc"
+                icon={<Status hideText status={tocComponent?.status} />}
+                iconPosition="end"
+                onClick={() => {
+                  const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}/toc/${tocComponent?.id}`
 
-                history.push(bookUrl)
-              }}
-              outlined
-              separator
-              status="primary"
-            >
-              TOC
-            </Button>
+                  history.push(bookUrl)
+                }}
+                outlined
+                separator
+                status="primary"
+              >
+                TOC
+              </Button>
 
-            <FilterButton />
-          </ButtonGroup>
+              <FilterButton />
+            </ButtonGroup>
+          )
         }
         title={data?.getBook.title}
         type={
@@ -605,144 +623,150 @@ const BookManagerPage = () => {
         }
         workflow={workflow}
       />
+      {hasViewRoles ? (
+        <Root>
+          <div>{canUpload && <BookUpload book={data && data.getBook} />}</div>
 
-      <Root>
-        <div>{canUpload && <BookUpload book={data && data.getBook} />}</div>
+          {data.getBook.divisions.map((section, sectionIndex) => [
+            <Accordion
+              headerRightComponent={
+                showHeaderRightComponent(section) && (
+                  <ButtonGroup>
+                    <Button
+                      data-test-id="addBookPart"
+                      icon="plus"
+                      onClick={addPartFn}
+                      primary
+                      size="small"
+                    >
+                      Add Part
+                    </Button>
 
-        {data.getBook.divisions.map((section, sectionIndex) => [
-          <Accordion
-            headerRightComponent={
-              showHeaderRightComponent(section) && (
-                <ButtonGroup>
-                  <Button
-                    data-test-id="addBookPart"
-                    icon="plus"
-                    onClick={addPartFn}
-                    primary
-                    size="small"
-                  >
-                    Add Part
-                  </Button>
-
-                  <Button
-                    color="colorPrimaryDarker"
-                    onClick={handleCollapseAll}
-                    outline
-                    size="small"
-                  >
-                    {collapseAll ? 'Expand all' : 'Collapse all'}
-                  </Button>
-                </ButtonGroup>
-              )
-            }
-            key="acc_1"
-            label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-            startExpanded
-          >
-            {section.label === 'body' && (
-              <SelectAll>
-                <Checkbox
-                  checked={selectAll}
-                  label="Select all"
-                  name="selectAll"
-                  onClick={() => setSelectAll(!selectAll)}
-                  value={selectAll}
-                />
-              </SelectAll>
-            )}
-
-            <DivisionContainer
-              allowedStatusesToMove={allowedStatusesToMove}
-              book={data && data.getBook}
-              bookComponents={getTreeList(section.bookComponents, treeList)}
-              canDragItemsInDivision={canDragItemsInDivision}
-              collapsed={collapsed}
-              divisionId={section.id}
-              divisionName={section.label}
-              dragComponent={handleDragComponent}
-              id={section.id}
-              key={`division${section.id}`}
-              onRowClick={item => handleRowClick(item)}
-              rootComponents={getTreeList(section.bookComponents, treeList)}
-              selectedRows={selectedRows}
-              setCollapsedPart={setCollapsedPart}
-              setPartIsOpen={setPartIsOpen}
-              setPartModalValues={setModalValues}
-              setSelectedRows={setSelectedRows}
-              testId={section.label}
-              updateOrder={handleUpdateOrder}
-            />
-          </Accordion>,
-          sectionIndex !== 2 ? <Line key="line" /> : '',
-        ])}
-        <Space />
-
-        {publishing && <FixedLoader title="Publishing in progress..." />}
-        {isSubmiting && <FixedLoader title="Submitting Files..." />}
-        {updateingOrder && <FixedLoader title="Updating order" />}
-        {reconvertingBc && <FixedLoader title="Reloading preview..." />}
-        {/*  todo: should we remove this?  */}
-      </Root>
-
-      <ActionBar
-        leftComponent={
-          <ButtonGroup>
-            {canPublishBc && (
-              <Button
-                dataTestId="book-comp-publish"
-                disabled={
-                  selectedRows.length === 0 || publishing || disablePublishBtn
-                }
-                loading={publishing}
-                onClick={() => {
-                  data?.getBook.settings.approvalPreviewer
-                    ? setReviewConfirmIsOpen(true)
-                    : setConfimIsOpen(true)
-                }}
-                status="primary"
-              >
-                {publishing ? 'Publishing...' : 'Publish'}
-              </Button>
-            )}
-            <Button
-              data-test-id="reload-preview-book-components"
-              disabled={disableReloadPreviewBtn || publishing}
-              key="reload-preview-book-components"
-              loading={reconvertingBc}
-              onClick={handleReloadPreview}
-              primary
+                    <Button
+                      color="colorPrimaryDarker"
+                      onClick={handleCollapseAll}
+                      outline
+                      size="small"
+                    >
+                      {collapseAll ? 'Expand all' : 'Collapse all'}
+                    </Button>
+                  </ButtonGroup>
+                )
+              }
+              key="acc_1"
+              label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+              startExpanded
             >
-              Reload preview
-            </Button>
-            <Button
-              data-test-id="submit-book-component"
-              disabled={isDisabledSubmit}
-              key="submit-book-component"
-              loading={isSubmiting}
-              onClick={() => {
-                submitComponents()
-                setSelectedRows([])
-              }}
-              primary
-            >
-              Submit
-            </Button>
+              {section.label === 'body' && (
+                <SelectAll>
+                  <Checkbox
+                    checked={selectAll}
+                    label="Select all"
+                    name="selectAll"
+                    onClick={() => setSelectAll(!selectAll)}
+                    value={selectAll}
+                  />
+                </SelectAll>
+              )}
 
-            {data?.getBook?.settings.toc.group_chapters_in_parts && (
-              <MoveBookComponents
-                book={data?.getBook}
-                bookComponents={selectedRows}
-                disabled={!isAllowedToMoveChapters}
-                key="3-update-book-component-status"
-                setSelectAll={setSelectAll}
+              <DivisionContainer
+                allowedStatusesToMove={allowedStatusesToMove}
+                book={data && data.getBook}
+                bookComponents={getTreeList(section.bookComponents, treeList)}
+                canDragItemsInDivision={canDragItemsInDivision}
+                collapsed={collapsed}
+                divisionId={section.id}
+                divisionName={section.label}
+                dragComponent={handleDragComponent}
+                id={section.id}
+                key={`division${section.id}`}
+                onRowClick={item => handleRowClick(item)}
+                rootComponents={getTreeList(section.bookComponents, treeList)}
+                selectedRows={selectedRows}
+                setCollapsedPart={setCollapsedPart}
+                setPartIsOpen={setPartIsOpen}
+                setPartModalValues={setModalValues}
                 setSelectedRows={setSelectedRows}
-                treeList={bodyTreeList}
+                testId={section.label}
+                updateOrder={handleUpdateOrder}
               />
-            )}
-          </ButtonGroup>
-        }
-      />
+            </Accordion>,
+            sectionIndex !== 2 ? <Line key="line" /> : '',
+          ])}
+          <Space />
 
+          {publishing && <FixedLoader title="Publishing in progress..." />}
+          {isSubmiting && <FixedLoader title="Submitting Files..." />}
+          {updateingOrder && <FixedLoader title="Updating order" />}
+          {reconvertingBc && <FixedLoader title="Reloading preview..." />}
+          {/*  todo: should we remove this?  */}
+        </Root>
+      ) : (
+        <center>
+          <br />
+          You are not assigned any role yet
+        </center>
+      )}
+      {hasEditRight && (
+        <ActionBar
+          leftComponent={
+            <ButtonGroup>
+              {canPublishBc && (
+                <Button
+                  dataTestId="book-comp-publish"
+                  disabled={
+                    selectedRows.length === 0 || publishing || disablePublishBtn
+                  }
+                  loading={publishing}
+                  onClick={() => {
+                    data?.getBook.settings.approvalPreviewer
+                      ? setReviewConfirmIsOpen(true)
+                      : setConfimIsOpen(true)
+                  }}
+                  status="primary"
+                >
+                  {publishing ? 'Publishing...' : 'Publish'}
+                </Button>
+              )}
+              <Button
+                data-test-id="reload-preview-book-components"
+                disabled={disableReloadPreviewBtn || publishing}
+                key="reload-preview-book-components"
+                loading={reconvertingBc}
+                onClick={handleReloadPreview}
+                primary
+              >
+                Reload preview
+              </Button>
+              <Button
+                data-test-id="submit-book-component"
+                disabled={isDisabledSubmit}
+                key="submit-book-component"
+                loading={isSubmiting}
+                onClick={() => {
+                  submitComponents()
+                  setSelectedRows([])
+                }}
+                primary
+              >
+                Submit
+              </Button>
+
+              {data?.getBook?.settings.toc.group_chapters_in_parts && (
+                <MoveBookComponents
+                  book={data?.getBook}
+                  bookComponents={selectedRows}
+                  disabled={!isAllowedToMoveChapters}
+                  key="3-update-book-component-status"
+                  setSelectAll={setSelectAll}
+                  setSelectedRows={setSelectedRows}
+                  treeList={bodyTreeList}
+                />
+              )}
+            </ButtonGroup>
+          }
+        />
+      )}
       <ConfirmReviewPublish
         data={getReviewData() || []}
         hasTitle
