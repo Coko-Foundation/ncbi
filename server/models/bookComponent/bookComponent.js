@@ -446,7 +446,6 @@ class BookComponent extends BaseModel {
 
     if (bookComponentFileExists.length > 0) {
       parentId = bookComponentFileExists[0].parentId
-      versionName = (bookComponentFileExists.length + 1).toString()
 
       maxElement = bookComponentFileExists.reduce(
         (prev, current) =>
@@ -455,6 +454,8 @@ class BookComponent extends BaseModel {
             : current,
         1,
       )
+
+      versionName = parseInt(maxElement.versionName, 10) + 1
     }
 
     return await BookComponent.relatedQuery('files', transaction)
