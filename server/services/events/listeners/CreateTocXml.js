@@ -47,6 +47,7 @@ class CreateTocXml {
     return bcArray.map(bc => {
       if (bc.componentType === 'part')
         return this.recursiveCheckForPublishedComponents(bc.secondLevel)
+      if (bc.metadata.hideInTOC === true) return true
       return false
     })
   }

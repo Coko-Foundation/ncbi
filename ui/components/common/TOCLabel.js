@@ -44,6 +44,9 @@ const Label = styled.span`
 `
 
 const Excluded = styled.div`
+  align-items: center;
+  display: flex;
+  justify-content: center;
   position: absolute;
   width: 100%;
 `
@@ -58,6 +61,7 @@ const TOCLabel = props => {
 
   const handleClick = e => e.stopPropagation()
 
+  if (!excluded && !dublicate && !missing) return null
   return (
     <Label
       className={className}

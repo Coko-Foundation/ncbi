@@ -131,6 +131,7 @@ const bookComponent = `
     section_titles
     filename
     url
+    hideInTOC
   }
   channels {
     id
@@ -345,6 +346,7 @@ const GET_BOOK_USERS = gql`
           section_titles
           filename
           url
+          hideInTOC
         }
         owner{
           id
@@ -732,6 +734,7 @@ const SUBMIT_BOOK_COMPONENTS = gql`
             date_updated
             section_titles
             filename 
+            hideInTOC
           }
           owner {
             id
@@ -813,6 +816,7 @@ const UPLOAD_CONVERT_FILE = gql`
             date_updated
             section_titles
             filename 
+            hideInTOC
           }
           owner {
             id
