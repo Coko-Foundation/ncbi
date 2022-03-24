@@ -382,9 +382,9 @@ const makeValidations = (variant, submissionType) => {
     dateCreated: yup
       .object()
       .shape({
-        day: yup.string().nullable(),
-        month: yup.string().nullable(),
-        year: yup.string().nullable(),
+        day: yup.string().nullable(true),
+        month: yup.string().nullable(true),
+        year: yup.string().nullable(true),
       })
       .test(
         'date-required',
@@ -397,7 +397,7 @@ const makeValidations = (variant, submissionType) => {
               moment(year, 'YYYY', true).isValid() &&
               moment(month, 'MM', true).isValid()
           } else {
-            isValid = moment(year, 'YYYY', true).isValid()
+            isValid = true
           }
           return isValid
         },
@@ -405,9 +405,9 @@ const makeValidations = (variant, submissionType) => {
     dateUpdated: yup
       .object()
       .shape({
-        day: yup.string().nullable(),
-        month: yup.string().nullable(),
-        year: yup.string().nullable(),
+        day: yup.string().nullable(true),
+        month: yup.string().nullable(true),
+        year: yup.string().nullable(true),
       })
       .test(
         'date-required',
@@ -420,7 +420,7 @@ const makeValidations = (variant, submissionType) => {
               moment(year, 'YYYY', true).isValid() &&
               moment(month, 'MM', true).isValid()
           } else {
-            isValid = moment(year, 'YYYY', true).isValid()
+            isValid = true
           }
           return isValid
         },
