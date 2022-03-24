@@ -67,9 +67,19 @@ class IngestToPMC {
       id: this.bookComponent.bookId,
     })
 
+    let processAsChapter = null
+
+    if (book.workflow === 'word') {
+      processAsChapter = true
+    } else if (book.settings.chapterIndependently) {
+      processAsChapter = true
+    } else {
+      processAsChapter = false
+    }
+
     const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
-    if (book.settings.chapterIndependently) {
+    if (processAsChapter) {
       await this.updateExtractConvertedFile(bookWithAppliedValues)
     }
 
@@ -99,16 +109,6 @@ class IngestToPMC {
     }
 
     let iteration = {}
-
-    let processAsChapter = null
-
-    if (book.workflow === 'word') {
-      processAsChapter = true
-    } else if (book.settings.chapterIndependently) {
-      processAsChapter = true
-    } else {
-      processAsChapter = false
-    }
 
     if (processAsChapter) {
       iteration = await PackageCollection.sendForConversion(
@@ -197,18 +197,14 @@ class IngestToPMC {
   }
 
   async updateExtractConvertedFile(book) {
-    if (book.settings.chapterIndependently) {
-      let content = await FileService.getSourceToBuffer(
-        this.convertedXml.file.id,
-      )
+    let content = await FileService.getSourceToBuffer(this.convertedXml.file.id)
 
-      content = await XmlFactory.addMetadataCollectionToBook(book, content)
+    content = await XmlFactory.addMetadataCollectionToBook(book, content)
 
-      this.convertedXml.file = await FileService.update(
-        this.convertedXml.file.id,
-        { content },
-      )
-    }
+    this.convertedXml.file = await FileService.update(
+      this.convertedXml.file.id,
+      { content },
+    )
   }
 }
 
