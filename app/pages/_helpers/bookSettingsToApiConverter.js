@@ -288,12 +288,13 @@ export const bookAPIToBookMetadata = values => {
   delete transformed.datePublicationFormat
 
   if (transformed.cover) {
-    transformed.cover.url = createImageUrl(transformed.cover.id)
+    transformed.cover.url = createImageUrl(transformed.cover.id, 'cover')
   }
 
   if (transformed.abstractGraphic) {
     transformed.abstractGraphic.url = createImageUrl(
       transformed.abstractGraphic.id,
+      'abstract',
     )
   }
 

@@ -3,6 +3,7 @@
 const { File } = require('@pubsweet/models')
 const concat = require('concat-stream')
 const { Readable } = require('stream')
+const cloneDeep = require('lodash/cloneDeep')
 const { useTransaction } = require('@coko/server')
 const BlobManager = require('./blobManager')
 
@@ -13,6 +14,44 @@ class FileService {
 
       return await blobManager.write(filename, filepublishName)
     })
+  }
+
+  static async updateCover(file, type, data, dataId) {
+    let cover = null
+    let returnData = data
+
+    if (file) {
+      cover = await FileService.writeFileGraphic(file, type)
+
+      returnData = cloneDeep({
+        ...data,
+        [dataId]: cover.id || null,
+      })
+    } else if (file === null) {
+      returnData = cloneDeep({
+        ...data,
+        [dataId]: null,
+      })
+    }
+
+    return returnData
+  }
+
+  static async writeFileGraphic(file, type) {
+    const { filename, createReadStream: stream } = await file
+    let cover = null
+
+    if (stream) {
+      cover = await FileService.write({
+        filename,
+        stream: stream(),
+        category: type,
+      })
+    } else {
+      cover = { id: file }
+    }
+
+    return cover
   }
 
   static async write(

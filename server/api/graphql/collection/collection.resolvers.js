@@ -54,7 +54,7 @@ const updateCollection = async (_, { id, input }, ctx) => {
       .findOne({ collection_id: collection.id })
       .joinEager('books')
 
-    if (col && col.books) {
+    if (col && col.books && col.metadata.applyCoverToBooks === true) {
       const domains = col.books.map(book => {
         return book.alias
       })
