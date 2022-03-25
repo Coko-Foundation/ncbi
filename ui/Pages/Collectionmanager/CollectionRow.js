@@ -211,9 +211,9 @@ const RowElement = React.forwardRef(
       let dateOfPublication = '-'
 
       if (dateType === 'pub') {
-        dateOfPublication = `${date.day}${date.day && '/'}${date.month}${
-          date.month && '/'
-        }${date.year}`
+        dateOfPublication = `${date.month || ''}${date.month && '/'}${
+          date.day ? date.day : ''
+        }${date.day ? '/' : ''}${date.year}`
       } else {
         const startMonth = !isEmpty(dateRange.startMonth)
           ? dateRange.startMonth
@@ -227,8 +227,8 @@ const RowElement = React.forwardRef(
 
         const endYear = !isEmpty(dateRange.endYear) ? dateRange.endYear : ''
         if (startMonth || startYear || endMonth || endYear)
-          dateOfPublication = `${startMonth}${startMonth && '/'}
-       ${startYear}${startYear && endYear && '-'}${endMonth}${
+          dateOfPublication = `${startMonth || null}${startMonth && '/'}
+       ${startYear}${startYear && endYear && '-'}${endMonth || ''}${
             endMonth && '/'
           }${endYear}`
       }

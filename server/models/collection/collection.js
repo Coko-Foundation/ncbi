@@ -67,24 +67,24 @@ class Collection extends BaseModel {
               order: 'asc',
               value: ({ date, dateRange }) => {
                 if (date && date.year) {
-                  return `${date.year}-${
-                    parseInt(date.month, 10) - 1 || '00'
-                  }-${date.day || '01'}`
+                  return `${date.year}-${parseInt(date.month, 10) || '01'}-${
+                    date.day || '01'
+                  }`
                 }
 
                 if (dateRange && dateRange.startYear) {
                   return `${dateRange.startYear}-${
-                    parseInt(dateRange.startMonth, 10) - 1 || '00'
+                    parseInt(dateRange.startMonth, 10) || '01'
                   }-01`
                 }
 
                 if (dateRange && dateRange.endYear) {
                   return `${dateRange.endYear}-${
-                    parseInt(dateRange.endMonth, 10) - 1 || '00'
+                    parseInt(dateRange.endMonth, 10) || '01'
                   }-01`
                 }
 
-                return 'Infinity'
+                return `1970-01-01`
               },
             }
 
