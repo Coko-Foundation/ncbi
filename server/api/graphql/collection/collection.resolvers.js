@@ -42,6 +42,33 @@ const updateCollection = async (_, { id, input }, ctx) => {
   ctx.connectors.Events.model.notify('CollectionUpdated', {
     domains: [collection.alias],
     cover,
+    bcmsDomains: [collection.domain],
+  })
+
+  // Contact all existing books in the collection
+  // and send a event notificatin to load the cover
+  // to PMC.
+  //
+  await useTransaction(async trx => {
+    const col = await Collection.query()
+      .findOne({ collection_id: collection.id })
+      .joinEager('books')
+
+    if (col && col.books && col.metadata.applyCoverToBooks === true) {
+      const domains = col.books.map(book => {
+        return book.alias
+      })
+
+      const bcmsDomains = col.books.map(book => {
+        return book.domain
+      })
+
+      ctx.connectors.Events.model.notify('BookUpdated', {
+        domains,
+        cover,
+        bcmsDomains,
+      })
+    }
   })
 
   return collection

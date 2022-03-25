@@ -2,5 +2,5 @@
 
 import { serverUrl } from '../../../ui/common/utils'
 
-export const createImageUrl = id =>
-  `${serverUrl}/getImage?id=${id}&category=cover`
+export const createImageUrl = (id, category) =>
+  `${serverUrl}/getImage?id=${id}&category=${category}`

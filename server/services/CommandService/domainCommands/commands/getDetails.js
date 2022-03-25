@@ -21,10 +21,9 @@ class UpdateCommand {
         id: this.data.id,
       })
 
-    const { status, data } = await domainRequest(
-      `domains/${model.domainId}`,
-      'GET',
-    )
+    const domainId = this.data.domainId ? this.data.domainId : model.domainId
+
+    const { status, data } = await domainRequest(`domains/${domainId}`, 'GET')
 
     if (status === 200) {
       return {
