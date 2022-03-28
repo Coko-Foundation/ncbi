@@ -5,6 +5,7 @@ describe('Ncbi Register  ', () => {
     cy.visit('/signup')
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(8000)
+    cy.screenshot()
     cy.contains('Register')
   })
 
@@ -12,6 +13,7 @@ describe('Ncbi Register  ', () => {
     cy.visit('/signup')
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(6000)
+    cy.screenshot()
     cy.get('input[name="givenName"]').type(user.givenName)
     cy.get('input[name="surname"]').type(user.surname)
     cy.get('input[name="username"]').type(user.username)
