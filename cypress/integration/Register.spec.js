@@ -4,8 +4,8 @@ describe('Ncbi Register  ', () => {
   it('Loads sign-up page', () => {
     cy.visit('/signup')
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(8000)
     cy.screenshot()
+    cy.url().should('eq', `${Cypress.config().baseUrl}/signup`)
     cy.contains('Register')
   })
 
