@@ -124,7 +124,7 @@ const collectionAPIToCollectionMetadata = values => {
   delete transformed.datePublicationFormat
 
   if (transformed.cover) {
-    transformed.cover.url = createImageUrl(transformed.cover.id)
+    transformed.cover.url = createImageUrl(transformed.cover.id, 'cover')
   }
 
   return transformed

@@ -16,6 +16,8 @@ const FileService = require('../../file/fileService')
 const logger = getRawLogger()
 class CreateTocXml {
   async handle({ domains }) {
+    logger.info(`CreateTocXml starting with ${domains}`)
+
     for (let i = 0, len = domains.length; i < len; i++) {
       logger.info(`Create Toc for book: ${domains[i]}`)
 
