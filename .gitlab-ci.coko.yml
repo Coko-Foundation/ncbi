@@ -76,6 +76,10 @@ test-chrome:
     - env $(cat .env.ci | xargs) sh ./scripts/setupProdServer.sh &
     - env $(cat .env.ci | xargs) node ./startServer.js &
     - npx cypress run --browser chrome --config pageLoadTimeout=100000,watchForFileChanges=false
+  artifacts:
+    paths:
+      - cypress/screenshots
+    expire_in: 3 days
 
 build_develop_image:
   stage: build_deploy_image
