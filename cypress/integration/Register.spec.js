@@ -3,12 +3,15 @@ const { user } = require('../support/credentials')
 describe('Ncbi Register  ', () => {
   it('Loads sign-up page', () => {
     cy.visit('/signup')
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(8000)
     cy.contains('Register')
   })
 
   it('Creates a user', () => {
     cy.visit('/signup')
-
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(6000)
     cy.get('input[name="givenName"]').type(user.givenName)
     cy.get('input[name="surname"]').type(user.surname)
     cy.get('input[name="username"]').type(user.username)
