@@ -73,6 +73,7 @@ test-chrome:
     - cat .env.ci | xargs
     - env $(cat .env.ci | xargs) sh ./scripts/setupProdServer.sh &
     - env $(cat .env.ci | xargs) node ./startServer.js &
+    - sleep 1m
     - npx cypress run --spec cypress/integration/Register.spec.js --browser chrome --config pageLoadTimeout=100000,watchForFileChanges=false
   artifacts:
     paths:
