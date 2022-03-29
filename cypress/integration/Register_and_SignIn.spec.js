@@ -1,4 +1,4 @@
-const { generalUser } = require('../support/credentials')
+const { admin, generalUser } = require('../support/credentials')
 
 describe('Ncbi Register  ', () => {
   it('Loads sign-up page', () => {
@@ -26,5 +26,40 @@ describe('Ncbi Register  ', () => {
     cy.get('button[type="button"]').should('be.disabled')
     cy.get('button[type="button"]').click({ force: true })
     cy.contains('Register')
+  })
+})
+
+describe('Ncbi Sign in  ', () => {
+  it('Logs in the user succesfully ', () => {
+    cy.visit('/login')
+
+    cy.get('input[name="username"]').type(admin.username)
+    cy.get('input[name="password"]').type(admin.password)
+    cy.get('button[type="button"]').click()
+
+    cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
+
+    cy.contains(admin.username)
+  })
+
+  it('Succesful Login redirects to correct page ', () => {
+    cy.visit('/login?next=/myPage')
+
+    cy.get('input[name="username"]').type(admin.username)
+    cy.get('input[name="password"]').type(admin.password)
+    cy.get('button[type="button"]').click()
+
+    cy.url().should('contain', `/myPage`)
+  })
+
+  it('Doesn`t logs in the user with wrong credentials', () => {
+    cy.visit('/login')
+
+    cy.get('input[name="username"]').type(admin.username)
+    cy.get('input[name="password"]').type(`-----`)
+    cy.get('button[type="button"]').click()
+
+    cy.url().should('eq', `${Cypress.config().baseUrl}/login`)
+    cy.contains('Something went wrong')
   })
 })
