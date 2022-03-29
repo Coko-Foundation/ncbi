@@ -1,3 +1,5 @@
+/* eslint-disable global-require */
+/* eslint-disable no-unused-expressions */
 /* eslint-disable no-console */
 // ***********************************************************
 // This example plugins/index.js can be used to load plugins
@@ -16,7 +18,7 @@ module.exports = (on, config) => {
   // `on` is used to hook into various events Cypress emits
   // `config` is the resolved Cypress config
   on('task', {
-    async NCBI_Kafka_Mock({ topic, message }) {
+    NCBI_Kafka_Mock: ({ topic, message }) => {
       // eslint-disable-next-line global-require
       const KafkaRest = require('kafka-rest')
 
@@ -33,6 +35,53 @@ module.exports = (on, config) => {
         })
 
       return true
+    },
+
+    async NCBI_Mock_PublishComponent({ title }) {
+      const {
+        publishBookComponents,
+      } = require('../../server/api/graphql/bookComponent')
+
+      const { BookComponent } = require('@pubsweet/models')
+
+      const bookComponent = await BookComponent.query().findOne({
+        title,
+        status: 'previewing',
+      })
+
+      return publishBookComponents(bookComponent.bcmsId)
+    },
+
+    async NCBI_Kafka_JobId({ title, status, packageType }) {
+      const {
+        BookComponent,
+        NcbiNotificationMessage,
+      } = require('@pubsweet/models')
+
+      const bookComponent = await BookComponent.query().findOne({
+        title,
+        status,
+      })
+
+      if (bookComponent) {
+        const msg = await NcbiNotificationMessage.query().findOne({
+          bcmsId: bookComponent.alias,
+          packageType,
+          proccessed: false,
+        })
+
+        if (msg) {
+          console.log(`Got job Id ${msg.jobId}`)
+
+          return new Promise((resolve, reject) => {
+            resolve(msg.jobId)
+          })
+        }
+
+        return null
+      }
+
+      return null
     },
   })
 }
