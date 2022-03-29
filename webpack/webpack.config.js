@@ -16,9 +16,7 @@ const plugins = require('./plugins')
 
 module.exports = webpackEnv => {
   const isEnvDevelopment = webpackEnv === 'development'
-  const isEnvTest = webpackEnv === 'test'
   const isEnvProduction = webpackEnv === 'production'
-  const webPackMode = isEnvTest ? 'production' : webpackEnv
 
   const serverProtocol = process.env.SERVER_PROTOCOL
   const serverHost = process.env.SERVER_HOST
@@ -56,25 +54,23 @@ module.exports = webpackEnv => {
     entry: {
       app: isEnvDevelopment ? ['react-hot-loader/patch', './app'] : ['./app'],
     },
-    mode: webPackMode,
+    mode: webpackEnv,
     module: {
       rules,
     },
     name: 'client application',
     output: {
-      chunkFilename:
-        isEnvProduction || isEnvTest
-          ? 'js/[name].[hash:8].chunk.js'
-          : isEnvDevelopment && 'js/[name].chunk.js',
-      filename:
-        isEnvProduction || isEnvTest
-          ? 'js/[name].[hash:8].js'
-          : isEnvDevelopment && 'js/bundle.js',
+      chunkFilename: isEnvProduction
+        ? 'js/[name].[hash:8].chunk.js'
+        : isEnvDevelopment && 'js/[name].chunk.js',
+      filename: isEnvProduction
+        ? 'js/[name].[hash:8].js'
+        : isEnvDevelopment && 'js/bundle.js',
       // TODO: remove this when upgrading to webpack 5
       futureEmitAssets: true,
       // There are also additional JS chunk files if you use code splitting.
       path: contentBase,
-      publicPath: isEnvProduction || isEnvTest ? '/assets/' : '/',
+      publicPath: isEnvProduction ? '/assets/' : '/',
     },
     plugins: plugins({
       env: webpackEnv,
