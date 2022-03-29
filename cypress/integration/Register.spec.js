@@ -3,6 +3,15 @@
 describe('Ncbi Register  ', () => {
   it('Loads sign-up page', () => {
     cy.visit({ url: '/signup', options: { log: true, failOnStatusCode: true } })
+
+    // eslint-disable-next-line jest/valid-expect-in-promise
+    cy.window().then(win => {
+      // eslint-disable-next-line no-console
+      console.log(win)
+      // win is the remote window
+      // of the page at: http://localhost:8080/app
+    })
+
     // eslint-disable-next-line no-console
     console.log('---------------------')
     cy.document().debug()

@@ -74,7 +74,7 @@ test-chrome:
     - env $(cat .env.ci | xargs) sh ./scripts/setupProdServer.sh &
     - env $(cat .env.ci | xargs) node ./startServer.js &
     - sleep 4m
-    - npx cypress run --spec cypress/integration/Register.spec.js --browser chrome --config watchForFileChanges=false
+    - DEBUG=cypress:* npx cypress run --spec cypress/integration/Register.spec.js --browser chrome --config watchForFileChanges=false
   artifacts:
     paths:
       - cypress/screenshots
