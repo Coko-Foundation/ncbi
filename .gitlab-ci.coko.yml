@@ -73,10 +73,9 @@ test-chrome:
     - postgres
   script:
     - cd $WORKDIR
-    - cat .env.ci | xargs
     - env $(cat .env.ci | xargs) sh ./scripts/setupProdServer.sh &
     - env $(cat .env.ci | xargs) node ./startServer.js &
-    - DEBUG=cypress:* npx cypress run --spec cypress/integration/Register.spec.js --browser chrome --config watchForFileChanges=false
+    - DEBUG=cypress:* npx cypress run --browser chrome --config watchForFileChanges=false
 
 build_develop_image:
   stage: build_deploy_image
