@@ -1,1 +1,1 @@
-module.exports = require('./webpack.config.js')('test')
+module.exports = require('./webpack.config.js')('development')
