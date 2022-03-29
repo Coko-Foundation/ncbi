@@ -18,6 +18,7 @@ module.exports = webpackEnv => {
   const isEnvDevelopment = webpackEnv === 'development'
   const isEnvTest = webpackEnv === 'test'
   const isEnvProduction = webpackEnv === 'production'
+  const webPackMode = isEnvTest ? 'production' : webpackEnv
 
   const serverProtocol = process.env.SERVER_PROTOCOL
   const serverHost = process.env.SERVER_HOST
@@ -55,7 +56,7 @@ module.exports = webpackEnv => {
     entry: {
       app: isEnvDevelopment ? ['react-hot-loader/patch', './app'] : ['./app'],
     },
-    mode: webpackEnv,
+    mode: webPackMode,
     module: {
       rules,
     },
