@@ -2,7 +2,7 @@
 
 describe('Ncbi Register  ', () => {
   it('Loads sign-up page', () => {
-    cy.visit({ url: '/signup', options: { log: true } })
+    cy.visit({ url: '/signup', options: { log: true, failOnStatusCode: true } })
     // eslint-disable-next-line no-console
     console.log('---------------------')
     cy.document().debug()
