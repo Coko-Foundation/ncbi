@@ -1,3 +1,5 @@
+const randomNumber = Math.floor(Math.random() * (1000 - 100 + 1)) + 100
+
 const credentials = {
   admin: {
     username: 'admin',
@@ -11,9 +13,11 @@ const credentials = {
     surname: 'Paul',
   },
   generalUser: {
-    username: 'generaluser',
+    username: `generaluser${randomNumber}`,
     password: 'User123456',
-    email: 'generaluser@test.com',
+    email: `generaluser${randomNumber}@test.com`,
+    givenName: `name${randomNumber}`,
+    surname: `surname${randomNumber}`,
   },
   testUserBookTeam: {
     username: 'generaluser123',
