@@ -39,23 +39,23 @@ script:
   - cd $WORKDIR
   - yarn stylelint '{app,ui}/**/*.js'
 
-test:
-  image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-  stage: test
-  variables:
-    GIT_STRATEGY: none
-    # setup data for postgres image
-    POSTGRES_USER: test
-    POSTGRES_PASSWORD: pw
-    # connection details for tests
-    PGUSER: test
-    PGPASSWORD: pw
-    NODE_ENV: test
-  services:
-    - postgres
-  script:
-    - cd ${HOME}
-    - env $(cat .env.ci | xargs) yarn test
+# test:
+#   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+#   stage: test
+#   variables:
+#     GIT_STRATEGY: none
+#     # setup data for postgres image
+#     POSTGRES_USER: test
+#     POSTGRES_PASSWORD: pw
+#     # connection details for tests
+#     PGUSER: test
+#     PGPASSWORD: pw
+#     NODE_ENV: test
+#   services:
+#     - postgres
+#   script:
+#     - cd ${HOME}
+#     - env $(cat .env.ci | xargs) yarn test
 
 test-chrome:
   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
