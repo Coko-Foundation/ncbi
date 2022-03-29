@@ -62,12 +62,14 @@ module.exports = webpackEnv => {
     },
     name: 'client application',
     output: {
-      chunkFilename: isEnvProduction
-        ? 'js/[name].[hash:8].chunk.js'
-        : isEnvDevelopment && 'js/[name].chunk.js',
-      filename: isEnvProduction
-        ? 'js/[name].[hash:8].js'
-        : isEnvDevelopment && 'js/bundle.js',
+      chunkFilename:
+        isEnvProduction || isEnvTest
+          ? 'js/[name].[hash:8].chunk.js'
+          : isEnvDevelopment && 'js/[name].chunk.js',
+      filename:
+        isEnvProduction || isEnvTest
+          ? 'js/[name].[hash:8].js'
+          : isEnvDevelopment && 'js/bundle.js',
       // TODO: remove this when upgrading to webpack 5
       futureEmitAssets: true,
       // There are also additional JS chunk files if you use code splitting.
