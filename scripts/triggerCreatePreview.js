@@ -2,7 +2,7 @@ const argv = require('minimist')(process.argv.slice(2))
 const { BookComponent } = require('@pubsweet/models')
 const CreatePreview = require('../server/services/events/listeners/CreatePreview')
 
-const id = argv.bookComponent || 'https://test.ncbi.nlm.nih.gov/books/kafka'
+const id = argv.bookComponent || process.env.KAFKA_URL
 
 // eslint-disable-next-line padding-line-between-statements
 ;(async () => {

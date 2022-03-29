@@ -35,7 +35,7 @@ const errors = {
   TocError,
 }
 
-const REST_PROXY_KAFKA_URL = 'https://test.ncbi.nlm.nih.gov/books/kafka'
+const REST_PROXY_KAFKA_URL = process.env.KAFKA_URL
 const RESTART_MILLISECONDS = 80000
 
 const logger = getRawLogger()
