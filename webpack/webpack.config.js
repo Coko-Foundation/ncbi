@@ -16,6 +16,7 @@ const plugins = require('./plugins')
 
 module.exports = webpackEnv => {
   const isEnvDevelopment = webpackEnv === 'development'
+  const isEnvTest = webpackEnv === 'test'
   const isEnvProduction = webpackEnv === 'production'
 
   const serverProtocol = process.env.SERVER_PROTOCOL
@@ -70,7 +71,7 @@ module.exports = webpackEnv => {
       futureEmitAssets: true,
       // There are also additional JS chunk files if you use code splitting.
       path: contentBase,
-      publicPath: isEnvProduction ? '/assets/' : '/',
+      publicPath: isEnvProduction || isEnvTest ? '/assets/' : '/',
     },
     plugins: plugins({
       env: webpackEnv,
