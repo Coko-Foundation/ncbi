@@ -4,17 +4,16 @@ describe('Ncbi Register  ', () => {
   it('Loads sign-up page', () => {
     cy.visit('/signup')
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.screenshot()
     cy.url().should('eq', `${Cypress.config().baseUrl}/signup`)
-    cy.contains('Register')
+    // eslint-disable-next-line no-console
+    console.log(cy.get('body'))
+    cy.contains('Register', { timeout: 10000 })
   })
 
   it('Creates a user', () => {
     cy.visit('/signup')
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(6000)
-    cy.screenshot()
-    cy.get('input[name="givenName"]').type(user.givenName)
+    cy.get('input[name="givenName"]', { timeout: 10000 }).type(user.givenName)
     cy.get('input[name="surname"]').type(user.surname)
     cy.get('input[name="username"]').type(user.username)
     cy.get('input[name="email"]').type(user.email)
