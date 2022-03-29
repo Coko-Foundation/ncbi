@@ -1,36 +1,36 @@
-const { admin } = require('../support/credentials')
+// const { admin } = require('../support/credentials')
 
-describe('Ncbi Sign in  ', () => {
-  it('Logs in the user succesfully ', () => {
-    cy.visit('/login')
+// describe('Ncbi Sign in  ', () => {
+//   it('Logs in the user succesfully ', () => {
+//     cy.visit('/login')
 
-    cy.get('input[name="username"]').type(admin.username)
-    cy.get('input[name="password"]').type(admin.password)
-    cy.get('button[type="button"]').click()
+//     cy.get('input[name="username"]').type(admin.username)
+//     cy.get('input[name="password"]').type(admin.password)
+//     cy.get('button[type="button"]').click()
 
-    cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
+//     cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
 
-    cy.contains(admin.username)
-  })
+//     cy.contains(admin.username)
+//   })
 
-  it('Succesful Login redirects to correct page ', () => {
-    cy.visit('/login?next=/myPage')
+//   it('Succesful Login redirects to correct page ', () => {
+//     cy.visit('/login?next=/myPage')
 
-    cy.get('input[name="username"]').type(admin.username)
-    cy.get('input[name="password"]').type(admin.password)
-    cy.get('button[type="button"]').click()
+//     cy.get('input[name="username"]').type(admin.username)
+//     cy.get('input[name="password"]').type(admin.password)
+//     cy.get('button[type="button"]').click()
 
-    cy.url().should('contain', `/myPage`)
-  })
+//     cy.url().should('contain', `/myPage`)
+//   })
 
-  it('Doesn`t logs in the user with wrong credentials', () => {
-    cy.visit('/login')
+//   it('Doesn`t logs in the user with wrong credentials', () => {
+//     cy.visit('/login')
 
-    cy.get('input[name="username"]').type(admin.username)
-    cy.get('input[name="password"]').type(`-----`)
-    cy.get('button[type="button"]').click()
+//     cy.get('input[name="username"]').type(admin.username)
+//     cy.get('input[name="password"]').type(`-----`)
+//     cy.get('button[type="button"]').click()
 
-    cy.url().should('eq', `${Cypress.config().baseUrl}/login`)
-    cy.contains('Something went wrong')
-  })
-})
+//     cy.url().should('eq', `${Cypress.config().baseUrl}/login`)
+//     cy.contains('Something went wrong')
+//   })
+// })
