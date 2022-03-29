@@ -5,6 +5,9 @@ variables:
 
 stages:
   - build
+  - lint
+  - build_deploy_image
+  - deploy
   - test
 
 build:
