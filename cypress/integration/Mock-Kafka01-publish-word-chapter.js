@@ -7,7 +7,7 @@ describe('Ncbi Mock Kafka Tests ', () => {
     //  Setup book with all correct settings that you need.
 
     // Title of the Book itself
-    const bookTitle = 'book 11'
+    const bookTitle = 'book 14'
 
     // 1. Book Component starts in 'Converting' state, with 'Untitled' as the name
     const title = 'Untitled'
@@ -42,7 +42,7 @@ describe('Ncbi Mock Kafka Tests ', () => {
 
       // 3. From 'Loading Preview' to 'Previewing'
       // The title wll changed to the title in the converted XML.
-      cy.wait(10000)
+      cy.wait(20000)
 
       // eslint-disable-next-line jest/valid-expect-in-promise
       cy.task('NCBI_Kafka_JobId', {
@@ -65,13 +65,15 @@ describe('Ncbi Mock Kafka Tests ', () => {
         })
 
         // 4. From 'Previewing' to 'Publishing'
+        cy.wait(20000)
+
         cy.task('NCBI_Mock_PublishComponent', {
           bookTitle,
           title: title2,
         })
 
         // 5. From Publishing to Published
-        cy.wait(10000)
+        cy.wait(20000)
 
         // ingest_book_chapter_receipt data: {"package_id": "569520", "status": 0, "timestamp": "2022-03-28 20:46:36",
         // "url": "https://preview.ncbi.nlm.nih.gov/bookshelf/coko/br.fcgi?accid=NBK130651.1", "notices": [{"id": 3789384, "assignee": "PMC", "error_type": "PDF link", "notice_type_name": "pdflink WARN_IO_ERROR", "message": "skipping processing ... &#x27;merge/final/pdf&#x27; is not available.<br>", "is_cleared": false, "sd_reason": null, "severity": "warning"}]}

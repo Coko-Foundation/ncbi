@@ -52,6 +52,10 @@ module.exports = (on, config) => {
         status: 'preview',
       })
 
+      if (!bookComponentObj) {
+        return null
+      }
+
       const gql =
         'mutation publishBookComponents($bookComponent: [ID!]) {  publishBookComponents(bookComponent: $bookComponent) {    id    bookId    bookComponentVersionId    componentType    title    updated    created    publishedDate    abstract    divisionId    versionName    alias    status    teams {      id      role      members {        id        user {          username          givenName          surname          id          __typename        }        status        __typename      }      object {        objectId        objectType        __typename      }      name      __typename    }    metadata {      author {        affiliation        degrees        email        givenName        role        suffix        surname        __typename      }      book_component_id      language      alt_title      sub_title      date_created      date_updated      section_titles      filename      url      hideInTOC      __typename    }    channels {      id      topic      __typename    }    reviewsFiles {      id      name      created      owner {        id        username        givenName        surname        __typename      }      __typename    }    reviewsResponse {      id      messageId      bookComponentVersionId      userId      decision      __typename    }    owner {      id      username      givenName      surname      __typename    }    errors {      id      noticeTypeName      severity      assignee      message      bcmsId      __typename    }    __typename  }}'
 
