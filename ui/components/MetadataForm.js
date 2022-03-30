@@ -403,6 +403,22 @@ const makeValidations = (variant, submissionType) => {
 
           return isValid
         },
+      )
+      .test(
+        'date-valid',
+        'If month is provided then year must be provided too',
+        function validateDateOfPublication(val, { parent }) {
+          const { month, year } = val
+          let isValid = false
+
+          if (month) {
+            isValid = moment(year, 'YYYY', true).isValid()
+          } else {
+            isValid = true
+          }
+
+          return isValid
+        },
       ),
     dateUpdated: yup
       .object()
@@ -422,6 +438,22 @@ const makeValidations = (variant, submissionType) => {
             isValid =
               moment(year, 'YYYY', true).isValid() &&
               moment(month, 'MM', true).isValid()
+          } else {
+            isValid = true
+          }
+
+          return isValid
+        },
+      )
+      .test(
+        'date-valid',
+        'If month is provided then year must be provided too',
+        function validateDateOfPublication(val, { parent }) {
+          const { month, year } = val
+          let isValid = false
+
+          if (month) {
+            isValid = moment(year, 'YYYY', true).isValid()
           } else {
             isValid = true
           }
