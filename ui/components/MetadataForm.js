@@ -388,7 +388,7 @@ const makeValidations = (variant, submissionType) => {
       })
       .test(
         'date-required',
-        'If day is provided then month must be provided too',
+        'If date is provided, then month and year must be provided too',
         function validateDateOfPublication(val, { parent }) {
           const { day, month, year } = val
           let isValid = false
@@ -406,7 +406,7 @@ const makeValidations = (variant, submissionType) => {
       )
       .test(
         'date-valid',
-        'If month is provided then year must be provided too',
+        'If month is provided, then year must be provided too',
         function validateDateOfPublication(val, { parent }) {
           const { month, year } = val
           let isValid = false
@@ -429,7 +429,7 @@ const makeValidations = (variant, submissionType) => {
       })
       .test(
         'date-required',
-        'If day is provided then month must be provided too',
+        'If date is provided, then month and year must be provided too',
         function validateDateOfPublication(val, { parent }) {
           const { day, month, year } = val
           let isValid = false
@@ -447,7 +447,7 @@ const makeValidations = (variant, submissionType) => {
       )
       .test(
         'date-valid',
-        'If month is provided then year must be provided too',
+        'If month is provided, then year must be provided too',
         function validateDateOfPublication(val, { parent }) {
           const { month, year } = val
           let isValid = false
