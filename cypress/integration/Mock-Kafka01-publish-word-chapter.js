@@ -7,7 +7,7 @@ describe('Ncbi Mock Kafka Tests ', () => {
     //  Setup book with all correct settings that you need.
 
     // Title of the Book itself
-    const bookTitle = 'book 10'
+    const bookTitle = 'book 11'
 
     // 1. Book Component starts in 'Converting' state, with 'Untitled' as the name
     const title = 'Untitled'
@@ -65,9 +65,10 @@ describe('Ncbi Mock Kafka Tests ', () => {
         })
 
         // 4. From 'Previewing' to 'Publishing'
-        // cy.task('NCBI_Mock_PublishComponent', {
-        //  title,
-        // })
+        cy.task('NCBI_Mock_PublishComponent', {
+          bookTitle,
+          title: title2,
+        })
 
         // 5. From Publishing to Published
         cy.wait(10000)
