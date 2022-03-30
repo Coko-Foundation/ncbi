@@ -306,7 +306,9 @@ const RowElement = React.forwardRef(
                 <Flex>
                   <SvgIcon
                     name={
-                      row.workflow === 'word' || row.chapterIndependently
+                      row.workflow === 'word' ||
+                      row.chapterIndependently ||
+                      row.settings.chapterIndependently
                         ? 'bookWithChapters'
                         : 'book'
                     }
