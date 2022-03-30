@@ -392,6 +392,7 @@ const makeValidations = (variant, submissionType) => {
         function validateDateOfPublication(val, { parent }) {
           const { day, month, year } = val
           let isValid = false
+
           if (day) {
             isValid =
               moment(year, 'YYYY', true).isValid() &&
@@ -399,6 +400,7 @@ const makeValidations = (variant, submissionType) => {
           } else {
             isValid = true
           }
+
           return isValid
         },
       ),
@@ -415,6 +417,7 @@ const makeValidations = (variant, submissionType) => {
         function validateDateOfPublication(val, { parent }) {
           const { day, month, year } = val
           let isValid = false
+
           if (day) {
             isValid =
               moment(year, 'YYYY', true).isValid() &&
@@ -422,6 +425,7 @@ const makeValidations = (variant, submissionType) => {
           } else {
             isValid = true
           }
+
           return isValid
         },
       ),
@@ -479,7 +483,7 @@ const makeValidations = (variant, submissionType) => {
             }
 
             if (isDate) {
-              const { year, month } = val
+              const { year } = val
               isValid = moment(year, 'YYYY', true).isValid()
             }
 
@@ -543,6 +547,7 @@ const makeValidations = (variant, submissionType) => {
             const isDate = type === 'pub'
 
             let isValid = false
+
             if (isDate) {
               if (day) {
                 isValid =
@@ -552,6 +557,7 @@ const makeValidations = (variant, submissionType) => {
                 isValid = moment(year, 'YYYY', true).isValid()
               }
             }
+
             return isValid
           },
         ),
