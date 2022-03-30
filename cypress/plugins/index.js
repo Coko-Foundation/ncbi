@@ -52,13 +52,19 @@ module.exports = (on, config) => {
       return publishBookComponents(bookComponent.bcmsId)
     },
 
-    async NCBI_Kafka_JobId({ title, status, packageType }) {
+    async NCBI_Kafka_JobId({ bookTitle, title, status, packageType }) {
       const {
+        Book,
         BookComponent,
         NcbiNotificationMessage,
       } = require('@pubsweet/models')
 
+      const book = await Book.query().findOne({
+        title: bookTitle,
+      })
+
       const bookComponent = await BookComponent.query().findOne({
+        bookId: book.id,
         title,
         status,
       })

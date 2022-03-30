@@ -1,13 +1,17 @@
+/* eslint-disable cypress/no-unnecessary-waiting */
 /* eslint-disable no-console */
 describe('Ncbi Mock Kafka Tests ', () => {
   it('From a submitted test book, mock notifications til Published', () => {
     // Assumptions
-    // 0. Create a new book , do a new upload of docx book component, submit book component, and starts in 'Converting' state  [ Manual Step ]
+    // 0. Create a new book, do a new upload of docx book component, submit the book component, and it starts in 'Converting' state  [ Manual Step ]
     //  Setup book with all correct settings that you need.
+
+    // Title of the Book itself
+    const bookTitle = 'book 10'
 
     // 1. Book Component starts in 'Converting' state, with 'Untitled' as the name
     const title = 'Untitled'
-    // The title the component will take on after a conversion
+    // The title the book component will take on after a conversion
     const title2 = 'Biotin-Thiamine-Responsive Basal Ganglia Disease'
 
     // 2. From 'Converting' to 'Loading Preview'
@@ -20,6 +24,7 @@ describe('Ncbi Mock Kafka Tests ', () => {
 
     // eslint-disable-next-line jest/valid-expect-in-promise
     cy.task('NCBI_Kafka_JobId', {
+      bookTitle,
       title,
       status: 'converting',
       packageType: 'wordConversion',
@@ -41,6 +46,7 @@ describe('Ncbi Mock Kafka Tests ', () => {
 
       // eslint-disable-next-line jest/valid-expect-in-promise
       cy.task('NCBI_Kafka_JobId', {
+        bookTitle,
         title: title2,
         status: 'loading-preview',
         packageType: 'preview',
@@ -71,6 +77,7 @@ describe('Ncbi Mock Kafka Tests ', () => {
 
         // eslint-disable-next-line jest/valid-expect-in-promise
         cy.task('NCBI_Kafka_JobId', {
+          bookTitle,
           title: title2,
           status: 'publishing',
           packageType: 'preview',
