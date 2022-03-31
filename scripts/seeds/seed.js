@@ -110,9 +110,42 @@ const seedAdmin = async () => {
   createAdmin({ username, passwordHash, email })
 }
 
+const seedFtpUser = async () => {
+  const { ADMIN_PASSWORD: password } = process.env
+
+  if (!password) throw new Error('No password provided!')
+  const passwordHash = await User.hashPassword(password)
+
+  const userData = {
+    username: 'FTP',
+    passwordHash,
+    email: 'ftp@ftp.com',
+  }
+
+  logger.info('Creating user', 'FTP')
+
+  const allUsers = await User.query()
+  const usersExist = allUsers.length > 0
+
+  if (!usersExist) {
+    try {
+      return transaction(User.knex(), async trx => {
+        const user = new User(userData)
+        await user.save()
+        logger.info(`Successfully added user: ${user.username}`)
+      })
+    } catch (e) {
+      throw new Error(e)
+    }
+  }
+
+  return false
+}
+
 const run = async () => {
   await seedGlobalTeams()
   await seedAdmin()
+  await seedFtpUser()
 }
 
 module.exports = run
