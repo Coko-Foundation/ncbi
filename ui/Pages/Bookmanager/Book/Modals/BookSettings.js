@@ -5,6 +5,7 @@ import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 
 import { th, darken } from '@pubsweet/ui-toolkit'
+import DisplayInlineEditor from '../../../../components/wax/DisplayInlneEditor'
 
 import {
   Modal,
@@ -122,7 +123,10 @@ export default ({ book }) => {
 
       <Modal isOpen={modalIsOpen} onClose={closeModal}>
         <ModalHeader hideModal={closeModal}>
-          Settings: <BookTitle>{book.title}</BookTitle>
+          Settings:
+          <BookTitle>
+            <DisplayInlineEditor content={book.title} />
+          </BookTitle>
         </ModalHeader>
 
         <ModalBody>

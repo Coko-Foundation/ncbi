@@ -64,27 +64,29 @@ class Collection extends BaseModel {
             return {
               field: 'metadata.pubDate',
               type: 'Date',
-              order: 'asc',
+              order: 'desc',
               value: ({ date, dateRange }) => {
                 if (date && date.year) {
-                  return `${date.year}-${
-                    parseInt(date.month, 10) - 1 || '00'
-                  }-${date.day || '01'}`
+                  return `${date.year}-${parseInt(date.month, 10) || '01'}-${
+                    date.day || '01'
+                  }`
                 }
 
                 if (dateRange && dateRange.startYear) {
                   return `${dateRange.startYear}-${
-                    parseInt(dateRange.startMonth, 10) - 1 || '00'
+                    parseInt(dateRange.startMonth, 10) || '01'
                   }-01`
                 }
 
                 if (dateRange && dateRange.endYear) {
                   return `${dateRange.endYear}-${
-                    parseInt(dateRange.endMonth, 10) - 1 || '00'
+                    parseInt(dateRange.endMonth, 10) || '01'
                   }-01`
                 }
 
-                return 'Infinity'
+                // this number is based to https://262.ecma-international.org/5.1/#sec-15.9.1.1
+                // points to the max number for a date in milliseconds
+                return 8640000000000000
               },
             }
 
@@ -473,7 +475,7 @@ class Collection extends BaseModel {
       id: collectionId,
     })
 
-    if (currentCollection.components.includes(bookId)) return
+    if (currentCollection.components.includes(bookId)) return currentCollection
 
     const { data: bookTemplateResponse } = await domainRequest(
       `domains/${book.domainId}`,
@@ -550,6 +552,8 @@ class Collection extends BaseModel {
     }
 
     await Book.query(transaction).findById(bookId).patch(bookPatchData)
+
+    return currentCollection
   }
 
   static async removeBookFromCollection({ collectionId, bookId }, transaction) {

@@ -80,7 +80,7 @@ const handleShow = (
     source: true,
     converted: isSysAdmin,
     supplementary: true,
-    bookShelfDisplayPdf: isPdf && (isPDF2XMLVendor || isSysAdmin),
+    bookShelfDisplayPdf: (isPdf && (isPDF2XMLVendor || isSysAdmin)) || isXml,
     images: isWholeBook,
     support: isPdf,
     review: false,

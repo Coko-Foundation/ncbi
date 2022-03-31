@@ -36,6 +36,7 @@ class UpdateCommand {
     this.fileAbstract = data.input && data.input.fileAbstract
     this.transaction = data.transaction
     this.user = data.user
+    this.addBookToCollection = data.addBookToCollection
   }
 
   async run() {
@@ -46,6 +47,7 @@ class UpdateCommand {
       entity: 'Book',
       id: this.id,
       transaction: this.transaction,
+      domainId: this.data.domainId,
     })
 
     let getDetails = {}
@@ -61,63 +63,28 @@ class UpdateCommand {
 
     const updateObject = await this.update(ncbiBook)
 
+    const domainId = this.data.domainId ? this.data.domainId : book.domainId
+
     const { status, data } = await domainRequest(
-      `domains/${book.domainId}/`,
+      `domains/${domainId}/`,
       'PATCH',
       updateObject,
     )
 
     if (status === 204 && !isEmpty(this.data)) {
-      let cover = null
-      let abstractfile = null
+      this.data = await FileService.updateCover(
+        this.fileCover,
+        'cover',
+        this.data,
+        'fileCover',
+      )
 
-      if (this.fileCover) {
-        const { filename, createReadStream: stream } = await this.fileCover
-
-        if (stream) {
-          cover = await FileService.write({
-            filename,
-            stream: stream(),
-            category: 'cover',
-          })
-        } else {
-          cover = { id: this.fileCover }
-        }
-
-        this.data = cloneDeep({
-          ...this.data,
-          fileCover: cover.id || null,
-        })
-      } else if (this.fileCover === null) {
-        this.data = cloneDeep({
-          ...this.data,
-          fileCover: null,
-        })
-      }
-
-      if (this.fileAbstract) {
-        const { filename, createReadStream: stream } = await this.fileAbstract
-
-        if (stream) {
-          abstractfile = await FileService.write({
-            filename,
-            stream: stream(),
-            category: 'cover',
-          })
-        } else {
-          abstractfile = { id: this.fileAbstract }
-        }
-
-        this.data = cloneDeep({
-          ...this.data,
-          fileAbstract: abstractfile.id,
-        })
-      } else if (this.fileAbstract === null) {
-        this.data = cloneDeep({
-          ...this.data,
-          fileAbstract: null,
-        })
-      }
+      this.data = await FileService.updateCover(
+        this.fileAbstract,
+        'abstract',
+        this.data,
+        'fileAbstract',
+      )
 
       const updatedBook = await Book.query(this.transaction).patchAndFetchById(
         this.id,
@@ -155,16 +122,21 @@ class UpdateCommand {
 
       // if changing or adding to collection, add to new collection
       if (
-        this.data.collectionId &&
-        this.data.collectionId !== existingCollectionId
+        (this.data.collectionId &&
+          this.data.collectionId !== existingCollectionId) ||
+        this.addBookToCollection === true
       ) {
-        await Collection.addBookToCollection(
+        const col = await Collection.addBookToCollection(
           {
             collectionId: this.data.collectionId,
             bookId: this.id,
           },
           this.transaction,
         )
+
+        this.data.fileCover = col.metadata.applyCoverToBooks
+          ? col.fileCover
+          : this.data.fileCover
       }
 
       // check and update if needed
@@ -192,8 +164,13 @@ class UpdateCommand {
         }
 
         Events.notify('BookUpdated', {
-          domains: [book.alias],
-          cover,
+          domains: [updatedBook.alias],
+          cover: this.data.fileCover
+            ? await File.query(this.transaction).findOne({
+                id: this.data.fileCover,
+              })
+            : null,
+          bcmsDomains: [updatedBook.domain],
         })
       }
 
@@ -269,6 +246,10 @@ class UpdateCommand {
     // use relations to delete automatically
     if (restUpdate.fileCover === null && book.fileCover !== null) {
       await File.query(this.transaction).deleteById(book.fileCover)
+    }
+
+    if (restUpdate.fileAbstract === null && book.fileAbstract !== null) {
+      await File.query(this.transaction).deleteById(book.fileAbstract)
     }
   }
 }

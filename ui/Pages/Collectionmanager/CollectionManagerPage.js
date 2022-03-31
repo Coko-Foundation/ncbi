@@ -343,25 +343,26 @@ const CollectionManagerPage = props => {
           updateOrder={updateOrder}
         />
       </Root>
-
-      <ActionBar
-        leftComponent={
-          <ButtonGroup>
-            <MoveBookToGroup
-              books={selectedRows}
-              collectionId={collection.id}
-              disabled={!hasCustomGroups || selectedRows.length === 0}
-              groups={sortComponents(
-                cloneDeep(collection.customGroups),
-                collection.components,
-              )}
-              key="3-update-book-component-status"
-              setSelectAll={setSelectAll}
-              setSelectedRows={setSelectedRows}
-            />
-          </ButtonGroup>
-        }
-      />
+      {hasCustomGroups && (
+        <ActionBar
+          leftComponent={
+            <ButtonGroup>
+              <MoveBookToGroup
+                books={selectedRows}
+                collectionId={collection.id}
+                disabled={!hasCustomGroups || selectedRows.length === 0}
+                groups={sortComponents(
+                  cloneDeep(collection.customGroups),
+                  collection.components,
+                )}
+                key="3-update-book-component-status"
+                setSelectAll={setSelectAll}
+                setSelectedRows={setSelectedRows}
+              />
+            </ButtonGroup>
+          }
+        />
+      )}
     </RootPage>
   )
 }

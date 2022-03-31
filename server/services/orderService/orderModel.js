@@ -103,7 +103,13 @@ class OrderModel {
         if (type === 'Number') {
           diff = alpha - bhta
         } else if (type === 'Date') {
-          diff = alpha.localeCompare(bhta)
+          // diff = alpha.localeCompare(bhta)
+
+          const diffA = new Date(alpha).getTime()
+
+          const diffB = new Date(bhta).getTime()
+
+          diff = diffB - diffA
         } else if (type === 'String') {
           alpha = alpha.replace(/<[^>]*>?/gm, '').toUpperCase()
 
