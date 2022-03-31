@@ -35,7 +35,7 @@ class PdfConversion extends BookComponentConversion {
     }
 
     if (dataConversion.bookComponent && dataConversion.bookComponent.bookId) {
-      const bookCover = await Book.query(this.trx).where({
+      const bookCover = await Book.query(this.trx).findOne({
         id: dataConversion.bookComponent.bookId,
       })
 
