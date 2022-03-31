@@ -569,7 +569,7 @@ const makeValidations = (variant, submissionType) => {
         )
         .test(
           'date-required',
-          'If day is provided then month must be provided too',
+          'If day is provided, then month must be provided too',
           function validateDateOfPublication(val, { parent }) {
             const { publicationDateType } = parent
             if (!publicationDateType) return false
@@ -588,6 +588,8 @@ const makeValidations = (variant, submissionType) => {
               } else {
                 isValid = moment(year, 'YYYY', true).isValid()
               }
+            } else {
+              isValid = true
             }
 
             return isValid
