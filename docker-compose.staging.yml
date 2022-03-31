@@ -41,6 +41,7 @@ services:
       - ADMIN_USERNAME=${ADMIN_USERNAME}
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - KAFKA_URL=${KAFKA_URL}
 
   db:
     image: postgres:12-alpine

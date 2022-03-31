@@ -64,7 +64,7 @@ class Collection extends BaseModel {
             return {
               field: 'metadata.pubDate',
               type: 'Date',
-              order: 'asc',
+              order: 'desc',
               value: ({ date, dateRange }) => {
                 if (date && date.year) {
                   return `${date.year}-${parseInt(date.month, 10) || '01'}-${
@@ -84,7 +84,9 @@ class Collection extends BaseModel {
                   }-01`
                 }
 
-                return `1970-01-01`
+                // this number is based to https://262.ecma-international.org/5.1/#sec-15.9.1.1
+                // points to the max number for a date in milliseconds
+                return 8640000000000000
               },
             }
 

@@ -211,9 +211,9 @@ const RowElement = React.forwardRef(
       let dateOfPublication = '-'
 
       if (dateType === 'pub') {
-        dateOfPublication = `${date.month || ''}${date.month && '/'}${
-          date.day ? date.day : ''
-        }${date.day ? '/' : ''}${date.year}`
+        dateOfPublication = `${date.month ? date.month : ''}${
+          date.month ? '/' : ''
+        }${date.day ? date.day : ''}${date.day ? '/' : ''}${date.year}`
       } else {
         const startMonth = !isEmpty(dateRange.startMonth)
           ? dateRange.startMonth
@@ -306,7 +306,9 @@ const RowElement = React.forwardRef(
                 <Flex>
                   <SvgIcon
                     name={
-                      row.workflow === 'word' || row.chapterIndependently
+                      row.workflow === 'word' ||
+                      row.chapterIndependently ||
+                      row.settings.chapterIndependently
                         ? 'bookWithChapters'
                         : 'book'
                     }

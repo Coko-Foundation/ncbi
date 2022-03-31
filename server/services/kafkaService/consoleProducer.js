@@ -35,7 +35,7 @@ function firstDefined() {
     if (arguments[i] !== undefined) return arguments[i]
 }
 
-const api_url = argv.url || 'https://test.ncbi.nlm.nih.gov/books/kafka'
+const api_url = argv.url || process.env.KAFKA_URL
 
 const topicName = firstDefined(
   argv.topic,
