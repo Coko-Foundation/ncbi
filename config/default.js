@@ -59,7 +59,7 @@ module.exports = {
       { BookComponentConversionEnd: ['CreatePreview'] },
       { BookXmlConversionEnd: ['CreatePreview'] },
       { ChapterXmlConversionEnd: ['CreatePreview'] },
-      { PdfConversionEnd: ['CreatePreview'] },
+      { PdfConversionEnd: ['CreatePreview', 'CoverLoadToPMC'] },
       { BookComponentPreviewEnd: ['Publish'] },
       { FtpSubmitPackageEnd: [] },
       { TocPreviewEnd: [] },
