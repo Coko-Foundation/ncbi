@@ -212,9 +212,7 @@ class StreamConsumer {
               return false
             }
 
-            if (route) {
-              Events.notify(`${route}End`, eventData)
-            }
+            Events.notify(`${entity.constructor.name}End`, eventData)
           }
         } catch (e) {
           logger.error(e)
