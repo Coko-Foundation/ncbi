@@ -5,6 +5,7 @@ const {
   Book,
   Organisation,
   File,
+  User,
 } = require('@pubsweet/models')
 
 const {
@@ -33,6 +34,8 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       ),
     )
 
+    this.user = await User.query(this.trx).findOne({ username: 'ftp' })
+
     let book = await this.checkBookBySubmitId(submitMeta.bookSubmitId)
 
     if (!book) {
@@ -49,7 +52,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
             formatChapterDate: null,
             publisher: this.organization.id,
           },
-          user: null,
+          user: this.user.id || null,
           transaction: this.trx,
         })
 
@@ -74,7 +77,10 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
   // eslint-disable-next-line class-methods-use-this
   async sentForConversion(book, submitMeta) {
-    const files = await this.transformFiles(this.notification.data.id)
+    const files = await this.transformFiles(
+      this.notification.data.id,
+      this.user.id || null,
+    )
 
     const { source } = this.extract.filesCategory[this.notification.data.id]
 
@@ -83,7 +89,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       componentType: 'chapter',
       filename: source.find(s => s.category === 'source').name,
       fileId: source.find(s => s.category === 'source').id,
-      ownerId: null,
+      ownerId: this.user.id || null,
       files,
       isWholeBook: submitMeta.submissionType === 'book',
       transaction: this.trx,
@@ -130,6 +136,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
     const chapter = new Chapter({
       alias: createdBookComponent.alias,
       transaction: this.trx,
+      currentUser: this.user.id || null,
     })
 
     await chapter.executeCommand('submitComponent')
@@ -157,7 +164,11 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
   async applyCover(book) {
     logger.info(`Saving Cover for Book ${book.id}`)
-    const files = await this.transformFiles(this.notification.data.id)
+
+    const files = await this.transformFiles(
+      this.notification.data.id,
+      this.user.id || null,
+    )
 
     const cover = files.find(f => f.category === 'cover')
 
