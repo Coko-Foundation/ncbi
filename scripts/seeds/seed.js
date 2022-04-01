@@ -117,9 +117,11 @@ const seedFtpUser = async () => {
   const passwordHash = await User.hashPassword(password)
 
   const userData = {
-    username: 'FTP',
+    username: 'ftp',
     passwordHash,
     email: 'ftp@ftp.com',
+    givenName: 'FTP',
+    surname: '',
   }
 
   logger.info('Creating user', 'FTP')
