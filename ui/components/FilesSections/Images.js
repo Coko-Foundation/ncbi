@@ -111,7 +111,7 @@ const Images = ({
           {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
           {rowData.owner
             ? `by ${getDisplayName(rowData.owner)}`
-            : 'by system [FTP]'}
+            : 'Unknown User'}
         </>
       ),
       dataKey: 'created',

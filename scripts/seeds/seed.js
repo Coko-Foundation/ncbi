@@ -120,7 +120,7 @@ const seedFtpUser = async () => {
     username: 'ftp',
     passwordHash,
     email: 'ftp@ftp.com',
-    givenName: 'FTP',
+    givenName: 'system [FTP]',
     surname: '',
   }
 

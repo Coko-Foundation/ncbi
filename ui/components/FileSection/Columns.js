@@ -42,7 +42,7 @@ export const created = {
 
       {rowData.owner
         ? `by ${getDisplayName(rowData.owner)}`
-        : 'by system [FTP]'}
+        : 'by Unknown User'}
     </>
   ),
   dataKey: 'created',

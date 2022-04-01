@@ -144,9 +144,7 @@ const SupplementaryFiles = ({
           .utc(cellData)
           .utcOffset(moment().utcOffset())
           .format('L LT')}  ${
-          rowData.owner
-            ? `by ${getDisplayName(rowData.owner)}`
-            : 'by system [FTP]'
+          rowData.owner ? `by ${getDisplayName(rowData.owner)}` : 'Unknown User'
         }`,
 
       dataKey: 'created',
