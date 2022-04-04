@@ -61,6 +61,7 @@ const UsersTable = ({
             }}
             outlined
             status="danger"
+            testId={`remove-${rowData.username}`}
             {...params}
           />
         </LastColumn>

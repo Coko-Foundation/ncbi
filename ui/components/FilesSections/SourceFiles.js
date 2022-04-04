@@ -137,6 +137,7 @@ const Source = ({
           >
             <input
               {...getInputProps({ multiple: true })}
+              data-test-id="upload-source-input"
               disabled={disableUploadButton}
             />
 

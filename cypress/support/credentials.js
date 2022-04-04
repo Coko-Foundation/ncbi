@@ -41,17 +41,37 @@ const credentials = {
     password: 'password',
   },
   organisation: {
-    name: 'Cypress Test Organisation',
+    name: `TestOrganisation${randomNumber}`,
     email: 'cypress@testorg.com',
+    abbreviatedName: `TestOrganisation${randomNumber}`,
   },
   organisation2: {
-    name: 'another one',
+    name: `another one ${randomNumber}`,
     email: 'another@testorg.com',
+    abbreviatedName: `anotherOrg${randomNumber}`,
   },
   book: {
-    title: 'Cypress Test Book Title',
-    organisation: 'Cypress Test Organisation',
+    title: `Cypress Test Book Title ${randomNumber}`,
+    organisation: `CypressTestOrganisation${randomNumber}`,
   },
+  completeBook: {
+    title: `CompleteBook${randomNumber}`,
+    organisation: `CypressTestOrganisation${randomNumber}`,
+  },
+  chapterProcessedBook: {
+    title: `chapterProcessedBook${randomNumber}`,
+    organisation: `CypressTestOrganisation${randomNumber}`,
+  },
+  collection: {
+    title: `testCollection${randomNumber}`,
+    publisher: `name${randomNumber}`,
+    location: `Place${randomNumber}`,
+  },
+  workflows: [
+    { name: 'PDF', selector: 'name="settings.pdf"' },
+    { name: 'Word', selector: 'name="settings.word"' },
+    { name: 'XML', selector: 'name="settings.xml"' },
+  ],
 }
 
 module.exports = credentials
