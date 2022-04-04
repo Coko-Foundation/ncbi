@@ -60,6 +60,7 @@ const Basic = props => {
     isEnabled,
     isOrgAdmin,
     isStatusDisabled,
+    isSysAdmin,
     isVerified,
     surname,
     username,
@@ -73,6 +74,7 @@ const Basic = props => {
     username: username || '',
     email: email || '',
     orgAdmin: isOrgAdmin || false,
+    sysAdmin: isSysAdmin || false,
     editor: isEditor || false,
     enabled: isEnabled || false,
   }
@@ -145,12 +147,14 @@ const Basic = props => {
                 <div htmlFor="team">Organization Roles</div>
 
                 <div>
-                  <Toggle
-                    disabled={readOnly}
-                    field={{ name: 'orgAdmin', value: values.orgAdmin }}
-                    form={formProps}
-                    label="Org admin"
-                  />
+                  {values.sysAdmin || values.orgAdmin ? (
+                    <Toggle
+                      disabled={readOnly}
+                      field={{ name: 'orgAdmin', value: values.orgAdmin }}
+                      form={formProps}
+                      label="Org admin"
+                    />
+                  ) : null}
 
                   <Toggle
                     disabled={readOnly}

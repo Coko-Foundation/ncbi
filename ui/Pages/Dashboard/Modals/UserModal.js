@@ -26,6 +26,7 @@ export default props => {
     isEditor,
     isModalOpen,
     isOrgAdmin,
+    isSysAdmin,
     nextDisplayName,
     onClickNext,
     onClickPrevious,
@@ -86,6 +87,7 @@ export default props => {
           isEnabled={isEnabled}
           isOrgAdmin={isOrgAdmin}
           isStatusDisabled={isStatusDisabled}
+          isSysAdmin={isSysAdmin}
           isVerified={isVerified}
           surname={surname}
           username={username}
