@@ -133,6 +133,7 @@ const seedFtpUser = async () => {
       return transaction(User.knex(), async trx => {
         const user = new User(userData)
         await user.save()
+
         logger.info(`Successfully added user: ${user.username}`)
       })
     } catch (e) {
