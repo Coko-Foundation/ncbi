@@ -318,11 +318,11 @@ export const checkFileNames = (file1, file2) =>
 /* eslint consistent-return: "off" */
 const validExtentions = (namearr, file) => {
   if (
-    `${namearr[0]}.docx` === file.path ||
-    `${namearr[0]}.doc` === file.path ||
-    `${namearr[0]}.pdf` === file.path ||
-    `${namearr[0]}.xlsx` === file.path ||
-    `${namearr[0]}.xml` === file.path
+    `docx` === namearr[1] ||
+    `doc` === namearr[1] ||
+    `pdf` === namearr[1] ||
+    `xlsx` === namearr[1] ||
+    `xml` === namearr[1]
   )
     return true
 }

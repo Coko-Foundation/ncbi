@@ -115,7 +115,7 @@ const FormBookPart = ({
 
         return (
           <Form noValidate>
-            <div>
+            <div data-test-id="title-editor">
               <label>Title</label>
               {MemorizedWaxTitle}
               <ErrorMessage component={ErrorText} name="title" />

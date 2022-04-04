@@ -814,6 +814,7 @@ const CollectionMetadataForm = props => {
                       imageUrl={values.cover?.url}
                       onChange={handleCoverChange}
                       placeholder={s('form.dropCover')}
+                      testId="cover"
                     />
                   )}
 
@@ -1034,6 +1035,7 @@ const CollectionMetadataForm = props => {
                       label={s('form.abstractGraphic')}
                       onChange={handleAbstractChange}
                       placeholder={s('form.dropGraphic')}
+                      testId="abstractgraphic"
                     />
                   )}
 
@@ -1114,6 +1116,7 @@ const CollectionMetadataForm = props => {
                       label={s('form.type')}
                       options={dateTypeOptions}
                       required={allow('publicationDateType')}
+                      testId="publication-date-type-select"
                     />
                   )}
 
@@ -1176,6 +1179,7 @@ const CollectionMetadataForm = props => {
                       label={s('form.bookSourceType')}
                       options={sourceTypeOptions}
                       required
+                      testId="bookSourceType-select"
                     />
                   )}
 
@@ -1364,6 +1368,7 @@ const CollectionMetadataForm = props => {
                     icon="plus"
                     onClick={handleAddNote}
                     status="primary"
+                    testId="add-notes"
                   >
                     {values.notes?.length === 0
                       ? s('form.addNote')

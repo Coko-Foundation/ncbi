@@ -548,6 +548,7 @@ const BookSettings = props => {
                       isSearchable={false}
                       label="Collection"
                       options={collectionOptions}
+                      testId="collection-select"
                     />
                   )}
                   {
@@ -1041,6 +1042,7 @@ const BookSettings = props => {
                         //   label: s('book.orderChaptersBy.dateUpdated'),
                         // },
                       ]}
+                      testId="order-chapters-select"
                     />
                   )}
 
@@ -1183,6 +1185,7 @@ const BookSettings = props => {
                           label: s('book.questionAnswerStyle.normal'),
                         },
                       ]}
+                      testId="question-answer-style-select"
                     />
                   )}
 
@@ -1207,6 +1210,7 @@ const BookSettings = props => {
                           label: s('book.displayObjectsLocation.in-place'),
                         },
                       ]}
+                      testId="display-objects-location-select"
                     />
                   )}
                 </FormSection>
@@ -1237,6 +1241,7 @@ const BookSettings = props => {
                           label: s('book.bookLevelAffiliationStyle.by-contrib'),
                         },
                       ]}
+                      testId="chapter-level-affiliation-select"
                     />
                   )}
 
@@ -1261,6 +1266,7 @@ const BookSettings = props => {
                           label: s('book.bookLevelAffiliationStyle.at-end'),
                         },
                       ]}
+                      testId="book-level-affiliation-select"
                     />
                   )}
                 </FormSection>
@@ -1304,6 +1310,7 @@ const BookSettings = props => {
                         },
                       ]}
                       // required={isRequired('citationType')}
+                      testId="citiation-select"
                     />
                   )}
 
@@ -1366,6 +1373,7 @@ const BookSettings = props => {
                           ),
                         },
                       ]}
+                      testId="reference-list-select"
                     />
                   )}
 
@@ -1398,6 +1406,7 @@ const BookSettings = props => {
                           label: s('book.xrefAnchorStyle.autodetect'),
                         },
                       ]}
+                      testId="xref-anchor-select"
                     />
                   )}
                 </FormSection>
@@ -1416,6 +1425,7 @@ const BookSettings = props => {
                       form={formProps}
                       label="Create version link"
                       labelPosition="left"
+                      testId="create-version-link"
                     />
                   )}
 
@@ -1452,6 +1462,7 @@ const BookSettings = props => {
                     }
                     loading={isSaving}
                     status="primary"
+                    testId="save-settings"
                     type="submit"
                   >
                     {submitButtonLabel}

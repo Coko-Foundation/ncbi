@@ -22,6 +22,7 @@ export default function PermissionsGate({
   getPermission = false,
   externalBookId,
 }) {
+  // eslint-disable-next-line react/jsx-no-useless-fragment
   if (scopes.length === 0) return <>{children}</>
 
   const {
@@ -45,6 +46,7 @@ export default function PermissionsGate({
   const permissions = []
 
   if (roles.includes('sysAdmin')) {
+    // eslint-disable-next-line react/jsx-no-useless-fragment
     return getPermission ? true : <>{children}</>
   }
 
@@ -71,5 +73,6 @@ export default function PermissionsGate({
     return cloneElement(children, { ...errorProps })
 
   if (!permissionGranted) return null
+  // eslint-disable-next-line react/jsx-no-useless-fragment
   return <>{children}</>
 }

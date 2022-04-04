@@ -85,6 +85,7 @@ services:
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - USE_RANDOM_STRING_FOR_DOMAIN_NAMES=${USE_RANDOM_STRING_FOR_DOMAIN_NAMES}
       - KAFKA_URL=${KAFKA_URL}
+      - DISABLE_FTP=${DISABLE_FTP}
     volumes:
       - ./config:/home/node/app/config
       - ./server:/home/node/app/server
