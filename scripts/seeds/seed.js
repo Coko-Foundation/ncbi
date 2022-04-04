@@ -126,14 +126,14 @@ const seedFtpUser = async () => {
 
   logger.info('Creating user', 'FTP')
 
-  const allUsers = await User.query()
-  const usersExist = allUsers.length > 0
+  const allUsers = await User.query().findOne({ username: 'ftp' })
 
-  if (!usersExist) {
+  if (!allUsers) {
     try {
       return transaction(User.knex(), async trx => {
         const user = new User(userData)
         await user.save()
+
         logger.info(`Successfully added user: ${user.username}`)
       })
     } catch (e) {
