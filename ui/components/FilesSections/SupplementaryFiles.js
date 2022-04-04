@@ -224,6 +224,11 @@ const SupplementaryFiles = ({
             })}
           >
             <input
+              data-test-id={
+                title === 'Bookshelf Display PDFs'
+                  ? 'upload-displayPDFs-input'
+                  : 'upload-supplementary-input'
+              }
               {...getInputProps({ multiple: multipleUpload })}
               disabled={disableUploadButton}
             />

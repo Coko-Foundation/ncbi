@@ -142,6 +142,7 @@ const Support = ({
             })}
           >
             <input
+              data-test-id="upload-support-input"
               {...getInputProps({ multiple: true })}
               disabled={disableUploadButton}
             />

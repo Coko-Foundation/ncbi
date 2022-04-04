@@ -158,6 +158,7 @@ export const SelectComponent = ({
   multiple,
   onChange,
   options,
+  testId,
   ...rest
 }) => {
   const { setFieldTouched, setFieldValue } = form
@@ -194,7 +195,9 @@ export const SelectComponent = ({
         onBlur={handleBlur}
         onChange={handleChange}
         options={options}
+        testId={testId}
         value={selectValue}
+        testId={testId}
         {...rest}
       />
 
@@ -208,6 +211,7 @@ export const ToggleComponent = ({
   field,
   form,
   onClick,
+  label,
   ...rest
 }) => {
   const { name, value } = field
@@ -224,6 +228,8 @@ export const ToggleComponent = ({
       <Toggle
         checked={value}
         className={className}
+        label={label}
+        lockTestId={`${label.toLowerCase().split(' ').join('-')}-lock`}
         onClick={handleClick}
         {...field}
         {...rest}
@@ -278,8 +284,7 @@ export const TextAreaFieldComponent = ({ field, form, ...props }) => {
 }
 
 export const DateInputComponent = props => {
-  const { field, form, ...rest } = props
-
+  const { field, form, testId, ...rest } = props
   const { name, value } = field
   const { setFieldTouched, setFieldValue } = form
 
@@ -289,7 +294,7 @@ export const DateInputComponent = props => {
 
   const validationStatus = showThisError ? 'error' : 'default'
   return (
-    <div>
+    <div data-test-id={testId}>
       <DateInput
         name={name}
         onBlur={handleBlur}

@@ -127,6 +127,7 @@ const ContributorsComponent = props => {
             icon="plus"
             onClick={handleClickAdd}
             status="primary"
+            testId="add-editor"
           >
             {s('form.add')}
           </Button>

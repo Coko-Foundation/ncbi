@@ -300,7 +300,11 @@ export default ({
               })}
             >
               {' '}
-              <input {...getInputProps({ multiple: false })} type="file" />
+              <input
+                data-test-id="file-input-feedback"
+                {...getInputProps({ multiple: false })}
+                type="file"
+              />
               {!hideFiles ? (
                 <PapperIcon
                   background="#eee"

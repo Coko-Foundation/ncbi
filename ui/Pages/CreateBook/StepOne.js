@@ -241,6 +241,7 @@ const StepOne = props => {
                   isClearable
                   label="Collection"
                   options={finalCollectionOptions}
+                  testId="collection-select"
                 />
 
                 {showFundedContentType && (
@@ -291,7 +292,7 @@ const StepOne = props => {
               </FormSection>
 
               <ButtonWrapper>
-                <Button status="primary" type="submit">
+                <Button status="primary" testId="next-step" type="submit">
                   Next
                 </Button>
               </ButtonWrapper>

@@ -65,15 +65,17 @@ const MoveIconContainer = styled.span`
 
 // #endregion
 
-const MoveIcon = forwardRef(({ children, color, size = 3, theme }, ref) => {
-  const icon = icons.Move
+const MoveIcon = forwardRef(
+  ({ children, color, size = 3, testId, theme }, ref) => {
+    const icon = icons.Move
 
-  return (
-    <MoveIconContainer ref={ref} role="img" size={size}>
-      {icon ? icon({}) : ''}
-    </MoveIconContainer>
-  )
-})
+    return (
+      <MoveIconContainer data-test-id={testId} ref={ref} role="img" size={size}>
+        {icon ? icon({}) : ''}
+      </MoveIconContainer>
+    )
+  },
+)
 
 const RowElement = React.forwardRef(
   (
@@ -134,7 +136,7 @@ const RowElement = React.forwardRef(
             </Icon>
 
             <Column>
-              <MoveIcon ref={dragHandlerRef} />
+              <MoveIcon ref={dragHandlerRef} testId={`${title}-dnd`} />
             </Column>
             <Column data-test-id="book-title" flexgrow={1}>
               <Title collapsed={collapsed}> {title}</Title>

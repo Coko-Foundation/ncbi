@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE book SYSTEM "BITS-book2.dtd" [
+<!ENTITY ch1 SYSTEM "ch1.xml">]>
+<book>
+   <collection-meta collection-type="ncbi-books-collection">
+      <collection-id collection-id-type="pmcid">wtcollect</collection-id>
+      <title-group>
+         <title>Wellcome Trust–Funded Monographs and Book Chapters</title>
+      </title-group>
+   </collection-meta>
+   <book-meta><?book-chapter-manuscript?><?select_chapters?><book-id book-id-type="pmcid">wt606034</book-id>
+      <book-title-group>
+         <book-title>Rethinking Moral Status</book-title>
+          <subtitle>rethinking moral status subtitle</subtitle>
+         <alt-title>Rethinking moral staus alt title</alt-title>
+         <edition>10</edition>
+      </book-title-group>
+<contrib-group><contrib contrib-type="editor"><name><surname>Clarke</surname><given-names>Steve</given-names></name></contrib>
+<contrib contrib-type="editor"><name><surname>Zohny</surname><given-names>Hazem</given-names></name></contrib>
+<contrib contrib-type="editor"><name><surname>Savulescu</surname><given-names>Julian</given-names></name></contrib>
+
+</contrib-group>
+
+      <pub-date publication-format="electronic" date-type="pub">
+         <month>08</month><date>12</date><year>2021</year>
+      </pub-date>
+      <publisher>
+         <publisher-name>Oxford University Press</publisher-name>
+         <publisher-loc>Oxford (UK)</publisher-loc>
+      </publisher>
+      <permissions>
+         <copyright-statement>&copy; the several contributors 2021</copyright-statement>
+      </permissions>
+      <custom-meta-group>
+         <custom-meta>
+            <meta-name>books-source-type</meta-name>
+            <meta-value>Book</meta-value>
+         </custom-meta>
+      </custom-meta-group>
+      <notes notes-type="courtesy-note">
+         <p>Monographs, or book chapters, which are outputs of Wellcome Trust funding
+						have been made freely available as part of the <ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="uri"
+                      xlink:href="https://wellcome.ac.uk/funding/guidance/open-access-policy">Wellcome Trust's open access policy</ext-link>
+         </p>
+      </notes>
+   </book-meta>
+   <book-body>&ch1;</book-body>
+</book>

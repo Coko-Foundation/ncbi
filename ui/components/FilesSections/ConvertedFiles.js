@@ -125,6 +125,7 @@ const ConvertedFiles = ({
             })}
           >
             <input
+              data-test-id="upload-converted-input"
               {...getInputProps({ multiple: false })}
               disabled={disableUploadButton}
             />

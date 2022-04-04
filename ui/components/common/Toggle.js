@@ -136,6 +136,7 @@ const Toggle = ({
   note,
   onBlur,
   onClick,
+  lockTestId,
 }) => {
   const [isLocked, setLocked] = useState(locked)
 
@@ -145,6 +146,7 @@ const Toggle = ({
     lock = (
       <LockIcon
         color={isLocked ? 'black' : '#3d4446'}
+        data-test-id={lockTestId}
         onClick={e => {
           e.stopPropagation()
           setLocked(!isLocked)
@@ -234,6 +236,8 @@ Toggle.propTypes = {
   name: PropTypes.string,
   /** Display a note about the toggle above it */
   note: PropTypes.string,
+  /** provides value to data attribute **/
+  lockTestId: PropTypes.string,
 }
 
 Toggle.defaultProps = {
@@ -245,6 +249,7 @@ Toggle.defaultProps = {
   labelChecked: null,
   labelPosition: 'left',
   lockPosition: 'right',
+  lockTestId: null,
   name: null,
   note: null,
 }
