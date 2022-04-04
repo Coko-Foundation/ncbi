@@ -1,6 +1,11 @@
 const { admin, generalUser } = require('../support/credentials')
 
 describe('Ncbi Register  ', () => {
+  before(() => {
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
+  })
+
   it('Loads sign-up page', () => {
     cy.visit({ url: '/signup', options: { log: true, failOnStatusCode: true } })
     cy.contains('Register')
@@ -27,20 +32,6 @@ describe('Ncbi Register  ', () => {
     cy.get('button[type="submit"]').click({ force: true })
     cy.contains('Register')
   })
-})
-
-describe('Ncbi Sign in  ', () => {
-  it('Logs in the user succesfully ', () => {
-    cy.visit('/login')
-
-    cy.get('input[name="username"]').type(admin.username)
-    cy.get('input[name="password"]').type(admin.password)
-    cy.get('button[type="submit"]').click()
-
-    cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
-
-    cy.contains(admin.username)
-  })
 
   it('Succesful Login redirects to correct page ', () => {
     cy.visit('/login?next=/myPage')
@@ -61,5 +52,22 @@ describe('Ncbi Sign in  ', () => {
 
     cy.url().should('eq', `${Cypress.config().baseUrl}/login`)
     cy.contains('Something went wrong')
+  })
+
+  it('test org for pipeline', () => {
+    cy.login(admin)
+    cy.get('[data-test-id="organizations-tab"]').click()
+    cy.get('button[data-test-id="create-new-organisation"]').click()
+    cy.get('input[name="name"]').type('Test Org 1')
+    cy.get('input[name="abbreviation"]').type('testorg12')
+    cy.get(`input[name="settings.type.publisher"]`).click({ force: true })
+
+    cy.get(`input[name="settings.collections.bookSeries"]`).click({
+      force: true,
+    })
+
+    cy.get('button[data-test-id="save-new-organisation"]').click()
+    cy.reload()
+    cy.get('span:contains(Test Org 1)').should('have.length', 1)
   })
 })

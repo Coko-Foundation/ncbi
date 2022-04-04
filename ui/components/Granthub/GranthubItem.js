@@ -137,6 +137,7 @@ const Granthub = props => {
           openMenuOnClick={false}
           openMenuOnFocus={false}
           placeholder="Search Granthub by exact award ID"
+          testId="granthub-id"
           value={incomingValue}
         />
       </SelectWrapper>

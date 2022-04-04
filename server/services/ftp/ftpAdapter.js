@@ -34,6 +34,10 @@ class FtpAdapter {
   }
 
   async connection() {
+    if (process.env.DISABLE_FTP) {
+      return true
+    }
+
     this.client = new ftp.Client(300000)
     this.client.ftp.verbose = true
 
@@ -49,6 +53,10 @@ class FtpAdapter {
   }
 
   async send(localPath, remotePath) {
+    if (process.env.DISABLE_FTP) {
+      return true
+    }
+
     try {
       return await this.client.uploadFrom(localPath, remotePath)
     } catch (error) {

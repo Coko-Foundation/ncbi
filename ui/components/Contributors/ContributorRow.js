@@ -115,6 +115,7 @@ const ContributorRow = props => {
             onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
             status="danger"
+            testId={`delete-${index + 1}`}
           >
             Delete
           </Button>
