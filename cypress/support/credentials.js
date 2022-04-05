@@ -46,7 +46,7 @@ const credentials = {
     abbreviatedName: `TestOrganisation${randomNumber}`,
   },
   organisation2: {
-    name: 'another one',
+    name: `another one ${randomNumber}`,
     email: 'another@testorg.com',
     abbreviatedName: `anotherOrg${randomNumber}`,
   },
@@ -54,6 +54,11 @@ const credentials = {
     title: 'Cypress Test Book Title',
     organisation: 'Cypress Test Organisation',
   },
+  workflows: [
+    { name: 'pdf', selector: 'name="settings.pdf"' },
+    { name: 'word', selector: 'name="settings.word"' },
+    { name: 'xml', selector: 'name="settings.xml"' },
+  ],
 }
 
 module.exports = credentials
