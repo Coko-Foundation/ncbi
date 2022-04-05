@@ -218,6 +218,26 @@ module.exports = {
       xrefAnchorStyle:
         'Displays style of cross-references to footnotes and citations, such as superscripted',
     },
+    collectionForm: {
+      citationSelfUrl:
+        'Links the thumbnail on TOC pages to the book on the publisher site ',
+      groupBooksBy:
+        'Select the category by which you would like to group the contents of your collection. Options include auto headings (Year, Volume, Current – Archived, or Year and Current-Archived), or the ability to manually customize your own headings',
+      groupBooksOnTOC:
+        'Permits the ability to organize your collection contents by grouping them under the heading type of your choice',
+      openAccess:
+        'Whether submitted content is permitted by a Bookshelf agreement to be available to the public for download and reuse in the Bookshelf Open Access Subset',
+      orderBooksBy:
+        'Sets the value by which books are ordered within the collection’s contents, or within a group in the collection’s contents',
+      publisherUrl:
+        'The the cover image and the publisher name on the table of contents and chapter pages will be linked to the provided URL',
+      tocContributors:
+        'Displays contributor information (book authors and editors) under each book title on its collection page',
+      tocFullBookCitations:
+        'Displays book publisher name, location, and publication date under each book title on its collection page',
+      UKPMC:
+        'Indicates whether the book is to be included in UK PubMed Central',
+    },
     metadataForm: {
       applyCoverToBooks:
         'When ON, the related field is not editable at the book level',
