@@ -41,7 +41,6 @@ Cypress.Commands.add(
     cy.get('input[name="abbreviation"]').type(organisation.abbreviatedName)
     cy.get(`input[${bookShelfType}]`).click({ force: true })
     cy.get(`input[${collectionType}]`).click({ force: true })
-    cy.get('.css-ytkmkg-control').click().type(`${admin}{enter}`)
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
   },
