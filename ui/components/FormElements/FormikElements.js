@@ -313,13 +313,16 @@ export const NumberInputComponent = props => {
   }
 
   return (
-    <NumberInput
-      name={name}
-      onBlur={handleBlur}
-      onChange={handleChange}
-      value={value}
-      {...rest}
-    />
+    <div>
+      <NumberInput
+        name={name}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        value={value}
+        {...rest}
+      />
+      <ErrorMessage component={Error} name={name} />
+    </div>
   )
 }
 
