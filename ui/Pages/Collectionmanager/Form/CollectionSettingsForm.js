@@ -1,3 +1,4 @@
+/* eslint-disable react/no-danger */
 /* stylelint-disable no-descending-specificity */
 
 import React, { useContext } from 'react'
@@ -93,9 +94,36 @@ const CollectionSettingsForm = props => {
   ]
 
   const orderBooksByOptions = [
-    { label: s('form.title'), value: 'title' },
-    { label: s('form.volume'), value: 'volume' },
-    { label: s('form.publicationDate'), value: 'date' },
+    {
+      label: (
+        <span
+          dangerouslySetInnerHTML={{
+            __html: s('form.title'),
+          }}
+        />
+      ),
+      value: 'title',
+    },
+    {
+      label: (
+        <span
+          dangerouslySetInnerHTML={{
+            __html: s('form.volume'),
+          }}
+        />
+      ),
+      value: 'volume',
+    },
+    {
+      label: (
+        <span
+          dangerouslySetInnerHTML={{
+            __html: s('form.publicationDate'),
+          }}
+        />
+      ),
+      value: 'date',
+    },
   ]
 
   const initialValues = merge({}, defaultInitialValues, initialFormValues)
