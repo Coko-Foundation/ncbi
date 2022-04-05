@@ -96,11 +96,16 @@ class Collection extends BaseModel {
               type: 'String',
               value: v => {
                 const regex = new RegExp(
-                  '^((The)|(A)|(An)|(the)|(a)|(an))',
+                  // eslint-disable-next-line no-control-regex
+                  '^(\b(the)\b|\b(a)\b|\b(an)\b)',
                   's',
                 )
 
-                const title = v.trim().replace(regex, 'ferret')
+                const title = v
+                  .normalize_space()
+                  .toLowerCase()
+                  .replace(regex, '')
+
                 return title === 'Untitled' ? null : title
               },
             }
