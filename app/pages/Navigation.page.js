@@ -51,6 +51,11 @@ const Navigation = () => {
     path: '/organizations/:organizationId/bookmanager/:bookId/:bookComponentId',
   })
 
+  const collectionBookComponentMatch = matchPath(pathname, {
+    path:
+      '/organizations/:organizationId/collectionmanager/:collectionId/bookmanager/:bookId/',
+  })
+
   const isBookManager = !!bookManagerMatch
   const isTocManager = !!tocMatch
   const isTocCollectionManager = !!tocCollectionMatch
@@ -78,7 +83,9 @@ const Navigation = () => {
   })
 
   const collectionId =
-    tocCollectionMatch && tocCollectionMatch.params.collectionId
+    (collectionBookComponentMatch &&
+      collectionBookComponentMatch.params.collectionId) ||
+    (tocCollectionMatch && tocCollectionMatch.params.collectionId)
 
   const { data: collectionData } = useQuery(NAVIGATION_COLLECTION, {
     skip: !collectionId,
@@ -107,7 +114,7 @@ const Navigation = () => {
     organizationName = organizationData.getOrganisation.name
     organizationUrl = `/organizations/${organizationId}`
 
-    if (isTocCollectionManager) {
+    if (isTocCollectionManager || collectionBookComponentMatch) {
       showBackToCollection = true
       collectionName = collectionData?.getCollection.title
       collectionUrl = `/organizations/${organizationId}/collectionmanager/${collectionId}`
