@@ -101,10 +101,7 @@ class Collection extends BaseModel {
                   's',
                 )
 
-                const title = v
-                  .normalize_space()
-                  .toLowerCase()
-                  .replace(regex, '')
+                const title = v.trim().toLowerCase().replace(regex, '')
 
                 return title === 'Untitled' ? null : title
               },
