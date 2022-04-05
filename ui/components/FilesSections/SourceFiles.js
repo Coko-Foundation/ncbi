@@ -98,7 +98,9 @@ const Source = ({
       cellRenderer: () => ({ cellData, rowData }) => (
         <>
           {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
-          {rowData?.owner ? `by ${getDisplayName(rowData.owner)}` : 'by FTP'}
+          {rowData?.owner
+            ? `by ${getDisplayName(rowData.owner)}`
+            : 'by Unknown User'}
         </>
       ),
       dataKey: 'created',
