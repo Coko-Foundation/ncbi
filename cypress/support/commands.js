@@ -27,13 +27,22 @@ Cypress.Commands.add('logout', () => {
   //   cy.url().contains(`${Cypress.config().baseUrl}/login`)
 })
 
-Cypress.Commands.add('addOrganisation', (organisation, admin) => {
-  cy.get('button[data-test-id="create-organisation"]').click()
-  cy.contains('New Organization')
-  cy.get('input[name="name"]').type(organisation.name)
-  cy.get('input[name="abbreviation"]').type(organisation.abbreviatedName)
-  cy.get('input[name="settings.type.publisher"]').click({ force: true })
-  cy.get('.css-ytkmkg-control').click().type(`${admin}{enter}`)
-  cy.get('button[data-test-id="save-new-organisation"]').click()
-  cy.contains(organisation.name)
-})
+Cypress.Commands.add(
+  'addOrganisation',
+  (
+    organisation,
+    admin,
+    bookShelfType = 'name="settings.type.publisher"',
+    collectionType = 'name="settings.collections.funded"',
+  ) => {
+    cy.get('button[data-test-id="create-organisation"]').click()
+    cy.contains('New Organization')
+    cy.get('input[name="name"]').type(organisation.name)
+    cy.get('input[name="abbreviation"]').type(organisation.abbreviatedName)
+    cy.get(`input[${bookShelfType}]`).click({ force: true })
+    cy.get(`input[${collectionType}]`).click({ force: true })
+    cy.get('.css-ytkmkg-control').click().type(`${admin}{enter}`)
+    cy.get('button[data-test-id="save-new-organisation"]').click()
+    cy.contains(organisation.name)
+  },
+)
