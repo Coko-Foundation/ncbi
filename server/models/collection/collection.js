@@ -95,7 +95,13 @@ class Collection extends BaseModel {
               field: 'title',
               type: 'String',
               value: v => {
-                return v === 'Untitled' ? null : v
+                const title = v
+                  .trim()
+                  .toLowerCase()
+                  .replace(/^(the\b|^a\b|^an\b)/s, '')
+                  .trim()
+
+                return title === 'Untitled' ? null : title
               },
             }
 
