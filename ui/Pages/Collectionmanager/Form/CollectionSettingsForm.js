@@ -98,7 +98,7 @@ const CollectionSettingsForm = props => {
       label: (
         <span
           dangerouslySetInnerHTML={{
-            __html: s('form.title'),
+            __html: `${s('form.title')} ${s('emDash')} A${s('enDash')}Z`,
           }}
         />
       ),
@@ -108,7 +108,9 @@ const CollectionSettingsForm = props => {
       label: (
         <span
           dangerouslySetInnerHTML={{
-            __html: s('form.volume'),
+            __html: `${s('form.volume')} ${s('emDash')} ${s(
+              'collectionClarification',
+            )}`,
           }}
         />
       ),
@@ -118,7 +120,9 @@ const CollectionSettingsForm = props => {
       label: (
         <span
           dangerouslySetInnerHTML={{
-            __html: s('form.publicationDate'),
+            __html: `${s('form.publicationDate')} ${s('emDash')} ${s(
+              'collectionClarification',
+            )}`,
           }}
         />
       ),

@@ -127,11 +127,14 @@ module.exports = {
       requestChanges: 'Request Changes',
     },
   },
+  collectionClarification: 'Descending',
   confirm: {
     deleteOrg: 'Are you sure you want to delete organization?',
     deleteOrgs: 'Are you sure you want to delete organizations?',
     publishBook: 'Are you sure you want to publish',
   },
+  emDash: '<em>&mdash;</em>',
+  enDash: '<em>&ndash;</em>',
   fieldDescriptions: {
     bookSettingsForm: {
       addBodyToParts:
@@ -314,7 +317,7 @@ module.exports = {
     permissions: 'Permissions',
     pmcDomainName: 'PMCID / Domain name',
     prepublicationDraft: 'Prepublication draft',
-    publicationDate: 'Publication date <em>&mdash;</em> Descending',
+    publicationDate: 'Publication date',
     publicationDateFormat: 'Publication date format',
     publishedPDF: 'Published PDF',
     publisher: 'Publisher',
@@ -340,7 +343,7 @@ module.exports = {
     surname: 'Surname',
     sysAdmin: 'System admin',
     tableOfContents: 'Table of Contents',
-    title: 'Title  <em>&mdash;</em> Descending',
+    title: 'Title',
     titleAndIds: 'Title and Ids',
     type: 'Type',
     typesOrganisation: 'Type of Organization',
@@ -352,7 +355,7 @@ module.exports = {
       reqOrgName: 'Organization name is required',
       reqTitle: 'Title is required',
     },
-    volume: 'Volume or Issue number in series <em>&mdash;</em> Descending',
+    volume: 'Volume or Issue number in series',
     wholeBookSourceType: 'Collection members: Whole book source type',
     wordBook: 'Word workflow',
     xmlBook: 'XML workflow',
