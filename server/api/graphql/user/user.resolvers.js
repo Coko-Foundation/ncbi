@@ -190,9 +190,25 @@ const updateNcbiUser = async (
 ) => {
   const User = ctx.connectors.User.model
 
+  const isSysAdmin = await User.hasGlobalRole(id, 'sysAdmin')
+  /* Organisation */
+
+  const sysAdminForOrganisation = await User.findObjectsThatUserHasRoleOn(
+    id,
+    'orgAdmin',
+    'Organisation',
+  )
+
   if (teams) {
     await Promise.all(
       teams.map(async tm => {
+        const { objectId } = await Team.query().findOne({ id: tm.id })
+        const isOrgSysAdmin = sysAdminForOrganisation.includes(objectId)
+
+        if (tm.role === 'orgAdmin' && (!isSysAdmin || !isOrgSysAdmin)) {
+          return []
+        }
+
         return await ctx.connectors.Team.update(
           tm.id,
           {
