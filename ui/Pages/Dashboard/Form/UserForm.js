@@ -60,7 +60,7 @@ const Basic = props => {
     isEnabled,
     isOrgAdmin,
     isStatusDisabled,
-    isSysAdmin,
+    hasAdminRoles,
     isVerified,
     surname,
     username,
@@ -74,10 +74,9 @@ const Basic = props => {
     username: username || '',
     email: email || '',
     orgAdmin: isOrgAdmin || false,
-    sysAdmin: isSysAdmin || false,
+    hasAdminRoles,
     editor: isEditor || false,
     enabled: isEnabled || false,
-    hasAdminRoles: isSysAdmin || isOrgAdmin,
   }
 
   return (

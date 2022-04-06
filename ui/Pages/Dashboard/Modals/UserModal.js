@@ -82,12 +82,12 @@ export default props => {
         <UserForm
           email={email}
           givenName={givenName}
+          hasAdminRoles={isSysAdmin || isOrgAdmin}
           innerRef={formRef}
           isEditor={isEditor}
           isEnabled={isEnabled}
           isOrgAdmin={isOrgAdmin}
           isStatusDisabled={isStatusDisabled}
-          isSysAdmin={isSysAdmin}
           isVerified={isVerified}
           surname={surname}
           username={username}
