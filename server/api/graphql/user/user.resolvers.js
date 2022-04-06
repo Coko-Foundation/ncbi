@@ -190,11 +190,11 @@ const updateNcbiUser = async (
 ) => {
   const User = ctx.connectors.User.model
 
-  const isSysAdmin = await User.hasGlobalRole(id, 'sysAdmin')
+  const isSysAdmin = await User.hasGlobalRole(ctx.user, 'sysAdmin')
   /* Organisation */
 
   const sysAdminForOrganisation = await User.findObjectsThatUserHasRoleOn(
-    id,
+    ctx.user,
     'orgAdmin',
     'Organisation',
   )
