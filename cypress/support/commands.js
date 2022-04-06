@@ -31,8 +31,7 @@ Cypress.Commands.add(
   'addOrganisation',
   (
     organisation,
-    admin,
-    bookShelfType = 'name="settings.type.publisher"',
+    bookShelfType = 'name="settings.type.funder"',
     collectionType = 'name="settings.collections.funded"',
   ) => {
     cy.get('button[data-test-id="create-organisation"]').click()
@@ -41,7 +40,38 @@ Cypress.Commands.add(
     cy.get('input[name="abbreviation"]').type(organisation.abbreviatedName)
     cy.get(`input[${bookShelfType}]`).click({ force: true })
     cy.get(`input[${collectionType}]`).click({ force: true })
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForOrgcreation')
+
     cy.get('button[data-test-id="save-new-organisation"]').click()
+    cy.wait('@waitForOrgcreation')
     cy.contains(organisation.name)
   },
 )
+
+Cypress.Commands.add('addBook', (bookTitle, wfName, bookType) => {
+  cy.contains('button', 'New Book').click()
+  cy.get('[name="title"]').type(bookTitle)
+  cy.contains('span', wfName).click({ force: true })
+  cy.contains('span', bookType).click()
+  cy.contains('button', 'Next').click()
+
+  cy.intercept({
+    method: 'POST',
+    url: 'http://localhost:3000/graphql',
+  }).as('createBook')
+
+  cy.contains('button', 'Yes, create book').click()
+  cy.wait('@createBook')
+
+  cy.intercept({
+    method: 'POST',
+    url: 'http://localhost:3000/graphql',
+  }).as('waitForSave')
+
+  cy.contains('button', 'Save').click()
+  cy.wait('@waitForSave')
+})
