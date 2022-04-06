@@ -51,13 +51,21 @@ const credentials = {
     abbreviatedName: `anotherOrg${randomNumber}`,
   },
   book: {
-    title: 'Cypress Test Book Title',
-    organisation: 'Cypress Test Organisation',
+    title: `Cypress Test Book Title ${randomNumber}`,
+    organisation: `CypressTestOrganisation${randomNumber}`,
+  },
+  completeBook: {
+    title: `CompleteBook${randomNumber}`,
+    organisation: `CypressTestOrganisation${randomNumber}`,
+  },
+  chapterProcessedBook: {
+    title: `chapterProcessedBook${randomNumber}`,
+    organisation: `CypressTestOrganisation${randomNumber}`,
   },
   workflows: [
-    { name: 'pdf', selector: 'name="settings.pdf"' },
-    { name: 'word', selector: 'name="settings.word"' },
-    { name: 'xml', selector: 'name="settings.xml"' },
+    { name: 'PDF', selector: 'name="settings.pdf"' },
+    { name: 'Word', selector: 'name="settings.word"' },
+    { name: 'XML', selector: 'name="settings.xml"' },
   ],
 }
 
