@@ -4,6 +4,8 @@ const {
   organisation,
   organisation2,
   workflows,
+  completeBook,
+  chapterProcessedBook,
 } = require('../support/credentials')
 
 describe('System Admin pages (Organisation)', () => {
@@ -47,11 +49,11 @@ describe('System Admin pages (Organisation)', () => {
   })
 
   it('Creating a new organisation ', () => {
-    cy.addOrganisation(organisation, admin.username)
+    cy.addOrganisation(organisation)
   })
 
   it('Searching a organisation ', () => {
-    cy.addOrganisation(organisation2, admin.username)
+    cy.addOrganisation(organisation2)
     cy.get('[placeholder="Search"]').type(organisation2.name)
     cy.get('[role="grid"]').contains(organisation2.name)
     cy.get('[role="grid"]').should('not.contain', organisation.name)
@@ -68,8 +70,8 @@ describe('System Admin pages (Organisation)', () => {
       force: true,
     })
 
-    cy.get('input[name="settings.type.publisher"]').click({ force: true })
     cy.get('input[name="settings.type.funder"]').click({ force: true })
+    cy.get('input[name="settings.type.publisher"]').click({ force: true })
 
     cy.intercept({
       method: 'POST',
@@ -96,7 +98,7 @@ describe('System Admin pages (Organisation)', () => {
       'true',
     )
 
-    cy.get('input[name="settings.type.funder"]').should('have.value', 'true')
+    cy.get('input[name="settings.type.publisher"]').should('have.value', 'true')
   })
 
   // it("Select and Delete all",()=>{
@@ -107,4 +109,53 @@ describe('System Admin pages (Organisation)', () => {
   //   cy.contains(".notification-title","Success")
   //   cy.contains(".notification-container-top-right","Organizations were deleted");
   // });
+
+  it('validating create book form', () => {
+    cy.contains(organisation.name).click()
+    cy.contains('button', 'New Book').click()
+    cy.get('[name="title"]').focus().blur()
+    cy.contains('div', 'Title is required')
+    cy.log(workflows[wfIndex].name)
+
+    workflows[wfIndex].name !== 'Word'
+      ? cy.contains('span', 'Word').should('have.attr', 'disabled')
+      : cy.contains('span', 'Word').should('not.have.attr', 'disabled')
+
+    workflows[wfIndex].name !== 'PDF'
+      ? cy.contains('span', 'PDF').should('have.attr', 'disabled')
+      : cy.contains('span', 'PDF').should('not.have.attr', 'disabled')
+
+    workflows[wfIndex].name !== 'XML'
+      ? cy.contains('span', 'XML').should('have.attr', 'disabled')
+      : cy.contains('span', 'XML').should('not.have.attr', 'disabled')
+
+    cy.contains('button', 'Next').click()
+    cy.contains('div', 'Conversion workflow is required')
+    cy.contains('div', 'Submission type is required')
+  })
+
+  it('creating a complete book', () => {
+    cy.contains(organisation.name).click()
+
+    cy.addBook(
+      completeBook.title,
+      workflows[wfIndex].name,
+      'Complete books and documents',
+    )
+  })
+
+  it('creating a chapter processed book', () => {
+    cy.contains(organisation.name).click()
+
+    cy.addBook(
+      chapterProcessedBook.title,
+      workflows[wfIndex].name,
+      'Individual chapters',
+    )
+  })
+  // it("Checking the complete book",()=>{
+  //   cy.contains(organisation.name).click()
+  //   cy.contains("div",completeBook.title);
+  //   cy.contains("div",organisation.name);
+  // })
 })
