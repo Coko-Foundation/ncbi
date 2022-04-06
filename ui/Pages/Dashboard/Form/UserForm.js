@@ -74,7 +74,6 @@ const Basic = props => {
     username: username || '',
     email: email || '',
     orgAdmin: isOrgAdmin || false,
-    hasAdminRoles,
     editor: isEditor || false,
     enabled: isEnabled || false,
   }
@@ -147,7 +146,7 @@ const Basic = props => {
                 <div htmlFor="team">Organization Roles</div>
 
                 <div>
-                  {values.hasAdminRoles ? (
+                  {hasAdminRoles ? (
                     <Toggle
                       disabled={readOnly}
                       field={{ name: 'orgAdmin', value: values.orgAdmin }}
