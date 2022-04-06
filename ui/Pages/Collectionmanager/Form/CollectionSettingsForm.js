@@ -83,6 +83,7 @@ const CollectionSettingsForm = props => {
   } = props
 
   const { s } = useContext(ConstantsContext)
+  const getDescription = key => s(`fieldDescriptions.collectionForm.${key}`)
 
   const groupBooksByOptions = [
     { label: s('form.year'), value: 'year' },
@@ -156,6 +157,7 @@ const CollectionSettingsForm = props => {
                 </ToggleGroup>
 
                 <Toggle
+                  description={getDescription('openAccess')}
                   disabled={readOnly || !isSysAdmin}
                   field={{
                     name: 'openAccess',
@@ -168,6 +170,7 @@ const CollectionSettingsForm = props => {
                 />
 
                 <Toggle
+                  description={getDescription('UKPMC')}
                   disabled={readOnly || !isSysAdmin}
                   field={{
                     name: 'UKPMC',
@@ -182,6 +185,7 @@ const CollectionSettingsForm = props => {
 
               <FormSection label="Landing Page: Links">
                 <TextField
+                  description={getDescription('publisherUrl')}
                   disabled={readOnly}
                   field={{ name: 'publisherUrl', value: publisherUrl }}
                   form={formProps}
@@ -189,6 +193,7 @@ const CollectionSettingsForm = props => {
                 />
 
                 <TextField
+                  description={getDescription('citationSelfUrl')}
                   disabled={readOnly}
                   field={{ name: 'citationSelfUrl', value: citationSelfUrl }}
                   form={formProps}
@@ -198,6 +203,7 @@ const CollectionSettingsForm = props => {
 
               <FormSection label="Table of Contents settings">
                 <Toggle
+                  description={getDescription('groupBooksOnTOC')}
                   disabled={readOnly}
                   field={{
                     name: 'groupBooksOnTOC',
@@ -210,6 +216,7 @@ const CollectionSettingsForm = props => {
 
                 {groupBooksOnTOC && (
                   <Select
+                    description={getDescription('groupBooksBy')}
                     disabled={readOnly}
                     field={{
                       name: 'groupBooksBy',
@@ -222,6 +229,7 @@ const CollectionSettingsForm = props => {
                 )}
 
                 <Select
+                  description={getDescription('orderBooksBy')}
                   disabled={readOnly}
                   field={{
                     name: 'orderBooksBy',
@@ -238,6 +246,7 @@ const CollectionSettingsForm = props => {
 
                   <div>
                     <Toggle
+                      description={getDescription('tocContributors')}
                       disabled={readOnly}
                       field={{
                         name: 'tocContributors',
@@ -250,6 +259,7 @@ const CollectionSettingsForm = props => {
                     />
 
                     <Toggle
+                      description={getDescription('tocFullBookCitations')}
                       disabled={readOnly}
                       field={{
                         name: 'tocFullBookCitations',

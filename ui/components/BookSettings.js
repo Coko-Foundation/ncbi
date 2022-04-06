@@ -326,16 +326,53 @@ const defaultInitialValues = {
   xrefAnchorStyle: null,
 }
 
-const validations = yup.object().shape({
-  citationType: yup.string().when('conversionWorkflow', {
-    is: 'word',
-    then: yup
+const makeValidations = (initialFormValues, showHandler) => {
+  //  function to validate value of toc Expansion Level
+  const validateTocExpansionLevel = row => {
+    const shouldMakeValidations = showHandler(
+      'tocExpansionLevel',
+      initialFormValues,
+    )
+
+    if (shouldMakeValidations) return !!row
+    return true
+  }
+
+  // list of validations for the form
+  const possibleValidations = {
+    citationType: yup.string().when('conversionWorkflow', {
+      is: 'word',
+      then: yup
+        .string()
+        .nullable()
+        .required('Citation style is required for the word workflow'),
+      otherwise: yup.string().nullable(),
+    }),
+    displayHeadingLevel: yup
       .string()
       .nullable()
-      .required('Citation style is required for the word workflow'),
-    otherwise: yup.string().nullable(),
-  }),
-})
+      .required('Display heading level is required'),
+    tocExpansionLevel: yup
+      .string()
+      .nullable()
+      .test(
+        'collaborative-authors-test',
+        'Expand heading level is required',
+        validateTocExpansionLevel,
+      ),
+    // .required(''),
+  }
+
+  const relevantValidations = Object.keys(possibleValidations)
+    .filter(key => !!possibleValidations[key])
+    .reduce(
+      (newObj, key) =>
+        Object.assign(newObj, { [key]: possibleValidations[key] }),
+      {},
+    )
+
+  return yup.object().shape(relevantValidations)
+}
 
 const BookSettings = props => {
   const {
@@ -377,6 +414,8 @@ const BookSettings = props => {
       contentType,
       formValues,
     )
+
+  const validations = makeValidations(initialFormValues, showHandler)
 
   const allowed = key => {
     // disable all fields if form is being saved
@@ -968,6 +1007,7 @@ const BookSettings = props => {
                       label="Display heading level"
                       max={4}
                       min={1}
+                      required
                     />
                   )}
 
@@ -983,6 +1023,7 @@ const BookSettings = props => {
                       label="Expand heading level"
                       max={5}
                       min={1}
+                      required
                     />
                   )}
 

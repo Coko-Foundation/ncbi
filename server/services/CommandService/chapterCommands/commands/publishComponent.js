@@ -87,7 +87,7 @@ class PublishComponent {
     })
 
     try {
-      if (ENABLE_AGREEMENTS === true) {
+      if (ENABLE_AGREEMENTS === 'true') {
         await this.hasExactlyOneAgreement(book)
       }
     } catch (error) {
