@@ -127,12 +127,12 @@ module.exports = {
       requestChanges: 'Request Changes',
     },
   },
-  collectionClarification: 'Descending',
   confirm: {
     deleteOrg: 'Are you sure you want to delete organization?',
     deleteOrgs: 'Are you sure you want to delete organizations?',
     publishBook: 'Are you sure you want to publish',
   },
+  descending: 'Descending',
   emDash: '<em>&mdash;</em>',
   enDash: '<em>&ndash;</em>',
   fieldDescriptions: {
@@ -355,7 +355,7 @@ module.exports = {
       reqOrgName: 'Organization name is required',
       reqTitle: 'Title is required',
     },
-    volume: 'Volume or Issue number in series',
+    volume: 'Volume / Issue number in series',
     wholeBookSourceType: 'Collection members: Whole book source type',
     wordBook: 'Word workflow',
     xmlBook: 'XML workflow',
