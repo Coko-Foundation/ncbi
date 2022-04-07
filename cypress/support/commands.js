@@ -18,13 +18,30 @@ Cypress.Commands.add('login', ({ username, password }) => {
   cy.get('input[name="username"]').type(username)
   cy.get('input[name="password"]').type(password)
   cy.get('button[type="button"]').click()
-
-  cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
 })
 
 Cypress.Commands.add('logout', () => {
   cy.get('.sc-kGXeez').contains('Logout').click()
   //   cy.url().contains(`${Cypress.config().baseUrl}/login`)
+})
+
+Cypress.Commands.add('addUser', user => {
+  cy.visit('/signup')
+  cy.get('[name="givenName"]').type(user.givenName)
+  cy.get('[name="surname"]').type(user.surname)
+  cy.get('[name="username"]').type(user.username)
+  cy.get('[name="email"]').type(user.email)
+  cy.get('[name="password"]').type(user.password)
+  cy.get('[name="confirmpassword"]').type(user.password)
+
+  cy.intercept({
+    method: 'POST',
+    url: 'http://localhost:3000/graphql',
+  }).as('waitForRegister')
+
+  cy.contains('button', 'Register').click()
+  cy.wait('@waitForRegister')
+  cy.contains('div', 'User has been created successfully!')
 })
 
 Cypress.Commands.add(
