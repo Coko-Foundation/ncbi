@@ -6,6 +6,7 @@ const {
   workflows,
   completeBook,
   chapterProcessedBook,
+  generalUser,
 } = require('../support/credentials')
 
 describe('System Admin pages (Organisation)', () => {
@@ -13,12 +14,19 @@ describe('System Admin pages (Organisation)', () => {
   //     cy.exec('node ./scripts/truncateDB.js')
   //     cy.exec('node ./scripts/seeds/index.js')
   //   })
-  const wfIndex = Math.floor(Math.random() * (2 - 0 + 1)) + 0
+  const wfIndex1 = Math.floor(Math.random() * (2 - 0 + 1)) + 0
+  let wfIndex2 = wfIndex1
+
+  if ((wfIndex1 >= 1 && wfIndex1 < 2) || wfIndex1 === 0) {
+    wfIndex2 = wfIndex1 + 1
+  } else if (wfIndex1 > 0 && wfIndex1 <= 2) {
+    wfIndex2 = wfIndex1 - 1
+  }
 
   beforeEach(() => {
     cy.login(admin)
-    cy.visit('/dashboard')
-    cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
+    // cy.visit('/dashboard')
+    // cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
 
     cy.intercept({
       method: 'POST',
@@ -62,7 +70,8 @@ describe('System Admin pages (Organisation)', () => {
   it('Updating collection settings', () => {
     cy.contains(organisation.name).click()
     cy.contains('div', 'Settings').click()
-    cy.get(`[${workflows[wfIndex].selector}]`).click({ force: true })
+    cy.get(`[${workflows[wfIndex1].selector}]`).click({ force: true })
+    cy.get(`input[${workflows[wfIndex2].selector}]`).click({ force: true })
 
     cy.get('input[name="settings.collections.funded"]').click({ force: true })
 
@@ -91,9 +100,14 @@ describe('System Admin pages (Organisation)', () => {
   it('Checking the collection settings are retained', () => {
     cy.contains(organisation.name).click()
     cy.contains('div', 'Settings').click()
-    cy.get(`[${workflows[wfIndex].selector}]`).should('have.value', 'true')
+    cy.get(`[${workflows[wfIndex1].selector}]`).should('have.value', 'true')
 
     cy.get('input[name="settings.collections.bookSeries"]').should(
+      'have.value',
+      'true',
+    )
+
+    cy.get(`input[${workflows[wfIndex2].selector}]`).should(
       'have.value',
       'true',
     )
@@ -115,19 +129,33 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains('button', 'New Book').click()
     cy.get('[name="title"]').focus().blur()
     cy.contains('div', 'Title is required')
-    cy.log(workflows[wfIndex].name)
 
-    workflows[wfIndex].name !== 'Word'
-      ? cy.contains('span', 'Word').should('have.attr', 'disabled')
-      : cy.contains('span', 'Word').should('not.have.attr', 'disabled')
+    if (
+      workflows[wfIndex1].name !== 'Word' &&
+      workflows[wfIndex2].name !== 'Word'
+    ) {
+      cy.contains('span', 'Word').should('have.attr', 'disabled')
+    } else {
+      cy.contains('span', 'Word').should('not.have.attr', 'disabled')
+    }
 
-    workflows[wfIndex].name !== 'PDF'
-      ? cy.contains('span', 'PDF').should('have.attr', 'disabled')
-      : cy.contains('span', 'PDF').should('not.have.attr', 'disabled')
+    if (
+      workflows[wfIndex1].name !== 'PDF' &&
+      workflows[wfIndex2].name !== 'PDF'
+    ) {
+      cy.contains('span', 'PDF').should('have.attr', 'disabled')
+    } else {
+      cy.contains('span', 'PDF').should('not.have.attr', 'disabled')
+    }
 
-    workflows[wfIndex].name !== 'XML'
-      ? cy.contains('span', 'XML').should('have.attr', 'disabled')
-      : cy.contains('span', 'XML').should('not.have.attr', 'disabled')
+    if (
+      workflows[wfIndex1].name !== 'XML' &&
+      workflows[wfIndex2].name !== 'XML'
+    ) {
+      cy.contains('span', 'XML').should('have.attr', 'disabled')
+    } else {
+      cy.contains('span', 'XML').should('not.have.attr', 'disabled')
+    }
 
     cy.contains('button', 'Next').click()
     cy.contains('div', 'Conversion workflow is required')
@@ -139,7 +167,7 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.addBook(
       completeBook.title,
-      workflows[wfIndex].name,
+      workflows[wfIndex1].name,
       'Complete books and documents',
     )
   })
@@ -149,13 +177,40 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.addBook(
       chapterProcessedBook.title,
-      workflows[wfIndex].name,
+      workflows[wfIndex2].name,
       'Individual chapters',
     )
   })
-  // it("Checking the complete book",()=>{
-  //   cy.contains(organisation.name).click()
-  //   cy.contains("div",completeBook.title);
-  //   cy.contains("div",organisation.name);
-  // })
+
+  it('search and filtering books', () => {
+    cy.contains(organisation.name).click()
+    cy.contains('div', 'Books and collections').click()
+    cy.get('[placeholder="Search"]').type(completeBook.title)
+    cy.get('[data-test-id="show-filter-checkbox"]').click()
+
+    cy.get('[data-test-id="source-select"]').type(
+      `${workflows[wfIndex1].name}{enter}`,
+    )
+
+    cy.get('[data-test-id="type-select"]').type('Book{enter}')
+    cy.get('[data-test-id="status-select"]').type('New Book{enter}')
+  })
+})
+
+describe('User test', () => {
+  it('Register a user', () => {
+    cy.addUser(generalUser)
+  })
+
+  it('Request organisation', () => {
+    cy.login(generalUser)
+    cy.contains('button', 'Organization Access').click()
+    cy.contains('div', 'Organization Access')
+    cy.get('.select__control ').type(organisation.name)
+    cy.contains('.select__option ', organisation.name)
+    cy.contains('button', 'Cancel').click()
+    cy.contains('button', 'Organization Access').click()
+    cy.get('.select__control').type(organisation2.name)
+    cy.contains('div', 'No options')
+  })
 })
