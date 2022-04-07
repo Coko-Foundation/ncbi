@@ -57,10 +57,7 @@ class BookComponentPreview extends HandleNcbiMessage {
     }
 
     this.bookComponent = await BookComponent.query(this.trx)
-      .patch({
-        status: this.notification.hasErrors() ? 'loading-errors' : 'preview',
-        metadata: bookComponent.metadata,
-      })
+      .patch(updateData)
       .findOne({ id: bookComponent.id })
       .returning('*')
 
