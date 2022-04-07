@@ -373,6 +373,7 @@ const BooksCollectionsPage = ({
           <RightContainer>
             <StyledCheckbox
               checked={showFilters}
+              data-test-id="show-filter-checkbox"
               label="Show filters"
               onClick={() => setShowFilters(!showFilters)}
             />
@@ -399,6 +400,7 @@ const BooksCollectionsPage = ({
                 { value: 'pdf', label: 'PDF' },
               ]}
               placeholder="Source"
+              testId="source-select"
             />
 
             <Filter
@@ -412,6 +414,7 @@ const BooksCollectionsPage = ({
                 { value: 'collection', label: 'Collection' },
               ]}
               placeholder="Type"
+              testId="type-select"
             />
 
             <Filter
@@ -443,6 +446,7 @@ const BooksCollectionsPage = ({
                 },
               ]}
               placeholder="Status"
+              testId="status-select"
             />
           </FiltersRow>
         )}
