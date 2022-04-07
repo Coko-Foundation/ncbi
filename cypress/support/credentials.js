@@ -41,7 +41,7 @@ const credentials = {
     password: 'password',
   },
   organisation: {
-    name: `CypressTestOrganisation${randomNumber}`,
+    name: `TestOrganisation${randomNumber}`,
     email: 'cypress@testorg.com',
     abbreviatedName: `TestOrganisation${randomNumber}`,
   },
