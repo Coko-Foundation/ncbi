@@ -1,5 +1,5 @@
 # IMAGE FOR BUILDING
-FROM node:16.13.2-bullseye-slim
+FROM node:16.14.2-bullseye-slim
 
 RUN apt-get update && apt-get install -y \
     make \
@@ -35,7 +35,7 @@ RUN yarn pubsweet build
 ######################################################################
 
 # IMAGE FOR RUNNING
-FROM node:16.13.2-buster-slim as server
+FROM node:16.14.2-buster-slim as server
 
 RUN apt-get update && apt-get install -y p7zip-full
 
