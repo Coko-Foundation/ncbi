@@ -1,5 +1,5 @@
 # IMAGE FOR BUILDING
-FROM cypress/browsers:node16.13.2-chrome97-ff96
+FROM cypress/browsers:node16.14.0-slim-chrome99-ff97
 
 RUN apt-get update && apt-get install -y \
     make \
