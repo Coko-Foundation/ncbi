@@ -1,4 +1,4 @@
-const { Team, TeamMember, Book } = require('@pubsweet/models')
+const { Team, TeamMember, Book, User } = require('@pubsweet/models')
 const flatten = require('lodash/flatten')
 
 class UserCheck {
@@ -23,6 +23,14 @@ class UserCheck {
     })
 
     return !!sysAdminMember
+  }
+
+  async userIsFtp() {
+    const { username } = await User.query(this.transaction).findOne({
+      id: this.ownerId,
+    })
+
+    return username === 'ftp'
   }
 
   async isOrgAdmin() {
