@@ -2,6 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { th, grid } from '@pubsweet/ui-toolkit'
+import { snakeCase } from 'lodash'
 
 const Item = styled.div`
   align-items: center;
@@ -23,9 +24,21 @@ const Item = styled.div`
   }
 `
 
-const Tab = ({ isActive, label, onClick, outlined, ...props }) => {
+const Tab = ({
+  'data-test-id': dataTestId,
+  isActive,
+  label,
+  onClick,
+  outlined,
+  ...props
+}) => {
   return (
-    <Item isActive={isActive} onClick={onClick} outlined={outlined}>
+    <Item
+      data-test-id={dataTestId || `tab_${snakeCase(label)}`}
+      isActive={isActive}
+      onClick={onClick}
+      outlined={outlined}
+    >
       {label}
     </Item>
   )

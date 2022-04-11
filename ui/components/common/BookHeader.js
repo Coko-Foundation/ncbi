@@ -47,7 +47,7 @@ const BookHeader = props => {
   } = props
 
   return (
-    <Wrapper className={className}>
+    <Wrapper className={className} data-test-id="book-header">
       <Side>
         {workflow && <DocumentIcon format={workflow} />}
 

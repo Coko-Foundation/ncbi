@@ -29,7 +29,7 @@ const FormSection = props => {
   const { className, children, gutterSize, label } = props
 
   return (
-    <Wrapper className={className} gutterSize={gutterSize}>
+    <Wrapper className={className} data-text-id={label} gutterSize={gutterSize}>
       <H5>{label}</H5>
       {children}
     </Wrapper>

@@ -35,7 +35,7 @@ const ActionBar = ({
   rightComponent,
 }) => {
   return (
-    <Wrapper className={className}>
+    <Wrapper className={className} data-test-id="action-bar">
       <Box>
         <InnerLeft>{leftComponent}</InnerLeft>
       </Box>

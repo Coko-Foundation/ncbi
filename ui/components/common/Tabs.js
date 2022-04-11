@@ -47,6 +47,7 @@ const TabItemContentWrapper = styled.div`
 // #endregion
 
 const Tabs = ({
+  'data-test-id': dataTestId,
   activeKey,
   className,
   tabItems,
@@ -69,7 +70,7 @@ const Tabs = ({
   const activeTabItem = allTabs.find(t => t.key === activeTab)
 
   return (
-    <Wrapper className={className}>
+    <Wrapper className={className} data-test-id={dataTestId || 'tabs'}>
       <TabsContainer outlined={outlined}>
         <TabItemsWrapper>
           {allTabs.map(tabItem => (

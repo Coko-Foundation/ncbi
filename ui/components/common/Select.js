@@ -4,6 +4,7 @@ import styled, { css } from 'styled-components'
 import ReactSelect, { components } from 'react-select'
 import AsyncSelect from 'react-select/async'
 import debounce from 'debounce-promise'
+import { snakeCase } from 'lodash'
 
 import { grid, th } from '@pubsweet/ui-toolkit'
 
@@ -121,6 +122,7 @@ const CustomValue = props => {
 
 const Select = props => {
   const {
+    'data-test-id': dataTestId,
     async,
     asyncDebounceValue,
     className,
@@ -172,7 +174,14 @@ const Select = props => {
   )
 
   return (
-    <Wrapper className={className}>
+    <Wrapper
+      className={className}
+      data-test-id={
+        `${dataTestId}_wrapper` ||
+        snakeCase(`${label}Wrapper`) ||
+        snakeCase(`${name}Wrapper`)
+      }
+    >
       {label && (
         <Label
           bold={boldLabel}
@@ -183,7 +192,10 @@ const Select = props => {
         />
       )}
 
-      <SelectWrapper disabled={disabled}>
+      <SelectWrapper
+        data-test-id={dataTestId || snakeCase(label) || snakeCase(name)}
+        disabled={disabled}
+      >
         {!async && <ReactSelect {...selectProps} />}
 
         {async && (

@@ -20,7 +20,7 @@ const LeftBox = styled.div`
 // #endregion
 
 const NavBar = ({ children, className, rightComponent }) => (
-  <Wrapper className={className}>
+  <Wrapper className={className} data-test-id="nav_bar">
     <LeftBox>{children}</LeftBox>
     {rightComponent}
   </Wrapper>

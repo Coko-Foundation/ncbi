@@ -49,12 +49,16 @@ const Wrapper = styled.div`
 
 const Spinner = ({ className, pageLoader, label }) =>
   pageLoader ? (
-    <LoadingPage className={className} hasLabel={!!label}>
+    <LoadingPage
+      className={className}
+      data-test-id="page_loader"
+      hasLabel={!!label}
+    >
       <div>{label}</div>
       <SpinnerAnimation pageLoader />
     </LoadingPage>
   ) : (
-    <Wrapper className={className}>
+    <Wrapper className={className} data-test-id="loader">
       <SpinnerAnimation />
       {label}
     </Wrapper>

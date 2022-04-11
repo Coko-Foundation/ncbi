@@ -1,6 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
+import { snakeCase } from 'lodash'
 
 import { RadioGroup } from '@pubsweet/ui'
 import { grid, th } from '@pubsweet/ui-toolkit'
@@ -70,7 +71,14 @@ const StyledRadio = styled(RadioGroup)`
 // #endregion styled
 
 const Radio = props => {
-  const { className, description, label, required, ...rest } = props
+  const {
+    'data-test-id': dataTestId,
+    className,
+    description,
+    label,
+    required,
+    ...rest
+  } = props
 
   return (
     <Wrapper>
@@ -83,7 +91,11 @@ const Radio = props => {
         />
       )}
 
-      <StyledRadio className={className} {...rest} />
+      <StyledRadio
+        className={className}
+        data-test-id={dataTestId || snakeCase(label)}
+        {...rest}
+      />
     </Wrapper>
   )
 }

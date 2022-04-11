@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import without from 'lodash/without'
 import { grid, th } from '@pubsweet/ui-toolkit'
+import { snakeCase } from 'lodash'
 import Icon from './Icon'
 
 import SelectUI from './Select'
@@ -61,7 +62,14 @@ const Select = styled(SelectUI)`
 // #endregion styled
 
 const Tags = props => {
-  const { addLabel, className, onChange, options, values } = props
+  const {
+    'data-test-id': dataTestId,
+    addLabel,
+    className,
+    onChange,
+    options,
+    values,
+  } = props
 
   const dropdownOptions = options.filter(
     option => !values.find(v => v.value === option.value),
@@ -78,14 +86,23 @@ const Tags = props => {
 
   return (
     <Wrapper className={className}>
-      <TagsWrapper>
+      <TagsWrapper data-test-id={dataTestId}>
         {values.map(selected => {
           const { value, label, color } = selected
 
           return (
-            <Tag color={color} key={label}>
+            <Tag
+              color={color}
+              data-test-id={snakeCase(`Tag ${label}`)}
+              key={label}
+            >
               <span>{label}</span>
-              <Icon color="white" onClick={() => handleRemove(value)} size={2}>
+              <Icon
+                color="white"
+                data-test-id={snakeCase(`Remove Tag ${dataTestId || label}`)}
+                onClick={() => handleRemove(value)}
+                size={2}
+              >
                 x
               </Icon>
             </Tag>

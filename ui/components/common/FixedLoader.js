@@ -26,7 +26,7 @@ const FixedLoaderUi = styled.div`
 
 const FixedLoader = ({ title, hideSpiner, children }) => {
   return (
-    <FixedLoaderUi>
+    <FixedLoaderUi data-test-id={title}>
       {!hideSpiner && <Spinner />}
       {title}
       {children}

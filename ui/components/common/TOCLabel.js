@@ -57,7 +57,14 @@ const StyledIcon = styled(Icon)`
 `
 
 const TOCLabel = props => {
-  const { className, excluded, dublicate, missing } = props
+  const {
+    'data-test-id': dataTestId,
+    className,
+    excluded,
+    dublicate,
+    missing,
+  } = props
+
   const id = uuid()
 
   const handleClick = e => e.stopPropagation()
@@ -68,22 +75,23 @@ const TOCLabel = props => {
       className={className}
       data-event="click hover focus"
       data-for={id}
+      data-test-id={dataTestId || `toc_label_${id}`}
       data-tip
       missing={missing}
       onClick={handleClick}
     >
       TOC
       {excluded && (
-        <Excluded>
+        <Excluded data-test-id="excluded">
           <StopLine />
         </Excluded>
       )}
       {dublicate && (
-        <StyledIcon color="colorTextReverse" size={2}>
+        <StyledIcon color="colorTextReverse" data-test-id="dublicate" size={2}>
           refresh-cw
         </StyledIcon>
       )}
-      {missing && ' ?'}
+      {missing && <span data-test-id="missing">? </span>}
       <Tooltip id={id} place="left">
         {excluded && 'Excluded from table of contents'}
 

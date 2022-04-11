@@ -1,6 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled, { css } from 'styled-components'
+import { snakeCase } from 'lodash'
 
 import { Button as UIButton } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
@@ -247,7 +248,10 @@ const Button = props => {
   return (
     <StyledButton
       className={className}
-      data-test-id={dataTestId}
+      data-test-id={
+        dataTestId ||
+        (typeof children === 'string' && snakeCase(children || ''))
+      }
       disabled={disabled}
       onClick={onClick}
       outlined={outlined}

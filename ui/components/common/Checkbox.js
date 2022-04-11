@@ -2,6 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { th, grid } from '@pubsweet/ui-toolkit'
+import { snakeCase } from 'lodash'
 import Icon from './Icon'
 
 const CheckBox = styled.span`
@@ -59,7 +60,7 @@ const Checkbox = ({
 }) => (
   <Label
     className={className}
-    data-test-id={dataTestId}
+    data-test-id={dataTestId || snakeCase(label)}
     disabled={disabled}
     onClick={disabled ? null : onClick}
   >

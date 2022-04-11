@@ -2,6 +2,7 @@ import React, { useEffect, useReducer } from 'react'
 import styled, { css } from 'styled-components'
 import moment from 'moment'
 import PropTypes from 'prop-types'
+import { snakeCase } from 'lodash'
 
 import { TextField } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -245,6 +246,8 @@ const reducer = (state, action) => {
 }
 
 const DateInput = ({
+  'data-test-id': dataTestId,
+
   disabled,
   onBlur,
   isDateRange,
@@ -387,7 +390,7 @@ const DateInput = ({
   }
 
   return (
-    <Wrapper onBlur={onBlur}>
+    <Wrapper data-test-id={dataTestId || snakeCase(label)} onBlur={onBlur}>
       {label && <Label required={required} value={label} />}
 
       <Main>
@@ -395,6 +398,7 @@ const DateInput = ({
         {!isDateRange && (
           <>
             <TextFieldUI
+              data-test-id="MM"
               disabled={disabled}
               onBlur={handleMonthBlur}
               onChange={handleMonthChange}
@@ -406,6 +410,7 @@ const DateInput = ({
             <Separator>{separator}</Separator>
 
             <TextFieldUI
+              data-test-id="DD"
               disabled={disabled}
               onBlur={handleDayBlur}
               onChange={handleDayChange}
@@ -417,6 +422,7 @@ const DateInput = ({
             <Separator>{separator}</Separator>
 
             <TextFieldUI
+              data-test-id="YYYY"
               disabled={disabled}
               onBlur={handleYearBlur}
               onChange={handleYearChange}
@@ -429,6 +435,7 @@ const DateInput = ({
         {isDateRange && (
           <>
             <TextFieldUI
+              data-test-id="MM1"
               disabled={disabled}
               onBlur={handleStartMonthBlur}
               onChange={handleStartMonthChange}
@@ -438,6 +445,7 @@ const DateInput = ({
             />{' '}
             <Separator>{separator}</Separator>
             <TextFieldUI
+              data-test-id="YYYY1"
               disabled={disabled}
               onChange={handleStartYearChange}
               placeholder="YYYY"
@@ -446,6 +454,7 @@ const DateInput = ({
             />
             <Separator>-</Separator>
             <TextFieldUI
+              data-test-id="MM2"
               disabled={disabled}
               onBlur={handleEndMonthBlur}
               onChange={handleEndMonthChange}
@@ -455,6 +464,7 @@ const DateInput = ({
             />{' '}
             <Separator>{separator}</Separator>
             <TextFieldUI
+              data-test-id="YYYY2"
               disabled={disabled}
               onChange={handleEndYearChange}
               placeholder="YYYY"

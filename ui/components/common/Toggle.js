@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled, { css } from 'styled-components'
+import { snakeCase } from 'lodash'
 
 import { th, grid, lighten } from '@pubsweet/ui-toolkit'
 import UIFieldDescription from './FieldDescription'
@@ -158,10 +159,12 @@ const Toggle = ({
 
   const LabelPart = (
     <SideWrapper>
-      <Label data-test-id={`${dataTestId}-label`}>
+      <Label data-test-id={`${dataTestId || snakeCase(label)}-label`}>
         {labelChecked && checked ? labelChecked : label}
       </Label>
-      {description && <FieldDescription content={description} />}
+      {description && (
+        <FieldDescription content={description} data-test-id={label} />
+      )}
     </SideWrapper>
   )
 
@@ -182,11 +185,15 @@ const Toggle = ({
 
           <ToggleUI
             checked={checked}
-            data-test-id={dataTestId}
+            data-test-id={dataTestId || snakeCase(label)}
             disabled={disabled || isLocked}
           >
             <Input name={name} type="checkbox" value={checked} />
-            <ToggleButton checked={checked} disabled={disabled || isLocked}>
+            <ToggleButton
+              checked={checked}
+              data-test-id={snakeCase(`${label || dataTestId}Button`)}
+              disabled={disabled || isLocked}
+            >
               {checked ? (
                 <StyledIcon color="colorBackground" size={3}>
                   check

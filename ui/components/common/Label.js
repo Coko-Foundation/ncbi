@@ -1,6 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
+import { snakeCase } from 'lodash'
 
 import { grid, th } from '@pubsweet/ui-toolkit'
 
@@ -35,6 +36,7 @@ const Description = styled(FieldDescription)`
 
 const Label = props => {
   const {
+    'data-test-id': dataTestId,
     bold,
     className,
     description,
@@ -45,10 +47,22 @@ const Label = props => {
   } = props
 
   return (
-    <Wrapper bold={bold} className={className} inline={inline}>
+    <Wrapper
+      bold={bold}
+      className={className}
+      data-text-id={dataTestId || snakeCase(value)}
+      inline={inline}
+    >
       <label htmlFor={htmlFor}>{value}</label>
       {required && <Required>*</Required>}
-      {description && <Description content={description} />}
+      {description && (
+        <Description
+          content={description}
+          data-text-id={
+            `${dataTestId}_description` || snakeCase(`${value}Description`)
+          }
+        />
+      )}
     </Wrapper>
   )
 }

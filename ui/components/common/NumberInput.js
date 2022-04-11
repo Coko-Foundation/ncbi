@@ -1,6 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled, { css } from 'styled-components'
+import { snakeCase } from 'lodash'
 
 import { grid, th } from '@pubsweet/ui-toolkit'
 
@@ -62,6 +63,7 @@ const Label = styled.span`
 
 const NumberInput = props => {
   const {
+    'data-test-id': dataTestId,
     className,
     disabled,
     description,
@@ -103,6 +105,7 @@ const NumberInput = props => {
       {label && <Label>{label}</Label>}
 
       <input
+        data-test-id={dataTestId || snakeCase(label)}
         disabled={disabled}
         max={max}
         min={min}
@@ -113,7 +116,12 @@ const NumberInput = props => {
         value={value}
       />
 
-      {description && <FieldDescription content={description} />}
+      {description && (
+        <FieldDescription
+          content={description}
+          data-test-id={snakeCase(`${label}Description`)}
+        />
+      )}
     </Wrapper>
   )
 }

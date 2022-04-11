@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Accordion as AccordionUI, Icon } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
+import { snakeCase } from 'lodash'
 
 const Header = styled.div`
   align-items: center;
@@ -46,6 +47,8 @@ const AccordionHeader = ({
 /* eslint-enable react/prop-types */
 
 const Accordion = ({
+  'data-test-id': dataTestId,
+
   label,
   headerRightComponent,
   startExpanded,
@@ -54,6 +57,7 @@ const Accordion = ({
 }) => {
   return (
     <AccordionUI
+      data-test-id={dataTestId || snakeCase(label)}
       header={AccordionHeader}
       headerRightComponent={headerRightComponent}
       icon={icon}

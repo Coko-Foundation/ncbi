@@ -16,11 +16,12 @@ const StyledTooltip = styled(ReactTooltip)`
 `
 
 const Tooltip = props => {
-  const { className, children, ...rest } = props
+  const { 'data-test-id': dataTestId, className, children, ...rest } = props
 
   return (
     <StyledTooltip
       className={className}
+      data-test-id={dataTestId || 'tooltip'}
       effect="solid"
       globalEventOff="click"
       {...rest}

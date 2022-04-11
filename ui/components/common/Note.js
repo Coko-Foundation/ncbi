@@ -31,10 +31,10 @@ const ContentWrapper = styled.div`
 `
 
 const Note = props => {
-  const { className, compact, content } = props
+  const { className, compact, content, 'data-test-id': dataTestId } = props
 
   return (
-    <Wrapper className={className} compact={compact}>
+    <Wrapper className={className} compact={compact} data-test-id={dataTestId}>
       <IconWrapper>
         <Icon size={ICON_GRID_SIZE}>alert-circle</Icon>
       </IconWrapper>
