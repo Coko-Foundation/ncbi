@@ -62,6 +62,11 @@ const credentials = {
     title: `chapterProcessedBook${randomNumber}`,
     organisation: `CypressTestOrganisation${randomNumber}`,
   },
+  collection: {
+    title: `testCollection${randomNumber}`,
+    publisher: `name${randomNumber}`,
+    location: `Place${randomNumber}`,
+  },
   workflows: [
     { name: 'PDF', selector: 'name="settings.pdf"' },
     { name: 'Word', selector: 'name="settings.word"' },
