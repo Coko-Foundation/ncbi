@@ -51,7 +51,7 @@ Cypress.Commands.add(
     bookShelfType = 'name="settings.type.funder"',
     collectionType = 'name="settings.collections.funded"',
   ) => {
-    cy.get('button[data-test-id="create-organisation"]').click()
+    cy.get('button[data-test-id="create-new-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
     cy.get('input[name="abbreviation"]').type(organisation.abbreviatedName)
@@ -70,7 +70,7 @@ Cypress.Commands.add(
 )
 
 Cypress.Commands.add('addBook', (bookTitle, wfName, bookType) => {
-  cy.contains('button', 'New Book').click()
+  cy.get('[data-test-id="create-new-book"]').click()
   cy.get('[name="title"]').type(bookTitle)
   cy.contains('span', wfName).click({ force: true })
   cy.contains('span', bookType).click()
@@ -91,4 +91,40 @@ Cypress.Commands.add('addBook', (bookTitle, wfName, bookType) => {
 
   cy.contains('button', 'Save').click()
   cy.wait('@waitForSave')
+})
+
+Cypress.Commands.add('addCollection', (title, publisher, location) => {
+  cy.get('button[data-test-id="create-new-collection"]').click()
+  cy.get('[data-test-id="collection-type"]').click()
+  cy.contains('div', 'Book Series Collection').click()
+  cy.get('.ProseMirror').type(title)
+  cy.get('[name="publisherName"]').type(publisher)
+  cy.get('[name="publisherLocation"]').type(location)
+  cy.get('[data-test-id="chapterProcessedSourceType-select"]').scrollIntoView()
+
+  cy.get('[data-test-id="pubdate-type-select"]').type(
+    `Print publication range {enter}`,
+  )
+
+  cy.get('[color="#8a8383"]').click()
+  cy.get('[data-test-id="wholeBookSourceType-select"]').type(`Book {enter}`)
+  cy.contains('div', 'Book').click()
+
+  cy.get('[data-test-id="chapterProcessedSourceType-select"]').type(
+    `Book {enter}`,
+  )
+
+  cy.contains('div', 'Book').click()
+
+  cy.intercept({
+    method: 'POST',
+    url: 'http://localhost:3000/graphql',
+  }).as('waitForCollection')
+
+  cy.contains('button', 'Next').click()
+  cy.wait('@waitForCollection')
+  // cy.contains("div",title);
+  cy.get('[data-test-id="order-books-by"]').scrollIntoView()
+  cy.get('[data-test-id="order-books-by"]').type(`Title {enter}`)
+  cy.contains('button', 'Submit').click()
 })
