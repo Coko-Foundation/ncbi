@@ -7,6 +7,7 @@ const {
   completeBook,
   chapterProcessedBook,
   generalUser,
+  collection,
 } = require('../support/credentials')
 
 describe('System Admin pages (Organisation)', () => {
@@ -39,7 +40,7 @@ describe('System Admin pages (Organisation)', () => {
 
   it('Validates create of organisation', () => {
     cy.contains('Organizations').click({ force: true })
-    cy.get('button[data-test-id="create-organisation"]').click()
+    cy.get('button[data-test-id="create-new-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').focus().blur()
     cy.get('input[name="abbreviation"]').focus().blur()
@@ -126,7 +127,7 @@ describe('System Admin pages (Organisation)', () => {
 
   it('validating create book form', () => {
     cy.contains(organisation.name).click()
-    cy.contains('button', 'New Book').click()
+    cy.get('[data-test-id="create-new-book"]').click()
     cy.get('[name="title"]').focus().blur()
     cy.contains('div', 'Title is required')
 
@@ -194,6 +195,74 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.get('[data-test-id="type-select"]').type('Book{enter}')
     cy.get('[data-test-id="status-select"]').type('New Book{enter}')
+  })
+
+  it('validation create collection form', () => {
+    cy.contains(organisation.name).click()
+    cy.get('[data-test-id="create-new-collection"]').click()
+    cy.get('[data-test-id="collection-type"]').click()
+    cy.get('.ProseMirror').click()
+    cy.contains('div', 'Collection type is required')
+    cy.get('[name="publisherName"]').focus().blur()
+    cy.contains('div', 'Publisher name is required')
+    cy.get('[name="publisherLocation"]').focus().blur()
+    cy.get('[data-test-id="pubdate-type-select"]').click()
+    cy.get('[data-test-id="wholeBookSourceType-select"]').click()
+
+    cy.get(
+      '[data-test-id="chapterProcessedSourceType-select"]',
+    ).scrollIntoView()
+
+    cy.get('input[data-test-id="start-month"]').focus().blur()
+    cy.contains('div', 'Date of publication is required')
+    cy.get('[data-test-id="chapterProcessedSourceType-select"]').click()
+    cy.contains('button', 'Next').click({ force: true })
+    cy.contains('div', 'Publication date type is required')
+    cy.contains('div', 'Whole book source type is required')
+    cy.contains('div', 'Chapter processed source type is required')
+    cy.get('[data-test-id="collection-type"]').scrollIntoView()
+    cy.contains('div', 'Title is required')
+  })
+
+  it('create an organisation', () => {
+    cy.contains(organisation.name).click()
+
+    cy.addCollection(
+      collection.title,
+      collection.publisher,
+      collection.location,
+    )
+  })
+
+  it('adding book to a collection', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookSettings"]').click()
+
+    cy.get('[data-test-id="collection-select"]').type(
+      `${collection.title} {enter}`,
+    )
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('updateSettings')
+
+    cy.get('[data-test-id="save-book-settings"]').click()
+    cy.wait('@updateSettings')
+  })
+
+  it('checking if the book is added to the collection', () => {
+    cy.contains(organisation.name).click()
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForCollections')
+
+    cy.contains(collection.title).click()
+    cy.wait('@waitForCollections')
+    cy.contains('div', chapterProcessedBook.title)
   })
 })
 
