@@ -269,6 +269,7 @@ const CollectionSettingsForm = props => {
                   label="Order books by"
                   options={orderBooksByOptions}
                   required
+                  testId="order-books-by"
                 />
 
                 <ToggleGroup>
