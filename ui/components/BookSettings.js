@@ -495,6 +495,7 @@ const BookSettings = props => {
                       isSearchable={false}
                       label="Collection"
                       options={collectionOptions}
+                      testId="collection-select"
                     />
                   )}
 
