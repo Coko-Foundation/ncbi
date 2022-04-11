@@ -353,7 +353,12 @@ const BooksCollectionsPage = ({
           {canCreateBookCollection && (
             <ButtonGroup>
               {showCreateNewBook && (
-                <Button onClick={onClickCreateBook} outlined status="primary">
+                <Button
+                  onClick={onClickCreateBook}
+                  outlined
+                  status="primary"
+                  testId="create-new-book"
+                >
                   New Book
                 </Button>
               )}
@@ -363,6 +368,7 @@ const BooksCollectionsPage = ({
                   onClick={onClickCreateCollection}
                   outlined
                   status="primary"
+                  testId="create-new-collection"
                 >
                   New Collection
                 </Button>
