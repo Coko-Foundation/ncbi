@@ -28,7 +28,7 @@ const BackLink = props => {
   const { children, to } = props
 
   return (
-    <StyledLink to={to}>
+    <StyledLink data-test-id="back-link" to={to}>
       <Icon>arrow-left</Icon>
       <span>{children}</span>
     </StyledLink>

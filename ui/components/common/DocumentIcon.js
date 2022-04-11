@@ -27,7 +27,11 @@ const Wrapper = styled.div`
  * Small component that just displays the workflow type with a corresponding color
  */
 
-const DocumentIcon = ({ format }) => <Wrapper format={format}>{format}</Wrapper>
+const DocumentIcon = ({ format }) => (
+  <Wrapper data-test-id={format} format={format}>
+    {format}
+  </Wrapper>
+)
 
 DocumentIcon.propTypes = {
   format: PropTypes.oneOf(['word', 'pdf', 'xml']).isRequired,
