@@ -39,13 +39,23 @@ const headerRendererCheck = (loadedData, columnProps) => () => {
   )
 }
 
-const cellRendererCheck = (loadedData, columnProps) => ({ cellData }) => {
+const cellRendererCheck = (loadedData, columnProps) => ({
+  cellData,
+  rowData,
+}) => {
   const index = loadedData.findIndex(item => item.id === cellData)
   const isChecked = loadedData[index].checked
+
+  const testId =
+    (rowData.title && rowData.title.replace(/\s/g, '')) ||
+    (rowData.name && rowData.name.replace(/\s/g, '')) ||
+    (rowData.username && rowData.username.replace(/\s/g, '')) ||
+    rowData.id
 
   return (
     <Checkbox
       checked={loadedData[index].checked}
+      data-test-id={`checkbox-${testId}`}
       name="checkbox"
       onClick={() => {
         loadedData[index].checked = !isChecked
