@@ -84,7 +84,7 @@ const OrganisationsList = ({ props }) => {
       <Root>
         <Top>
           <Button
-            data-test-id="create-organisation"
+            data-test-id="create-new-organisation"
             onClick={() => setOrganizationModalOpen(true)}
             outlined
             status="primary"
