@@ -274,6 +274,11 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('[data-test-id="order-books-by"]').type(`Title {enter}`)
     cy.get('input[name="tocContributors"]').click({ force: true })
     cy.get('[name="tocFullBookCitations"]').click({ force: true })
+    cy.get('[name="groupBooksOnTOC"]').click({ force: true })
+
+    cy.get('[data-test-id="group-books-by"]').type(
+      `Custom Group Titles {enter}`,
+    )
 
     cy.intercept({
       method: 'POST',
@@ -306,10 +311,28 @@ describe('System Admin pages (Organisation)', () => {
       'https://www.yahoo.com/',
     )
 
+    cy.get('[name="groupBooksOnTOC"]').should('have.value', 'true')
+    cy.get('[name="groupBooksBy"]').should('have.value', 'customGroupTitles')
     cy.get('[name="orderBooksBy"]').should('have.value', 'title')
     cy.get('input[name="tocContributors"]').should('have.value', 'true')
     cy.get('[name="tocFullBookCitations"]').should('have.value', 'true')
     cy.contains('button', 'Save').click({ force: true })
+  })
+
+  it('Testing custom groups', () => {
+    cy.contains(organisation.name).click()
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForCol')
+
+    cy.wait('@waitForCol')
+    cy.contains(collection.title).click()
+    cy.get('[data-test-id="addBookPart"]').click()
+    cy.get('input[name="title"]').type(`group1`)
+    cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.contains('div', 'Success')
   })
 })
 
