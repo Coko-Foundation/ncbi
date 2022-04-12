@@ -77,11 +77,19 @@ const ContributorRow = props => {
   const isSingleRow = fields.length <= 3
 
   return (
-    <Wrapper className={className} hovering={hovering}>
+    <Wrapper
+      className={className}
+      data-test-id={`contributor_row_${index + 1}`}
+      hovering={hovering}
+    >
       <Index>{index + 1}</Index>
 
       <InnnerWrapper>
-        <DragWrapper ref={dragRef} singleRow={isSingleRow}>
+        <DragWrapper
+          data-test-id={`drag_${index + 1}`}
+          ref={dragRef}
+          singleRow={isSingleRow}
+        >
           <Icon
             disabled={disabled}
             onMouseEnter={() => setHovering(true)}
@@ -109,6 +117,7 @@ const ContributorRow = props => {
 
         <ButtonWrapper singleRow={isSingleRow}>
           <Button
+            data-test-id={`delete_row_${index + 1}`}
             disabled={disabled}
             icon="trash-2"
             onClick={onDelete}

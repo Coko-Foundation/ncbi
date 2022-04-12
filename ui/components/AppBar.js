@@ -135,17 +135,28 @@ const AppBar = ({
 
         {userExists && (
           <UserMenuItem
-            itemsList={[{ id: 1, title: 'Log out', onClick: onLogoutClick }]}
+            itemsList={[
+              {
+                id: 1,
+                title: 'Log out',
+                dataTestId: 'log_out',
+                onClick: onLogoutClick,
+              },
+            ]}
             size="small"
           >
             {displayName}
-            {isSysAdmin && <AdminLabel>NCBI Admin</AdminLabel>}
+            {isSysAdmin && (
+              <AdminLabel data-test-id="admin_label">NCBI Admin</AdminLabel>
+            )}
           </UserMenuItem>
         )}
 
         {!userExists && (
           <Item>
-            <Action to={loginLink}>Login</Action>
+            <Action data-test-id="log_in" to={loginLink}>
+              Login
+            </Action>
           </Item>
         )}
       </Side>

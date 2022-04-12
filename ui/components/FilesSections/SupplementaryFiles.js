@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-
+import { snakeCase } from 'lodash'
 import { Link } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
 
@@ -224,7 +224,12 @@ const SupplementaryFiles = ({
               disabled={disableUploadButton}
             />
 
-            <Button disabled={disableUploadButton} icon="plus" status="primary">
+            <Button
+              data-test-id={snakeCase(title)}
+              disabled={disableUploadButton}
+              icon="plus"
+              status="primary"
+            >
               Upload
             </Button>
           </span>

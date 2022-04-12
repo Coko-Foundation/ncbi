@@ -5,6 +5,7 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import styled from 'styled-components'
+import { snakeCase } from 'lodash'
 
 import { TableLocalData } from '../Datatable'
 import { Accordion, Button, Line } from '..'
@@ -87,6 +88,7 @@ const FileSection = ({
 
               <RightButton
                 background="white"
+                data-test-id={`show_more_${snakeCase(title)}`}
                 onClick={e => showMoreFn()}
                 outlined
                 status="primary"
@@ -100,6 +102,7 @@ const FileSection = ({
 
               <RightButton
                 background="white"
+                data-test-id={`show_less_${snakeCase(title)}`}
                 onClick={e => showLessFn()}
                 outlined
                 status="primary"

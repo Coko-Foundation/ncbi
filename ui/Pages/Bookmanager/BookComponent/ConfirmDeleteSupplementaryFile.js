@@ -16,6 +16,7 @@ const ModalBody = styled.div`
 `
 
 const ConfirmDeleteSupplementaryFile = ({
+  'data-test-id': dataTestId,
   versionName,
   fileDetails,
   hasMultipleVersions,
@@ -50,7 +51,7 @@ const ConfirmDeleteSupplementaryFile = ({
   return (
     <>
       <Button
-        data-test-id="book-comp-delete"
+        data-test-id={dataTestId || 'book-comp-delete'}
         disabled={disabled || deletingFile}
         icon="trash-2"
         onClick={e => {

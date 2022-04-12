@@ -139,7 +139,12 @@ const Source = ({
               disabled={disableUploadButton}
             />
 
-            <Button disabled={disableUploadButton} icon="plus" status="primary">
+            <Button
+              data-test-id="upload_source_file"
+              disabled={disableUploadButton}
+              icon="plus"
+              status="primary"
+            >
               Upload
             </Button>
           </span>

@@ -117,6 +117,7 @@ const FileUpload = ({
 
       <ButtonGroup>
         <Button
+          data-test-id="save_file"
           disabled={hasOneError || isUploading}
           onClick={() => saveuploadFileFn()}
           outlined
@@ -126,6 +127,7 @@ const FileUpload = ({
         </Button>
 
         <Button
+          data-test-id="remove_file"
           disabled={isUploading}
           onClick={() => removeFn()}
           outlined

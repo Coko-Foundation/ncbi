@@ -302,12 +302,12 @@ const Status = ({ status, hideText, ...props }) => {
   }
 
   return !hideText ? (
-    <Root {...props}>
+    <Root data-test-id={status} {...props}>
       <IconWrapper>{icon}</IconWrapper>
       {text}
     </Root>
   ) : (
-    <EmptyIconWrapper> {icon}</EmptyIconWrapper>
+    <EmptyIconWrapper data-test-id={`icon_${status}`}> {icon}</EmptyIconWrapper>
   )
 }
 

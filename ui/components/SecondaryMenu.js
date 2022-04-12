@@ -35,7 +35,7 @@ const Item = styled.span`
 
 const SecondaryMenu = ({ navLinkComponents, navLinkComponentsRight }) => (
   <Root>
-    <Section>
+    <Section data-test-id="nav_links_left">
       {navLinkComponents &&
         navLinkComponents.map((NavLinkComponent, idx) => (
           <span key={NavLinkComponent.props.to}>
@@ -43,7 +43,7 @@ const SecondaryMenu = ({ navLinkComponents, navLinkComponentsRight }) => (
           </span>
         ))}
     </Section>
-    <Right>
+    <Right data-test-id="nav_links_right">
       {navLinkComponentsRight &&
         navLinkComponentsRight.map((NavLinkComponent, idx) => (
           <span key={NavLinkComponent.props.to}>

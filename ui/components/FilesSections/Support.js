@@ -144,7 +144,12 @@ const Support = ({
               disabled={disableUploadButton}
             />
 
-            <Button disabled={disableUploadButton} icon="plus" status="primary">
+            <Button
+              data-test-id="upload_support"
+              disabled={disableUploadButton}
+              icon="plus"
+              status="primary"
+            >
               Upload
             </Button>
           </span>

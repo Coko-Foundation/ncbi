@@ -134,6 +134,7 @@ const Images = ({
         return (
           <FlexSpace>
             <ConfirmDeleteSupplementaryFile
+              data-test-id="delete_images"
               deleteFileMutation={deleteFileMutation}
               deletingFile={deletingFile}
               disabled={disableUploadButton}
@@ -179,7 +180,12 @@ const Images = ({
               disabled={disableUploadButton}
             />
 
-            <Button disabled={disableUploadButton} icon="plus" status="primary">
+            <Button
+              data-test-id="upload_images"
+              disabled={disableUploadButton}
+              icon="plus"
+              status="primary"
+            >
               Upload
             </Button>
           </span>

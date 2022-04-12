@@ -46,7 +46,11 @@ const Information = ({ isOpen, title, description, hideModal, type }) => {
       </ModalBody>
 
       <ModalFooter>
-        <ButtonRight onClick={hideModal} status="primary">
+        <ButtonRight
+          data-test-id="information-okay"
+          onClick={hideModal}
+          status="primary"
+        >
           Okay
         </ButtonRight>
       </ModalFooter>

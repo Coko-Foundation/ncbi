@@ -39,6 +39,7 @@ export default ({ colName, colId, renameFn, isDisabled }) => {
           {newName}
         </Link>
         <RenameButton
+          data-test-id={`rename_${colName}`}
           disabled={isDisabled}
           onClick={e => openRename(true)}
           outlined

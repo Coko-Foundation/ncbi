@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import { useDropzone } from 'react-dropzone'
-
+import { snakeCase } from 'lodash'
 import { Button } from './common'
 import Label from './common/Label'
 
@@ -142,12 +142,14 @@ const CoverComponent = ({
             icon="upload-cloud"
             outlined
             {...rootProps}
+            data-test-id={`upload_cover_${snakeCase(label)}`}
             status="primary"
           >
             Upload
           </Button>
 
           <Button
+            data-test-id={`remove_cover_${snakeCase(label)}`}
             disabled={disabled}
             icon="trash-2"
             onClick={handleClickRemove}

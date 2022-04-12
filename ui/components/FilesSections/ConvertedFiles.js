@@ -134,7 +134,12 @@ const ConvertedFiles = ({
               disabled={disableUploadButton}
             />
 
-            <Button disabled={disableUploadButton} icon="plus" status="primary">
+            <Button
+              data-test-id="upload_converted_file"
+              disabled={disableUploadButton}
+              icon="plus"
+              status="primary"
+            >
               Upload
             </Button>
           </span>

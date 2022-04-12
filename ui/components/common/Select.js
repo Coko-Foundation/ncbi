@@ -177,7 +177,7 @@ const Select = props => {
     <Wrapper
       className={className}
       data-test-id={
-        `${dataTestId}_wrapper` ||
+        `${dataTestId || snakeCase(label) || snakeCase(name)}_wrapper` ||
         snakeCase(`${label}Wrapper`) ||
         snakeCase(`${name}Wrapper`)
       }

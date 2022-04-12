@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
+import { snakeCase } from 'lodash'
 
 import { grid, th } from '@pubsweet/ui-toolkit'
 
@@ -119,7 +120,11 @@ const Dropdown = ({
   }
 
   return (
-    <StyledDropdown isDropdown size={size}>
+    <StyledDropdown
+      data-test-id={`${dataTestId}_wrapper` || snakeCase('Drop Down Wrapper')}
+      isDropdown
+      size={size}
+    >
       <DropdownTitle
         color={color}
         data-test-id={dataTestId}
@@ -130,11 +135,11 @@ const Dropdown = ({
         size={size}
         variant={variant}
       >
-        <span data-testid="iconButton">
+        <span data-test-id="iconButton">
           {icon && iconPosition === 'start' && (
             <Icon
               color={colorIcon}
-              data-testid="leftIconButton"
+              data-test-id="leftIconButton"
               primary={primary}
               size={2}
             >
@@ -145,7 +150,7 @@ const Dropdown = ({
           <span>{children}</span>
 
           {icon && iconPosition === 'end' && (
-            <Icon color={colorIcon} data-testid="rightIconButton" size={2}>
+            <Icon color={colorIcon} data-test-id="rightIconButton" size={2}>
               {icon}{' '}
             </Icon>
           )}
@@ -165,7 +170,7 @@ const Dropdown = ({
               }
             }}
             {...item.props}
-            data-test-id={item.dataTestId}
+            data-test-id={item.dataTestId || snakeCase(item.title)}
             disabled={item.disabled}
             onMouseDown={e => e.preventDefault()}
           >
