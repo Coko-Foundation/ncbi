@@ -103,7 +103,7 @@ const CustomOption = props => {
       <CustomOptionWrapper>
         {hasHtmlLabels && <DisplayInlineEditor content={label} />}
         {!hasHtmlLabels && label}
-        {tag && <Tag>{tag}</Tag>}
+        {tag && <Tag data-test-id={tag}>{tag}</Tag>}
       </CustomOptionWrapper>
     </components.Option>
   )

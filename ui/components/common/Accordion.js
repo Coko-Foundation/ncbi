@@ -34,12 +34,12 @@ const AccordionHeader = ({
   icon,
   toggle,
 }) => (
-  <Header onClick={toggle}>
+  <Header data-test-id={`accordion_${snakeCase(label)}`} onClick={toggle}>
     <HeaderIcon color="#205493" isExpanded={expanded}>
       {icon}
     </HeaderIcon>
 
-    <Label>{label}</Label>
+    <Label data-test-id={`label_${snakeCase(label)}`}>{label}</Label>
 
     {headerRightComponent}
   </Header>

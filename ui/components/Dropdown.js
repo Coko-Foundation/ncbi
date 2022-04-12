@@ -98,7 +98,7 @@ const Dropdown = ({
   primary,
   size,
   variant,
-  dataTestId,
+  'data-test-id': dataTestId,
   color,
 }) => {
   const [menuIsOpen, setMenuIsOpen] = useState(false)
@@ -119,15 +119,20 @@ const Dropdown = ({
     return !menuIsOpen ? 'chevron-down' : 'chevron-up'
   }
 
+  const defaultTestId =
+    !dataTestId && typeof children === 'string'
+      ? snakeCase(children)
+      : dataTestId || 'dropdown'
+
   return (
     <StyledDropdown
-      data-test-id={`${dataTestId}_wrapper` || snakeCase('Drop Down Wrapper')}
+      data-test-id={`${defaultTestId}_wrapper`}
       isDropdown
       size={size}
     >
       <DropdownTitle
         color={color}
-        data-test-id={dataTestId}
+        data-test-id={dataTestId || defaultTestId}
         disabled={disabled}
         onBlur={() => setMenuIsOpen(false)}
         onClick={() => setMenuIsOpen(!menuIsOpen)}

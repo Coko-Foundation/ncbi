@@ -81,22 +81,25 @@ const Radio = props => {
   } = props
 
   return (
-    <Wrapper>
-      {label && (
-        <Label
-          bold
-          description={description}
-          required={required}
-          value={label}
-        />
-      )}
+    <div data-test-id={dataTestId || snakeCase(label) || 'radio_wrapper'}>
+      <Wrapper>
+        {label && (
+          <Label
+            bold
+            data-test-id={`${dataTestId || snakeCase(label)}_label`}
+            description={description}
+            required={required}
+            value={label}
+          />
+        )}
 
-      <StyledRadio
-        className={className}
-        data-test-id={dataTestId || snakeCase(label)}
-        {...rest}
-      />
-    </Wrapper>
+        <StyledRadio
+          className={className}
+          data-test-id={dataTestId || snakeCase(label) || 'radio'}
+          {...rest}
+        />
+      </Wrapper>
+    </div>
   )
 }
 

@@ -94,7 +94,7 @@ export default ({
   return (
     <>
       <Dropdown
-        dataTestId="bulk-update-accept"
+        data-test-id="bulk-update-accept"
         direction="up"
         disabled={selectedRows.length > 0 ? disabled : true}
         itemsList={options}

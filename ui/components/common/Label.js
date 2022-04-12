@@ -50,7 +50,7 @@ const Label = props => {
     <Wrapper
       bold={bold}
       className={className}
-      data-text-id={dataTestId || snakeCase(value)}
+      data-test-id={dataTestId || snakeCase(value)}
       inline={inline}
     >
       <label htmlFor={htmlFor}>{value}</label>
@@ -58,7 +58,7 @@ const Label = props => {
       {description && (
         <Description
           content={description}
-          data-text-id={
+          data-test-id={
             `${dataTestId}_description` || snakeCase(`${value}Description`)
           }
         />

@@ -6,6 +6,7 @@ import { ErrorMessage } from 'formik'
 import { TextField as UITextField, TextArea } from '@pubsweet/ui'
 import { fadeIn, grid, th } from '@pubsweet/ui-toolkit'
 
+import { snakeCase } from 'lodash'
 import {
   Checkbox,
   Label,
@@ -115,6 +116,7 @@ export const TextFieldComponent = props => {
     label,
     required,
     type,
+    'data-test-id': dataTestId,
     ...rest
   } = props
 
@@ -135,6 +137,7 @@ export const TextFieldComponent = props => {
       )}
 
       <TextField
+        data-test-id={dataTestId || snakeCase(label) || snakeCase(name)}
         disabled={disabled}
         name={name}
         onBlur={handleBlur}
@@ -156,6 +159,7 @@ export const SelectComponent = ({
   multiple,
   onChange,
   options,
+  'data-test-id': dataTestId,
   ...rest
 }) => {
   const { setFieldTouched, setFieldValue } = form
@@ -186,6 +190,7 @@ export const SelectComponent = ({
   return (
     <Wrapper>
       <Select
+        data-test-id={dataTestId || snakeCase(name)}
         hasError={hasError}
         multiple={multiple}
         name={name}
@@ -196,7 +201,11 @@ export const SelectComponent = ({
         {...rest}
       />
 
-      <ErrorMessage component={Error} name={name} />
+      <ErrorMessage
+        component={Error}
+        data-test-id={`error_${dataTestId}` || snakeCase(name)}
+        name={name}
+      />
     </Wrapper>
   )
 }
@@ -206,6 +215,7 @@ export const ToggleComponent = ({
   field,
   form,
   onClick,
+  'data-test-id': dataTestId,
   ...rest
 }) => {
   const { name, value } = field
@@ -222,6 +232,7 @@ export const ToggleComponent = ({
       <Toggle
         checked={value}
         className={className}
+        data-test-id={dataTestId || snakeCase(name)}
         onClick={handleClick}
         {...field}
         {...rest}
@@ -236,10 +247,12 @@ export const CheckBoxComponent = ({
   disabled,
   onClick,
   label,
+  'data-test-id': dataTestId,
 }) => {
   return (
     <Checkbox
       checked={checked}
+      data-test-id={dataTestId || snakeCase(field.name)}
       disabled={disabled}
       label={label}
       name={field.name}
@@ -249,7 +262,12 @@ export const CheckBoxComponent = ({
   )
 }
 
-export const TextAreaFieldComponent = ({ field, form, ...props }) => {
+export const TextAreaFieldComponent = ({
+  field,
+  form,
+  'data-test-id': dataTestId,
+  ...props
+}) => {
   const { className, inline, label, value, required } = props
   const { name } = { ...field }
 
@@ -263,20 +281,25 @@ export const TextAreaFieldComponent = ({ field, form, ...props }) => {
 
       <FieldWithError>
         <TextArea
+          data-test-id={dataTestId || snakeCase(name)}
           validationStatus={validationStatus}
           value={value}
           {...props}
           {...field}
         />
 
-        <ErrorMessage component={Error} name={name} />
+        <ErrorMessage
+          component={Error}
+          data-test-id={`error_${dataTestId || snakeCase(name)}`}
+          name={name}
+        />
       </FieldWithError>
     </Wrapper>
   )
 }
 
 export const DateInputComponent = props => {
-  const { field, form, ...rest } = props
+  const { field, form, 'data-test-id': dataTestId, ...rest } = props
 
   const { name, value } = field
   const { setFieldTouched, setFieldValue } = form
@@ -289,6 +312,7 @@ export const DateInputComponent = props => {
   return (
     <div>
       <DateInput
+        data-test-id={dataTestId || snakeCase(name)}
         name={name}
         onBlur={handleBlur}
         onChange={handleChange}
@@ -297,13 +321,17 @@ export const DateInputComponent = props => {
         {...rest}
       />
 
-      <ErrorMessage component={Error} name={name} />
+      <ErrorMessage
+        component={Error}
+        data-test-id={`error_${dataTestId || snakeCase(name)}`}
+        name={name}
+      />
     </div>
   )
 }
 
 export const NumberInputComponent = props => {
-  const { field, form, ...rest } = props
+  const { field, form, 'data-test-id': dataTestId, ...rest } = props
 
   const { name, value } = field
   const { handleBlur, setFieldValue } = form
@@ -315,19 +343,24 @@ export const NumberInputComponent = props => {
   return (
     <div>
       <NumberInput
+        data-test-id={dataTestId || snakeCase(name)}
         name={name}
         onBlur={handleBlur}
         onChange={handleChange}
         value={value}
         {...rest}
       />
-      <ErrorMessage component={Error} name={name} />
+      <ErrorMessage
+        component={Error}
+        data-test-id={`error_${dataTestId || snakeCase(name)}`}
+        name={name}
+      />
     </div>
   )
 }
 
 export const RadioComponent = props => {
-  const { field, form, onChange, ...rest } = props
+  const { field, form, onChange, 'data-test-id': dataTestId, ...rest } = props
   const { name, value } = field
   const { setFieldTouched, setFieldValue } = form
 
@@ -343,6 +376,7 @@ export const RadioComponent = props => {
   return (
     <div>
       <Radio
+        data-test-id={`error_${dataTestId || snakeCase(name)}`}
         name={name}
         onBlur={handleBlur}
         onChange={handleChange}
@@ -350,13 +384,26 @@ export const RadioComponent = props => {
         {...rest}
       />
 
-      <ErrorMessage component={Error} name={name} />
+      <ErrorMessage
+        component={Error}
+        data-test-id={`error_${dataTestId || snakeCase(name)}`}
+        name={name}
+      />
     </div>
   )
 }
 
 export const EditorComponent = props => {
-  const { disabled, field, form, label, required, ...rest } = props
+  const {
+    disabled,
+    field,
+    form,
+    label,
+    required,
+    'data-test-id': dataTestId,
+    ...rest
+  } = props
+
   const { name, value } = field
   const { setFieldTouched, setFieldValue } = form
 
@@ -366,6 +413,7 @@ export const EditorComponent = props => {
   const Wax = useMemo(
     () => (
       <Editor
+        data-test-id={dataTestId || snakeCase(name)}
         inline
         key={disabled}
         name={name}
@@ -383,7 +431,11 @@ export const EditorComponent = props => {
     <EditorWrapper disabled={disabled}>
       <Label required={required} value={label} />
       {Wax}
-      <ErrorMessage component={Error} name={name} />
+      <ErrorMessage
+        component={Error}
+        data-test-id={`error_${dataTestId || snakeCase(name)}`}
+        name={name}
+      />
     </EditorWrapper>
   )
 }

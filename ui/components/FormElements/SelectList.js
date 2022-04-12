@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import { cloneDeep } from 'lodash'
+import { cloneDeep, snakeCase } from 'lodash'
 
 import { grid, th } from '@pubsweet/ui-toolkit'
 import Icon from '../common/Icon'
@@ -46,6 +46,7 @@ const Select = styled(SelectUI)`
 // #endregion styled
 
 const SelectList = ({
+  'data-test-id': dataTestId,
   label,
   secondaryLabel,
   description,
@@ -80,6 +81,7 @@ const SelectList = ({
   return (
     <Wrapper>
       <Select
+        data-test-id={dataTestId || snakeCase(label)}
         description={description}
         label={label}
         onChange={handleChange}
@@ -96,10 +98,14 @@ const SelectList = ({
       )}
 
       {selectedOpt.map((x, index) => (
-        <Row key={x.value}>
+        <Row
+          data-test-id={`option_${dataTestId || snakeCase(x.label)}`}
+          key={x.value}
+        >
           {x.label}
           <Icon
             color="colorError"
+            data-test-id={`remove_${dataTestId || snakeCase(x.label)}`}
             onClick={() => {
               const selectedOptCopy = cloneDeep(selectedOpt)
               selectedOptCopy.splice(index, 1)
