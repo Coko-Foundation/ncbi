@@ -255,6 +255,7 @@ const CollectionSettingsForm = props => {
                     form={formProps}
                     label="Group books by"
                     options={groupBooksByOptions}
+                    testId="group-books-by"
                   />
                 )}
 
