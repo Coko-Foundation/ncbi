@@ -17,7 +17,7 @@ const ExtendedIcon = props => {
     <Icon
       className={className}
       color={appliedColor}
-      data-test-id="extended-icon"
+      data-test-id={`extended-icon-${children}`}
       {...rest}
     >
       {children}
