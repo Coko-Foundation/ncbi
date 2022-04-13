@@ -369,4 +369,8 @@ describe('User test', () => {
     cy.get('.select__control').type(organisation2.name)
     cy.contains('div', 'No options')
   })
+
+  it('aception user into the org', () => {
+    cy.login(admin)
+  })
 })
