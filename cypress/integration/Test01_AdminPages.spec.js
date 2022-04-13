@@ -64,8 +64,8 @@ describe('System Admin pages (Organisation)', () => {
   it('Searching a organisation ', () => {
     cy.addOrganisation(organisation2)
     cy.get('[placeholder="Search"]').type(organisation2.name)
-    cy.get('[role="grid"]').contains(organisation2.name)
-    // cy.get('[role="grid"]').should('not.contain', organisation.name)
+    cy.contains(organisation2.name)
+    cy.contains(organisation.name).should('not.exist')
   })
 
   it('Updating collection settings', () => {
@@ -195,6 +195,8 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.get('[data-test-id="type-select"]').type('Book{enter}')
     cy.get('[data-test-id="status-select"]').type('New Book{enter}')
+    cy.get(`${workflows[wfIndex2].name.toLowerCase()}`).should('not.exist')
+    cy.get('[data-test-id="collection"]').should('not.exist')
   })
 
   it('validation create collection form', () => {
@@ -329,10 +331,25 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.wait('@waitForCol')
     cy.contains(collection.title).click()
-    cy.get('[data-test-id="addBookPart"]').click()
+    cy.get('[data-test-id="addBookPart"]').click({ force: true })
     cy.get('input[name="title"]').type(`group1`)
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.contains('div', 'Success')
+
+    cy.get(`[data-test-id="checkbox-${chapterProcessedBook.title}"]`).click({
+      force: true,
+    })
+
+    cy.get('[data-test-id="move-chapters-to"]').click()
+    cy.get('.css-g1d714-ValueContainer').type(`group1 {enter}`)
+    cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.contains('div', chapterProcessedBook.title)
+
+    cy.get('[data-test-id="extended-icon-chevron-down"]').click({
+      multiple: true,
+    })
+
+    cy.contains(chapterProcessedBook.title).should('not.exist')
   })
 })
 
