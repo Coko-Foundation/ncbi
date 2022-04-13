@@ -35,9 +35,11 @@ module.exports = app => {
     res.end()
   })
 
-  app.get('/downloadFileVersionsAsZip', async (req, res) => {
+  app.post('/downloadFileVersionsAsZip', async (req, res) => {
     useTransaction(async trx => {
-      const { bookComponentId, fileIds, allFiles } = req.query
+      const { bookComponentId, allFiles } = req.query
+
+      const { fileIds } = req.body
 
       const bookComponent = await BookComponent.query().findOne({
         id: bookComponentId,
@@ -135,8 +137,6 @@ module.exports = app => {
       }
 
       await archive.finalize()
-
-      res.end()
     })
   })
 }
