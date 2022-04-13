@@ -236,6 +236,11 @@ const RowElement = React.forwardRef(
       return dateOfPublication
     }
 
+    const removeSpaces = str => {
+      if (!str) str = ''
+      return str.replace(/\s/g, '')
+    }
+
     return (
       <Wrapper
         data-type={groupType}
@@ -283,6 +288,7 @@ const RowElement = React.forwardRef(
                 <CenterSpan>
                   <Checkbox
                     checked={isChecked}
+                    data-test-id={`checkbox-${removeSpaces(row.title)}`}
                     disabled={disableCheck}
                     name="checkbox"
                     onClick={e => {

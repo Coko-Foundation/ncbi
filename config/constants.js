@@ -132,6 +132,9 @@ module.exports = {
     deleteOrgs: 'Are you sure you want to delete organizations?',
     publishBook: 'Are you sure you want to publish',
   },
+  descending: 'Descending',
+  emDash: '<em>&mdash;</em>',
+  enDash: '<em>&ndash;</em>',
   fieldDescriptions: {
     bookSettingsForm: {
       addBodyToParts:

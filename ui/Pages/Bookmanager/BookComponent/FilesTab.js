@@ -27,8 +27,8 @@ import query from '../graphql'
 import {
   validateFileName,
   validateWholeBookSourceFiles,
-  onClickAllFilesDownload,
-  onClickSelectedFilesDownload,
+  serverUrl,
+  openWindowWithPost,
 } from '../../../common/utils'
 
 import {
@@ -81,7 +81,7 @@ const handleShow = (
     converted: isSysAdmin,
     supplementary: true,
     bookShelfDisplayPdf: (isPdf && (isPDF2XMLVendor || isSysAdmin)) || isXml,
-    images: isWholeBook,
+    images: isXml || isPdf,
     support: isPdf,
     review: false,
 
@@ -330,14 +330,11 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
         title: 'Download selected',
         value: 1,
         disabled: (selectedRows && selectedRows.length > 0) === false,
-        onClick: () => {
-          // Call into the API to get the file download
-          // just selected rows will be included in ZIP.
-          if (selectedRows && selectedRows.length > 0)
-            window.location.href = onClickSelectedFilesDownload(
-              selectedRows,
-              values.id,
-            )
+        onClick: async () => {
+          openWindowWithPost(
+            `${serverUrl}/downloadFileVersionsAsZip?bookComponentId=${values.id}&allFiles=false`,
+            selectedRows.map(row => ({ key: 'fileIds', value: row })),
+          )
         },
       },
       {
@@ -345,10 +342,10 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
         value: 2,
         disabled: false,
         onClick: () => {
-          // Call into the API to get the file download
-          // all associated files will be included in ZIP.
-
-          window.location.href = onClickAllFilesDownload(values.id)
+          openWindowWithPost(
+            `${serverUrl}/downloadFileVersionsAsZip?bookComponentId=${values.id}&allFiles=true`,
+            [],
+          )
         },
       },
     ]

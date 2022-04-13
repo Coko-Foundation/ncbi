@@ -13,75 +13,168 @@ Here list all checks to automatically perform the ServiceStatus
 const bookComponent = {
   'new-upload': [
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
       status: 'converting',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
       status: 'tagging',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
       status: 'loading-preview',
     },
   ],
   preview: [
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'in-review',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'published',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'publishing',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'loading-preview',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'new-upload',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'publish-failed',
     },
   ],
   'in-review': [
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsPreviewer'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsPreviewer', 'userIsFtp'],
       customRule: ['allReviewsApproved'],
       status: 'approve',
     },
-    { by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor'], status: 'published' },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsFtp'],
+      status: 'published',
+    },
   ],
   approve: [
-    { by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor'], status: 'published' },
-    { by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor'], status: 'in-review' },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsFtp'],
+      status: 'published',
+    },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsFtp'],
+      status: 'in-review',
+    },
   ],
   published: [
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
       status: 'publishing',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
       status: 'new-version',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'new-upload',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'loading-preview',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'publish-failed',
     },
   ],
@@ -90,41 +183,95 @@ const bookComponent = {
 const fileVersion = {
   'new-upload': [
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
       status: 'converting',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
       status: 'tagging',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
       status: 'loading-preview',
     },
   ],
   approve: [
-    { by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor'], status: 'published' },
-    { by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor'], status: 'in-review' },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsFtp'],
+      status: 'published',
+    },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsFtp'],
+      status: 'in-review',
+    },
   ],
   published: [
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
       status: 'publishing',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
       status: 'new-version',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'new-upload',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'loading-preview',
     },
     {
-      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsAuthor',
+        'userIsEditor',
+        'userIsFtp',
+      ],
       status: 'publish-failed',
     },
   ],

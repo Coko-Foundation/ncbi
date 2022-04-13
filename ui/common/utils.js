@@ -271,17 +271,24 @@ export const getDownloadLink = (fileId, category) => {
   return `${serverUrl}/downloadFileVersion?id=${fileId}&category=${category}`
 }
 
-export const onClickSelectedFilesDownload = (
-  selectedFiles,
-  bookComponentId,
-) => {
-  return `${serverUrl}/downloadFileVersionsAsZip?${selectedFiles
-    .map(fileId => `fileIds[]=${fileId}`)
-    .join('&')}&bookComponentId=${bookComponentId}&allFiles=false`
-}
+export const openWindowWithPost = (url, data) => {
+  const form = document.createElement('form')
+  form.target = '_blank'
+  form.method = 'POST'
+  form.action = url
+  form.style.display = 'none'
 
-export const onClickAllFilesDownload = bookComponentId => {
-  return `${serverUrl}/downloadFileVersionsAsZip?bookComponentId=${bookComponentId}&allFiles=true`
+  data.forEach(element => {
+    const input = document.createElement('input')
+    input.type = 'hidden'
+    input.name = element.key
+    input.value = element.value
+    form.appendChild(input)
+  })
+
+  document.body.appendChild(form)
+  form.submit()
+  document.body.removeChild(form)
 }
 
 export const checkFileNames = (file1, file2) =>

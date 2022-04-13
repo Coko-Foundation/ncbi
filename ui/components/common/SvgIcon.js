@@ -24,10 +24,16 @@ const Svg = styled.svg.attrs(() => ({
 /* END HELPERS */
 
 const Book = props => {
-  const { className, theme } = props
+  const { className, theme, dataTestId } = props
 
   return (
-    <Svg className={className} height="51" viewBox="0 0 54 51" width="54">
+    <Svg
+      className={className}
+      data-test-id={dataTestId}
+      height="51"
+      viewBox="0 0 54 51"
+      width="54"
+    >
       <path
         clipRule="evenodd"
         d="M2 0C0.89543 0 0 0.89543 0 2V49C0 50.1046 0.89543 51 2 51H52C53.1046 51 54 50.1046 54 49V2C54 0.89543 53.1046 0 52 0H2ZM4 47V4H25L25 47H4ZM29 47H50V4H29L29 47Z"
@@ -39,11 +45,23 @@ const Book = props => {
   )
 }
 
+Book.propTypes = {
+  dataTestId: PropTypes.string,
+}
+
+Book.defaultProps = { dataTestId: 'Book' }
+
 const BookWithChapters = props => {
-  const { className, theme } = props
+  const { className, theme, dataTestId } = props
 
   return (
-    <Svg className={className} height="71" viewBox="0 0 54 71" width="54">
+    <Svg
+      className={className}
+      data-test-id={dataTestId}
+      height="71"
+      viewBox="0 0 54 71"
+      width="54"
+    >
       <path
         clipRule="evenodd"
         d="M2.97237e-06 2C2.97237e-06 0.89543 0.895433 0 2 0H52C53.1046 0 54 0.89543 54 2V29V38V42V47L54 51V60V69C54 70.1046 53.1046 71 52 71L2 71C0.89543 71 -1.49236e-07 70.1046 0 69L2.97237e-06 60.0022L0 60L2.97237e-06 51.0022L0 51L2.97237e-06 47V42V38V29V2ZM50 4V29V38V40H29V38V28L29 4H50ZM25 4L25 28V38V40H4V38V29V4H25ZM29 44H50V47L50 49L29 49V48L29 47V44ZM4 44H25V47L25 48V49L4 49L4 47V44ZM29 53V58L50 58V53L29 53ZM25 58V53L4 53L4 58L25 58ZM25 62V67L4 67L4 62L25 62ZM29 67V62L50 62V67L29 67Z"
@@ -55,11 +73,23 @@ const BookWithChapters = props => {
   )
 }
 
+BookWithChapters.propTypes = {
+  dataTestId: PropTypes.string,
+}
+
+BookWithChapters.defaultProps = { dataTestId: 'BookWithChapters' }
+
 const Collection = props => {
-  const { className, theme } = props
+  const { className, theme, dataTestId } = props
 
   return (
-    <Svg className={className} height="71" viewBox="0 0 54 71" width="54">
+    <Svg
+      className={className}
+      data-test-id={dataTestId}
+      height="71"
+      viewBox="0 0 54 71"
+      width="54"
+    >
       <path
         clipRule="evenodd"
         d="M0 0V9C0 10.1046 0.89543 11 2 11H52C53.1046 11 54 10.1046 54 9V0H50V7H29V0H25V7H4V0H0ZM54 63V71H50V65H29V71H25V65H4L4 71H0V63C0 61.8954 0.895433 61 2 61L52 61C53.1046 61 54 61.8954 54 63ZM0 17C0 15.8954 0.89543 15 2 15H52C53.1046 15 54 15.8954 54 17V55C54 56.1046 53.1046 57 52 57H2C0.89543 57 0 56.1046 0 55V17ZM4 19V53H25V19H4ZM29 19V53H50V19H29Z"
@@ -71,12 +101,19 @@ const Collection = props => {
   )
 }
 
+Collection.propTypes = {
+  dataTestId: PropTypes.string,
+}
+
+Collection.defaultProps = { dataTestId: 'collection' }
+
 const Organization = props => {
-  const { className, theme, reverse } = props
+  const { className, theme, reverse, dataTestId } = props
 
   return (
     <Svg
       className={className}
+      data-test-id={dataTestId}
       fill={reverse ? theme.colorTextReverse : theme.colorPrimary}
       viewBox="0 0 24 24"
     >
@@ -86,8 +123,12 @@ const Organization = props => {
   )
 }
 
-Organization.propTypes = { reverse: PropTypes.bool }
-Organization.defaultProps = { reverse: false }
+Organization.propTypes = {
+  reverse: PropTypes.bool,
+  dataTestId: PropTypes.string,
+}
+
+Organization.defaultProps = { reverse: false, dataTestId: 'organization' }
 
 /* EXPORTED COMPONENT */
 
@@ -101,7 +142,9 @@ const mapper = {
 /** All different SVG icons used in NCBI */
 const SvgIcon = ({ className, name, theme, ...rest }) => {
   const Comp = mapper[name]
-  return <Comp className={className} theme={theme} {...rest} />
+  return (
+    <Comp className={className} theme={theme} {...rest} dataTestId={name} />
+  )
 }
 
 SvgIcon.propTypes = {
