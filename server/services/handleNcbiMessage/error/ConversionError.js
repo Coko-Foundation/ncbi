@@ -13,6 +13,7 @@ const notify = require('../../notify')
 const logger = getRawLogger()
 class ConversionError extends Error {
   errorCategory = 'conversion-errors'
+
   async handleError() {
     await this.saveErrors()
 
@@ -38,6 +39,26 @@ class ConversionError extends Error {
     logger.info(
       `Kafka Start saving Errors for BookComponent id: ${bookComponent.id}`,
     )
+
+    /**
+     * Can be inferred from – this.entity.bookComponent.metadata.filename
+     */
+    const expectedConvertedFilename = 'sb281.xml'
+
+    /**
+     * Need to find a way to retrieve this.
+     */
+    const convertedFileName = 'cer242.xml'
+
+    if (expectedConvertedFilename !== convertedFileName) {
+      notices.push({
+        notice_type_name: 'file naming',
+        error_type: 'Vendor',
+        assignee: 'Vendor',
+        severity: 'error',
+        message: 'The converted file name must match the source file name',
+      })
+    }
 
     if (status === 3 && notices.length === 0) {
       notices.push({
