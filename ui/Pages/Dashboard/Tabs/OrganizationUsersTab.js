@@ -54,6 +54,7 @@ const UsersTab = props => {
     updateUser,
     users,
     verifyUser,
+    hasAdminRoles,
   } = props
 
   const { organizationId } = useParams()
@@ -220,6 +221,7 @@ const UsersTab = props => {
             checkAll: checkAllOrganizationUsers,
             isPublisherOrganization,
             teams: organizationTeams,
+            hasAdminRoles,
             updateUserTeam: updateMemberTeams,
             users: users.results,
             verifyUser,
@@ -254,6 +256,7 @@ const UsersTab = props => {
       {rowData && (
         <UserModal
           closeModal={closeModal}
+          hasAdminRoles={hasAdminRoles}
           isEditor={hasRole('Editor')}
           isModalOpen={showRowModal}
           isOrgAdmin={hasRole('Org Admin')}

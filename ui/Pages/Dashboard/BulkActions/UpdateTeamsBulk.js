@@ -17,6 +17,7 @@ export default ({
   setSelectedRows,
   teams = [],
   isPublisherOrganization,
+  hasAdminRoles,
   users = [],
 
   checkAll,
@@ -28,7 +29,7 @@ export default ({
   const options = []
 
   const filterRolesPublisher = tm =>
-    tm.role === 'editor' || tm.role === 'orgAdmin'
+    tm.role === 'editor' || (hasAdminRoles ? tm.role === 'orgAdmin' : '')
   // || tm.role === 'previewer' ||
   // tm.role === 'author'
 

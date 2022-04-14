@@ -93,6 +93,7 @@ const Organization = props => {
     content: (
       <OrganizationUsersTab
         checkAllOrganizationUsers={checkAllOrganizationUsers}
+        hasAdminRoles={isSysAdmin || isOrgAdmin}
         isPublisherOrganization={isPublisherOrganization}
         loading={loadingUsers}
         organizationTeams={teams}

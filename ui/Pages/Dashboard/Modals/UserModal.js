@@ -26,7 +26,6 @@ export default props => {
     isEditor,
     isModalOpen,
     isOrgAdmin,
-    isSysAdmin,
     nextDisplayName,
     onClickNext,
     onClickPrevious,
@@ -35,6 +34,7 @@ export default props => {
     rowData,
     updateUser,
     verify,
+    hasAdminRoles,
   } = props
 
   const { s } = useContext(ConstantsContext)
@@ -82,7 +82,7 @@ export default props => {
         <UserForm
           email={email}
           givenName={givenName}
-          hasAdminRoles={isSysAdmin || isOrgAdmin}
+          hasAdminRoles={hasAdminRoles}
           innerRef={formRef}
           isEditor={isEditor}
           isEnabled={isEnabled}
