@@ -24,7 +24,6 @@ import {
   selectedParentParts,
   LastUpdatedDate,
 } from './bookManagerFunctions'
-
 import { canModifyBook } from '../../common/userRights'
 
 const Wrapper = styled.div`
@@ -238,6 +237,7 @@ const BookComponentPage = props => {
             searchGranthub={searchGranthub}
             tabsRightComponent={
               <RightComponent>
+                <LastPublishedDate bookComponent={bookComponent} />
                 <LastUpdatedDate bookComponent={bookComponent} />
                 <LastPublishedDate bookComponent={bookComponent} />
                 <StatusView book={book} bookComponent={bookComponent} />
