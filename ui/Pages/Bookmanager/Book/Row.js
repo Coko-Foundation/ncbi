@@ -301,6 +301,7 @@ const RowElement = React.forwardRef(
       'loading-errors',
       'tagging-errors',
       'preview',
+      'published',
     ].includes(row.status)
 
     if (divisionName === 'body' && tocStatusShow) {
