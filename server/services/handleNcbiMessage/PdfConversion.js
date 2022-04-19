@@ -16,7 +16,6 @@ const { pick } = require('lodash')
 
 const BookComponentConversion = require('./bookComponentConversion')
 const OrderService = require('../orderService/orderService')
-const { model: Events } = require('../events/eventService')
 
 class PdfConversion extends BookComponentConversion {
   remoteFolderPath = '/submit'
@@ -33,14 +32,6 @@ class PdfConversion extends BookComponentConversion {
         ...dataConversion,
         ...(await this.applyCover(bookCover)),
       }
-    }
-
-    if (dataConversion.bookComponent && dataConversion.bookComponent.bookId) {
-      const bookCover = await Book.query(this.trx).findOne({
-        id: dataConversion.bookComponent.bookId,
-      })
-
-      await this.applyCover(bookCover)
     }
 
     if (!this.notification.data.chapter) {
@@ -125,13 +116,14 @@ class PdfConversion extends BookComponentConversion {
         id: cover.id,
       })
 
-      // Send for FTP upload!
-      Events.notify('BookUpdated', {
+      return {
         domains: [book.alias],
         cover: fileCover,
         bcmsDomains: [book.domain],
-      })
+      }
     }
+
+    return {}
   }
 
   // eslint-disable-next-line class-methods-use-this
