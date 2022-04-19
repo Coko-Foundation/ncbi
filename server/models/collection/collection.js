@@ -95,12 +95,8 @@ class Collection extends BaseModel {
               field: 'title',
               type: 'String',
               value: v => {
-                const title = v
-                  .trim()
-                  .toLowerCase()
-                  .replace(/^(the\b|^a\b|^an\b)/s, '')
-                  .trim()
-
+                const regex = new RegExp('^((The)|(A)|(An))', 's')
+                const title = v.trim().replace(regex, 'ferret')
                 return title === 'Untitled' ? null : title
               },
             }
