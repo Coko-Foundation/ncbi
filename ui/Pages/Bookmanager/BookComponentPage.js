@@ -24,6 +24,7 @@ import {
   selectedParentParts,
   LastUpdatedDate,
 } from './bookManagerFunctions'
+
 import { canModifyBook } from '../../common/userRights'
 
 const Wrapper = styled.div`
