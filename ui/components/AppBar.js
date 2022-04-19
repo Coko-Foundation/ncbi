@@ -128,7 +128,11 @@ const AppBar = ({
 
       <Side>
         {canViewOrganizationAccess && (
-          <Button onClick={onClickOrganizationAccess} outlined>
+          <Button
+            onClick={onClickOrganizationAccess}
+            outlined
+            testId="org-access-btn"
+          >
             Organization Access
           </Button>
         )}
