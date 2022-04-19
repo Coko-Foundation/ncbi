@@ -34,7 +34,7 @@ describe('System Admin pages (Organisation)', () => {
       url: 'http://localhost:3000/graphql',
     }).as('getOrganisations')
 
-    cy.contains('div', 'Organizations').click()
+    cy.get('[data-test-id="organizations-tab"]').click()
     cy.wait('@getOrganisations')
   })
 
@@ -469,19 +469,139 @@ describe('System Admin pages (Organisation)', () => {
 })
 
 describe('User test', () => {
+  // var componentUrl=""
   it('Register a user', () => {
     cy.addUser(generalUser)
   })
 
   it('Request organisation', () => {
     cy.login(generalUser)
-    cy.contains('button', 'Organization Access').click()
+    cy.get('[data-test-id="org-access-btn"]').click()
     cy.contains('div', 'Organization Access')
-    cy.get('.select__control ').type(organisation.name)
-    cy.contains('.select__option ', organisation.name)
-    cy.contains('button', 'Cancel').click()
+    cy.get('.select__control ').type(`${organisation.name} {enter}`)
+    // cy.contains('.select__option ', organisation.name)
+    cy.get('[data-test-id="request-access"]').click()
+    cy.contains('div', 'Request Submitted')
     cy.contains('button', 'Organization Access').click()
     cy.get('.select__control').type(organisation2.name)
     cy.contains('div', 'No options')
   })
+
+  it('accepting user into the org', () => {
+    cy.login(admin)
+    cy.get('[data-test-id="organizations-tab"]').click()
+    cy.contains(organisation.name).click()
+    cy.get('[data-test-id="users-tab"]').click()
+    cy.contains('div', generalUser.username).click()
+
+    cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
+      'waitForReq',
+    )
+
+    cy.get('[data-test-id="accept-user-modal"]').click()
+    cy.wait('@waitForReq')
+  })
+
+  it('user without role permissions ', () => {
+    cy.login(generalUser)
+    cy.contains('div', organisation.name).click()
+    cy.get('[data-test-id="create-new-book"]').should('not.exist')
+    cy.get('[data-test-id="users-tab"]').should('not.exist')
+    cy.get('[data-test-id="create-new-collection"]').should('not.exist')
+    cy.get('[data-test-id="books-and collections-tab"]').should('exist')
+    cy.contains('div', chapterProcessedBook.title).click()
+    cy.contains('div', 'You are not assigned any role yet')
+    cy.get('[data-test-id="bookMetadata"]').should('not.exist')
+    cy.get('[data-test-id="bookSettings"]').should('not.exist')
+    cy.get('[data-test-id="bookTeams"]').should('not.exist')
+  })
+
+  it('updating user privelage', () => {
+    cy.login(admin)
+    cy.get('[data-test-id="organizations-tab"]').click()
+    cy.contains(organisation.name).click()
+    cy.get('[data-test-id="users-tab"]').click()
+    cy.contains('div', generalUser.username).click()
+    cy.get('input[name="editor"]').click({ force: true })
+    cy.get('[data-test-id="saveUserModal"]').click()
+    cy.contains('div', 'Success')
+    cy.contains('div', `User ${generalUser.givenName} modified succesfully`)
+  })
+
+  it('user with editor privelages', () => {
+    cy.login(generalUser)
+    cy.contains('div', organisation.name).click()
+    cy.get('[data-test-id="create-new-collection"]').should('not.exist')
+    cy.get('[data-test-id="create-new-book"]').should('exist')
+    cy.get('[data-test-id="books-and collections-tab"]').should('exist')
+    cy.get('[data-test-id="create-new-collection"]').should('not.exist')
+    cy.get('[data-test-id="settings-tab"]').should('not.exist')
+    cy.get('[data-test-id="book-templates-tab"]').should('not.exist')
+    cy.get('[data-test-id="metadata-content-tab"]').should('not.exist')
+    cy.get('[data-test-id="users-tab"]').should('exist')
+    cy.contains(collection.title).click()
+    cy.contains('You do not have sufficient permissions to access this page')
+  })
+
+  it('making an editor a member of the book', () => {
+    cy.login(admin)
+    cy.contains('div', organisation.name).click()
+    cy.contains('div', chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookTeams"]').click()
+    cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
+    cy.contains('button', 'Add Member').click()
+    cy.get('[data-test-id="save-book-team"]').click()
+  })
+
+  it('loging in as member of the book', () => {
+    cy.login(generalUser)
+    cy.contains('div', organisation.name).click()
+    cy.contains('div', chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookMetadata"]').should('exist')
+    cy.get('[data-test-id="bookSettings"]').should('exist')
+    cy.get('[data-test-id="bookTeams"]').should('exist')
+    cy.get('[data-test-id="book-toc"]').should('exist')
+  })
+
+  //  it.only("creating a book component",()=>{
+  //    cy.login(admin)
+  //    cy.get('[data-test-id="organizations-tab"]').click()
+  //    cy.contains("div","TestOrganisation184").click()
+  //    cy.contains("div","chapterProcessedBook184").click()
+
+  //   //  removing a book editor
+  //    cy.get('[data-test-id="bookTeams"]').click()
+  //    cy.get(`[data-test-id="remove-vignesh03"]`).click()
+  //    cy.intercept({
+  //      method:"POST",
+  //      url:"http://localhost:3000/graphql"
+  //    }).as("waitForTeam")
+  //    cy.get('[data-test-id="save-book-team"]').click()
+  //    cy.wait("@waitForTeam")
+  //   //
+
+  //   // creating a component
+  //   cy.get('[data-test-id="bookUpload"]').click()
+  //   cy.get('input[type="file"]').attachFile('pdf-chap.pdf')
+  //   cy.get('[data-test-id="book-uplaod"]').click()
+  //   cy.contains("div","New Upload").click()
+  //   //
+  //   // adding an editor to the component
+  //   cy.contains('[data-test-id="manage-team-tab"]').click()
+  //   cy.get(".select__control ").type(`${generalUser.givenName} {enter}`)
+  //   cy.contains("button","Add Member").click()
+  //   cy.intercept({
+  //     method:"POST",
+  //     url:"http://localhost:3000/graphql"
+  //   }).as("waitForCompTeam")
+  //   cy.get('[data-test-id="save-component-team"]').click()
+  //   cy.wait("@waitForCompTeam")
+  //   cy.get('[data-test-id="files-tab"]').click()
+  //   //  cy.url().then(urlString=>{
+  //   //    componentUrl=urlString
+  //   //  })
+  //   //  cy.log(componentUrl)
+  //   //
+
+  //  })
 })
