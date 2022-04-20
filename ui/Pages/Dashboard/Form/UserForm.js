@@ -141,30 +141,28 @@ const Basic = props => {
                   />
                 </>
               )} */}
+              {hasAdminRoles ? (
+                <ToggleGroup>
+                  <div htmlFor="team">Organization Roles</div>
 
-              <ToggleGroup>
-                <div htmlFor="team">Organization Roles</div>
-
-                <div>
-                  {hasAdminRoles ? (
+                  <div>
                     <Toggle
                       disabled={readOnly}
                       field={{ name: 'orgAdmin', value: values.orgAdmin }}
                       form={formProps}
                       label="Org admin"
                     />
-                  ) : null}
 
-                  <Toggle
-                    disabled={readOnly}
-                    field={{ name: 'editor', value: values.editor }}
-                    form={formProps}
-                    label="Editor"
-                  />
-                </div>
-              </ToggleGroup>
-
-              {isVerified && (
+                    <Toggle
+                      disabled={readOnly}
+                      field={{ name: 'editor', value: values.editor }}
+                      form={formProps}
+                      label="Editor"
+                    />
+                  </div>
+                </ToggleGroup>
+              ) : null}
+              {isVerified && hasAdminRoles && (
                 <ToggleGroup>
                   <div>Organization membership</div>
 
