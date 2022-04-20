@@ -13,7 +13,7 @@ module.exports = app => {
     res.send(createPublisher)
   })
 
-  app.patch('/books/domain-service/publishers/:id(\\d+$)', async (req, res) => {
+  app.patch('/books/domain-service/publishers/:id', async (req, res) => {
     res.setHeader('Content-type', 'application/json')
     res.status(204)
 
@@ -21,7 +21,7 @@ module.exports = app => {
   })
 
   // Book Domain
-  app.get('/books/domain-service/domains/:id(\\d+$)', async (req, res) => {
+  app.get('/books/domain-service/domains/:id', async (req, res) => {
     res.setHeader('Content-type', 'application/json')
     res.status(200)
 
@@ -35,7 +35,7 @@ module.exports = app => {
     res.send(createBook)
   })
 
-  app.patch('/books/domain-service/domains/:id(\\d+$)', async (req, res) => {
+  app.patch('/books/domain-service/domains/:id', async (req, res) => {
     res.setHeader('Content-type', 'application/json')
     res.status(204)
 
