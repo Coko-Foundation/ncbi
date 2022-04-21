@@ -267,60 +267,6 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains('div', chapterProcessedBook.title)
   })
 
-  it('collection settings', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
-    cy.get('[data-test-id="collectionSettings"]').click()
-    cy.get('[name="publisherUrl"]').clear().type('https://www.google.com/')
-    cy.get('[name="citationSelfUrl"]').clear().type('https://www.yahoo.com/')
-    cy.get('[data-test-id="order-books-by"]').type(`Title {enter}`)
-    cy.get('input[name="tocContributors"]').click({ force: true })
-    cy.get('[name="tocFullBookCitations"]').click({ force: true })
-    cy.get('[name="groupBooksOnTOC"]').click({ force: true })
-
-    cy.get('[data-test-id="group-books-by"]').type(
-      `Custom Group Titles {enter}`,
-    )
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSave')
-
-    cy.get('[data-test-id="save-collection-settings"]').click()
-    cy.wait('@waitForSave')
-  })
-
-  it('checking if the collection settings values are retained', () => {
-    cy.contains(organisation.name).click()
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForbooks')
-
-    cy.contains(collection.title).click()
-    cy.wait('@waitForbooks')
-    cy.get('[data-test-id="collectionSettings"]').click()
-
-    cy.get('[name="publisherUrl"]').should(
-      'have.value',
-      'https://www.google.com/',
-    )
-
-    cy.get('[name="citationSelfUrl"]').should(
-      'have.value',
-      'https://www.yahoo.com/',
-    )
-
-    cy.get('[name="groupBooksOnTOC"]').should('have.value', 'true')
-    cy.get('[name="groupBooksBy"]').should('have.value', 'customGroupTitles')
-    cy.get('[name="orderBooksBy"]').should('have.value', 'title')
-    cy.get('input[name="tocContributors"]').should('have.value', 'true')
-    cy.get('[name="tocFullBookCitations"]').should('have.value', 'true')
-    cy.contains('button', 'Save').click({ force: true })
-  })
-
   it('Testing custom groups', () => {
     cy.contains(organisation.name).click()
 
@@ -350,74 +296,6 @@ describe('System Admin pages (Organisation)', () => {
     })
 
     cy.contains(chapterProcessedBook.title).should('not.exist')
-  })
-
-  it('validation create collection form', () => {
-    cy.contains(organisation.name).click()
-    cy.get('[data-test-id="create-new-collection"]').click()
-    cy.get('[data-test-id="collection-type"]').click()
-    cy.get('.ProseMirror').click()
-    cy.contains('div', 'Collection type is required')
-    cy.get('[name="publisherName"]').focus().blur()
-    cy.contains('div', 'Publisher name is required')
-    cy.get('[name="publisherLocation"]').focus().blur()
-    cy.get('[data-test-id="pubdate-type-select"]').click()
-    cy.get('[data-test-id="wholeBookSourceType-select"]').click()
-
-    cy.get(
-      '[data-test-id="chapterProcessedSourceType-select"]',
-    ).scrollIntoView()
-
-    cy.get('input[data-test-id="start-month"]').focus().blur()
-    cy.contains('div', 'Date of publication is required')
-    cy.get('[data-test-id="chapterProcessedSourceType-select"]').click()
-    cy.contains('button', 'Next').click({ force: true })
-    cy.contains('div', 'Publication date type is required')
-    cy.contains('div', 'Whole book source type is required')
-    cy.contains('div', 'Chapter processed source type is required')
-    cy.get('[data-test-id="collection-type"]').scrollIntoView()
-    cy.contains('div', 'Title is required')
-  })
-
-  it('create an organisation', () => {
-    cy.contains(organisation.name).click()
-
-    cy.addCollection(
-      collection.title,
-      collection.publisher,
-      collection.location,
-    )
-  })
-
-  it('adding book to a collection', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="bookSettings"]').click()
-
-    cy.get('[data-test-id="collection-select"]').type(
-      `${collection.title} {enter}`,
-    )
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('updateSettings')
-
-    cy.get('[data-test-id="save-book-settings"]').click()
-    cy.wait('@updateSettings')
-  })
-
-  it('checking if the book is added to the collection', () => {
-    cy.contains(organisation.name).click()
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForCollections')
-
-    cy.contains(collection.title).click()
-    cy.wait('@waitForCollections')
-    cy.contains('div', chapterProcessedBook.title)
   })
 
   it('collection settings', () => {
