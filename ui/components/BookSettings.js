@@ -338,8 +338,19 @@ const makeValidations = (initialFormValues, showHandler) => {
     return true
   }
 
+  const regMatch = /^((http|https):\/\/)/
+
   // list of validations for the form
   const possibleValidations = {
+    publisherUrl: yup
+      .string()
+      .matches(regMatch, 'URL should start with https:// or http://'),
+    citationSelfUrl: yup
+      .string()
+      .matches(regMatch, 'URL should start with https:// or http://'),
+    specialPublisherLinkUrl: yup
+      .string()
+      .matches(regMatch, 'URL should start with https:// or http://'),
     citationType: yup.string().when('conversionWorkflow', {
       is: 'word',
       then: yup
