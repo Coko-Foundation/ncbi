@@ -68,7 +68,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains(organisation.name).should('not.exist')
   })
 
-  it('Updating collection settings', () => {
+  it('Updating organisation settings', () => {
     cy.contains(organisation.name).click()
     cy.contains('div', 'Settings').click()
     cy.get(`[${workflows[wfIndex1].selector}]`).click({ force: true })
@@ -98,7 +98,7 @@ describe('System Admin pages (Organisation)', () => {
     )
   })
 
-  it('Checking the collection settings are retained', () => {
+  it('Checking the organisation settings are retained', () => {
     cy.contains(organisation.name).click()
     cy.contains('div', 'Settings').click()
     cy.get(`[${workflows[wfIndex1].selector}]`).should('have.value', 'true')
@@ -226,7 +226,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains('div', 'Title is required')
   })
 
-  it('create an organisation', () => {
+  it('create a collection', () => {
     cy.contains(organisation.name).click()
 
     cy.addCollection(
@@ -267,6 +267,30 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains('div', chapterProcessedBook.title)
   })
 
+ 
+
+  it('collection settings', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(collection.title).click()
+    cy.get('[data-test-id="collectionSettings"]').click()
+    cy.get('[name="publisherUrl"]').clear().type('https://www.google.com/')
+    cy.get('[name="citationSelfUrl"]').clear().type('https://www.yahoo.com/')
+    cy.get('[name="groupBooksOnTOC"]').click({force:true})
+    cy.get('[data-test-id="group-books-by"]').click()
+    cy.contains("div","Custom Group Titles").click()
+    cy.get('[data-test-id="order-books-by"]').type(`Title {enter}`)
+    cy.get('input[name="tocContributors"]').click({ force: true })
+    cy.get('[name="tocFullBookCitations"]').click({ force: true })
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForSave')
+
+    cy.get('[data-test-id="save-collection-settings"]').click()
+    cy.wait('@waitForSave')
+  })
+
   it('Testing custom groups', () => {
     cy.contains(organisation.name).click()
 
@@ -296,25 +320,6 @@ describe('System Admin pages (Organisation)', () => {
     })
 
     cy.contains(chapterProcessedBook.title).should('not.exist')
-  })
-
-  it('collection settings', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
-    cy.get('[data-test-id="collectionSettings"]').click()
-    cy.get('[name="publisherUrl"]').clear().type('https://www.google.com/')
-    cy.get('[name="citationSelfUrl"]').clear().type('https://www.yahoo.com/')
-    cy.get('[data-test-id="order-books-by"]').type(`Title {enter}`)
-    cy.get('input[name="tocContributors"]').click({ force: true })
-    cy.get('[name="tocFullBookCitations"]').click({ force: true })
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSave')
-
-    cy.get('[data-test-id="save-collection-settings"]').click()
-    cy.wait('@waitForSave')
   })
 
   it('checking if the collection settings values are retained', () => {
@@ -347,7 +352,7 @@ describe('System Admin pages (Organisation)', () => {
 })
 
 describe('User test', () => {
-  // var componentUrl=""
+  var componentUrl=""
   it('Register a user', () => {
     cy.addUser(generalUser)
   })
@@ -441,45 +446,68 @@ describe('User test', () => {
     cy.get('[data-test-id="book-toc"]').should('exist')
   })
 
-  //  it.only("creating a book component",()=>{
-  //    cy.login(admin)
-  //    cy.get('[data-test-id="organizations-tab"]').click()
-  //    cy.contains("div","TestOrganisation184").click()
-  //    cy.contains("div","chapterProcessedBook184").click()
+   it("creating a book component",()=>{
+     cy.login(admin)
+     cy.get('[data-test-id="organizations-tab"]').click()
+     cy.contains("div",organisation.name).click()
+     cy.contains("div",chapterProcessedBook.title).click()
 
-  //   //  removing a book editor
-  //    cy.get('[data-test-id="bookTeams"]').click()
-  //    cy.get(`[data-test-id="remove-vignesh03"]`).click()
-  //    cy.intercept({
-  //      method:"POST",
-  //      url:"http://localhost:3000/graphql"
-  //    }).as("waitForTeam")
-  //    cy.get('[data-test-id="save-book-team"]').click()
-  //    cy.wait("@waitForTeam")
-  //   //
+    //  removing a book editor
+     cy.get('[data-test-id="bookTeams"]').click()
+     cy.get(`[data-test-id="remove-${generalUser.username}"]`).click()
+     cy.intercept({
+       method:"POST",
+       url:"http://localhost:3000/graphql"
+     }).as("waitForTeam")
+     cy.get('[data-test-id="save-book-team"]').click()
+     cy.wait("@waitForTeam")
+    //
 
-  //   // creating a component
-  //   cy.get('[data-test-id="bookUpload"]').click()
-  //   cy.get('input[type="file"]').attachFile('pdf-chap.pdf')
-  //   cy.get('[data-test-id="book-uplaod"]').click()
-  //   cy.contains("div","New Upload").click()
-  //   //
-  //   // adding an editor to the component
-  //   cy.contains('[data-test-id="manage-team-tab"]').click()
-  //   cy.get(".select__control ").type(`${generalUser.givenName} {enter}`)
-  //   cy.contains("button","Add Member").click()
-  //   cy.intercept({
-  //     method:"POST",
-  //     url:"http://localhost:3000/graphql"
-  //   }).as("waitForCompTeam")
-  //   cy.get('[data-test-id="save-component-team"]').click()
-  //   cy.wait("@waitForCompTeam")
-  //   cy.get('[data-test-id="files-tab"]').click()
-  //   //  cy.url().then(urlString=>{
-  //   //    componentUrl=urlString
-  //   //  })
-  //   //  cy.log(componentUrl)
-  //   //
+    // creating a component
+    cy.get('[data-test-id="bookUpload"]').click()
+    cy.get('input[type="file"]').attachFile('pdf-chap.pdf')
+    cy.get('[data-test-id="book-uplaod"]').click()
+    cy.intercept({
+      method:"POST",
+      url:"http://localhost:3000/graphql"
+    }).as("waitForTeam")
+    cy.contains("div","New Upload").click()
+    cy.wait("@waitForTeam")
+    //
+    // adding an editor to the component
+ 
+    cy.get('[data-test-id="manage-team-tab"]').click()
+    cy.get(".select__control ").type(`${generalUser.givenName} {enter}`)
+    cy.contains("button","Add Member").click()
+    cy.intercept({
+      method:"POST",
+      url:"http://localhost:3000/graphql"
+    }).as("waitForCompTeam")
+    cy.get('[data-test-id="save-component-team"]').click()
+    cy.wait("@waitForCompTeam")
+    cy.get('[data-test-id="files-tab"]').click()
+     cy.url().then(urlString=>{
+       cy.log(urlString)
+       componentUrl=urlString
+     })
+     
+    
+   })
 
-  //  })
+  it("checking book component as an editor for the component",()=>{
+    cy.visit(componentUrl)
+    cy.get('input[name="username"]').type(generalUser.username)
+    cy.get('input[name="password"]').type(generalUser.password)
+    cy.get('button[type="button"]').click()
+    cy.get('[data-test-id="preview-tab"]').should("exist")
+    cy.get('[data-test-id="manage-team-tab"]').should("exist")
+    cy.get('[data-test-id="files-tab"]').should("exist")
+    cy.get('[data-test-id="files-tab"]').click()
+    cy.contains("a","pdf-chap.pdf")
+    cy.get('[data-test-id="metadata-tab"]').should("exist")
+    cy.get('[data-test-id="errors-tab"]').should('exist')
+    cy.get('[data-test-id="back-link"]').click()
+    cy.contains("You are not assigned any role yet")
+    
+  })
 })
