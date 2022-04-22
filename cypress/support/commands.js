@@ -69,11 +69,12 @@ Cypress.Commands.add(
   },
 )
 
-Cypress.Commands.add('addBook', (bookTitle, wfName, bookType) => {
+Cypress.Commands.add('addBook', (bookTitle, wfName, bookType,collectionName="") => {
   cy.get('[data-test-id="create-new-book"]').click()
   cy.get('[name="title"]').type(bookTitle)
   cy.contains('span', wfName).click({ force: true })
   cy.contains('span', bookType).click()
+  cy.get('[data-test-id="collection-select"]').type(`${collectionName} {enter}`)
   cy.contains('button', 'Next').click()
 
   cy.intercept({
