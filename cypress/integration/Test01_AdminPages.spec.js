@@ -474,8 +474,8 @@ describe('User test', () => {
     cy.contains("div","New Upload").click()
     cy.wait("@waitForTeam")
     //
+
     // adding an editor to the component
- 
     cy.get('[data-test-id="manage-team-tab"]').click()
     cy.get(".select__control ").type(`${generalUser.givenName} {enter}`)
     cy.contains("button","Add Member").click()
@@ -490,11 +490,9 @@ describe('User test', () => {
        cy.log(urlString)
        componentUrl=urlString
      })
-     
-    
    })
 
-  it("checking book component as an editor for the component",()=>{
+  it("checking book component as an editor for the book component",()=>{
     cy.visit(componentUrl)
     cy.get('input[name="username"]').type(generalUser.username)
     cy.get('input[name="password"]').type(generalUser.password)
@@ -508,6 +506,5 @@ describe('User test', () => {
     cy.get('[data-test-id="errors-tab"]').should('exist')
     cy.get('[data-test-id="back-link"]').click()
     cy.contains("You are not assigned any role yet")
-    
   })
 })
