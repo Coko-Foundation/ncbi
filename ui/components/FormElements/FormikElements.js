@@ -156,6 +156,7 @@ export const SelectComponent = ({
   multiple,
   onChange,
   options,
+  testId,
   ...rest
 }) => {
   const { setFieldTouched, setFieldValue } = form
@@ -193,6 +194,7 @@ export const SelectComponent = ({
         onChange={handleChange}
         options={options}
         value={selectValue}
+        testId={testId}
         {...rest}
       />
 
