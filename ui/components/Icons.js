@@ -137,6 +137,37 @@ export const ErrorIcon = styled.div`
     }
   }
 `
+export const VendorIcon = styled.div`
+  align-items: center;
+  border: 2px solid ${props => props.background || th('colorWarning')};
+  border-radius: 50%;
+  /* stylelint-disable-next-line declaration-no-important */
+  display: flex !important;
+  height: 21px;
+  justify-content: center;
+  position: relative;
+  width: 21px;
+
+  &::after {
+    align-content: center;
+    background: ${props => props.background || th('colorWarning')};
+    border-radius: 50%;
+    color: ${props => props.color || 'white'};
+    content: '? ';
+    display: flex;
+    font-size: 12px;
+    height: 12px;
+    justify-content: center;
+    line-height: 1;
+    width: 12px;
+  }
+
+  @-moz-document url-prefix() {
+    &::after {
+      margin-top: -1px;
+    }
+  }
+`
 
 export const ApproveIcon = () => (
   <LetterIcon background={th('colorApprove')}>
