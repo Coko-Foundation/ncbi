@@ -267,17 +267,15 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains('div', chapterProcessedBook.title)
   })
 
- 
-
   it('collection settings', () => {
     cy.contains(organisation.name).click()
     cy.contains(collection.title).click()
     cy.get('[data-test-id="collectionSettings"]').click()
     cy.get('[name="publisherUrl"]').clear().type('https://www.google.com/')
     cy.get('[name="citationSelfUrl"]').clear().type('https://www.yahoo.com/')
-    cy.get('[name="groupBooksOnTOC"]').click({force:true})
+    cy.get('[name="groupBooksOnTOC"]').click({ force: true })
     cy.get('[data-test-id="group-books-by"]').click()
-    cy.contains("div","Custom Group Titles").click()
+    cy.contains('div', 'Custom Group Titles').click()
     cy.get('[data-test-id="order-books-by"]').type(`Title {enter}`)
     cy.get('input[name="tocContributors"]').click({ force: true })
     cy.get('[name="tocFullBookCitations"]').click({ force: true })
@@ -352,7 +350,8 @@ describe('System Admin pages (Organisation)', () => {
 })
 
 describe('User test', () => {
-  var componentUrl=""
+  let componentUrl = ''
+
   it('Register a user', () => {
     cy.addUser(generalUser)
   })
@@ -446,65 +445,71 @@ describe('User test', () => {
     cy.get('[data-test-id="book-toc"]').should('exist')
   })
 
-   it("creating a book component",()=>{
-     cy.login(admin)
-     cy.get('[data-test-id="organizations-tab"]').click()
-     cy.contains("div",organisation.name).click()
-     cy.contains("div",chapterProcessedBook.title).click()
+  it('creating a book component', () => {
+    cy.login(admin)
+    cy.get('[data-test-id="organizations-tab"]').click()
+    cy.contains('div', organisation.name).click()
+    cy.contains('div', chapterProcessedBook.title).click()
 
     //  removing a book editor
-     cy.get('[data-test-id="bookTeams"]').click()
-     cy.get(`[data-test-id="remove-${generalUser.username}"]`).click()
-     cy.intercept({
-       method:"POST",
-       url:"http://localhost:3000/graphql"
-     }).as("waitForTeam")
-     cy.get('[data-test-id="save-book-team"]').click()
-     cy.wait("@waitForTeam")
+    cy.get('[data-test-id="bookTeams"]').click()
+    cy.get(`[data-test-id="remove-${generalUser.username}"]`).click()
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForTeam')
+
+    cy.get('[data-test-id="save-book-team"]').click()
+    cy.wait('@waitForTeam')
     //
 
     // creating a component
     cy.get('[data-test-id="bookUpload"]').click()
     cy.get('input[type="file"]').attachFile('pdf-chap.pdf')
     cy.get('[data-test-id="book-uplaod"]').click()
+
     cy.intercept({
-      method:"POST",
-      url:"http://localhost:3000/graphql"
-    }).as("waitForTeam")
-    cy.contains("div","New Upload").click()
-    cy.wait("@waitForTeam")
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForTeam')
+
+    cy.contains('div', 'New Upload').click()
+    cy.wait('@waitForTeam')
     //
 
     // adding an editor to the component
     cy.get('[data-test-id="manage-team-tab"]').click()
-    cy.get(".select__control ").type(`${generalUser.givenName} {enter}`)
-    cy.contains("button","Add Member").click()
-    cy.intercept({
-      method:"POST",
-      url:"http://localhost:3000/graphql"
-    }).as("waitForCompTeam")
-    cy.get('[data-test-id="save-component-team"]').click()
-    cy.wait("@waitForCompTeam")
-    cy.get('[data-test-id="files-tab"]').click()
-     cy.url().then(urlString=>{
-       cy.log(urlString)
-       componentUrl=urlString
-     })
-   })
+    cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
+    cy.contains('button', 'Add Member').click()
 
-  it("checking book component as an editor for the book component",()=>{
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForCompTeam')
+
+    cy.get('[data-test-id="save-component-team"]').click()
+    cy.wait('@waitForCompTeam')
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.url().then(urlString => {
+      componentUrl = urlString
+    })
+  })
+
+  it('checking book component as an editor for the component', () => {
     cy.visit(componentUrl)
     cy.get('input[name="username"]').type(generalUser.username)
     cy.get('input[name="password"]').type(generalUser.password)
     cy.get('button[type="button"]').click()
-    cy.get('[data-test-id="preview-tab"]').should("exist")
-    cy.get('[data-test-id="manage-team-tab"]').should("exist")
-    cy.get('[data-test-id="files-tab"]').should("exist")
+    cy.get('[data-test-id="preview-tab"]').should('exist')
+    cy.get('[data-test-id="manage-team-tab"]').should('exist')
+    cy.get('[data-test-id="files-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').click()
-    cy.contains("a","pdf-chap.pdf")
-    cy.get('[data-test-id="metadata-tab"]').should("exist")
+    cy.contains('a', 'pdf-chap.pdf')
+    cy.get('[data-test-id="metadata-tab"]').should('exist')
     cy.get('[data-test-id="errors-tab"]').should('exist')
     cy.get('[data-test-id="back-link"]').click()
-    cy.contains("You are not assigned any role yet")
+    cy.contains('You are not assigned any role yet')
   })
 })
