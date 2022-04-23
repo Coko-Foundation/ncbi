@@ -69,30 +69,37 @@ Cypress.Commands.add(
   },
 )
 
-Cypress.Commands.add('addBook', (bookTitle, wfName, bookType,collectionName="") => {
-  cy.get('[data-test-id="create-new-book"]').click()
-  cy.get('[name="title"]').type(bookTitle)
-  cy.contains('span', wfName).click({ force: true })
-  cy.contains('span', bookType).click()
-  cy.get('[data-test-id="collection-select"]').type(`${collectionName} {enter}`)
-  cy.contains('button', 'Next').click()
+Cypress.Commands.add(
+  'addBook',
+  (bookTitle, wfName, bookType, collectionName = '') => {
+    cy.get('[data-test-id="create-new-book"]').click()
+    cy.get('[name="title"]').type(bookTitle)
+    cy.contains('span', wfName).click({ force: true })
+    cy.contains('span', bookType).click()
 
-  cy.intercept({
-    method: 'POST',
-    url: 'http://localhost:3000/graphql',
-  }).as('createBook')
+    cy.get('[data-test-id="collection-select"]').type(
+      `${collectionName} {enter}`,
+    )
 
-  cy.contains('button', 'Yes, create book').click()
-  cy.wait('@createBook')
+    cy.contains('button', 'Next').click()
 
-  cy.intercept({
-    method: 'POST',
-    url: 'http://localhost:3000/graphql',
-  }).as('waitForSave')
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('createBook')
 
-  cy.contains('button', 'Save').click()
-  cy.wait('@waitForSave')
-})
+    cy.contains('button', 'Yes, create book').click()
+    cy.wait('@createBook')
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForSave')
+
+    cy.contains('button', 'Save').click()
+    cy.wait('@waitForSave')
+  },
+)
 
 Cypress.Commands.add('addCollection', (title, publisher, location) => {
   cy.get('button[data-test-id="create-new-collection"]').click()
