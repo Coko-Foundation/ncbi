@@ -39,7 +39,7 @@ const AccordionHeader = ({
       {icon}
     </HeaderIcon>
 
-    <Label data-test-id={`label_${snakeCase(label)}`}>{label}</Label>
+    <Label>{label}</Label>
 
     {headerRightComponent}
   </Header>

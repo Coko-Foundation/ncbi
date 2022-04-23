@@ -75,7 +75,7 @@ const TOCLabel = props => {
       className={className}
       data-event="click hover focus"
       data-for={id}
-      data-test-id={dataTestId || `toc_label_${id}`}
+      data-test-id={dataTestId || `toc_label`}
       data-tip
       missing={missing}
       onClick={handleClick}
@@ -87,7 +87,7 @@ const TOCLabel = props => {
         </Excluded>
       )}
       {dublicate && (
-        <StyledIcon color="colorTextReverse" data-test-id="dublicate" size={2}>
+        <StyledIcon color="colorTextReverse" data-test-id="duplicate" size={2}>
           refresh-cw
         </StyledIcon>
       )}
@@ -98,7 +98,7 @@ const TOCLabel = props => {
         {dublicate && 'Appears in more than one part'}
 
         {missing &&
-          'Can not place in TOC becuase the ordering value specified in Settings is missing from the source file'}
+          'Can not place in TOC because the ordering value specified in Settings is missing from the source file'}
       </Tooltip>
     </Label>
   )

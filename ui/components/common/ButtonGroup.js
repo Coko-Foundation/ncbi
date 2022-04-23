@@ -19,8 +19,8 @@ const Wrapper = styled.div`
 `
 
 /** A container of multiple buttons that will consistently provide space between them */
-const ButtonGroup = ({ children, 'data-test-id': dataTestId }) => {
-  return <Wrapper data-test-id={dataTestId}>{children}</Wrapper>
+const ButtonGroup = ({ children }) => {
+  return <Wrapper>{children}</Wrapper>
 }
 
 export default ButtonGroup
