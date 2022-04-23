@@ -240,8 +240,8 @@ const StepOne = props => {
                   hasHtmlLabels
                   isClearable
                   label="Collection"
-                  testId="collection-select"
                   options={finalCollectionOptions}
+                  testId="collection-select"
                 />
 
                 {showFundedContentType && (
