@@ -193,8 +193,8 @@ export const SelectComponent = ({
         onBlur={handleBlur}
         onChange={handleChange}
         options={options}
-        value={selectValue}
         testId={testId}
+        value={selectValue}
         {...rest}
       />
 
