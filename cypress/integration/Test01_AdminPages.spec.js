@@ -452,6 +452,7 @@ describe('User test', () => {
     cy.contains('div', chapterProcessedBook.title).click()
 
     //  removing a book editor
+    cy.log(' removing a book editor ')
     cy.get('[data-test-id="bookTeams"]').click()
     cy.get(`[data-test-id="remove-${generalUser.username}"]`).click()
 
@@ -465,6 +466,7 @@ describe('User test', () => {
     //
 
     // creating a component
+    cy.log(' creating a component ')
     cy.get('[data-test-id="bookUpload"]').click()
     cy.get('input[type="file"]').attachFile('pdf-chap.pdf')
     cy.get('[data-test-id="book-uplaod"]').click()
@@ -479,6 +481,7 @@ describe('User test', () => {
     //
 
     // adding an editor to the component
+    cy.log(' adding an editor to the component ')
     cy.get('[data-test-id="manage-team-tab"]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
     cy.contains('button', 'Add Member').click()
