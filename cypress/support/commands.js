@@ -96,7 +96,7 @@ Cypress.Commands.add(
       url: 'http://localhost:3000/graphql',
     }).as('waitForSave')
 
-    cy.contains('button', 'Save').click()
+    cy.contains('button', 'Save').click({ force: true })
     cy.wait('@waitForSave')
   },
 )
