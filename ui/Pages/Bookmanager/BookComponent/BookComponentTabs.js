@@ -7,7 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 
 import { Tabs, ActionBar, Button } from '../../../components'
 import { Files, Preview, ManageTeams, Errors, Metadata } from '.'
-// import IssuesTracker from './IssueTracker/IssueTracker'
+import IssuesTracker from './IssueTracker/IssueTracker'
 import CurrentUserContext from '../../../../app/userContext'
 import {
   isOnlyPreviewer,
@@ -130,15 +130,15 @@ const BookComponentTabs = props => {
     ),
   }
 
-  // const vendorIssuesTab = {
-  //   label: 'Vendor Issues',
-  //   key: '#vendorissues',
-  //   content: (
-  //     <TabContainer>
-  //       <IssuesTracker book={book} bookComponentId={bookComponent?.id} />
-  //     </TabContainer>
-  //   ),
-  // }
+  const vendorIssuesTab = {
+    label: 'Vendor Issues',
+    key: '#vendorissues',
+    content: (
+      <TabContainer>
+        <IssuesTracker book={book} bookComponentId={bookComponent?.id} />
+      </TabContainer>
+    ),
+  }
 
   const manageTeamTab = {
     label: 'Manage Team',
@@ -216,13 +216,9 @@ const BookComponentTabs = props => {
             filesTab,
             metadataTab,
             errorsTab,
-            // vendorIssuesTab,
+            vendorIssuesTab,
           ]
-        : [
-            previewTab,
-            filesTab,
-            errorsTab, // vendorIssuesTab
-          ]
+        : [previewTab, filesTab, errorsTab, vendorIssuesTab]
 
       break
     default:
