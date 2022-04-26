@@ -7,6 +7,7 @@ import {
 } from 'wax-prosemirror-services'
 
 import { WaxSelectionPlugin } from 'wax-prosemirror-plugins'
+import invisibles, { hardBreak } from '@guardian/prosemirror-invisibles'
 
 const configInline = {
   MenuService: [
@@ -61,7 +62,7 @@ const configInline = {
   RulesService: [],
   ShortCutsService: {},
   LinkService: {},
-  PmPlugins: [WaxSelectionPlugin],
+  PmPlugins: [WaxSelectionPlugin, invisibles([hardBreak()])],
 
   services: [
     new InlineAnnotationsService(),
