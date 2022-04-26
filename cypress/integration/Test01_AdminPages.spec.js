@@ -289,6 +289,36 @@ describe('System Admin pages (Organisation)', () => {
     cy.wait('@waitForSave')
   })
 
+  it('checking if the collection settings values are retained', () => {
+    cy.contains(organisation.name).click()
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForbooks')
+
+    cy.contains(collection.title).click()
+    cy.wait('@waitForbooks')
+    cy.get('[data-test-id="collectionSettings"]').click()
+
+    cy.get('[name="publisherUrl"]').should(
+      'have.value',
+      'https://www.google.com/',
+    )
+
+    cy.get('[name="citationSelfUrl"]').should(
+      'have.value',
+      'https://www.yahoo.com/',
+    )
+
+    cy.get('[name="groupBooksOnTOC"]').should('have.value', 'true')
+    cy.get('[name="groupBooksBy"]').should('have.value', 'customGroupTitles')
+    cy.get('[name="orderBooksBy"]').should('have.value', 'title')
+    cy.get('input[name="tocContributors"]').should('have.value', 'true')
+    cy.get('[name="tocFullBookCitations"]').should('have.value', 'true')
+    cy.contains('button', 'Save').click({ force: true })
+  })
+
   it('Testing custom groups', () => {
     cy.contains(organisation.name).click()
 
@@ -320,32 +350,69 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains(chapterProcessedBook.title).should('not.exist')
   })
 
-  it('checking if the collection settings values are retained', () => {
+  it('Adding books', () => {
     cy.contains(organisation.name).click()
+
+    cy.addBook(
+      'Book1',
+      workflows[wfIndex2].name,
+      'Complete books and documents',
+    )
+
+    cy.get('.BackLink__StyledLink-rm04mb-0').click()
+
+    cy.addBook(
+      'Book3',
+      workflows[wfIndex1].name,
+      'Individual chapters',
+      'testCollection',
+    )
+
+    cy.get('.BackLink__StyledLink-rm04mb-0').click()
+
+    cy.addBook(
+      'Book2',
+      workflows[wfIndex1].name,
+      'Individual chapters',
+      'testCollection',
+    )
+  })
+
+  it('Order by Title', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(collection.title).click()
+    cy.contains('Settings').click()
+
+    cy.get(
+      ':nth-child(3) > :nth-child(3) > .Select__Wrapper-figd2c-0 > .Select__SelectWrapper-figd2c-1 > .css-2b097c-container > .select__control > .select__value-container',
+    ).type('Title{enter}')
 
     cy.intercept({
       method: 'POST',
       url: 'http://localhost:3000/graphql',
-    }).as('waitForbooks')
+    }).as('waitForSave')
 
+    cy.get('[data-test-id="save-collection-settings"]').click()
+    cy.wait('@waitForSave')
+
+    cy.contains('div', 'Cancel').click()
+  })
+
+  it('Validate Order by Title', () => {
+    cy.contains(organisation.name).click()
     cy.contains(collection.title).click()
-    cy.wait('@waitForbooks')
-    cy.get('[data-test-id="collectionSettings"]').click()
 
-    cy.get('[name="publisherUrl"]').should(
-      'have.value',
-      'https://www.google.com/',
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
+      'Book1',
     )
 
-    cy.get('[name="citationSelfUrl"]').should(
-      'have.value',
-      'https://www.yahoo.com/',
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
+      'Book2',
     )
 
-    cy.get('[name="orderBooksBy"]').should('have.value', 'title')
-    cy.get('input[name="tocContributors"]').should('have.value', 'true')
-    cy.get('[name="tocFullBookCitations"]').should('have.value', 'true')
-    cy.contains('button', 'Save').click({ force: true })
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(2)').contains(
+      'Book3',
+    )
   })
 })
 
