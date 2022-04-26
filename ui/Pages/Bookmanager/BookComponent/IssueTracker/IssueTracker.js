@@ -3,31 +3,31 @@
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
-import { useMutation } from '@apollo/client'
+import { useMutation, useQuery } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import query from '../../graphql'
-import { Button, TableWithToolbar, Notification } from '../../../../components'
+import {
+  Button,
+  TableWithToolbar,
+  Notification,
+  FixedLoader,
+} from '../../../../components'
 import { getDisplayName, getLongDate } from '../../../../common/utils'
 import { Table } from '../../../../components/Datatable'
 import IssueModal from './IssueModal'
 
 const Page = styled.div`
-  /* height: 100%; */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
 `
 
 const TopButtons = styled.div`
-  align-self: center;
   display: flex;
+  justify-content: space-between;
   padding: 0 calc(${th('gridUnit')}* 2);
-
-  button:nth-child(${props => props.pushRightAfter}) {
-    margin-left: auto;
-  }
-`
-
-const ContentWrapper = styled.div`
-  margin-bottom: 16px;
-  /* /*padding: calc(${th('gridUnit')}* 2) 0; */
+  width: 100%;
 `
 
 const columns = [
@@ -185,9 +185,23 @@ const IssueTracker = ({ bookComponentId }) => {
     }
   }, [hideClosed])
 
+  const { data, loading } = useQuery(query.GET_VENDOR_ISSUESDT, {
+    variables: {
+      input: {
+        skip: 0,
+        sort: { direction: 'desc', field: ['created'] },
+        take: 10,
+        search: {
+          criteria: criterias,
+        },
+      },
+    },
+  })
+
+  if (loading) return <FixedLoader title="Loading data" />
   return (
     <Page>
-      <TopButtons pushRightAfter={2}>
+      <TopButtons pushRightAfter={1}>
         <Button
           disabled={updateingIssue}
           onClick={e => {
@@ -210,60 +224,47 @@ const IssueTracker = ({ bookComponentId }) => {
         </Button>
       </TopButtons>
 
-      <ContentWrapper>
-        <TableWithToolbar
-          query={query.GET_VENDOR_ISSUESDT}
-          selected={selectedRows}
-          target="getIssuesDatatable"
-          tools={{
-            right: [],
-            left: [CloseIssue, OpenIssue],
-          }}
-          variables={{
-            input: {
-              skip: 0,
-              sort: { direction: 'desc', field: ['created'] },
-              take: 10,
-              search: {
-                criteria: criterias,
-              },
-            },
-          }}
-        >
-          {({
-            checkboxColumn,
-            selectedRows: inerSelectedRows,
-            setSelectedRows: inerSetSelctedRows,
-            loadedData,
-            count,
-          }) => {
-            useEffect(() => {
-              setSelectedRows(inerSelectedRows)
-            }, [inerSelectedRows])
+      <TableWithToolbar
+        data={data?.getIssuesDatatable}
+        selectedRows={selectedRows}
+        tools={{
+          right: [],
+          left: [CloseIssue, OpenIssue],
+        }}
+      >
+        {({
+          checkboxColumn,
+          selectedRows: inerSelectedRows,
+          setSelectedRows: inerSetSelctedRows,
+          loadedData,
+          count,
+        }) => {
+          useEffect(() => {
+            setSelectedRows(inerSelectedRows)
+          }, [inerSelectedRows])
 
-            return (
-              <Table
-                columns={[checkboxColumn].concat(columns)}
-                count={count}
-                headerHeight={50}
-                key="issues"
-                loadedData={loadedData}
-                noDataMessage="No issues created yet"
-                onColumnClick={props => {
-                  if (props.dataKey === 'id') props.event.stopPropagation()
-                }}
-                onRowClick={({ rowData, event, index }) => {
-                  setIssue(rowData)
-                  setIsOpen(true)
-                }}
-                rowHeight={40}
-                selectedRows={selectedRows}
-                setSelectedRows={inerSetSelctedRows}
-              />
-            )
-          }}
-        </TableWithToolbar>
-      </ContentWrapper>
+          return (
+            <Table
+              columns={[checkboxColumn].concat(columns)}
+              count={count}
+              headerHeight={50}
+              key="issues"
+              loadedData={loadedData}
+              noDataMessage="No issues created yet"
+              onColumnClick={props => {
+                if (props.dataKey === 'id') props.event.stopPropagation()
+              }}
+              onRowClick={({ rowData, event, index }) => {
+                setIssue(rowData)
+                setIsOpen(true)
+              }}
+              rowHeight={40}
+              selectedRows={selectedRows}
+              setSelectedRows={inerSetSelctedRows}
+            />
+          )
+        }}
+      </TableWithToolbar>
 
       <IssueModal
         bookComponentId={bookComponentId}
