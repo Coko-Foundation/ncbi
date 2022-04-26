@@ -195,7 +195,7 @@ const handleShow = (
     conversionWorkflow: isBookSettings,
     createBookLevelPdf:
       isBookSettings &&
-      isChapterProcessed &&
+      (isChapterProcessed || isWordWorkflow) &&
       (isWordWorkflow || isAuthorManuscript),
     createChapterLevelPdf:
       isBookSettings &&
@@ -203,7 +203,8 @@ const handleShow = (
       (isWordWorkflow || isAuthorManuscript),
     createVersionLink: isBookSettings && isWholeBook,
     displayBookLevelPdf: isBookSettings,
-    displayChapterLevelPdf: isBookSettings,
+    displayChapterLevelPdf:
+      isBookSettings && (isWordWorkflow ? isChapterProcessed : true),
     displayHeadingLevel: true,
     displayObjectsLocation: isTemplate || isBookSettings,
     footnotesDecimal: isTemplate || isBookSettings,
