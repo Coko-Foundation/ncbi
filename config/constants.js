@@ -451,6 +451,7 @@ module.exports = {
     tagging: 'Tagging',
     technicalReview: 'Technical Review',
     unpublished: 'Unpublished',
+    vendor: 'Vendor queries',
     warning: 'Warning',
   },
   upload: {

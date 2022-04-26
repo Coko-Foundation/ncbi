@@ -420,6 +420,12 @@ const RowElement = React.forwardRef(
               <RightAlign>
                 <Column flexgrow={1}>
                   <Label>
+                    <span>Status:</span>
+                    <Status status="vendor-issues" />
+                  </Label>
+                </Column>
+                <Column flexgrow={1}>
+                  <Label>
                     <span>Last Updated:</span>
                     {moment(row.updated).fromNow()}
                   </Label>

@@ -275,8 +275,11 @@ const BooksCollectionsPage = ({
                 rowData.errors,
                 rowData.settings.chapterIndependently,
               )}
-            {rowData.bookComponents[0].issues.length > 0 && (
+            {rowData.__typename === 'Book' &&
+            rowData?.bookComponents[0]?.issues?.length > 0 ? (
               <Status status="vendor-issues" />
+            ) : (
+              ''
             )}
           </>
         )
@@ -284,7 +287,7 @@ const BooksCollectionsPage = ({
       dataKey: 'status',
       disableSort: true,
       width: 400,
-      label: 'Errors',
+      label: 'Errors and queries',
     },
   ]
 
