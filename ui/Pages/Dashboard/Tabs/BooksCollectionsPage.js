@@ -275,6 +275,9 @@ const BooksCollectionsPage = ({
                 rowData.errors,
                 rowData.settings.chapterIndependently,
               )}
+            {rowData.bookComponents[0].issues.length > 0 && (
+              <Status status="vendor-issues" />
+            )}
           </>
         )
       },

@@ -17,6 +17,11 @@ const COLLECTION_FIELDS = gql`
         bookComponents {
           id
           bookComponentVersionId
+          # issues {
+          #   results {
+          #     id
+          #   }
+          # }
         }
         edition
         id

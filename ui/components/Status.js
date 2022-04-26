@@ -142,7 +142,7 @@ const Status = ({ status, hideText, ...props }) => {
     ['loading-errors', 'status.loadingErrors'],
     ['new-collection', 'status.newCollection'], // 32
     ['unpublished', 'status.unpublished'], // 33
-    ['vendor', 'status.vendor'], // 34
+    ['vendor-issues', 'status.vendor'], // 34
   ]
 
   switch (status) {

@@ -26,6 +26,7 @@ const {
   User,
   Errors,
   NcbiNotificationMessage,
+  Issue,
 } = require('@pubsweet/models')
 
 const util = require('../util')
@@ -730,6 +731,13 @@ module.exports = {
         .orderBy('created')
 
       return errorslist
+    },
+    async issues(bookComponent, _, ctx) {
+      const issuesList = await Issue.query()
+        .where({ bookComponentId: bookComponent.id, status: 'open' })
+        .orderBy('created')
+
+      return issuesList
     },
   },
   Mutation: {

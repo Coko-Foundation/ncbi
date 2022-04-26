@@ -27,6 +27,7 @@ type BookComponent {
   owner: User
   alias: String
   errors: [Error]
+  issues: [IssuesOutput]
 }
 
 type BookComponentOverview {
