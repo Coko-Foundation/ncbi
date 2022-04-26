@@ -39,19 +39,6 @@ const configInline = {
       text: {
         group: 'inline',
       },
-      title: {
-        group: 'inline',
-        content: 'inline*',
-        inline: true,
-        parseDOM: [
-          {
-            tag: 'title',
-          },
-        ],
-        toDOM(node) {
-          return ['title', node.attrs, 0]
-        },
-      },
     },
     marks: {},
   },
