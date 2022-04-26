@@ -48,7 +48,7 @@ const bookComponentFile = `
     username
     givenName
     surname
-  }  
+  }
 `
 
 // eslint-disable-next-line no-unused-vars
@@ -281,6 +281,11 @@ const GET_BOOK_USERS = gql`
         divisionId
         versionName
         status
+        issues {
+          results {
+            title
+          }
+        }
         errors {
           id
           noticeTypeName
@@ -289,6 +294,7 @@ const GET_BOOK_USERS = gql`
           message
           bcmsId
         }
+
         sourceFiles {
           id
           status
@@ -351,15 +357,15 @@ const GET_BOOK_USERS = gql`
         owner{
           id
           username
-        }      
+        }
       }
-       
+
  toc{
-        id    
-        updated  
-        versionName 
-        status 
-        publishedDate  
+        id
+        updated
+        versionName
+        status
+        publishedDate
         tocFiles {
           id
           status
@@ -367,7 +373,7 @@ const GET_BOOK_USERS = gql`
           created
           updated
         }
-       alias 
+       alias
       errors {
         id
         noticeTypeName
@@ -407,12 +413,12 @@ const GET_BOOK_USERS = gql`
         citationType
         createPdf
         createVersionLink
-        createWholebookPdf 
+        createWholebookPdf
         displayObjectsLocation
         footnotesDecimal
         formatChapterDate
         formatPublicationDate
-        fundedContentType 
+        fundedContentType
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions
@@ -506,7 +512,7 @@ const GET_BOOK_USERS = gql`
           type
         }
         openAccess
-        openAccessLicense 
+        openAccessLicense
         pubDate {
           dateType
           publicationFormat
@@ -551,7 +557,7 @@ const UPDATE_BOOK = gql`
       fileCover {
         id
         name
-      }    
+      }
       metadata {
         author {
           ${editorAuthor}
@@ -588,7 +594,7 @@ const UPDATE_BOOK = gql`
         licenseStatement
         licenseType
         openAccess
-        openAccessLicense 
+        openAccessLicense
         pubDate {
           dateType
           publicationFormat
@@ -603,7 +609,7 @@ const UPDATE_BOOK = gql`
             endMonth
             endYear
       }
-        }  
+        }
         pub_loc
         pub_name
         sourceType
@@ -689,7 +695,7 @@ const SUBMIT_BOOK_COMPONENTS = gql`
           divisionId
           versionName
           status
-          
+
           publishedVersions {
             ${publishedVersions}
           }
@@ -733,7 +739,7 @@ const SUBMIT_BOOK_COMPONENTS = gql`
             date_created
             date_updated
             section_titles
-            filename 
+            filename
             hideInTOC
           }
           owner {
@@ -771,7 +777,7 @@ const UPLOAD_CONVERT_FILE = gql`
           divisionId
           versionName
           status
-          
+
           publishedVersions {
             ${publishedVersions}
           }
@@ -815,7 +821,7 @@ const UPLOAD_CONVERT_FILE = gql`
             date_created
             date_updated
             section_titles
-            filename 
+            filename
             hideInTOC
           }
           owner {

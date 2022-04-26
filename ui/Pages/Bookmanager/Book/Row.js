@@ -421,7 +421,11 @@ const RowElement = React.forwardRef(
                 <Column flexgrow={1}>
                   <Label>
                     <span>Status:</span>
-                    <Status status="vendor-issues" />
+                    {row.issues.length > 0 ? (
+                      <Status status="vendor-issues" />
+                    ) : (
+                      ''
+                    )}
                   </Label>
                 </Column>
                 <Column flexgrow={1}>
