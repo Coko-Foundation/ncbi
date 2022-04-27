@@ -81,11 +81,11 @@ Cypress.Commands.add(
       `${collectionName} {enter}`,
     )
 
-    cy.contains('button', 'Next').click()
+    cy.get('[data-test-id="next-step"]').click()
 
     cy.intercept({
       method: 'POST',
-      url: 'http://localhost:3000/graphql',
+      url: 'http://localhost:3000/graphql*',
     }).as('createBook')
 
     cy.contains('button', 'Yes, create book').click()
@@ -93,10 +93,10 @@ Cypress.Commands.add(
 
     cy.intercept({
       method: 'POST',
-      url: 'http://localhost:3000/graphql',
+      url: 'http://localhost:3000/graphql*',
     }).as('waitForSave')
 
-    cy.contains('button', 'Save').click({ force: true })
+    cy.get('[data-test-id="save-settings"]').click({ force: true })
     cy.wait('@waitForSave')
   },
 )
