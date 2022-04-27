@@ -350,31 +350,36 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains(chapterProcessedBook.title).should('not.exist')
   })
 
-  it('Adding books', () => {
+  it('creating book 1', () => {
     cy.contains(organisation.name).click()
 
     cy.addBook(
-      'Book1',
+      'Book123w12',
       workflows[wfIndex2].name,
       'Complete books and documents',
+      collection.title,
     )
+  })
 
-    cy.get('.BackLink__StyledLink-rm04mb-0').click()
+  it('creating book 2', () => {
+    cy.contains(organisation.name).click()
 
     cy.addBook(
-      'Book3',
+      'Book312ad4',
       workflows[wfIndex1].name,
       'Individual chapters',
-      'testCollection',
+      collection.title,
     )
+  })
 
-    cy.get('.BackLink__StyledLink-rm04mb-0').click()
+  it('creating book 3', () => {
+    cy.contains(organisation.name).click()
 
     cy.addBook(
-      'Book2',
+      'Book2ddr42',
       workflows[wfIndex1].name,
       'Individual chapters',
-      'testCollection',
+      collection.title,
     )
   })
 
@@ -425,13 +430,13 @@ describe('User test', () => {
 
   it('Request organisation', () => {
     cy.login(generalUser)
-    cy.get('[data-test-id="org-access-btn"]').click()
+    cy.get('[data-test-id="org-access-btn"]').click({ force: true })
     cy.contains('div', 'Organization Access')
     cy.get('.select__control ').type(`${organisation.name} {enter}`)
     // cy.contains('.select__option ', organisation.name)
     cy.get('[data-test-id="request-access"]').click()
     cy.contains('div', 'Request Submitted')
-    cy.contains('button', 'Organization Access').click()
+    cy.get('[data-test-id="org-access-btn"]').click({ force: true })
     cy.get('.select__control').type(organisation2.name)
     cy.contains('div', 'No options')
   })
