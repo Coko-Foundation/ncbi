@@ -292,7 +292,7 @@ const StepOne = props => {
               </FormSection>
 
               <ButtonWrapper>
-                <Button status="primary" type="submit">
+                <Button status="primary" testId="next-step" type="submit">
                   Next
                 </Button>
               </ButtonWrapper>
