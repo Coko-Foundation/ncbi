@@ -81,7 +81,7 @@ Cypress.Commands.add(
       `${collectionName} {enter}`,
     )
 
-    cy.get('[data-test-id="next-step"]').click()
+    cy.get('[data-test-id="next-step"]').click({ force: true })
 
     cy.intercept({
       method: 'POST',
