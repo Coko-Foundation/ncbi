@@ -94,6 +94,12 @@ const Toc = () => {
 
   const componentStatuses = components?.map(x => x.status) || []
 
+  // for collection components (books), we have toc
+  // for book components, there is no toc.
+  const componentTocStatuses = isCollection
+    ? components?.map(x => x.toc.status) || []
+    : [PUBLISHED]
+
   // disable publish button
   //  for both collection and book, enable when at least one component status is PUBLISHED
   //  or otherwise disable if toc status is PUBLISHING, UNPUBLISHED
@@ -101,6 +107,7 @@ const Toc = () => {
 
   if (
     componentStatuses.includes(PUBLISHED) &&
+    componentTocStatuses.includes(PUBLISHED) &&
     data?.getToc.status !== PUBLISHING
   ) {
     disablePublishToc = false

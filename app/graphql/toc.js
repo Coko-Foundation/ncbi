@@ -29,6 +29,10 @@ const toc = `
         books {
           id
           status
+          toc {
+            id
+            status
+          }
         }
       }
       book {
