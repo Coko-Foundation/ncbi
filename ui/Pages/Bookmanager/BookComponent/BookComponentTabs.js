@@ -131,7 +131,7 @@ const BookComponentTabs = props => {
   }
 
   const vendorIssuesTab = {
-    label: 'Vendor Issues',
+    label: 'Vendor queries',
     key: '#vendorissues',
     content: (
       <TabContainer>
