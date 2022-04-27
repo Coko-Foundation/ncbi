@@ -476,6 +476,12 @@ const GET_BOOK_USERS = gql`
         }
         licenseStatement
         licenseType
+        notes {
+          applyNotePdf
+          description
+          title
+          type
+        }
         openAccess
         pubDate {
           dateType
