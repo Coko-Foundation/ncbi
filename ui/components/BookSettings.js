@@ -1402,6 +1402,7 @@ const BookSettings = props => {
                     disabled={(variant !== 'newBook' && !dirty) || isSaving}
                     loading={isSaving}
                     status="primary"
+                    testId="save-settings"
                     type="submit"
                   >
                     {submitButtonLabel}
