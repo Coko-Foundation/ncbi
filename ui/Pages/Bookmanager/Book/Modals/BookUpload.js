@@ -225,7 +225,7 @@ export default ({ book }) => {
               <FileList>
                 {fileList.map((item, index) => (
                   // eslint-disable-next-line react/no-array-index-key
-                  <FileRow key={index + 1}>
+                  <FileRow data-test-id={item.name} key={index + 1}>
                     <RowItemIcon>
                       {item.progress ? (
                         <ProgressBar
