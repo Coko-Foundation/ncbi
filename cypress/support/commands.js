@@ -48,6 +48,7 @@ Cypress.Commands.add(
   'addOrganisation',
   (
     organisation,
+    workflow = null,
     bookShelfType = 'name="settings.type.funder"',
     collectionType = 'name="settings.collections.funded"',
   ) => {
@@ -57,6 +58,10 @@ Cypress.Commands.add(
     cy.get('input[name="abbreviation"]').type(organisation.abbreviatedName)
     cy.get(`input[${bookShelfType}]`).click({ force: true })
     cy.get(`input[${collectionType}]`).click({ force: true })
+
+    if (workflow) {
+      cy.get(`input[${workflow.selector}]`).click({ force: true })
+    }
 
     cy.intercept({
       method: 'POST',
