@@ -890,6 +890,7 @@ const CollectionMetadataForm = props => {
                       imageUrl={values.cover?.url}
                       onChange={handleCoverChange}
                       placeholder={s('form.dropCover')}
+                      testId="cover"
                     />
                   )}
 
@@ -1110,6 +1111,7 @@ const CollectionMetadataForm = props => {
                       label={s('form.abstractGraphic')}
                       onChange={handleAbstractChange}
                       placeholder={s('form.dropGraphic')}
+                      testId="abstractgraphic"
                     />
                   )}
 
