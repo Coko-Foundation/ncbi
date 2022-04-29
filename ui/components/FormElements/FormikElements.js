@@ -382,7 +382,10 @@ export const EditorComponent = props => {
   )
 
   return (
-    <EditorWrapper data-test-id={label} disabled={disabled}>
+    <EditorWrapper
+      data-test-id={label.toLowerCase().split(' ').join('_')}
+      disabled={disabled}
+    >
       <Label required={required} value={label} />
       {Wax}
       <ErrorMessage component={Error} name={name} />
