@@ -1192,6 +1192,7 @@ const CollectionMetadataForm = props => {
                       label={s('form.type')}
                       options={dateTypeOptions}
                       required={allow('publicationDateType')}
+                      testId="publication-date-type-select"
                     />
                   )}
 
@@ -1254,6 +1255,7 @@ const CollectionMetadataForm = props => {
                       label={s('form.bookSourceType')}
                       options={sourceTypeOptions}
                       required
+                      testId="bookSourceType-select"
                     />
                   )}
 
