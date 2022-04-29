@@ -38,6 +38,36 @@ describe('There are no custom templates', () => {
     cy.addOrganisation(organisation)
   })
 
+  it('Updating organisation settings', () => {
+    cy.contains(organisation.name).click()
+    cy.contains('div', 'Settings').click()
+    cy.get(`[${workflows[wfIndex1].selector}]`).click({ force: true })
+    cy.get(`input[${workflows[wfIndex2].selector}]`).click({ force: true })
+
+    cy.get('input[name="settings.collections.funded"]').click({ force: true })
+
+    cy.get('input[name="settings.collections.bookSeries"]').click({
+      force: true,
+    })
+
+    cy.get('input[name="settings.type.funder"]').click({ force: true })
+    cy.get('input[name="settings.type.publisher"]').click({ force: true })
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForSave')
+
+    cy.get('[data-test-id="save-edit-organisation"]').click({ force: true })
+    cy.wait('@waitForSave')
+    cy.contains('.notification-title', 'Success')
+
+    cy.contains(
+      '.notification-container-top-right',
+      'Organization was updated succesfully',
+    )
+  })
+
   it('Create an collection', () => {
     cy.contains(organisation.name).click()
 
@@ -59,16 +89,16 @@ describe('There are no custom templates', () => {
     // Greate a chapter-processed book in the collection
     cy.addBook(
       'Test for chapter-processed default settings book',
-      workflows[wfIndex2].name,
+      'Word',
       'Individual chapters',
-      collection.name,
+      collection.title,
     )
 
     cy.contains('Test for chapter-processed default settings book').click()
 
     // Check if the settings of the book match with the settings of the default template
     cy.contains('Settings').click()
-    cy.contains(collection.name)
+    cy.contains(collection.title)
     // Publishing Settings
     cy.get('input[name="indexInPubmed"]').should('have.value', 'false')
     cy.get('input[name="indexChaptersInPubmed"]').should('have.value', 'false')
@@ -119,24 +149,6 @@ describe('There are no custom templates', () => {
     cy.get('input[name="xrefAnchorStyle"]').should('have.value', 'default')
   })
 
-  it('Check if chapter-processed template applies to NEW chapter-processed books of the collection', () => {
-    cy.contains(organisation.name).click()
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForbooks')
-
-    cy.contains(collection.title).click()
-
-    cy.addBook(
-      'Test for Chapter-Processed Template',
-      workflows[1].name,
-      'Individual chapters',
-      collection.name,
-    )
-  })
-
   it('Checking that a Complete book has the default settings when there are no templates yet', () => {
     cy.contains(organisation.name).click()
 
@@ -150,14 +162,14 @@ describe('There are no custom templates', () => {
       'Test for wholebook default settings',
       'XML',
       'Complete books and documents',
-      collection.name,
+      collection.title,
     )
 
     cy.contains('Test for wholebook default settings').click()
 
     // Check if the settings of the wholebook match with the settings of the default template
     cy.contains('Settings').click()
-    cy.contains(collection.name)
+    cy.contains(collection.title)
     // Publishing Settings
     cy.get('input[name="indexInPubmed"]').should('have.value', 'false')
     cy.get('input[name="indexChaptersInPubmed"]').should('have.value', 'false')
@@ -224,7 +236,7 @@ describe('Checking when there are custom collection templates', () => {
       url: 'http://localhost:3000/graphql',
     }).as('waitForbooks')
 
-    cy.contains(collection.name).click()
+    cy.contains(collection.title).click()
     cy.contains('Settings').click()
 
     cy.get(
@@ -311,7 +323,10 @@ describe('Checking when there are custom collection templates', () => {
 
     // Save changes
     cy.get('button[data-test-id="save-collection-settings"]').click()
-    cy.contains("Collection members' template successfully saved")
+
+    cy.contains("Collection members' template successfully saved", {
+      timeout: 10000,
+    })
   })
 
   it("Checking that a new Chapter-Processed book has the collection members' template settings", () => {
@@ -327,14 +342,14 @@ describe('Checking when there are custom collection templates', () => {
       'Test for chapter-processed template',
       'Word',
       'Individual chapters',
-      collection.name,
+      collection.title,
     )
 
     cy.contains('Test for chapter-processed template').click()
 
     // Check if the settings of the book match with the settings of the default template
     cy.contains('Settings').click()
-    cy.contains(collection.name)
+    cy.contains(collection.title)
     // Publishing Settings
     cy.get('input[name="indexInPubmed"]').should('have.value', 'true')
     cy.get('input[name="indexChaptersInPubmed"]').should('have.value', 'true')
@@ -409,7 +424,7 @@ describe('Checking when there are custom collection templates', () => {
       url: 'http://localhost:3000/graphql',
     }).as('waitForbooks')
 
-    cy.contains(collection.name).click()
+    cy.contains(collection.title).click()
     cy.contains('Settings').click()
 
     cy.get(
@@ -484,7 +499,10 @@ describe('Checking when there are custom collection templates', () => {
 
     // Save changes for the Wholebook Template
     cy.get('button[data-test-id="save-collection-settings"]').click()
-    cy.contains("Collection members' template successfully saved")
+
+    cy.contains("Collection members' template successfully saved", {
+      timeout: 10000,
+    })
   })
 
   it("Checking that a new wholebook has the collection members' template settings", () => {
@@ -500,14 +518,14 @@ describe('Checking when there are custom collection templates', () => {
       'Test for wholebook custom template',
       'XML',
       'Complete books and documents',
-      collection.name,
+      collection.title,
     )
 
     cy.contains('Test for wholebook custom template').click()
 
     // Check if the settings of the book match with the settings of the default template
     cy.contains('Settings').click()
-    cy.contains(collection.name)
+    cy.contains(collection.title)
     // Publishing Settings
     cy.get('input[name="indexInPubmed"]').should('have.value', 'true')
     cy.get('input[name="indexChaptersInPubmed"]').should('have.value', 'true')
@@ -649,7 +667,10 @@ describe('Checking when there are custom organisation templates and custom colle
 
     // Save changes
     cy.get('button[type="submit"]').click()
-    cy.contains('Template successfully saved')
+
+    cy.contains('Template successfully saved', {
+      timeout: 10000,
+    })
   })
 
   it('Checking that a new Chapter-Processed book out of the collection members matches with settings of the ORG templates', () => {
@@ -665,10 +686,16 @@ describe('Checking when there are custom organisation templates and custom colle
       'Test for ORG chapter-processed template',
       'Word',
       'Individual chapters',
-      collection.name,
     )
 
     cy.contains('Test for ORG chapter-processed template').click()
+
+    // Check if the settings of the book match with the settings of the default template
+    cy.contains('Settings').click()
+
+    cy.get(
+      'div[class="select__indicator select__clear-indicator css-tlfecz-indicatorContainer"]',
+    ).click()
 
     // Check if the settings of the book match with the settings of the default template
     cy.contains('Settings').click()
@@ -767,7 +794,7 @@ describe('Checking when there are custom organisation templates and custom colle
 
     // Check if the settings of the book match with the settings of the default template
     cy.contains('Settings').click()
-    cy.contains(collection.name)
+    cy.contains(collection.title)
     // Publishing Settings
     cy.get('input[name="indexInPubmed"]').should('have.value', 'true')
     cy.get('input[name="indexChaptersInPubmed"]').should('have.value', 'true')
@@ -901,7 +928,10 @@ describe('Complete books - Checking when there are custom organisation templates
 
     // Save changes
     cy.get('button[type="submit"]').click()
-    cy.contains('Template successfully saved')
+
+    cy.contains('Template successfully saved', {
+      timeout: 10000,
+    })
   })
 
   it('Checking that a new Complete book out of the collection members matches with settings of the ORG templates', () => {
@@ -917,7 +947,6 @@ describe('Complete books - Checking when there are custom organisation templates
       'Test for ORG wholebook template',
       'XML',
       'Complete books and documents',
-      collection.name,
     )
 
     cy.contains('Test for ORG wholebook template').click()
@@ -1005,18 +1034,18 @@ describe('Complete books - Checking when there are custom organisation templates
       url: 'http://localhost:3000/graphql',
     }).as('waitForbooks')
 
-    // Greate a chapter-processed book in the collection
+    // Greate a complete book in the collection
     cy.addBook(
       'Test Wholebook belonging to the collection',
       'Word',
-      'Individual chapters',
+      'Complete books and documents',
     )
 
     cy.contains('Test Wholebook belonging to the collection').click()
 
     // Check if the settings of the book match with the settings of the default template
     cy.contains('Settings').click()
-    cy.contains(collection.name)
+    cy.contains(collection.title)
     // Publishing Settings
     cy.get('input[name="indexInPubmed"]').should('have.value', 'true')
     cy.get('input[name="indexChaptersInPubmed"]').should('have.value', 'true')
@@ -1043,7 +1072,6 @@ describe('Complete books - Checking when there are custom organisation templates
     )
 
     // Landing Page: Table of Contents
-    cy.get('input[name="orderChaptersBy"]').should('have.value', 'title')
     cy.get('input[name="displayHeadingLevel"]').should('have.value', '3')
     cy.get('input[name="tocExpansionLevel"]').should('have.value', '3')
     // Display Metadata in TOC
