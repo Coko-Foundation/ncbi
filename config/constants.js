@@ -438,7 +438,7 @@ module.exports = {
     newFtp: 'New FTP',
     newUpload: 'New Upload',
     newVersion: 'New Version',
-    OpenIssues: 'Vendor queries',
+    openIssues: 'Vendor queries',
     preview: 'Previewing',
     previewErrors: 'Preview Errors',
     published: 'Published',
