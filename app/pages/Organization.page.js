@@ -451,7 +451,13 @@ const Organization = () => {
     ],
   })
 
-  const updateMemberTeams = (teamId, members, role, onlyEnabled) => {
+  const updateMemberTeams = (
+    teamId,
+    members,
+    role,
+    onlyEnabled,
+    userName = 'Selected users',
+  ) => {
     return updateMemberTeamsFn({
       variables: {
         id: teamId,
@@ -471,7 +477,7 @@ const Organization = () => {
         console.error(res)
 
         Notification({
-          message: 'Could not update',
+          message: `${userName} already has the role assigned`,
           type: 'danger',
           title: 'Error',
         })

@@ -70,12 +70,24 @@ export default ({
         setIsOpen(false)
       })
     } else {
+      let userName = 'Selected users'
+
       const members = selectedRows.map(id => ({
         user: { id },
         status: 'enabled',
       }))
 
-      updateUserTeam(team.id, members, team.role, onlyEnabled).then(() => {
+      if (selectedRows.length === 1) {
+        userName = team.members.filter(e => e.user.id === selectedRows[0])
+      }
+
+      updateUserTeam(
+        team.id,
+        members,
+        team.role,
+        onlyEnabled,
+        userName[0]?.user?.username,
+      ).then(() => {
         setIsOpen(false)
         setSelectedRows([])
       })
