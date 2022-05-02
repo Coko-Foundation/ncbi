@@ -82,7 +82,11 @@ class Metadata extends XmlBase {
         `<date>${date}</date>`,
         { explicitArray: false, trim: true },
         (err, value) => {
-          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
+          const {
+            date: { year = '', month = '', day = '' },
+          } = value
+
+          resolve(`${year}-${month}-${day}`)
         },
       )
     })
@@ -95,7 +99,11 @@ class Metadata extends XmlBase {
         `<date>${date}</date>`,
         { explicitArray: false, trim: true },
         (err, value) => {
-          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
+          const {
+            date: { year = '', month = '', day = '' },
+          } = value
+
+          resolve(`${year}-${month}-${day}`)
         },
       )
     })
@@ -108,7 +116,11 @@ class Metadata extends XmlBase {
         `<date>${date}</date>`,
         { explicitArray: false, trim: true },
         (err, value) => {
-          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
+          const {
+            date: { year = '', month = '', day = '' },
+          } = value
+
+          resolve(`${year}-${month}-${day}`)
         },
       )
     })
@@ -121,7 +133,11 @@ class Metadata extends XmlBase {
         `<date>${date}</date>`,
         { explicitArray: false, trim: true },
         (err, value) => {
-          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
+          const {
+            date: { year = '', month = '', day = '' },
+          } = value
+
+          resolve(`${year}-${month}-${day}`)
         },
       )
     })
