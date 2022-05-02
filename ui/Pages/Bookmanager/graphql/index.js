@@ -282,9 +282,9 @@ const GET_BOOK_USERS = gql`
         versionName
         status
         issues {
-          results {
-            title
-          }
+          id
+          status
+          title
         }
         errors {
           id

@@ -276,7 +276,9 @@ const BooksCollectionsPage = ({
                 rowData.settings.chapterIndependently,
               )}
             {rowData.__typename === 'Book' &&
-            rowData?.bookComponents[0]?.issues?.length > 0 ? (
+            rowData?.bookComponents[0]?.issues.filter(
+              issues => issues.status === 'open',
+            ).length > 0 ? (
               <Status status="vendor-issues" />
             ) : (
               ''

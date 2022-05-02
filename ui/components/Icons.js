@@ -169,6 +169,20 @@ export const VendorIcon = styled.div`
   }
 `
 
+export const OpenIssuesIcon = styled.div`
+  border: 2px solid ${props => props.background || th('colorPrimary')};
+  height: 25px;
+  margin: 4px;
+  width: 80px;
+
+  &::after {
+    color: ${props => props.color || th('colorPrimary')};
+    /* stylelint-disable-next-line declaration-no-important */
+    content: 'OPEN ${props => `${props.numerator}/${props.denominator}` || ''}';
+    padding: 2px;
+  }
+`
+
 export const ApproveIcon = () => (
   <LetterIcon background={th('colorApprove')}>
     <Icon color="colorBackground" size={3}>

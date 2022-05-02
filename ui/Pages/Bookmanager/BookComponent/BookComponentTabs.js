@@ -14,6 +14,7 @@ import {
   canPublish,
   hasOneModifierRole,
 } from '../../../common/userRights'
+import { OpenIssuesIcon } from '../../../components/Icons'
 
 const Wrapper = styled.div`
   display: flex;
@@ -130,8 +131,20 @@ const BookComponentTabs = props => {
     ),
   }
 
+  const openIssues = book.bookComponents[0].issues.filter(
+    issues => issues.status === 'open',
+  ).length
+
+  const totalIssues = book.bookComponents[0].issues.length
+
   const vendorIssuesTab = {
-    label: 'Vendor queries',
+    label: (
+      <>
+        {' '}
+        <OpenIssuesIcon denominator={totalIssues} numerator={openIssues} />{' '}
+        Vendor Issues{' '}
+      </>
+    ),
     key: '#vendorissues',
     content: (
       <TabContainer>

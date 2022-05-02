@@ -734,7 +734,7 @@ module.exports = {
     },
     async issues(bookComponent, _, ctx) {
       const issuesList = await Issue.query()
-        .where({ bookComponentId: bookComponent.id, status: 'open' })
+        .where({ bookComponentId: bookComponent.id })
         .orderBy('created')
 
       return issuesList

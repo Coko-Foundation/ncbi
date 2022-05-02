@@ -172,9 +172,9 @@ const COLLECTION_FIELDS = gql`
         id
         bookComponentVersionId
         issues {
-          results {
-            id
-          }
+          id
+          status
+          title
         }
       }
       metadata {

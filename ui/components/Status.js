@@ -24,6 +24,7 @@ import {
   ConvertingIcon,
   UnPublishedIcon,
   VendorIcon,
+  OpenIssuesIcon,
 } from './Icons'
 import ConstantsContext from '../../app/constantsContext'
 
@@ -107,6 +108,7 @@ const Status = ({ status, hideText, ...props }) => {
     NewCollection, // 32
     Unpublished, // 33
     Vendor, // 34
+    OpenIssues, // 35
   ] = [
     ['new-version', 'status.newVersion'], // 0
     ['error', 'status.errors'], // 1
@@ -143,6 +145,7 @@ const Status = ({ status, hideText, ...props }) => {
     ['new-collection', 'status.newCollection'], // 32
     ['unpublished', 'status.unpublished'], // 33
     ['vendor-issues', 'status.vendor'], // 34
+    ['open-issues', 'status.vendor'], // 35
   ]
 
   switch (status) {
@@ -302,6 +305,10 @@ const Status = ({ status, hideText, ...props }) => {
     case Vendor[0]: // 34
       icon = !icon ? <VendorIcon /> : icon
       text = s(Vendor[1])
+      break
+    case OpenIssues[0]: // 35
+      icon = !icon ? <OpenIssuesIcon /> : icon
+      text = s(OpenIssues[1])
       break
     default:
       icon = ''
