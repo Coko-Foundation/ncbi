@@ -2,52 +2,13 @@
 /* eslint-disable jest/no-disabled-tests */
 const { startServer } = require('pubsweet-server')
 
-const { db } = require('@coko/server')
+const { db, useTransaction } = require('@coko/server')
 
-// const Chapter = require('../chapter')
+const { BookComponent, Errors } = require('@pubsweet/models')
+
+const Chapter = require('../chapter')
 
 const addSeedFactory = require('../../../dbSeederFactory')
-// const fixtures = {
-//   book: {
-//     id: 'd619304c-8d2a-4234-9404-c030206f9883',
-//     title: 'new book',
-//     type: 'book',
-//     alias: 1,
-//     status: 'preview',
-//     organisationId: '76771786-b7f5-47a2-91cb-a7abfb8ea260',
-//   },
-//   organisation: {
-//     id: '76771786-b7f5-47a2-91cb-a7abfb8ea260',
-//     name: 'Organisation A',
-//   },
-//   bookComponent: {
-//     title: 'chapter 1',
-//     type: 'bookComponent',
-//     status: 'preview',
-//     alias: 2,
-//     bookId: 'd619304c-8d2a-4234-9404-c030206f9883',
-//     divisionId: 'f2040db1-0d2d-4a30-b268-03f3009dd89a',
-//   },
-//   errors: [
-//     {
-//       type: 'errors',
-//       noticeTypeName: 'WARN_NO_PDF',
-//       severity: 'warning',
-//       assignee: 'Publisher',
-//       errorType: 'No PDF for article',
-//       message: '<- NO_PDF<br>',
-//       jobId: '11111',
-//       errorCategory: 'agreementChecks',
-//       bcms_id: 2,
-//     },
-//   ],
-//   user: {
-//     email: 'test@example.com',
-//     password: 'test',
-//     type: 'user',
-//     username: 'testuser',
-//   },
-// }
 
 describe('Publish Chapter and Book', () => {
   let server
@@ -67,35 +28,43 @@ describe('Publish Chapter and Book', () => {
 
   beforeEach(async () => {
     await db.raw('BEGIN')
-    // const user = new User(fixtures.user)
-    // const savedUser = await user.save()
-
-    // const organisation = new Organisation(fixtures.organisation)
-    // await organisation.save()
-
-    // const book = new Book(fixtures.book)
-    // await book.save()
-
-    // const bookComponent = new BookComponent({
-    //   ...fixtures.bookComponent,
-    //   ownerId: savedUser.id,
-    // })
-
-    // await bookComponent.save()
-
-    // await Errors.query().insert(fixtures.errors)
   })
 
   // eslint-disable-next-line jest/expect-expect
-  it('can publish chapter', async () => {
+  it('fails to publish because of an error at ncbi domain', async () => {
+    const { user } = await seeder.insert('addAdmin', {
+      password: '123456789',
+      username: 'admin',
+      email: 'admin@admin.com',
+    })
+
+    const { bookComponent } = await seeder.insert('addBookComponent', { user })
+
     // eslint-disable-next-line no-console
-    console.log(seeder)
-    // const { id, ownerId } = await BookComponent.query().findOne({ alias: 2 })
-    // await useTransaction(async transaction => {
-    //   const chapter = new Chapter({ id, userId: ownerId, transaction })
-    //   await chapter.executeCommand('publishComponent')
-    // })
-    // const afterPublish = await BookComponent.query().findOne({ alias: 2 })
-    // console.log(afterPublish)
+    const { id, ownerId } = await BookComponent.query().findOne({
+      id: bookComponent.id,
+    })
+
+    await useTransaction(async transaction => {
+      const chapter = new Chapter({ id, userId: ownerId, transaction })
+      await chapter.executeCommand('publishComponent')
+    })
+
+    const afterPublish = await BookComponent.query().findOne({
+      id: bookComponent.id,
+    })
+
+    const errors = await Errors.query().findOne({ bcmsId: afterPublish.alias })
+
+    expect(afterPublish.status).toBe('publish-failed')
+
+    expect(errors).toMatchObject({
+      noticeTypeName: 'Domain Service',
+      severity: 'error',
+      assignee: 'PMC',
+      errorType: 'system',
+      message: 'Error: Running command: Domain Book Update Command Failed',
+      errorCategory: 'domain-error',
+    })
   })
 })

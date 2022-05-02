@@ -488,7 +488,7 @@ class BookComponent extends BaseModel {
     return await FileVersion.query(trx)
       .select(['*'])
       .distinctOn('file_versions.parent_id')
-      .joinEager('file')
+      .withGraphJoined('file')
       .where(search)
       .orderByRaw(
         '"file_versions"."parent_id" , "file_versions"."created" desc',
