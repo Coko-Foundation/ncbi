@@ -233,7 +233,7 @@ module.exports = {
       orderBooksBy:
         'Sets the value by which books are ordered within the collection’s contents, or within a group in the collection’s contents',
       publisherUrl:
-        'The the cover image and the publisher name on the table of contents and chapter pages will be linked to the provided URL',
+        'The cover image and the publisher name on the table of contents and chapter pages will be linked to the provided URL',
       tocContributors:
         'Displays contributor information (book authors and editors) under each book title on its collection page',
       tocFullBookCitations:
