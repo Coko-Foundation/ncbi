@@ -2,6 +2,19 @@ const { db } = require('@coko/server')
 
 // eslint-disable-next-line import/no-extraneous-dependencies
 const { ref, default: DbSeeder } = require('rs-db-seeder')
+
+const {
+  Book,
+  BookComponent,
+  Division,
+  FileVersion,
+  File,
+  User,
+  Team,
+  TeamMember,
+  Organisation,
+} = require('@pubsweet/models')
+
 const faker = require('faker')
 
 const KnexPgStorageWriter = require('./KnexPgStorageWriter')
@@ -12,22 +25,189 @@ const addSeedFactory = () => {
 
   seeder.addFactory({
     id: 'user',
-    tableName: 'users',
-    dataProvider: data => ({
-      name: faker.name.firstName(),
-      phone: faker.phone.phoneNumber(),
-      ...data,
-    }),
-    refs: [ref('channel')],
+    tableName: User,
+    dataProvider: data => {
+      const surname = faker.name.lastName()
+      return {
+        email: faker.internet.email(),
+        username: faker.internet.userName(),
+        givenName: `${faker.name.firstName()} ${surname}`,
+        surname,
+        passwordResetToken: '',
+        passwordResetTimestamp: null,
+        ...data,
+      }
+    },
+    refs: [],
   })
 
   seeder.addFactory({
-    id: 'channel',
-    tableName: 'channels',
+    id: 'team',
+    tableName: Team,
+    dataProvider: data => data,
+    refs: [],
+  })
+
+  seeder.addFactory({
+    id: 'teamMember',
+    tableName: TeamMember,
+    dataProvider: data => data,
+    refs: [],
+  })
+
+  seeder.addFactory({
+    id: 'bookComponent',
+    tableName: BookComponent,
     dataProvider: data => ({
-      name: faker.random.alpha({ count: 10 }),
+      title: faker.name.title(),
       ...data,
     }),
+    refs: [
+      ref('book', 'id', 'bookId'),
+      ref('division', 'id', 'divisionId'),
+      ref('user', 'id', 'ownerId'),
+    ],
+  })
+
+  seeder.addFactory({
+    id: 'file',
+    tableName: File,
+    dataProvider: data => {
+      return {
+        mimeType: 'text/html',
+        name: faker.name.title(),
+        category: data.category || 'converted',
+        oid: 333,
+        ...data,
+      }
+    },
+    refs: [],
+  })
+
+  seeder.addFactory({
+    id: 'fileVersion',
+    tableName: FileVersion,
+    dataProvider: data => ({
+      parentId: null,
+      category: 'converted',
+      tag: null,
+      versionName: '1',
+      status: 'new-upload',
+      ...data,
+    }),
+    refs: [ref('user', 'id', 'ownerId'), ref('file', 'id', 'fileId')],
+  })
+
+  seeder.addFactory({
+    id: 'division',
+    tableName: Division,
+    dataProvider: data => ({
+      label: 'body',
+      ...data,
+    }),
+    refs: [ref('book', 'id', 'bookId')],
+  })
+
+  seeder.addFactory({
+    id: 'organisation',
+    tableName: Organisation,
+    dataProvider: data => ({ name: faker.name.title(), ...data }),
+    refs: [],
+  })
+
+  seeder.addFactory({
+    id: 'book',
+    tableName: Book,
+    dataProvider: data => ({
+      abstract: faker.lorem.text(),
+      abstractTitle: faker.name.title(),
+      title: faker.name.title(),
+      domain: `bcms${faker.random.number()}`,
+      domainId: `${faker.random.number()}`,
+      ...data,
+    }),
+    refs: [
+      ref('user', 'id', 'ownerId'),
+      ref('organisation', 'id', 'organisationId'),
+    ],
+  })
+
+  seeder.addScenario({
+    id: 'addAdmin',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+      const passwordHash = await User.hashPassword(data.password)
+
+      const user = await seeder.insert('user', {
+        username: data.username,
+        passwordHash,
+        email: data.email,
+      })
+
+      const sysAdminTeam = await seeder.insert('team', {
+        global: true,
+        role: 'sysAdmin',
+      })
+
+      await seeder.insert('teamMember', {
+        userId: user.id,
+        teamId: sysAdminTeam.id,
+      })
+
+      knex.raw('COMMIT')
+      return { user, sysAdminTeam }
+    },
+  })
+
+  seeder.addScenario({
+    id: 'addBookComponent',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      const user = data.user || (await seeder.insert('user', {}))
+
+      const book = await seeder.insert('book', {
+        user,
+      })
+
+      const division = await seeder.insert('division', { book })
+
+      const bookComponent = await seeder.insert('bookComponent', {
+        ...data,
+        status: 'preview',
+        book,
+        user,
+        division,
+      })
+
+      const fileVersion = await seeder.insert('fileVersion', {
+        ...data,
+        status: 'preview',
+        bookComponentId: bookComponent.id,
+        user,
+        file: {
+          category: 'converted',
+        },
+      })
+
+      await seeder.insert('fileVersion', {
+        ...data,
+        status: 'preview',
+        category: 'source',
+        bookComponentId: bookComponent.id,
+        user,
+        file: {
+          category: 'source',
+        },
+      })
+
+      knex.raw('COMMIT')
+      return { bookComponent, book, user, fileVersion }
+    },
   })
 
   return seeder

@@ -97,7 +97,7 @@ const searchOrganisationUsers = async (_, args, ctx) => {
   if (searchValue) {
     // ilike email explicitly otherwise it only works with an exact full match
     query.andWhere(builder => {
-      builder.whereRaw(`document @@ to_tsquery('${searchValue}:*')`)
+      builder.whereRaw(`document @@ websearch_to_tsquery('${searchValue}:*')`)
       builder.orWhere('email', 'ilike', `%${searchValue}%`)
     })
   }

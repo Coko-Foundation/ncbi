@@ -80,6 +80,29 @@ const EditorContainer = styled.div`
     width: auto;
     word-wrap: break-word;
   }
+
+  /* invisible characters */
+  .invisible {
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .invisible:before {
+    caret-color: inherit;
+    color: gray;
+    display: inline-block;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1em;
+    width: 0;
+  }
+
+  .invisible--break:before {
+    color: red;
+    content: '¬';
+    font-size: 20px;
+    font-weight: bold;
+  }
 `
 
 const TopBar = ComponentPlugin('topBar')

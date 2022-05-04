@@ -7,6 +7,7 @@ import {
 } from 'wax-prosemirror-services'
 
 import { WaxSelectionPlugin } from 'wax-prosemirror-plugins'
+import invisibles, { hardBreak } from '@guardian/prosemirror-invisibles'
 
 const configInlineLicenseStatement = {
   MenuService: [
@@ -40,19 +41,6 @@ const configInlineLicenseStatement = {
       text: {
         group: 'inline',
       },
-      title: {
-        group: 'inline',
-        content: 'inline*',
-        inline: true,
-        parseDOM: [
-          {
-            tag: 'title',
-          },
-        ],
-        toDOM(node) {
-          return ['title', node.attrs, 0]
-        },
-      },
     },
     marks: {},
   },
@@ -62,7 +50,7 @@ const configInlineLicenseStatement = {
   RulesService: [],
   ShortCutsService: {},
   LinkService: {},
-  PmPlugins: [WaxSelectionPlugin],
+  PmPlugins: [WaxSelectionPlugin, invisibles([hardBreak()])],
 
   services: [
     new InlineAnnotationsService(),
