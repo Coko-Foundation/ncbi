@@ -942,6 +942,7 @@ const BookSettings = props => {
                 <FormSection label="Landing Page: Table of Contents">
                   {show('groupChaptersInParts') && (
                     <Toggle
+                      description={getDescription('groupChaptersInParts')}
                       disabled={!allowed('groupChaptersInParts')}
                       field={{
                         name: 'groupChaptersInParts',
