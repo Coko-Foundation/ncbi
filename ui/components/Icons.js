@@ -129,6 +129,7 @@ export const ErrorIcon = styled.div`
     font-size: 20px;
     justify-content: center;
     line-height: 1;
+    width: 20px;
   }
 
   @-moz-document url-prefix() {
@@ -170,16 +171,21 @@ export const VendorIcon = styled.div`
 `
 
 export const OpenIssuesIcon = styled.div`
-  border: 2px solid ${props => props.background || th('colorPrimary')};
-  height: 25px;
+  border: 3px solid ${props => props.background || th('colorPrimary')};
+  height: 28px;
   margin: 4px;
-  width: 80px;
+  width: 90px;
 
   &::after {
     color: ${props => props.color || th('colorPrimary')};
     /* stylelint-disable-next-line declaration-no-important */
     content: 'OPEN ${props => `${props.numerator}/${props.denominator}` || ''}';
-    padding: 2px;
+    /* stylelint-disable-next-line declaration-no-important */
+    display: flex !important;
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    justify-content: center;
   }
 `
 

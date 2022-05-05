@@ -137,6 +137,10 @@ const BookComponentTabs = props => {
 
   const totalIssues = book.bookComponents[0].issues.length
 
+  const closedIssues = book.bookComponents[0].issues.filter(
+    issues => issues.status === 'closed',
+  ).length
+
   const vendorIssuesTab = {
     label: (
       <>
@@ -148,7 +152,12 @@ const BookComponentTabs = props => {
     key: '#vendorissues',
     content: (
       <TabContainer>
-        <IssuesTracker book={book} bookComponentId={bookComponent?.id} />
+        <IssuesTracker
+          book={book}
+          bookComponentId={bookComponent?.id}
+          closedIssues={closedIssues}
+          openIssues={openIssues}
+        />
       </TabContainer>
     ),
   }

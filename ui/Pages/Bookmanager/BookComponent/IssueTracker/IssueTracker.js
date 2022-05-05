@@ -85,7 +85,7 @@ const columns = [
   },
 ]
 
-const IssueTracker = ({ bookComponentId }) => {
+const IssueTracker = ({ bookComponentId, closedIssues, openIssues }) => {
   const [hideClosed, setHideClosed] = useState(true)
 
   const [updateIssue, { loading: updateingIssue }] = useMutation(
@@ -143,7 +143,7 @@ const IssueTracker = ({ bookComponentId }) => {
 
   const CloseIssue = () => (
     <Button
-      disabled={updateingIssue}
+      disabled={!openIssues > 0}
       key="1"
       onClick={() => updateStatus('closed')}
       outlined
@@ -154,7 +154,7 @@ const IssueTracker = ({ bookComponentId }) => {
 
   const OpenIssue = () => (
     <Button
-      disabled={updateingIssue}
+      disabled={!closedIssues > 0}
       key="2"
       onClick={() => updateStatus('open')}
       outlined
