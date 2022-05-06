@@ -485,6 +485,16 @@ const GET_BOOK_USERS = gql`
           type
         }
         openAccess
+        dateCreated {
+          day
+          month
+          year
+        }
+        dateUpdated {
+          day
+          month
+          year
+        }
         pubDate {
           dateType
           publicationFormat
@@ -494,7 +504,9 @@ const GET_BOOK_USERS = gql`
             year
           }
           dateRange {
+            startMonth
             startYear
+            endMonth
             endYear
           }
         }
