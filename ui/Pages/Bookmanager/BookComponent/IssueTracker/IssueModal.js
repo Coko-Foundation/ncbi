@@ -65,6 +65,14 @@ const StyledFooter = ({ children }) => {
 const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
   const modalRef = useRef(null)
 
+  const usersData = [
+    { username: 'admin', id: 1, focused: false },
+    { username: 'editor', id: 1, focused: false },
+    { username: 'previewer', id: 1, focused: false },
+    { username: 'pdfXMLVendor', id: 1, focused: false },
+    { username: 'editor2', id: 1, focused: false },
+  ]
+
   const [createIssue, { loading: createingIssue }] = useMutation(
     query.NEW_ISSUE,
   )
@@ -108,6 +116,7 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
           <FormIssue
             formikFormRef={modalRef}
             readOnly={issue.id}
+            usersData={usersData}
             values={issue}
           />
           {issue.id && (

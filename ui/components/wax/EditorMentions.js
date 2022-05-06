@@ -1,6 +1,5 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable jsx-a11y/label-has-associated-control */
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import styled from 'styled-components'
 
 import { EditorComponent as Editor } from '../FormElements/FormikElements'
@@ -39,18 +38,27 @@ const List = styled.ul`
   }
 `
 
+const ActionKind = {
+  open: 'open',
+  close: 'close',
+  filter: 'filter',
+  up: 'ArrowUp',
+  down: 'ArrowDown',
+  left: 'ArrowLeft',
+  right: 'ArrowRight',
+  enter: 'enter',
+}
+
 const EditorMentions = ({
   field: { setFieldValue, name, value },
   label,
   mentionsList,
 }) => {
-  const [showMentions, setShowMentions] = useState(false)
   let filter = ''
-  const [stateFilter, setFilter] = useState()
-  let filteredList = mentionsList
-  const [listStyle, setListStyle] = useState({ top: `${0}px`, left: `${0}px` })
-
   let currentIndex = 0
+
+  const [stateFilter, setFilter] = useState()
+  const [listStyle, setListStyle] = useState({ top: `${0}px`, left: `${0}px` })
 
   const [picker, setPicker] = useState({
     view: null,
@@ -58,6 +66,8 @@ const EditorMentions = ({
     current: 0,
     range: null,
   })
+
+  let filteredList = mentionsList
 
   let NUM_SUGGESTIONS = filteredList.length
 
@@ -85,26 +95,7 @@ const EditorMentions = ({
     })
   }
 
-  const ActionKind = {
-    open: 'open',
-    close: 'close',
-    filter: 'filter',
-    up: 'ArrowUp',
-    down: 'ArrowDown',
-    left: 'ArrowLeft',
-    right: 'ArrowRight',
-    enter: 'enter',
-  }
-
-  useEffect(() => {
-    filter = ''
-    setFilter('')
-    currentIndex = 0
-
-    setShowMentions(picker.open)
-  }, [picker.open])
-
-  const selectMention = item => {
+  const handleClickOption = item => {
     const { from, to } = picker.range
 
     const tr = picker.view.state.tr
@@ -125,6 +116,7 @@ const EditorMentions = ({
     return true
   }
 
+  // mentions reducer
   const autocompleteReducer = action => {
     switch (action.kind) {
       case ActionKind.open:
@@ -150,6 +142,7 @@ const EditorMentions = ({
 
         return true
       case ActionKind.filter:
+        currentIndex = 0
         filter = action.filter
         setFilter(action.filter)
         return true
@@ -231,7 +224,7 @@ const EditorMentions = ({
 
   return (
     <EditorWrapper id="editorDescription">
-      {showMentions && (
+      {picker.open && (
         <Suggestions style={listStyle}>
           <List
             className="mentions__suggestions__list"
@@ -246,8 +239,8 @@ const EditorMentions = ({
                 }`}
                 id="aeae9ce74b08e-0"
                 key={item.id}
-                onClick={() => selectMention(item)}
-                onKeyPress={() => selectMention(item)}
+                onClick={() => handleClickOption(item)}
+                onKeyPress={() => handleClickOption(item)}
                 role="option"
               >
                 {item.username}
