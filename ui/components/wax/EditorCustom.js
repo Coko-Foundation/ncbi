@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import React from 'react'
 import { Wax } from 'wax-prosemirror-core'
 import configAbstract from './configAbstract'
@@ -11,7 +12,6 @@ import config from './config'
 import layout from './layout'
 import layoutInline from './layoutInline'
 
-// eslint-disable-next-line react/prop-types
 const Editor = ({
   onChange,
   value,
@@ -60,6 +60,7 @@ const Editor = ({
       layout={layoutEditor}
       onChange={data => onChange(data)}
       value={value}
+      {...rest}
     />
   )
 }
