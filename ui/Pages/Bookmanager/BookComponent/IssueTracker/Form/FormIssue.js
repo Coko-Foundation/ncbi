@@ -99,6 +99,7 @@ const Basic = ({
           field={{ setFieldValue, name: 'content', value: values.content }}
           label="Description"
           mentionsList={usersData}
+          readOnly={readOnly}
         />
 
         <div>
