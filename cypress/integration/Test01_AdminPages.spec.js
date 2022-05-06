@@ -484,7 +484,6 @@ describe('User test', () => {
 
   it('user with editor privelages', () => {
     cy.login(generalUser)
-    cy.contains('div', organisation.name).click()
     cy.get('[data-test-id="create-new-collection"]').should('not.exist')
     cy.get('[data-test-id="create-new-book"]').should('exist')
     cy.get('[data-test-id="books-and collections-tab"]').should('exist')
