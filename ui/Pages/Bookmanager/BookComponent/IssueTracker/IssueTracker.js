@@ -147,6 +147,7 @@ const IssueTracker = ({ bookComponentId, closedIssues, openIssues }) => {
       key="1"
       onClick={() => updateStatus('closed')}
       outlined
+      status="primary"
     >
       Close Issue
     </Button>
@@ -158,6 +159,7 @@ const IssueTracker = ({ bookComponentId, closedIssues, openIssues }) => {
       key="2"
       onClick={() => updateStatus('open')}
       outlined
+      status="primary"
     >
       Reopen Issue
     </Button>
@@ -209,6 +211,7 @@ const IssueTracker = ({ bookComponentId, closedIssues, openIssues }) => {
             setIsOpen(true)
           }}
           outlined
+          status="primary"
         >
           New Issue
         </Button>
@@ -219,6 +222,7 @@ const IssueTracker = ({ bookComponentId, closedIssues, openIssues }) => {
             setHideClosed(!hideClosed)
           }}
           outlined
+          status="primary"
         >
           {hideClosed ? 'Show' : 'Hide'} Closed
         </Button>
