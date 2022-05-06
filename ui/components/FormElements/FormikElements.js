@@ -49,6 +49,8 @@ const FieldWithError = styled.div`
 `
 
 const EditorWrapper = styled.div`
+  position: relative;
+
   > div:nth-child(2) {
     ${props =>
       props.disabled &&
@@ -364,19 +366,21 @@ export const EditorComponent = props => {
   const handleChange = data => setFieldValue(name, data)
 
   const Wax = useMemo(
-    () => (
-      <Editor
-        inline
-        key={disabled}
-        name={name}
-        onBlur={handleBlur}
-        onChange={handleChange}
-        readonly={disabled}
-        value={value}
-        {...rest}
-      />
-    ),
-    [disabled],
+    e => {
+      return (
+        <Editor
+          inline
+          key={disabled}
+          name={name}
+          onBlur={handleBlur}
+          onChange={handleChange}
+          readonly={disabled}
+          value={value}
+          {...rest}
+        />
+      )
+    },
+    [disabled, value],
   )
 
   return (

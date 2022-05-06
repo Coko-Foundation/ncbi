@@ -258,7 +258,6 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
                   })
                 }
               }}
-              outlined
               status="primary"
             >
               Close Issue
@@ -297,7 +296,6 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
                     })
                 }
               }}
-              outlined
               status="primary"
             >
               Open Issue

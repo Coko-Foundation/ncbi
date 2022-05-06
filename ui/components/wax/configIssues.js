@@ -15,7 +15,13 @@ import autocomplete from 'prosemirror-autocomplete'
 const configIssues = autocompleteReducer => {
   const options = {
     reducer: autocompleteReducer,
-    triggers: [{ name: 'mention', trigger: /(@)$/ }],
+    triggers: [
+      {
+        name: 'mention',
+        trigger: /(@)$/,
+        decorationAttrs: { class: 'mention-tag' },
+      },
+    ],
   }
 
   return {
@@ -29,14 +35,7 @@ const configIssues = autocompleteReducer => {
           },
           {
             name: 'Annotations',
-            exclude: [
-              'Code',
-              'Superscript',
-              'Subscript',
-              'StrikeThrough',
-              'Underline',
-              'SmallCaps',
-            ],
+            exclude: ['StrikeThrough', 'Underline', 'SmallCaps'],
           },
           'Lists',
         ],
