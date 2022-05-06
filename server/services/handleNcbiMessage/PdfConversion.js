@@ -39,7 +39,10 @@ class PdfConversion extends BookComponentConversion {
         id: dataConversion.bookComponent.bookId,
       })
 
-      await this.applyCover(bookCover)
+      dataConversion = {
+        ...dataConversion,
+        ...(await this.applyCover(bookCover)),
+      }
     }
 
     if (!this.notification.data.chapter) {
