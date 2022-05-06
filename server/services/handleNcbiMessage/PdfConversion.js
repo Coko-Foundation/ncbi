@@ -16,6 +16,7 @@ const { pick } = require('lodash')
 
 const BookComponentConversion = require('./bookComponentConversion')
 const OrderService = require('../orderService/orderService')
+const { model: Events } = require('../events/eventService')
 
 class PdfConversion extends BookComponentConversion {
   remoteFolderPath = '/submit'
@@ -127,14 +128,13 @@ class PdfConversion extends BookComponentConversion {
         id: cover.id,
       })
 
-      return {
+      // Send for FTP upload!
+      Events.notify('BookUpdated', {
         domains: [book.alias],
         cover: fileCover,
         bcmsDomains: [book.domain],
-      }
+      })
     }
-
-    return {}
   }
 
   // eslint-disable-next-line class-methods-use-this
