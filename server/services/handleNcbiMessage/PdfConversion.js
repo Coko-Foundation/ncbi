@@ -34,6 +34,14 @@ class PdfConversion extends BookComponentConversion {
       }
     }
 
+    if (dataConversion.bookComponent && dataConversion.bookComponent.bookId) {
+      const bookCover = await Book.query(this.trx).where({
+        id: dataConversion.bookComponent.bookId,
+      })
+
+      await this.applyCover(bookCover)
+    }
+
     if (!this.notification.data.chapter) {
       // eslint-disable-next-line no-restricted-syntax
 
