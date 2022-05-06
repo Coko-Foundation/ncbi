@@ -84,6 +84,7 @@ const EditorContainer = styled.div`
     margin-right: ${grid(1)};
     max-width: 100%;
     min-height: 100%;
+    min-width: 99%;
     overflow-wrap: break-word;
     overflow-x: auto;
     padding: ${grid(1)};
@@ -102,7 +103,6 @@ const EditorContainer = styled.div`
     code {
       background-color: #f1f1f1;
       color: crimson;
-      font-size: 105%;
       padding: 2px;
     }
   }
@@ -128,6 +128,8 @@ const EditorContainer = styled.div`
     content: '¬';
     font-size: 20px;
     font-weight: bold;
+  .ProseMirror[contenteditable='false'] {
+    width: 100%;
   }
 `
 

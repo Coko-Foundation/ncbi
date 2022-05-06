@@ -53,6 +53,7 @@ const EditorMentions = ({
   field: { setFieldValue, name, value },
   label,
   mentionsList,
+  readOnly,
 }) => {
   let filter = ''
   let currentIndex = 0
@@ -255,6 +256,7 @@ const EditorMentions = ({
         field={{ name, value }}
         form={{ setFieldValue }}
         label={label}
+        readonly={readOnly}
       />
     </EditorWrapper>
   )
