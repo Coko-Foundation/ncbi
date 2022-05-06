@@ -103,7 +103,6 @@
     "pg-large-object": "^2.0.0",
     "prop-types": "^15.7.2",
     "prosemirror-autocomplete": "^0.3.1",
-    "prosemirror-mentions": "^1.0.2",
     "pubsweet-component-signup": "^2.1.17",
     "pubsweet-server": "^13.11.0",
     "react": "^16.12.0",

@@ -11,6 +11,7 @@ import {
 import { WaxSelectionPlugin } from 'wax-prosemirror-plugins'
 import invisibles, { hardBreak } from '@guardian/prosemirror-invisibles'
 import autocomplete from 'prosemirror-autocomplete'
+import MentionService from './MentionService'
 
 const configIssues = autocompleteReducer => {
   const options = {
@@ -47,6 +48,7 @@ const configIssues = autocompleteReducer => {
     RulesService: [],
     ShortCutsService: {},
     LinkService: {},
+    MentionService: {},
     SchemaService: DefaultSchema,
     PmPlugins: [
       WaxSelectionPlugin,
@@ -55,6 +57,7 @@ const configIssues = autocompleteReducer => {
     ],
 
     services: [
+      new MentionService(),
       new InlineAnnotationsService(),
       new AnnotationToolGroupService(),
       new LinkService(),

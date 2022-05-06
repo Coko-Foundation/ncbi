@@ -48,20 +48,13 @@ const Basic = ({
   formikFormRef,
   setFieldValue,
   readOnly,
+  usersData,
 }) => {
   const { dispatch, getInputProps, getRootProps, fileList } = useUploadFile({
     validationFn: files => {
       return files
     },
   })
-
-  const usersData = [
-    { username: 'admin', id: 1, focused: false },
-    { username: 'editor', id: 1, focused: false },
-    { username: 'previewer', id: 1, focused: false },
-    { username: 'pdfXMLVendor', id: 1, focused: false },
-    { username: 'editor2', id: 1, focused: false },
-  ]
 
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
