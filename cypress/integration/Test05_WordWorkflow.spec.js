@@ -1,6 +1,7 @@
 import {
   admin,
   chapterProcessedBook,
+  completeBook,
   organisation,
   workflows,
 } from '../support/credentials'
@@ -356,6 +357,72 @@ describe('Testing word workflow', () => {
     cy.contains(
       '[data-test-id="xref-anchor-select"] div.css-1uccc91-singleValue',
       `Superscripted`,
+    )
+  })
+
+  it('checking files tab of books manager- Source files validation', () => {
+    cy.contains(organisation.name).click()
+
+    cy.addBook(
+      completeBook.title,
+      workflows[1].name,
+      'Complete books and documents',
+    )
+
+    cy.contains(completeBook.title).click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-source-input"]').attachFile([
+      'Type document.docx',
+      'Type_of_Document_You_Wish_to_Create.docx',
+      'Type$doc.docx',
+    ])
+
+    cy.get(
+      '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
+    ).scrollIntoView()
+
+    cy.contains(
+      '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
+      'Filename should be toc.doc or toc.docx',
+    )
+
+    cy.get('[data-test-id="Type document.docx"]').scrollIntoView()
+
+    cy.contains(
+      '[data-test-id="Type document.docx"]',
+      'Filenames must not contain spaces',
+    )
+
+    cy.get('[data-test-id="Type$doc.docx"]').scrollIntoView()
+
+    cy.contains(
+      '[data-test-id="Type$doc.docx"]',
+      'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+    )
+  })
+
+  it('checking files tab of books manager- supplementary files validation', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
+    cy.get('[data-test-id="files-tab"]').click()
+    cy.contains('Supplementary').click()
+    cy.get('[data-test-id="upload-supplementary-input"]').scrollIntoView()
+
+    cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
+      'Type document.docx',
+      'Type_of_Document_You_Wish_to_Create.docx',
+      'Type$doc.docx',
+    ])
+
+    cy.contains(
+      '[data-test-id="Type document.docx"]',
+      'Filenames must not contain spaces',
+    )
+
+    cy.contains(
+      '[data-test-id="Type$doc.docx"]',
+      'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
   })
 })
