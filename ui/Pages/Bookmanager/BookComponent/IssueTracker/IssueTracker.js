@@ -307,6 +307,8 @@ const IssueTracker = ({ bookComponentId, organizationId }) => {
       </TableWithToolbar>
 
       <IssueModal
+        book={book}
+        bookComponent={bookComponent}
         bookComponentId={bookComponentId}
         issue={issue}
         modalIsOpen={modalIsOpen}

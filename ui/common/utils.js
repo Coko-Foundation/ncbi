@@ -119,6 +119,51 @@ export const getAllUsers = (book, bookComponent) => {
   ]
 }
 
+export const getPdfUserRoles = (book, bookComponent) => {
+  const bookCompRoles =
+    (bookComponent.teams &&
+      bookComponent?.teams?.map(({ id, role, name }) => ({
+        display: `${name}s`,
+        id,
+        name,
+        role,
+      }))) ||
+    []
+
+  const bookEditor =
+    book?.teams?.map(({ id, role, name }) => ({
+      display: `${name}s`,
+      id,
+      name,
+      role,
+    })) || []
+
+  const bookPreviewer =
+    book?.teams
+      ?.filter(x => x.role === 'previewer')
+      ?.map(({ id, role, name }) => ({
+        display: `${name}s`,
+        id,
+        name,
+        role,
+      })) || []
+
+  const orgAdmin =
+    book?.organisation?.teams
+      .filter(x => x.role === 'adminOrganisation')
+      ?.map(({ id, role, name }) => ({
+        display: `${name}s`,
+        id,
+        name,
+        role,
+      })) || []
+
+  return _.uniqBy(
+    [...bookCompRoles, ...bookEditor, ...bookPreviewer, ...orgAdmin],
+    'id',
+  )
+}
+
 export const getAllRoles = (book, bookComponent) => {
   const bookCompRoles =
     (bookComponent.teams &&
