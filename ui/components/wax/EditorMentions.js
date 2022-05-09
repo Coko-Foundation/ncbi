@@ -102,6 +102,11 @@ const EditorMentions = ({
     const tr = picker.view.state.tr
       .deleteRange(from, to) // This is the full selection
       .insertText(`@${item.username} `)
+      .addMark(
+        from,
+        from + item.username.length + 1,
+        picker.view.state.schema.marks.mention_tag.create(),
+      )
 
     picker.view.dispatch(tr)
     picker.view.focus()
@@ -204,12 +209,19 @@ const EditorMentions = ({
         NUM_SUGGESTIONS = filteredList.length
 
         const item = filteredList[currentIndex]
+        const oldFrom = action.range.from
 
         const tr = action.view.state.tr
           .deleteRange(action.range.from, action.range.to)
           .insertText(`@${item.username} `)
 
-        action.view.dispatch(tr)
+        action.view.dispatch(
+          tr.addMark(
+            oldFrom,
+            oldFrom + item.username.length + 1,
+            action.view.state.schema.marks.mention_tag.create(),
+          ),
+        )
 
         action.view.focus()
         setFilter('')

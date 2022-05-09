@@ -1,16 +1,36 @@
-/* eslint-disable no-console */
 /* eslint-disable class-methods-use-this */
 import { Service } from 'wax-prosemirror-services'
 
 class MentionService extends Service {
   name = 'MentionService'
 
-  boot() {
-    console.log('in boot')
-  }
+  boot() {}
 
   register() {
-    console.log('in register')
+    const createMark = this.container.get('CreateMark')
+
+    createMark({
+      mention_tag: {
+        attrs: {
+          class: { default: 'mention-tag' },
+        },
+        inclusive: false,
+        parseDOM: [
+          {
+            tag: 'span.mention-tag',
+            getAttrs(dom) {
+              return {
+                class: dom.getAttribute('class'),
+              }
+            },
+          },
+        ],
+
+        toDOM(node) {
+          return ['span', node.attrs, 0]
+        },
+      },
+    })
   }
 }
 export default MentionService
