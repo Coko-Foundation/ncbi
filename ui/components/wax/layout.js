@@ -105,6 +105,12 @@ const EditorContainer = styled.div`
       color: crimson;
       padding: 2px;
     }
+
+    span.mention-tag {
+      background-color: #b6d2f3;
+      border-radius: 5px;
+      color: ${th('colorPrimary')};
+    }
   }
 
   /* invisible characters */
