@@ -35,13 +35,18 @@ const ConvertedFiles = ({
   validateFile,
   sourceFile,
 }) => {
-  const { dispatch, getInputProps, getRootProps, fileList, open } =
-    useUploadFile({
-      validationFn: uploadedfiles =>
-        validateFile
-          ? validateFileNameConverted(uploadedfiles, sourceFile)
-          : uploadedfiles,
-    })
+  const {
+    dispatch,
+    getInputProps,
+    getRootProps,
+    fileList,
+    open,
+  } = useUploadFile({
+    validationFn: uploadedfiles =>
+      validateFile
+        ? validateFileNameConverted(uploadedfiles, sourceFile)
+        : uploadedfiles,
+  })
 
   const [displayFiles, setDisplayFiles] = useState({
     files,
@@ -59,15 +64,13 @@ const ConvertedFiles = ({
 
   const columns = [
     {
-      cellRenderer:
-        () =>
-        ({ cellData, rowData }) => {
-          return (
-            <StyledLink to={getDownloadLink(rowData.id || '', 'converted')}>
-              {cellData}
-            </StyledLink>
-          )
-        },
+      cellRenderer: () => ({ cellData, rowData }) => {
+        return (
+          <StyledLink to={getDownloadLink(rowData.id || '', 'converted')}>
+            {cellData}
+          </StyledLink>
+        )
+      },
       dataKey: 'name',
       disableSort: true,
       label: 'File name ',
@@ -75,20 +78,14 @@ const ConvertedFiles = ({
     versionNameCol(bcVersion),
     statusCol,
     {
-      cellRenderer:
-        () =>
-        ({ cellData, rowData }) =>
-          (
-            <>
-              {moment
-                .utc(cellData)
-                .utcOffset(moment().utcOffset())
-                .format('L LT')}{' '}
-              {rowData.owner
-                ? `by ${getDisplayName(rowData.owner)}`
-                : 'Unknown User'}
-            </>
-          ),
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <>
+          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
+          {rowData.owner
+            ? `by ${getDisplayName(rowData.owner)}`
+            : 'Unknown User'}
+        </>
+      ),
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',
