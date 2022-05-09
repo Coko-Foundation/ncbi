@@ -141,29 +141,48 @@ const IssueTracker = ({ bookComponentId, closedIssues, openIssues }) => {
     )
   }
 
-  const CloseIssue = () => (
-    <Button
-      disabled={!openIssues > 0}
-      key="1"
-      onClick={() => updateStatus('closed')}
-      outlined
-      status="primary"
-    >
-      Close Issue
-    </Button>
-  )
+  const getCheckedItems = checkedValues => {
+    const allItems = checkedValues.loadedData
+    const checkedItems = checkedValues.selectedRows
+    const filtered = allItems.filter(x => checkedItems.includes(x.id))
+    const IssueStatuses = [...new Set(filtered.map(item => item.status))]
 
-  const OpenIssue = () => (
-    <Button
-      disabled={!closedIssues > 0}
-      key="2"
-      onClick={() => updateStatus('open')}
-      outlined
-      status="primary"
-    >
-      Reopen Issue
-    </Button>
-  )
+    return IssueStatuses
+  }
+
+  const CloseIssue = checkedValues => {
+    const IssueStatuses = getCheckedItems(checkedValues)
+
+    return (
+      <Button
+        disabled={!(IssueStatuses[0] === 'open' && IssueStatuses.length === 1)}
+        key="1"
+        onClick={() => updateStatus('closed')}
+        outlined
+        status="primary"
+      >
+        Close Issue
+      </Button>
+    )
+  }
+
+  const OpenIssue = checkedValues => {
+    const IssueStatuses = getCheckedItems(checkedValues)
+
+    return (
+      <Button
+        disabled={
+          !(IssueStatuses[0] === 'closed' && IssueStatuses.length === 1)
+        }
+        key="1"
+        onClick={() => updateStatus('open')}
+        outlined
+        status="primary"
+      >
+        Reopen Issue
+      </Button>
+    )
+  }
 
   useEffect(() => {
     if (hideClosed) {
