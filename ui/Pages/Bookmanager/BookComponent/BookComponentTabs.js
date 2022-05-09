@@ -154,6 +154,7 @@ const BookComponentTabs = props => {
       <TabContainer>
         <IssuesTracker
           book={book}
+          bookComponent={bookComponent}
           bookComponentId={bookComponent?.id}
           closedIssues={closedIssues}
           openIssues={openIssues}

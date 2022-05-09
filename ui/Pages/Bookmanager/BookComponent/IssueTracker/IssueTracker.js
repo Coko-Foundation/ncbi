@@ -85,7 +85,7 @@ const columns = [
   },
 ]
 
-const IssueTracker = ({ bookComponentId, closedIssues, openIssues }) => {
+const IssueTracker = ({ bookComponentId, book, bookComponent }) => {
   const [hideClosed, setHideClosed] = useState(true)
 
   const [updateIssue, { loading: updateingIssue }] = useMutation(
@@ -290,6 +290,8 @@ const IssueTracker = ({ bookComponentId, closedIssues, openIssues }) => {
       </TableWithToolbar>
 
       <IssueModal
+        book={book}
+        bookComponent={bookComponent}
         bookComponentId={bookComponentId}
         issue={issue}
         modalIsOpen={modalIsOpen}

@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useState } from 'react'
+import React, { useRef, useMemo, useState, useContext } from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { th, darken } from '@pubsweet/ui-toolkit'
@@ -18,6 +18,8 @@ import {
 } from '../../../../components'
 import { FormIssue } from './Form'
 import useUploadFile from '../../../../common/useUploadFile'
+import { getPdfUserRoles, getAllUsers } from '../../../../common/utils'
+import CurrentUserContext from '../../../../../app/userContext'
 
 const IssueTitle = styled.span`
   color: ${darken('colorpPrimary', 0.5)};
@@ -62,16 +64,25 @@ const StyledFooter = ({ children }) => {
   return <ModalFooter>{children}</ModalFooter>
 }
 
-const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
+const IssueModal = ({
+  bookComponentId,
+  book,
+  bookComponent,
+  issue,
+  modalIsOpen,
+  setIsOpen,
+}) => {
   const modalRef = useRef(null)
 
-  const usersData = [
-    { username: 'admin', id: 1, focused: false },
-    { username: 'editor', id: 1, focused: false },
-    { username: 'previewer', id: 1, focused: false },
-    { username: 'pdfXMLVendor', id: 1, focused: false },
-    { username: 'editor2', id: 1, focused: false },
-  ]
+  const { currentUser } = useContext(CurrentUserContext)
+
+  const usersList = getAllUsers(book, bookComponent) || []
+  const rolesList = getPdfUserRoles(book, bookComponent) || []
+
+  const userObj = { currentUser, usersList, rolesList }
+
+  // eslint-disable-next-line no-console
+  console.log({ usersList, rolesList, userObj })
 
   const [createIssue, { loading: createingIssue }] = useMutation(
     query.NEW_ISSUE,
@@ -116,7 +127,7 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
           <FormIssue
             formikFormRef={modalRef}
             readOnly={issue.id}
-            usersData={usersData}
+            usersData={usersList.map(x => ({ username: x.display, ...x }))}
             values={issue}
           />
           {issue.id && (
@@ -327,6 +338,8 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
 IssueModal.propTypes = {
   bookComponentId: PropTypes.string,
   issue: PropTypes.node,
+  book: PropTypes.node.isRequired,
+  bookComponent: PropTypes.node.isRequired,
   modalIsOpen: PropTypes.bool,
   setIsOpen: PropTypes.func,
 }
