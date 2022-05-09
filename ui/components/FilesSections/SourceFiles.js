@@ -34,10 +34,15 @@ const Source = ({
   showTags = false,
   validateUpload,
 }) => {
-  const { dispatch, getInputProps, getRootProps, fileList, open } =
-    useUploadFile({
-      validationFn: filesuploaded => validateUpload(filesuploaded),
-    })
+  const {
+    dispatch,
+    getInputProps,
+    getRootProps,
+    fileList,
+    open,
+  } = useUploadFile({
+    validationFn: filesuploaded => validateUpload(filesuploaded),
+  })
 
   const [displayFiles, setDisplayFiles] = useState({
     files,
@@ -59,36 +64,30 @@ const Source = ({
 
   const columns = [
     {
-      cellRenderer:
-        () =>
-        ({ cellData, rowData }) => {
-          return (
-            <>
-              <ButtonGroup>
-                <Link to={getDownloadLink(rowData.id, 'source')}>
-                  {cellData}
-                </Link>
-              </ButtonGroup>
+      cellRenderer: () => ({ cellData, rowData }) => {
+        return (
+          <>
+            <ButtonGroup>
+              <Link to={getDownloadLink(rowData.id, 'source')}>{cellData}</Link>
+            </ButtonGroup>
 
-              {showTags && (
-                <Tags
-                  onChange={selected => {
-                    const value = selected[0]?.value || ''
+            {showTags && (
+              <Tags
+                onChange={selected => {
+                  const value = selected[0]?.value || ''
 
-                    updateTagFile({
-                      fileId: rowData.bcfId,
-                      tag: value,
-                    })
-                  }}
-                  options={sourceTagsOptions}
-                  values={sourceTagsOptions.filter(
-                    x => x.value === rowData.tag,
-                  )}
-                />
-              )}
-            </>
-          )
-        },
+                  updateTagFile({
+                    fileId: rowData.bcfId,
+                    tag: value,
+                  })
+                }}
+                options={sourceTagsOptions}
+                values={sourceTagsOptions.filter(x => x.value === rowData.tag)}
+              />
+            )}
+          </>
+        )
+      },
       dataKey: 'name',
       disableSort: true,
       label: 'Source ',
@@ -96,20 +95,14 @@ const Source = ({
     versionNameCol(bcVersion),
     statusCol,
     {
-      cellRenderer:
-        () =>
-        ({ cellData, rowData }) =>
-          (
-            <>
-              {moment
-                .utc(cellData)
-                .utcOffset(moment().utcOffset())
-                .format('L LT')}{' '}
-              {rowData?.owner
-                ? `by ${getDisplayName(rowData.owner)}`
-                : 'by Unknown User'}
-            </>
-          ),
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <>
+          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
+          {rowData?.owner
+            ? `by ${getDisplayName(rowData.owner)}`
+            : 'by Unknown User'}
+        </>
+      ),
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',

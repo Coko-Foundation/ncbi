@@ -65,19 +65,24 @@ const SupplementaryFiles = ({
     })
   }, [files])
 
-  const { dispatch, getInputProps, getRootProps, fileList, open } =
-    useUploadFile({
-      validationFn: uploadedfiles =>
-        multipleUpload
-          ? validateSuplementaryFile(
-              uploadedfiles,
-              files.map(x => x.name),
-            )
-          : validateFileName(
-              uploadedfiles,
-              (files?.length && files[0].name) || '',
-            ),
-    })
+  const {
+    dispatch,
+    getInputProps,
+    getRootProps,
+    fileList,
+    open,
+  } = useUploadFile({
+    validationFn: uploadedfiles =>
+      multipleUpload
+        ? validateSuplementaryFile(
+            uploadedfiles,
+            files.map(x => x.name),
+          )
+        : validateFileName(
+            uploadedfiles,
+            (files?.length && files[0].name) || '',
+          ),
+  })
 
   const isMaxfileVersion = rowData =>
     Number(rowData.versionName) ===
@@ -91,69 +96,56 @@ const SupplementaryFiles = ({
 
   const columns = [
     {
-      cellRenderer:
-        () =>
-        ({ cellData, rowData }) => {
-          return (
-            <>
-              <ButtonGroup>
-                <Link to={getDownloadLink(rowData.id, 'source')}>
-                  {cellData}
-                </Link>
-              </ButtonGroup>
+      cellRenderer: () => ({ cellData, rowData }) => {
+        return (
+          <>
+            <ButtonGroup>
+              <Link to={getDownloadLink(rowData.id, 'source')}>{cellData}</Link>
+            </ButtonGroup>
 
-              {showTags && (
-                <Tags
-                  onChange={selected => {
-                    const value = selected[0]?.value || ''
+            {showTags && (
+              <Tags
+                onChange={selected => {
+                  const value = selected[0]?.value || ''
 
-                    updateTagFile({
-                      fileId: rowData.bcfId,
-                      tag: value,
-                    })
-                  }}
-                  options={tagOptions}
-                  values={tagOptions.filter(x => x.value === rowData.tag)}
-                />
-              )}
-            </>
-          )
-        },
+                  updateTagFile({
+                    fileId: rowData.bcfId,
+                    tag: value,
+                  })
+                }}
+                options={tagOptions}
+                values={tagOptions.filter(x => x.value === rowData.tag)}
+              />
+            )}
+          </>
+        )
+      },
       dataKey: 'name',
       disableSort: true,
       label: 'Filename',
     },
 
     {
-      cellRenderer:
-        () =>
-        ({ cellData }) =>
-          (
-            <>
-              V{versionName}.{cellData}
-            </>
-          ),
+      cellRenderer: () => ({ cellData }) => (
+        <>
+          V{versionName}.{cellData}
+        </>
+      ),
       dataKey: 'versionName',
       disableSort: true,
       label: 'File Version',
       width: 250,
     },
     {
-      cellRenderer:
-        () =>
-        ({ cellData, rowData }) =>
-          `${
-            rowData.copied
-              ? `Copied from V${parseInt(versionName, 10) - 1} `
-              : ''
-          }${moment
-            .utc(cellData)
-            .utcOffset(moment().utcOffset())
-            .format('L LT')}  ${
-            rowData.owner
-              ? `by ${getDisplayName(rowData.owner)}`
-              : 'Unknown User'
-          }`,
+      cellRenderer: () => ({ cellData, rowData }) =>
+        `${
+          rowData.copied ? `Copied from V${parseInt(versionName, 10) - 1} ` : ''
+        }${moment
+          .utc(cellData)
+          .utcOffset(moment().utcOffset())
+          .format('L LT')}  ${
+          rowData.owner ? `by ${getDisplayName(rowData.owner)}` : 'Unknown User'
+        }`,
 
       dataKey: 'created',
       disableSort: true,
@@ -161,34 +153,31 @@ const SupplementaryFiles = ({
       width: 800,
     },
     {
-      cellRenderer:
-        () =>
-        ({ cellData, rowData }) => {
-          const hasMultipleVersions = () => {
-            const count = files.filter(
-              i => i.parentId === rowData.parentId,
-            ).length
+      cellRenderer: () => ({ cellData, rowData }) => {
+        const hasMultipleVersions = () => {
+          const count = files.filter(i => i.parentId === rowData.parentId)
+            .length
 
-            return count > 1
-          }
+          return count > 1
+        }
 
-          if (!(isMaxfileVersion(rowData) && canUpload)) return null
+        if (!(isMaxfileVersion(rowData) && canUpload)) return null
 
-          return (
-            <FlexSpace>
-              <ConfirmDeleteSupplementaryFile
-                deleteFileMutation={deleteFileMutation}
-                deletingFile={deletingFile}
-                disabled={disableUploadButton}
-                fileDetails={rowData}
-                filesList={supplementary}
-                hasMultipleVersions={hasMultipleVersions}
-                setSupplementaryFiles={setSupplementaryFiles}
-                versionName={rowData.versionName}
-              />
-            </FlexSpace>
-          )
-        },
+        return (
+          <FlexSpace>
+            <ConfirmDeleteSupplementaryFile
+              deleteFileMutation={deleteFileMutation}
+              deletingFile={deletingFile}
+              disabled={disableUploadButton}
+              fileDetails={rowData}
+              filesList={supplementary}
+              hasMultipleVersions={hasMultipleVersions}
+              setSupplementaryFiles={setSupplementaryFiles}
+              versionName={rowData.versionName}
+            />
+          </FlexSpace>
+        )
+      },
       dataKey: 'bcfId',
       disableSort: true,
       width: 400,
