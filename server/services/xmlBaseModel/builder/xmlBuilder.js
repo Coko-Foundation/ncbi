@@ -6,7 +6,12 @@ class XmlBuilder {
     this.data = data
 
     if (this.isFragment === true) {
-      this.root = fragment({ encoding: 'UTF-8' }).ele(this.mainTag)
+      const fragmentArgs = {
+        encoding: 'UTF-8',
+        ...this.fragmentArgs,
+      }
+
+      this.root = fragment(fragmentArgs).ele(this.mainTag)
 
       if (this.attributes) {
         this.root = this.root.att(this.attributes)
@@ -38,6 +43,7 @@ class XmlBuilder {
 
     if (content) {
       content = this.root.ele(content).end()
+      content = this.afterContent ? this.afterContent(content) : content
     }
 
     content = this.root.end()
@@ -45,6 +51,9 @@ class XmlBuilder {
     if (this.doctype) {
       content = `<!DOCTYPE ${this.doctype}>${content}`
     }
+
+    console.log('maintag: ', this.mainTag)
+    console.log('XmlBuilder.build: ', content)
 
     return content
   }

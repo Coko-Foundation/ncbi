@@ -6,11 +6,15 @@ const {
 
 const { transformHTMLToXML } = require('./transform')
 const XmlBuilder = require('./xmlBuilder')
+const decoder = require('html-entities')
 
 const logger = getRawLogger()
 
 class Permissions extends XmlBuilder {
   get isFragment() {
+    this.fragmentArgs = {
+      parser: { parse: (parent, contents) => parent.txt(contents) }
+    }
     return true
   }
 
@@ -126,6 +130,10 @@ class Permissions extends XmlBuilder {
     logger.info(`build permissions : ${this.data.metadata.copyrightStatement}`)
 
     return `${statement}${license}`
+  }
+
+  afterContent(content) {
+    return decoder.decode(content)
   }
 }
 

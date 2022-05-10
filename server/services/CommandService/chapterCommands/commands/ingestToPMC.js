@@ -83,6 +83,8 @@ class IngestToPMC {
       await this.updateExtractConvertedFile(bookWithAppliedValues)
     }
 
+    return this.bookComponent // Just for testing purpose.
+
     let packageFiles = files
       .filter(
         file => file.category !== 'converted' && file.category !== 'review',
