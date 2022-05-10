@@ -7,6 +7,7 @@ import moment from 'moment'
 
 import query from './graphql'
 import { Status } from '../../components'
+import { getSelectedParts } from '../../common/utils'
 
 const PART = 'part'
 
@@ -67,6 +68,20 @@ export const getTreeList = (list, allList) => {
   })
 
   return newTree
+}
+
+export const countComponents = ({ type, id, bookComponents }) => {
+  if (!id || !bookComponents?.length || type === 'part') return 0
+
+  let count = 0
+
+  bookComponents.filter(x => x.id === id)
+
+  _.forEach(bookComponents, item => {
+    count += item.bookComponents?.filter(x => x === id).length
+  })
+
+  return count
 }
 
 export const pushCardFn = (
@@ -578,4 +593,40 @@ export const getNavigationCompoennts = (bookObject, bookComponentId) => {
   }
 
   return { prevComp, nextComp }
+}
+
+// const bodySection = book => book.divisions.find(x => x.label === 'body')
+// const treeList = book => bcListFlat({ getBook: book })
+
+// const bodyTreeList = book =>
+//   book && treeList && getTreeList(bodySection(book)?.bookComponents, treeList)
+
+export const bodyPartsList = book => {
+  const bodySection = book && book.divisions.find(x => x.label === 'body')
+  const treeList = book && bcListFlat({ getBook: book })
+
+  const bodyTreeList =
+    book && treeList && getTreeList(bodySection?.bookComponents, treeList)
+
+  return (bodyTreeList || [])
+    .filter(x => x.componentType === 'part')
+    .map(item => {
+      return {
+        id: item.id,
+        title: item.title,
+        parts: item.children
+          .filter(x => x.componentType === 'part')
+          .map(i => ({
+            id: i.id,
+            title: i.title,
+            bookComponents: i.bookComponents,
+          })),
+        bookComponents: item.bookComponents,
+      }
+    })
+}
+
+export const selectedParentParts = ({ book, bookComponentId }) => {
+  const parts = bodyPartsList(book)
+  return getSelectedParts({ bookComponentId, parts })
 }

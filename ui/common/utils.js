@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 
 import React from 'react'
-import _ from 'lodash'
+import _, { forEach } from 'lodash'
 import config from 'config'
 import moment from 'moment'
 import { Link } from '@pubsweet/ui'
@@ -788,4 +788,33 @@ export const validateDate = ({ dateType, date, dateRange }) => {
   }
 
   return null
+}
+
+function searchTree(element, id) {
+  const array = []
+
+  if (element.bookComponents?.includes(id)) {
+    array.push(element.id)
+  }
+
+  if (element.parts?.length) {
+    let result = []
+
+    forEach(element.parts, (part, i) => {
+      result = searchTree(element.parts[i], id)
+      array.push(...result)
+    })
+  }
+
+  return array
+}
+
+export const getSelectedParts = ({ bookComponentId, parts }) => {
+  const temp = []
+
+  forEach(parts, part => {
+    temp.push(...searchTree(part, bookComponentId))
+  })
+
+  return temp
 }

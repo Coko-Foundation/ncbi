@@ -67,6 +67,7 @@ module.exports = {
       { BookUpdated: ['CreateTocXml', 'CoverLoadToPMC', 'OrderCollection'] },
       { CollectionUpdated: ['CreateTocXml', 'CoverLoadToPMC'] },
       { CollectionCreated: ['CreateTocXml'] },
+      { RepeatBookComponent: ['CreateTocXml'] },
     ],
     logger,
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },

@@ -21,6 +21,9 @@ import ConfirmPublishing from './ConfirmPublishing'
 import FeedBack from './FeedBack'
 import ConfirmReviewPublishModal from './ConfirmReviewPublish'
 import { getBookComponentReviewResponse } from '../../../common/utils'
+import MoveComponents from '../../../components/MoveComponents'
+
+import { bodyPartsList, selectedParentParts } from '../bookManagerFunctions'
 
 const Wrapper = styled.div`
   display: flex;
@@ -40,14 +43,33 @@ const NoPreviewNote = styled.div`
   justify-content: center;
 `
 
+const allowedStatusesToMove = [
+  'loading-preview',
+  'loading-errors',
+  'preview',
+  'conversion-errors',
+  'publish-failed',
+  'published',
+]
+
 const Preview = ({ book, values, canPublish }) => {
   const [previewLink, setLink] = useState(null)
 
   const [confimIsOpen, setConfimIsOpen] = useState(false)
   const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
+  const body = book.divisions.find(div => div.label === 'body')
+  const bodyDivisionId = body?.id
+  const component = values
+
+  const {
+    GET_BOOK_USERS,
+    BOOK_COMPONENT_PUBLISH,
+    UPDATE_BOOK_COMPONENT_ORDER,
+    REPEAT_BOOK_COMPONENT,
+  } = query
 
   const [publishBookComponent, { loading: publishing }] = useMutation(
-    query.BOOK_COMPONENT_PUBLISH,
+    BOOK_COMPONENT_PUBLISH,
   )
 
   const publishBookcompFn = () => {
@@ -69,6 +91,67 @@ const Preview = ({ book, values, canPublish }) => {
         })
       })
   }
+
+  const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
+    UPDATE_BOOK_COMPONENT_ORDER,
+  )
+
+  const [repeatBookComponent, { loading: loadingRepeat }] = useMutation(
+    REPEAT_BOOK_COMPONENT,
+  )
+
+  const updatePlacement = ({ selectedParts }) => {
+    const finalPostObject = {
+      bookId: book.id,
+      divisionId: bodyDivisionId,
+      ids: [component.id],
+      index: 0,
+      partId: selectedParts.includes(bodyDivisionId) ? null : selectedParts[0],
+    }
+
+    return updateBookComponentOrder({
+      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: book.id } }],
+      variables: finalPostObject,
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not update',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+  }
+
+  const repeatChapters = ({ selectedParts }) => {
+    const finalPostObject = {
+      bookId: book.id,
+      componentId: component.id,
+      partIds: selectedParts,
+    }
+
+    return repeatBookComponent({
+      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: book.id } }],
+      variables: finalPostObject,
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not update',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+  }
+
+  const partsList = book && bodyPartsList(book)
+
+  const isAllowedToMove =
+    component.divisionId === bodyDivisionId &&
+    allowedStatusesToMove.includes(component.status)
+
+  const parentParts = selectedParentParts({ book, bookComponentId: values.id })
+  const isAllowedToRepeatChapters = isAllowedToMove && parentParts.length > 0
 
   const {
     approvedUsers,
@@ -242,6 +325,29 @@ const Preview = ({ book, values, canPublish }) => {
               >
                 {publishing ? 'Publishing...' : 'Publish'}
               </Button>
+            )}
+            {book?.settings.toc.group_chapters_in_parts && (
+              <>
+                <MoveComponents
+                  bodyId={bodyDivisionId}
+                  idDisabled={!isAllowedToMove}
+                  isLoading={updatingOrder}
+                  key="move-book-component"
+                  listOfParts={partsList}
+                  selectedBookComponents={[component]}
+                  updatePlacement={updatePlacement}
+                />
+
+                <MoveComponents
+                  idDisabled={!isAllowedToRepeatChapters}
+                  isLoading={loadingRepeat}
+                  key="repeat-book-component"
+                  listOfParts={partsList}
+                  repeatChapters
+                  selectedBookComponents={[component]}
+                  updatePlacement={repeatChapters}
+                />
+              </>
             )}
           </ButtonGroup>
         }

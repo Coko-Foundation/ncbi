@@ -53,6 +53,7 @@ const Excluded = styled.div`
 
 const StyledIcon = styled(Icon)`
   padding: 0;
+  padding-left: 4px;
 `
 
 const TOCLabel = props => {
