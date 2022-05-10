@@ -105,7 +105,7 @@ export default ({
   })
 
   // eslint-disable-next-line no-shadow
-  const getPostObject = (type, key, bookComponents) => {
+  const getPostObject = (type, bookComponents) => {
     const postObject = {
       bookId: book.id,
       divisionId: null,
@@ -219,7 +219,7 @@ export default ({
                   }
 
                   forEach(grouped, (itm, key) => {
-                    const postObject = getPostObject(type, key, itm)
+                    const postObject = getPostObject(type, itm)
                     finalPostObject.ids.push(...postObject.ids)
                     finalPostObject.divisionId = postObject.divisionId
                     finalPostObject.index = postObject.index

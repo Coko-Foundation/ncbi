@@ -582,6 +582,83 @@ const updateBookComponentOrder = async (
   return book
 }
 
+const repeatBookComponent = async (
+  _,
+  { componentId, partIds = [], bookId },
+  ctx,
+) => {
+  // eslint-disable-next-line no-useless-catch
+  try {
+    const book = await Book.query().findOne({ id: bookId })
+
+    const index = 0
+
+    // 1. remove book component from previous parts if it is not in the partIds
+    const bookComponents = await BookComponent.query().where({
+      bookId,
+    })
+
+    const parentBookComponents = bookComponents.filter(bc =>
+      bc.bookComponents?.includes(componentId),
+    )
+
+    if (
+      parentBookComponents.length > 1 ||
+      !partIds.includes(parentBookComponents.id)
+    ) {
+      // remove book components ids from nested previous parts
+      await Promise.all(
+        parentBookComponents.map(async bc => {
+          const filteredComponents = bc.bookComponents
+
+          const indexToRemove = filteredComponents.findIndex(
+            x => x === componentId,
+          )
+
+          filteredComponents.splice(indexToRemove, 1)
+          return await BookComponent.query()
+            .patch({ bookComponents: filteredComponents })
+            .findOne({ id: bc.id })
+        }),
+      )
+    }
+
+    // 2. add book component in the parts of parts ids
+    if (partIds) {
+      const targetParts = await BookComponent.query().whereIn('id', partIds)
+
+      await Promise.all(
+        targetParts.map(async target => {
+          target.bookComponents.splice(index, 0, componentId)
+
+          await BookComponent.query()
+            .patch({ bookComponents: target.bookComponents })
+            .findOne({ id: target.id })
+
+          return await OrderService.model(target, {
+            exclude: itm => itm.componentType === 'part',
+          })
+        }),
+      )
+    }
+
+    const division = await Division.query().findOne({ bookId, label: 'body' })
+
+    await OrderService.model(division, {
+      exclude: itm => itm.componentType === 'part',
+      deep: true,
+    })
+
+    ctx.connectors.Events.model.notify('RepeatBookComponent', {
+      domains: [book.alias],
+    })
+
+    return book
+  } catch (e) {
+    throw e
+  }
+}
+
 const publishBookComponents = async (_, { bookComponent }, ctx) => {
   const publishedBookComponents = []
 
@@ -739,6 +816,7 @@ module.exports = {
     publishBookComponents,
     updateBookComponent,
     updateBookComponentOrder,
+    repeatBookComponent,
     updateBookComponents,
     uploadConvertFiles,
     retry,

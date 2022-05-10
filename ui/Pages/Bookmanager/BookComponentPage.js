@@ -14,10 +14,15 @@ import {
   FixedLoader,
   Pagination,
 } from '../../components'
+import { TOCLabel } from '../../components/common'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 import { BookComponentTabs } from './BookComponent'
 import BookComponentPart from './BookComponent/BookPartComponent'
-import { LastPublishedDate, StatusView } from './bookManagerFunctions'
+import {
+  LastPublishedDate,
+  StatusView,
+  selectedParentParts,
+} from './bookManagerFunctions'
 import { canModifyBook } from '../../common/userRights'
 
 const Wrapper = styled.div`
@@ -132,6 +137,11 @@ const BookComponentPage = props => {
 
   const hasEditRight = hasOneModifierRoles || currentUser?.auth.isPDF2XMLVendor
 
+  const counter = selectedParentParts({
+    book,
+    bookComponentId: bookComponent.id,
+  })
+
   return (
     <Wrapper>
       {!book?.settings.chapterIndependently && (
@@ -228,7 +238,7 @@ const BookComponentPage = props => {
               <RightComponent>
                 <LastPublishedDate bookComponent={bookComponent} />
                 <StatusView book={book} bookComponent={bookComponent} />
-
+                {counter.length > 1 && <TOCLabel dublicate />}
                 {book?.settings?.multiplePublishedVersions && (
                   <>
                     <Separator />
