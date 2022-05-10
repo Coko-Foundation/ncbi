@@ -41,19 +41,12 @@ class XmlBuilder {
       }
     }
 
-    if (content) {
-      content = this.root.ele(content).end()
-      content = this.afterContent ? this.afterContent(content) : content
-    }
-
-    content = this.root.end()
+    content = this.root.ele(content).end()
+    content = this.afterContent ? this.afterContent(content) : content
 
     if (this.doctype) {
       content = `<!DOCTYPE ${this.doctype}>${content}`
     }
-
-    console.log('maintag: ', this.mainTag)
-    console.log('XmlBuilder.build: ', content)
 
     return content
   }
