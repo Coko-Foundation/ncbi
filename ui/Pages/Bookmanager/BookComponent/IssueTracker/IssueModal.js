@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useState, useContext } from 'react'
+import React, { useRef, useMemo, useState } from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { th, darken } from '@pubsweet/ui-toolkit'
@@ -18,8 +18,8 @@ import {
 } from '../../../../components'
 import { FormIssue } from './Form'
 import useUploadFile from '../../../../common/useUploadFile'
-import { getPdfUserRoles, getAllUsers } from '../../../../common/utils'
-import CurrentUserContext from '../../../../../app/userContext'
+import { getAllUsersForIssues } from '../../../../common/utils'
+// import CurrentUserContext from '../../../../../app/userContext'
 
 const IssueTitle = styled.span`
   color: ${darken('colorpPrimary', 0.5)};
@@ -74,15 +74,7 @@ const IssueModal = ({
 }) => {
   const modalRef = useRef(null)
 
-  const { currentUser } = useContext(CurrentUserContext)
-
-  const usersList = getAllUsers(book, bookComponent) || []
-  const rolesList = getPdfUserRoles(book, bookComponent) || []
-
-  const userObj = { currentUser, usersList, rolesList }
-
-  // eslint-disable-next-line no-console
-  console.log({ usersList, rolesList, userObj })
+  const usersList = getAllUsersForIssues(book, bookComponent) || []
 
   const [createIssue, { loading: createingIssue }] = useMutation(
     query.NEW_ISSUE,
