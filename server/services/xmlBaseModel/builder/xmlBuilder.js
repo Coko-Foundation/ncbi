@@ -1,26 +1,30 @@
 const { create, fragment } = require('xmlbuilder2')
+const decoder = require('html-entities')
 
 class XmlBuilder {
   constructor(data, context) {
     this.context = context
     this.data = data
 
-    if (this.isFragment === true) {
-      const fragmentArgs = {
-        encoding: 'UTF-8',
-        ...this.fragmentArgs,
-      }
+    const parse = (parent, contents) => parent.txt(contents)
 
-      this.root = fragment(fragmentArgs).ele(this.mainTag)
+    if (this.isFragment === true) {
+      this.root = fragment({
+        encoding: 'UTF-8',
+        parser: { parse },
+      }).ele(this.mainTag)
 
       if (this.attributes) {
         this.root = this.root.att(this.attributes)
       }
     } else {
-      this.root = create().ele(this.mainTag).att(this.attributes).dtd({
-        pubID: this.context.pubID,
-        sysID: this.context.sysID,
-      })
+      this.root = create({ parser: { parse } })
+        .ele(this.mainTag)
+        .att(this.attributes)
+        .dtd({
+          pubID: this.context.pubID,
+          sysID: this.context.sysID,
+        })
     }
   }
 
@@ -42,7 +46,7 @@ class XmlBuilder {
     }
 
     content = this.root.ele(content).end()
-    content = this.afterContent ? this.afterContent(content) : content
+    content = decoder.decode(content)
 
     if (this.doctype) {
       content = `<!DOCTYPE ${this.doctype}>${content}`

@@ -54,8 +54,6 @@ class XmlFactory {
 
     const bookMetaXml = bookMeta.build()
 
-    console.log('bookMetaXml', bookMetaXml)
-
     const tocXml = await XmlFactory.createTocXml(book.id)
 
     const tocObject = cheerio.load(tocXml, {
