@@ -43,19 +43,14 @@ const Images = ({
     })
   }, [files])
 
-  const {
-    dispatch,
-    getInputProps,
-    getRootProps,
-    fileList,
-    open,
-  } = useUploadFile({
-    validationFn: uploadedfiles =>
-      validateImagesFile(
-        uploadedfiles,
-        files.map(x => x.name),
-      ),
-  })
+  const { dispatch, getInputProps, getRootProps, fileList, open } =
+    useUploadFile({
+      validationFn: uploadedfiles =>
+        validateImagesFile(
+          uploadedfiles,
+          files.map(x => x.name),
+        ),
+    })
 
   const isMaxfileVersion = rowData =>
     Number(rowData.versionName) ===
@@ -88,64 +83,79 @@ const Images = ({
   const columns = [
     nameCol,
     {
-      cellRenderer: () => ({ cellData }) => cellData.replace('image/', ''),
+      cellRenderer:
+        () =>
+        ({ cellData }) =>
+          cellData.replace('image/', ''),
       dataKey: 'mimeType',
       disableSort: true,
       label: 'Type',
       width: 250,
     },
     {
-      cellRenderer: () => ({ cellData }) => (
-        <>
-          V{versionName}.{cellData}
-        </>
-      ),
+      cellRenderer:
+        () =>
+        ({ cellData }) =>
+          (
+            <>
+              V{versionName}.{cellData}
+            </>
+          ),
       dataKey: 'versionName',
       disableSort: true,
       label: 'File Version',
       width: 280,
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <>
-          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
-          {rowData.owner
-            ? `by ${getDisplayName(rowData.owner)}`
-            : 'Unknown User'}
-        </>
-      ),
+      cellRenderer:
+        () =>
+        ({ cellData, rowData }) =>
+          (
+            <>
+              {moment
+                .utc(cellData)
+                .utcOffset(moment().utcOffset())
+                .format('L LT')}{' '}
+              {rowData.owner
+                ? `by ${getDisplayName(rowData.owner)}`
+                : 'Unknown User'}
+            </>
+          ),
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',
       width: 900,
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => {
-        const hasMultipleVersions = () => {
-          const count = files.filter(i => i.parentId === rowData.parentId)
-            .length
+      cellRenderer:
+        () =>
+        ({ cellData, rowData }) => {
+          const hasMultipleVersions = () => {
+            const count = files.filter(
+              i => i.parentId === rowData.parentId,
+            ).length
 
-          return count > 1
-        }
+            return count > 1
+          }
 
-        if (!(canEditImages && isMaxfileVersion(rowData) && canUpload))
-          return null
+          if (!(canEditImages && isMaxfileVersion(rowData) && canUpload))
+            return null
 
-        return (
-          <FlexSpace>
-            <ConfirmDeleteSupplementaryFile
-              deleteFileMutation={deleteFileMutation}
-              deletingFile={deletingFile}
-              disabled={disableUploadButton}
-              fileDetails={rowData}
-              filesList={image}
-              hasMultipleVersions={hasMultipleVersions}
-              setSupplementaryFiles={setImageFiles}
-              versionName={rowData.versionName}
-            />
-          </FlexSpace>
-        )
-      },
+          return (
+            <FlexSpace>
+              <ConfirmDeleteSupplementaryFile
+                deleteFileMutation={deleteFileMutation}
+                deletingFile={deletingFile}
+                disabled={disableUploadButton}
+                fileDetails={rowData}
+                filesList={image}
+                hasMultipleVersions={hasMultipleVersions}
+                setSupplementaryFiles={setImageFiles}
+                versionName={rowData.versionName}
+              />
+            </FlexSpace>
+          )
+        },
       dataKey: 'bcfId',
       disableSort: true,
       width: 400,
@@ -175,6 +185,7 @@ const Images = ({
             })}
           >
             <input
+              data-test-id="upload-images-input"
               {...getInputProps({ multiple: true })}
               disabled={disableUploadButton}
             />
