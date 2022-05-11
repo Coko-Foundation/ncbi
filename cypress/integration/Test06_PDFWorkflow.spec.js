@@ -2,7 +2,6 @@ const {
   admin,
   organisation,
   chapterProcessedBook,
-  completeBook,
   workflows,
 } = require('../support/credentials')
 
@@ -77,69 +76,75 @@ describe('Testing PDF workflow', () => {
 
   it('checking files tab in book manager - Source files validation', () => {
     cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookUpload"]').click()
+    cy.get('[type="file"]').attachFile('app5-Table3.pdf')
+    cy.get('[data-test-id="book-uplaod"]').click()
 
-    cy.addBook(
-      completeBook.title,
-      workflows[0].name,
-      'Complete books and documents',
-    )
-
-    cy.contains(completeBook.title).click()
+    cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
 
-    cy.get('[data-test-id="upload-source-input"]').attachFile([
-      'Type document.docx',
+    cy.log('Source')
+
+    cy.get('[data-test-id="upload-source-input"]').attachFile(
       'Type_of_Document_You_Wish_to_Create.docx',
-      'Type$doc.docx',
-    ])
+    )
 
     cy.get(
       '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
     ).scrollIntoView()
 
-    cy.get('[data-test-id="Type document.docx"]').scrollIntoView()
-
     cy.contains(
-      '[data-test-id="Type document.docx"]',
-      'Filenames must not contain spaces',
+      '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
+      'Filename does not match previous version (app5-Table3.pdf)',
     )
 
-    cy.get('[data-test-id="Type$doc.docx"]').scrollIntoView()
+    cy.get('[data-test-id="source-remove-btn"]').click()
+    cy.contains('Source').click()
+
+    // cy.contains('Converted').click()
+    cy.log('converted')
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile(
+      'Type_of_Document_You_Wish_to_Create.docx',
+    )
+
+    cy.get(
+      '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
+    ).scrollIntoView()
 
     cy.contains(
-      '[data-test-id="Type$doc.docx"]',
-      'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+      '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
+      'Filename should be app5-Table3.xml',
     )
-  })
 
-  it('checking files tab of books manager- Bookshelf PDFs validation', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(completeBook.title).click()
-    cy.get('[data-test-id="files-tab"]').click()
+    cy.get('[data-test-id="converted-remove-btn"]').click()
+
+    cy.contains('Converted').click()
+
     cy.contains('Bookshelf Display PDFs').click()
-    cy.get('[data-test-id="upload-displayPDFs-input"]').scrollIntoView()
+    cy.log('Bookshelf PDFs validation')
 
-    cy.get('[data-test-id="upload-displayPDFs-input"]').attachFile([
-      'Type document.docx',
-      'Type$doc.docx',
-    ])
+    // cy.get('[data-test-id="upload-displayPDFs-input"]').attachFile([
+    //   'Type document.docx',
+    //   'Type$doc.docx',
+    // ])
 
-    cy.contains(
-      '[data-test-id="Type document.docx"]',
-      'Filenames must not contain spaces',
-    )
+    // cy.contains(
+    //   '[data-test-id="Type document.docx"]',
+    //   'Filenames must not contain spaces',
+    // )
 
-    cy.contains(
-      '[data-test-id="Type$doc.docx"]',
-      'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
-    )
-  })
+    // cy.contains(
+    //   '[data-test-id="Type$doc.docx"]',
+    //   'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+    // )
 
-  it('checking files tab of books manager- supplementary files validation', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(completeBook.title).click()
-    cy.get('[data-test-id="files-tab"]').click()
+    // cy.get('[data-test-id="bookshelf-display-pdfs-remove-btn"]').click()
+    cy.contains('Bookshelf Display PDFs').click()
+
     cy.contains('Supplementary').click()
+    cy.log('supplementary')
     cy.get('[data-test-id="upload-supplementary-input"]').scrollIntoView()
 
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
@@ -156,13 +161,14 @@ describe('Testing PDF workflow', () => {
       '[data-test-id="Type$doc.docx"]',
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
-  })
 
-  it('checking files tab of books manager- image files validation', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(completeBook.title).click()
-    cy.get('[data-test-id="files-tab"]').click()
+    cy.get('[data-test-id="supplementary-remove-btn"]').click()
+
+    cy.contains('Supplementary').click()
+
     cy.contains('Images').click()
+
+    cy.log('supplementary')
     cy.get('[data-test-id="upload-images-input"]').scrollIntoView()
 
     cy.get('[data-test-id="upload-images-input"]').attachFile([
@@ -179,14 +185,12 @@ describe('Testing PDF workflow', () => {
       '[data-test-id="Type$doc.docx"]',
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
-  })
 
-  it('checking files tab of books manager- support files validation', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(completeBook.title).click()
-    cy.get('[data-test-id="files-tab"]').click()
+    cy.get('[data-test-id="images-remove-btn"]').click()
+    cy.contains('Images').click()
+
     cy.contains('Support').click()
-    cy.get('[data-test-id="upload-support-input"]').scrollIntoView()
+    cy.log('support')
 
     cy.get('[data-test-id="upload-support-input"]').attachFile([
       'Type document.docx',
@@ -202,5 +206,8 @@ describe('Testing PDF workflow', () => {
       '[data-test-id="Type$doc.docx"]',
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
+
+    cy.get('[data-test-id="support-remove-btn"]').click()
+    cy.contains('Support').click()
   })
 })
