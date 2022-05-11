@@ -43,6 +43,7 @@ const RowItemIcon = styled.div`
 `
 
 const FileUpload = ({
+  sectionLabel,
   isUploading,
   uploadingFiles,
   saveuploadFileFn,
@@ -130,6 +131,10 @@ const FileUpload = ({
           onClick={() => removeFn()}
           outlined
           status="primary"
+          testId={`${sectionLabel
+            .toLowerCase()
+            .split(' ')
+            .join('-')}-remove-btn`}
         >
           Remove {uploadingFiles.length > 1 ? ' all' : ''}
         </Button>
