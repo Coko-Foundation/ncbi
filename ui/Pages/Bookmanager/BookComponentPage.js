@@ -22,6 +22,7 @@ import {
   LastPublishedDate,
   StatusView,
   selectedParentParts,
+  LastUpdatedDate,
 } from './bookManagerFunctions'
 import { canModifyBook } from '../../common/userRights'
 
@@ -236,6 +237,7 @@ const BookComponentPage = props => {
             searchGranthub={searchGranthub}
             tabsRightComponent={
               <RightComponent>
+                <LastUpdatedDate bookComponent={bookComponent} />
                 <LastPublishedDate bookComponent={bookComponent} />
                 <StatusView book={book} bookComponent={bookComponent} />
                 {counter.length > 1 && <TOCLabel dublicate />}

@@ -518,6 +518,20 @@ export const LastPublishedDate = ({ bookComponent }) => {
   )
 }
 
+export const LastUpdatedDate = ({ bookComponent }) => {
+  if (!bookComponent.updated) return null
+  return (
+    <>
+      Last Updated: &nbsp;
+      {moment
+        .utc(bookComponent.updated)
+        .utcOffset(moment().utcOffset())
+        .format('L LT')}
+      &nbsp;
+    </>
+  )
+}
+
 export const StatusView = ({ bookComponent, book }) => {
   if (!book.settings.chapterIndependently) {
     return <Status hasBackground status={book.status} />
