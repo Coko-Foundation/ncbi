@@ -408,7 +408,6 @@ class Book extends BaseModel {
             footnotesDecimal: boolean,
             formatChapterDate: stringNullable,
             formatPublicationDate: stringNullable,
-            fundedContentType: stringNullable,
             indexChaptersInPubmed: boolean,
             indexInPubmed: boolean,
             multiplePublishedVersions: boolean,
@@ -477,8 +476,13 @@ class Book extends BaseModel {
         },
         subTitle: stringNullable,
         title: stringNullable,
+        fundedContentType: stringNullable,
         workflow: {
           default: 'word',
+          ...string,
+        },
+        version: {
+          default: '1',
           ...string,
         },
       },

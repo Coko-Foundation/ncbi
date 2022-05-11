@@ -55,7 +55,7 @@ const settingsMapper = {
   citationSelfUrl: 'settings.citationSelfUrl',
   citationType: 'settings.citationType',
   collection: 'collection',
-  contentType: 'settings.fundedContentType',
+  contentType: 'fundedContentType',
   conversionWorkflow: 'workflow',
   createBookLevelPdf: 'settings.createWholebookPdf',
   createChapterLevelPdf: 'settings.createPdf',

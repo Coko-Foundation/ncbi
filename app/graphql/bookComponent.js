@@ -190,6 +190,7 @@ const GET_BOOK_USERS = gql`
       subTitle
       title
       workflow
+      fundedContentType
       collection {
         id
         collectionType
@@ -403,7 +404,6 @@ const GET_BOOK_USERS = gql`
         footnotesDecimal
         formatChapterDate
         formatPublicationDate
-        fundedContentType
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions

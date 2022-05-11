@@ -73,7 +73,7 @@ const StepOne = props => {
 
   const initialFormValues = {
     collection: null,
-    contentType: null,
+    fundedContentType: null,
     conversionWorkflow: null,
     publisher:
       (publisherOptions.length === 1 && publisherOptions[0].value) ||
