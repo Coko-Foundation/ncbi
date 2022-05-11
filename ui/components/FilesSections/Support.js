@@ -46,14 +46,19 @@ const Support = ({
     })
   }, [files])
 
-  const { dispatch, getInputProps, getRootProps, fileList, open } =
-    useUploadFile({
-      validationFn: uploadedfiles =>
-        validateSupportFile(
-          uploadedfiles,
-          files.map(x => x.name),
-        ),
-    })
+  const {
+    dispatch,
+    getInputProps,
+    getRootProps,
+    fileList,
+    open,
+  } = useUploadFile({
+    validationFn: uploadedfiles =>
+      validateSupportFile(
+        uploadedfiles,
+        files.map(x => x.name),
+      ),
+  })
 
   const saveuploadFileFn = () => {
     const filesUpl = fileList.map(file => ({
@@ -82,34 +87,31 @@ const Support = ({
     versionNameCol(versionName),
     createdCol,
     {
-      cellRenderer:
-        () =>
-        ({ cellData, rowData }) => {
-          const hasMultipleVersions = () => {
-            const count = files.filter(
-              i => i.parentId === rowData.parentId,
-            ).length
+      cellRenderer: () => ({ cellData, rowData }) => {
+        const hasMultipleVersions = () => {
+          const count = files.filter(i => i.parentId === rowData.parentId)
+            .length
 
-            return count > 1
-          }
+          return count > 1
+        }
 
-          if (!isMaxfileVersion(rowData) && canUpload) return null
+        if (!isMaxfileVersion(rowData) && canUpload) return null
 
-          return (
-            <FlexSpace>
-              <ConfirmDeleteSupplementaryFile
-                deleteFileMutation={deleteFileMutation}
-                deletingFile={deletingFile}
-                disabled={disableUploadButton}
-                fileDetails={rowData}
-                filesList={support}
-                hasMultipleVersions={hasMultipleVersions}
-                setSupplementaryFiles={setSupportFiles}
-                versionName={rowData.versionName}
-              />
-            </FlexSpace>
-          )
-        },
+        return (
+          <FlexSpace>
+            <ConfirmDeleteSupplementaryFile
+              deleteFileMutation={deleteFileMutation}
+              deletingFile={deletingFile}
+              disabled={disableUploadButton}
+              fileDetails={rowData}
+              filesList={support}
+              hasMultipleVersions={hasMultipleVersions}
+              setSupplementaryFiles={setSupportFiles}
+              versionName={rowData.versionName}
+            />
+          </FlexSpace>
+        )
+      },
       dataKey: 'bcfId',
       disableSort: true,
       width: 400,
