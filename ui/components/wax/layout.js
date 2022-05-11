@@ -88,7 +88,6 @@ const EditorContainer = styled.div`
     overflow-wrap: break-word;
     overflow-x: auto;
     padding: ${grid(1)};
-    padding: ${grid(1)};
     position: relative;
     white-space: break-spaces;
     width: 100%;
