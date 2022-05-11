@@ -79,7 +79,6 @@ const EditorContainer = styled.div`
     p {
       max-width: 100%;
       min-width: 0;
-      white-space: normal;
       word-break: break-word;
     }
   }
