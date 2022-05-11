@@ -73,6 +73,7 @@ const EditorContainer = styled.div`
     min-height: 100%;
     overflow-wrap: break-word;
     padding: ${grid(1)};
+    white-space: break-spaces;
     width: 100%;
     word-break: break-word;
 
