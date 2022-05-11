@@ -37,8 +37,6 @@ const resolvers = {
       // list of roles that can be mentioned Sys Admins, PDF2XML Vendor,Org Admins
       // !Warning for: Org Admins - send email only to org admins of this organization
       // mentions should be implemented in create comments too
-      // const regex = /(?<=(<span class="mention-tag">))(\w|\d|\n|[().,\-:;@#$%^&*\[\]"'+–\/\/®°⁰!?{}|`~]| )+?(?=(<\/span>))/gm
-      // const mentions = content.match(regex).filter('')
 
       const savedIssue = await new Issue({
         title,

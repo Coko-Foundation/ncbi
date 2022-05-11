@@ -2,12 +2,15 @@
 <<<<<<< HEAD
 import React, { useState } from 'react'
 import styled from 'styled-components'
+<<<<<<< HEAD
 =======
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 
 >>>>>>> chore(ui): mentions plugin
+=======
+>>>>>>> refactor(ui): add mentions in comment
 import { EditorComponent as Editor } from '../FormElements/FormikElements'
 
 const EditorWrapper = styled.div`
@@ -65,7 +68,10 @@ const EditorMentions = ({
 <<<<<<< HEAD
   readOnly,
   id,
+<<<<<<< HEAD
   key,
+=======
+>>>>>>> refactor(ui): add mentions in comment
 }) => {
   let filter = ''
   let currentIndex = 0
@@ -114,10 +120,14 @@ const EditorMentions = ({
 
     const editorDescription = document
 <<<<<<< HEAD
+<<<<<<< HEAD
       .getElementById(`${id}`)
 =======
       .getElementById('editorDescription')
 >>>>>>> chore(ui): mentions plugin
+=======
+      .getElementById(`${id}`)
+>>>>>>> refactor(ui): add mentions in comment
       .getBoundingClientRect()
 
     setListStyle({
@@ -312,6 +322,9 @@ const EditorMentions = ({
 
   return (
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> refactor(ui): add mentions in comment
     <EditorWrapper id={id}>
       {picker.open && (
 =======
