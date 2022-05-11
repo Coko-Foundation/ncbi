@@ -171,7 +171,7 @@ export const VendorIcon = styled.div`
 `
 
 export const OpenIssuesIcon = styled.div`
-  border: 3px solid ${props => props.background || th('colorPrimary')};
+  border: 2px solid ${props => props.background || th('colorPrimary')};
   height: 28px;
   margin: 4px;
   width: 90px;
