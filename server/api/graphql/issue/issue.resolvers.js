@@ -32,6 +32,12 @@ const resolvers = {
     ) => {
       const fileModels = await util.uploadStreamFile(files, 'issue', context)
 
+      // todo: get users + roles from content, send email notification that they are mentioned
+      // if role is mentioned send email to all users that have that role
+      // list of roles that can be mentioned Sys Admins, PDF2XML Vendor,Org Admins
+      // !Warning for: Org Admins - send email only to org admins of this organization
+      // mentions should be implemented in create comments too
+
       const savedIssue = await new Issue({
         title,
         content,

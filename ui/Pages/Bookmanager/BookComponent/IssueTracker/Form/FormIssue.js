@@ -97,6 +97,7 @@ const Basic = ({
       <Block>
         <EditorMentions
           field={{ setFieldValue, name: 'content', value: values.content }}
+          id="issue-editor"
           label="Description"
           mentionsList={usersData}
           readOnly={readOnly}
