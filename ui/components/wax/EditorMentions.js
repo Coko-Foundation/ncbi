@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import styled from 'styled-components'
-
 import { EditorComponent as Editor } from '../FormElements/FormikElements'
 
 const EditorWrapper = styled.div`
@@ -54,6 +53,7 @@ const EditorMentions = ({
   label,
   mentionsList,
   readOnly,
+  id,
 }) => {
   let filter = ''
   let currentIndex = 0
@@ -87,7 +87,7 @@ const EditorMentions = ({
       .getBoundingClientRect()
 
     const editorDescription = document
-      .getElementById('editorDescription')
+      .getElementById(`${id}`)
       .getBoundingClientRect()
 
     setListStyle({
@@ -236,7 +236,7 @@ const EditorMentions = ({
   }
 
   return (
-    <EditorWrapper id="editorDescription">
+    <EditorWrapper id={id}>
       {picker.open && (
         <Suggestions style={listStyle}>
           <List

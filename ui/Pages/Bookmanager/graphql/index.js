@@ -1424,6 +1424,42 @@ const GET_ORGANIZATION = gql`
   }
 `
 
+const GET_ALL_USERS = gql`
+  query AllUsers($input: SearchModelInput) {
+    searchUsers(input: $input) {
+      results {
+        id
+        username
+        email
+        givenName
+        surname
+        auth {
+          isSysAdmin
+          isPDF2XMLVendor
+          sysAdminForOrganisation
+          orgAdminForOrganisation
+        }
+        organisations {
+          id
+          name
+          teams {
+            id
+            role
+            name
+            members {
+              id
+              status
+              user {
+                id
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -1462,4 +1498,5 @@ export default {
   COMMENTS_SUBSCRIPTION,
   GET_ORGANIZATION,
   RETRY,
+  GET_ALL_USERS,
 }
