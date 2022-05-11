@@ -25,6 +25,8 @@ type Book {
   title: String!
   updated: DateTime
   workflow: String
+  fundedContentType: FundedContentType
+  version: String
 }
 
 type BookTeam {
@@ -149,7 +151,6 @@ type SettingsBook {
   footnotesDecimal: Boolean
   formatChapterDate: String
   formatPublicationDate: String
-  fundedContentType: FundedContentType
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
@@ -228,6 +229,7 @@ input TocSettingsInput {
 input CreateBookInput {
   title: String!
   workflow: String!
+  fundedContentType: FundedContentType
   organisationId: ID!
   collectionId: ID
   metadata: MetadataBookInput

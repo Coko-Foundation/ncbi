@@ -154,7 +154,7 @@ class CreateCommand {
       const isWordWorkflow = this.data.workflow === 'word'
 
       const isAuthorManuscript =
-        this.data.settings.fundedContentType === 'authorManuscript'
+        this.data.fundedContentType === 'authorManuscript'
 
       if (isChapterProcessed && (isWordWorkflow || isAuthorManuscript))
         set(extraPatchData, 'settings.createPdf', true)
