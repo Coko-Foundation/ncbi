@@ -29,6 +29,41 @@ describe('Testing PDF workflow', () => {
     )
   })
 
+  it('checking bulk uploads', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookUpload"]').click()
+
+    cy.get('input[type="file"]').attachFile([
+      'Type document.docx',
+      'Type_of_Document_You_Wish_to_Create.docx',
+      'Type$doc.docx',
+    ])
+
+    cy.get(
+      '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
+    ).scrollIntoView()
+
+    cy.contains(
+      '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
+      'The filename is too long. Filenames are limited to 20 characters',
+    )
+
+    cy.get('[data-test-id="Type document.docx"]').scrollIntoView()
+
+    cy.contains(
+      '[data-test-id="Type document.docx"]',
+      'Filenames must not contain spaces',
+    )
+
+    cy.get('[data-test-id="Type$doc.docx"]').scrollIntoView()
+
+    cy.contains(
+      '[data-test-id="Type$doc.docx"]',
+      'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+    )
+  })
+
   it('metadata form validation', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
@@ -74,7 +109,7 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  it('checking files tab in book manager - Source files validation', () => {
+  it('checking files tab in book manager', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookUpload"]').click()
