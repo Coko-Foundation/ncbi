@@ -42,7 +42,6 @@ import {
   BookSettings,
   BookTeams,
   BookUpload,
-  MoveBookComponents,
   BookPartModal,
 } from './Modals'
 import {
@@ -50,7 +49,11 @@ import {
   dragComponentFn,
   bcListFlat,
   casheUpdate,
+  bodyPartsList,
+  selectedParentParts,
 } from '../bookManagerFunctions'
+
+import MoveComponents from '../../../components/MoveComponents'
 
 const Root = styled.div`
   box-sizing: border-box;
@@ -103,11 +106,12 @@ const BookManagerPage = () => {
   const {
     GET_BOOK_USERS,
     GET_ORGANIZATION,
-    UPDATE_BOOK_COMPONENT_ORDER,
     SUBMIT_BOOK_COMPONENTS,
     BOOK_COMPONENT_PUBLISH,
     CONVERT_SUBSCRIPTION,
     RECONVERT_FILE,
+    UPDATE_BOOK_COMPONENT_ORDER,
+    REPEAT_BOOK_COMPONENT,
   } = query
 
   // #region  Tree and hande data change
@@ -131,8 +135,12 @@ const BookManagerPage = () => {
   const workflow = data?.getBook.workflow
   const chapterIndependently = data?.getBook.settings.chapterIndependently
 
-  const [updateBookComponentOrder, { loading: updateingOrder }] = useMutation(
+  const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
     UPDATE_BOOK_COMPONENT_ORDER,
+  )
+
+  const [repeatBookComponent, { loading: loadingRepeat }] = useMutation(
+    REPEAT_BOOK_COMPONENT,
   )
 
   const [submitComponentsFn, { loading: isSubmiting }] = useMutation(
@@ -337,6 +345,16 @@ const BookManagerPage = () => {
     selectedRows.length > 0 &&
     selectedRows.every(x => isAllowedToMoveOne(x, bodyDivisionId))
 
+  const parentParts = selectedParentParts({
+    book: data?.getBook,
+    bookComponentId: selectedRows.length === 1 && selectedRows[0].id,
+  })
+
+  const isAllowedToRepeatChapters =
+    selectedRows.length === 1 &&
+    isAllowedToMoveChapters &&
+    parentParts.length > 0
+
   const canPublishBc =
     canPublishMultiple({
       currentUser,
@@ -519,10 +537,7 @@ const BookManagerPage = () => {
     })
   })
 
-  const bodysection = data?.getBook.divisions.find(x => x.label === 'body')
-
-  const bodyTreeList =
-    data && treeList && getTreeList(bodysection.bookComponents, treeList)
+  const partsList = data?.getBook && bodyPartsList(data?.getBook)
 
   const showHeaderRightComponent = section =>
     section.label === 'body' &&
@@ -577,6 +592,54 @@ const BookManagerPage = () => {
     organizationId,
     bookId: data?.getBook.id,
   })
+
+  const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
+    const finalPostObject = {
+      bookId: data?.getBook.id,
+      divisionId: bodyDivisionId,
+      ids: selectedBookComponents.map(x => x.id),
+      index: 0,
+      partId: selectedParts.includes(bodyDivisionId) ? null : selectedParts[0],
+    }
+
+    return updateBookComponentOrder({
+      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      variables: finalPostObject,
+    })
+      .catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not update',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
+      .then(() => {
+        setSelectedRows([])
+      })
+  }
+
+  const repeatChapters = ({ selectedBookComponents, selectedParts }) => {
+    const finalPostObject = {
+      bookId: data?.getBook.id,
+      componentId: selectedBookComponents[0].id,
+      partIds: selectedParts,
+    }
+
+    return repeatBookComponent({
+      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      variables: finalPostObject,
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not update',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+  }
 
   if (loading || !treeList) return null
 
@@ -697,7 +760,7 @@ const BookManagerPage = () => {
 
           {publishing && <FixedLoader title="Publishing in progress..." />}
           {isSubmiting && <FixedLoader title="Submitting Files..." />}
-          {updateingOrder && <FixedLoader title="Updating order" />}
+          {updatingOrder && <FixedLoader title="Updating order" />}
           {reconvertingBc && <FixedLoader title="Reloading preview..." />}
           {/*  todo: should we remove this?  */}
         </Root>
@@ -753,14 +816,25 @@ const BookManagerPage = () => {
               </Button>
 
               {data?.getBook?.settings.toc.group_chapters_in_parts && (
-                <MoveBookComponents
-                  book={data?.getBook}
-                  bookComponents={selectedRows}
-                  disabled={!isAllowedToMoveChapters}
-                  key="3-update-book-component-status"
-                  setSelectAll={setSelectAll}
-                  setSelectedRows={setSelectedRows}
-                  treeList={bodyTreeList}
+                <MoveComponents
+                  bodyId={bodyDivisionId}
+                  idDisabled={!isAllowedToMoveChapters}
+                  isLoading={updatingOrder}
+                  key="move-book-component"
+                  listOfParts={partsList}
+                  selectedBookComponents={selectedRows}
+                  updatePlacement={updatePlacement}
+                />
+              )}
+              {data?.getBook?.settings.toc.group_chapters_in_parts && (
+                <MoveComponents
+                  idDisabled={!isAllowedToRepeatChapters}
+                  isLoading={loadingRepeat}
+                  key="repeat-book-component"
+                  listOfParts={partsList}
+                  repeatChapters
+                  selectedBookComponents={selectedRows}
+                  updatePlacement={repeatChapters}
                 />
               )}
             </ButtonGroup>

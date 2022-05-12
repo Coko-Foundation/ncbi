@@ -86,18 +86,21 @@ const Toc = () => {
   const previewLink = data?.getToc.metadata?.url
   const isCollection = !!collectionId
 
-  const bookcomponentStatuses =
-    data?.getToc.book?.bookComponents?.map(x => x.status) || []
+  // for collection, component is a book
+  // for book, component is a book component
+  const components = isCollection
+    ? data?.getToc.collection?.books
+    : data?.getToc.book?.bookComponents
+
+  const componentStatuses = components?.map(x => x.status) || []
 
   // disable publish button
-  //  for collection disable only when toc status is PUBLISHING
-  //  for book enable when at least one component status is PUBLISHED or otherwise disable if toc status is PUBLISHING, UNPUBLISHED
+  //  for both collection and book, enable when at least one component status is PUBLISHED
+  //  or otherwise disable if toc status is PUBLISHING, UNPUBLISHED
   let disablePublishToc = true
 
-  if (isCollection) {
-    disablePublishToc = data?.getToc.status === PUBLISHING
-  } else if (
-    bookcomponentStatuses.includes(PUBLISHED) &&
+  if (
+    componentStatuses.includes(PUBLISHED) &&
     data?.getToc.status !== PUBLISHING
   ) {
     disablePublishToc = false

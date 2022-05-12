@@ -130,6 +130,47 @@ Organization.propTypes = {
 
 Organization.defaultProps = { reverse: false, dataTestId: 'organization' }
 
+export const MoveComponents = props => {
+  const { className, dataTestId } = props
+
+  return (
+    <Svg
+      className={className}
+      data-test-id={dataTestId}
+      fill="none"
+      viewBox="0 0 43 43"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M33.7418 3.72266L23.9102 13.5543L26.8637 16.5077L31.6531 11.7183V23.3859H35.8305V11.7183L40.6199 16.5077L43.5734 13.5543L33.7418 3.72266Z"
+        fill="#205493"
+      />
+      <path
+        d="M35.8303 25.4746H31.6528V29.6521H35.8303V25.4746Z"
+        fill="#205493"
+      />
+      <path
+        d="M35.8303 31.7412H31.6528V35.9187H35.8303V31.7412Z"
+        fill="#205493"
+      />
+      <path
+        d="M19.1207 23.3857H0.322266V42.1842H19.1207V23.3857Z"
+        fill="#205493"
+      />
+      <path
+        d="M0.322266 19.2086H19.1207V0.410156H0.322266V19.2086ZM4.49974 4.58763H14.9434V15.0313H4.49974V4.58763Z"
+        fill="#205493"
+      />
+    </Svg>
+  )
+}
+
+MoveComponents.propTypes = {
+  dataTestId: PropTypes.string,
+}
+
+MoveComponents.defaultProps = { dataTestId: 'move' }
+
 /* EXPORTED COMPONENT */
 
 const mapper = {

@@ -26,6 +26,10 @@ const toc = `
       collection {
         id 
         status
+        books {
+          id
+          status
+        }
       }
       book {
         id

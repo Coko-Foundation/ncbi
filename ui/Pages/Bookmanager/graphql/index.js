@@ -927,6 +927,18 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
   }
 `
 
+const REPEAT_BOOK_COMPONENT = gql`
+  mutation repeatBookComponent($partIds: [ID], $componentId: ID, $bookId: ID) {
+    repeatBookComponent(
+      componentId: $componentId
+      partIds: $partIds
+      bookId: $bookId
+    ) {
+      id
+    }
+  }
+`
+
 const UPLOAD_FILE = gql`
   mutation($files: [FileUploadInput!], $id: ID!, $category: String) {
     uploadFile(files: $files, id: $id, category: $category) {
@@ -1411,6 +1423,7 @@ export default {
   UPDATE_BOOK_COMPONENT,
   UPDATE_BOOK_COMPONENTS,
   UPDATE_BOOK_COMPONENT_ORDER,
+  REPEAT_BOOK_COMPONENT,
   UPDATETAGFILE,
   UPDATE_COLLECTION,
   GET_BOOK_COMPONENT_ERRORS,

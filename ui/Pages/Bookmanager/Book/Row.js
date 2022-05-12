@@ -230,6 +230,7 @@ const RowElement = React.forwardRef(
       canDrag,
       setPartIsOpen,
       setPartModalValues,
+      counter,
     },
     ref,
   ) => {
@@ -318,6 +319,8 @@ const RowElement = React.forwardRef(
       }
     }
 
+    // console.log(counter > 0 ? { counter, t: row.title, id: row.id } : null)
+
     return (
       <Wrapper
         data-type={row.componentType}
@@ -376,6 +379,7 @@ const RowElement = React.forwardRef(
               {/* eslint-disable-next-line react/no-danger */}
               <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
             </ColumnTitle>
+            {counter > 1 && <TOCLabel dublicate />}
             <TOCLabel
               excluded={row.metadata.hideInTOC}
               missing={showTOCLabel}

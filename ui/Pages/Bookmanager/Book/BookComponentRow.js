@@ -2,6 +2,7 @@
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import { map } from 'lodash'
+import { countComponents } from '../bookManagerFunctions'
 // import Row from './Row'
 
 const canDragComp = ({
@@ -87,6 +88,11 @@ class BookComponentRow extends Component {
         collapsed={
           collapsedParts && collapsedParts.findIndex(x => x === row.id) > -1
         }
+        counter={countComponents({
+          type: row?.componentType,
+          id: row?.id,
+          bookComponents: book?.bookComponents || [],
+        })}
         disableCheck={disableCheck(row)}
         divisionName={divisionName}
         index={index}
@@ -121,13 +127,18 @@ class BookComponentRow extends Component {
                 collapsedParts &&
                 collapsedParts.findIndex(x => x === rowL1.id) > -1
               }
+              counter={countComponents({
+                type: rowL1.componentType,
+                id: rowL1.id,
+                bookComponents: book.bookComponents,
+              })}
               disableCheck={disableCheck(rowL1)}
               divisionName={divisionName}
               index={keyL1}
               key={`l1${rowL1.id}`}
               listId={listId}
-              marginChildren="30px"
               // index={`${index}.${keyL1}`}
+              marginChildren="30px"
               onRowClick={onRowClick}
               orderSetting={orderSetting}
               props={this.props}
@@ -158,6 +169,11 @@ class BookComponentRow extends Component {
                         collapsedParts &&
                         collapsedParts.findIndex(x => x === rowL2.id) > -1
                       }
+                      counter={countComponents({
+                        type: rowL2.componentType,
+                        id: rowL2.id,
+                        bookComponents: book.bookComponents,
+                      })}
                       disableCheck={disableCheck(rowL2)}
                       divisionName={divisionName}
                       // index={`${index}.${keyL1}.${keyL2}`}

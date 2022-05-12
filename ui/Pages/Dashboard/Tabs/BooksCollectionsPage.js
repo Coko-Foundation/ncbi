@@ -7,7 +7,6 @@ import { debounce, uniq } from 'lodash'
 import moment from 'moment'
 import { useHistory, useParams } from 'react-router-dom'
 
-import { TextField } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
 
 import query from '../graphql'
@@ -27,6 +26,7 @@ import {
 import { getLongDate } from '../../../common/utils'
 
 import Select from '../../../components/common/Select'
+import Search from '../../../components/common/Search'
 import { ErrorIcon, QueryIcon } from '../../../components/Icons'
 // import CurrentUserContext from '../../../../app/userContext'
 
@@ -77,12 +77,6 @@ const RightContainer = styled.div`
   display: flex;
 `
 
-const StyledTextField = styled(TextField)`
-  display: inline-flex;
-  margin-bottom: 0;
-  width: 400px;
-`
-
 const TitleWrap = styled.div`
   display: flex;
   flex-direction: column;
@@ -99,24 +93,24 @@ const TitleWrap = styled.div`
 
 // #endregion styled
 
-const Search = ({ triggerSearch }) => {
-  const [textSearch, setTextSearch] = useState('')
+// const Search = ({ triggerSearch }) => {
+//   const [textSearch, setTextSearch] = useState('')
 
-  const handleChange = e => {
-    const val = e.target.value
-    setTextSearch(val)
+//   const handleChange = e => {
+//     const val = e.target.value
+//     setTextSearch(val)
 
-    triggerSearch(val)
-  }
+//     triggerSearch(val)
+//   }
 
-  return (
-    <StyledTextField
-      onChange={handleChange}
-      placeholder="Search"
-      value={textSearch}
-    />
-  )
-}
+//   return (
+//     <StyledTextField
+//       onChange={handleChange}
+//       placeholder="Search"
+//       value={textSearch}
+//     />
+//   )
+// }
 
 const BooksCollectionsPage = ({
   canCreateBookCollection,
@@ -348,6 +342,17 @@ const BooksCollectionsPage = ({
     },
   }
 
+  const showFilter = () => {
+    if (showFilters) {
+      setShowFilters(!showFilters)
+      setSelectedWorkflow(null)
+      setSelectedStatus(null)
+      setSelectedType(null)
+    } else {
+      setShowFilters(!showFilters)
+    }
+  }
+
   return (
     <Root>
       <Top>
@@ -376,7 +381,7 @@ const BooksCollectionsPage = ({
             <StyledCheckbox
               checked={showFilters}
               label="Show filters"
-              onClick={() => setShowFilters(!showFilters)}
+              onClick={() => showFilter()}
             />
 
             <Search
@@ -406,8 +411,7 @@ const BooksCollectionsPage = ({
             <Filter
               isClearable
               onChange={v => {
-                if (!v) setSelectedWorkflow(null)
-                if (v) setSelectedType(v.value)
+                setSelectedType(v ? v.value : null)
               }}
               options={[
                 { value: 'book', label: 'Book' },

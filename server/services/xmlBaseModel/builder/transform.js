@@ -1,5 +1,6 @@
 /* eslint-disable no-param-reassign */
 const cheerio = require('cheerio')
+const decoder = require('html-entities')
 
 const transformHTMLToXML = html => {
   if (html === null || html === undefined) return ''
@@ -57,7 +58,7 @@ const transformHTMLToXML = html => {
     })
     .remove()
 
-  return abstractHtmlObject.html()
+  return decoder.decode(abstractHtmlObject.html())
 }
 
 module.exports = { transformHTMLToXML }
