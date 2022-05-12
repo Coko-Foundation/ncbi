@@ -127,6 +127,7 @@ const ContributorsComponent = props => {
             icon="plus"
             onClick={handleClickAdd}
             status="primary"
+            testId="add-editor"
           >
             {s('form.add')}
           </Button>
@@ -151,6 +152,7 @@ ContributorsComponent.propTypes = {
   disabled: PropTypes.bool,
   name: PropTypes.string.isRequired,
   onChange: PropTypes.func,
+  // eslint-disable-next-line react/forbid-prop-types
   value: PropTypes.arrayOf(PropTypes.object),
   variant: PropTypes.oneOf([
     'seriesEditors',
