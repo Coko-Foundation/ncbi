@@ -1420,6 +1420,18 @@ const GET_ORGANIZATION = gql`
     getOrganisation(id: $id) {
       id
       name
+      teams {
+        id
+        role
+        name
+        members {
+          status
+          user {
+            id
+            username
+          }
+        }
+      }
     }
   }
 `

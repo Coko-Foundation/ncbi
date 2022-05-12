@@ -52,11 +52,12 @@ const IssueModal = ({
     },
   )
 
-  const roles = [
-    { username: 'Sys Admins' },
-    { username: 'PDF2XML Vendor' },
-    { username: 'Org Admins' },
-  ]
+  const { data: orgDt, loading: loadingOrg } = useQuery(
+    query.GET_ORGANIZATION,
+    {
+      variables: { id: organizationId },
+    },
+  )
 
   const usersList = loadingUsers
     ? []
@@ -66,6 +67,22 @@ const IssueModal = ({
           x.auth.isPDF2XMLVendor ||
           x.auth.orgAdminForOrganisation.some(org => org === organizationId),
       )
+
+  const roles = loadingOrg
+    ? []
+    : orgDt?.getOrganisation.teams
+        .filter(
+          x =>
+            x.role === 'orgAdmin' ||
+            x.role === 'sysAdmin' ||
+            x.role === 'PDF2XMLVendor',
+        )
+        ?.map(({ id, role, name }) => ({
+          username: `${name}s`,
+          id,
+          name,
+          role,
+        })) || []
 
   const [createIssue, { loading: createingIssue }] = useMutation(
     query.NEW_ISSUE,
