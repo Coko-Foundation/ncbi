@@ -13,6 +13,7 @@ import {
   UPDATE_BOOK,
   REFETCH_COLLECTION_ON_BOOK_CREATION,
 } from '../graphql/createBook'
+import { CURRENT_USER } from '../graphql'
 import { bookSettingsToBookAPI, bookAPIToBookSettings } from './_helpers'
 
 const CreateBook = props => {
@@ -52,7 +53,9 @@ const CreateBook = props => {
 
   // MUTATIONS
 
-  const [createBook, { loading: isSavingCreate }] = useMutation(CREATE_BOOK)
+  const [createBook, { loading: isSavingCreate }] = useMutation(CREATE_BOOK, {
+    refetchQueries: [{ query: CURRENT_USER }],
+  })
 
   const createBookFn = values => {
     const transformed = {
