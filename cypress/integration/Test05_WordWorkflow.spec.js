@@ -109,7 +109,7 @@ describe('Testing word workflow', () => {
     )
   })
 
-  it('Checking files tab', () => {
+  it('Checking files tab in book manager', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookUpload"]').click()
@@ -178,5 +178,89 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="supplementary-remove-btn"]').click()
 
     cy.contains('Supplementary').click()
+  })
+
+  it('Adding part', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookSettings"]').click()
+    cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
+    // cy.get('[name="groupChaptersInParts"]').click({ force: true })
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForSettingUpdate')
+
+    cy.get('[data-test-id="save-book-settings"]').click({ force: true })
+    cy.wait('@waitForSettingUpdate')
+
+    cy.get('[data-test-id="addBookPart"]').click()
+    cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
+    cy.get('[data-test-id="add-editor"]').click()
+    cy.get('[name="metadata.editor[0].surname"]').type('doe')
+    cy.get('[name="metadata.editor[0].givenName"]').type('john')
+    cy.get('[name="metadata.editor[0].suffix"]').type('1010')
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForEditorUpdate')
+
+    cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@waitForEditorUpdate')
+  })
+
+  it('checking if values are retained part data', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('div', 'Part32').click()
+    cy.contains('[data-test-id="title-editor"] div.ProseMirror', 'Part32')
+
+    cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
+
+    cy.get('[name="metadata.editor[0].givenName"]').should('have.value', 'john')
+
+    cy.get('[name="metadata.editor[0].suffix"]').should('have.value', '1010')
+
+    // No contributors added yet
+  })
+
+  it('updating parts', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('div', 'Part32').click()
+
+    cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
+      `{backspace}{backspace}45`,
+    )
+
+    cy.get('[name="metadata.editor[0].surname"]').clear().type('williams')
+    cy.get('[name="metadata.editor[0].givenName"]').clear().type('serina')
+    cy.get('[name="metadata.editor[0].suffix"]').clear().type('1010')
+    cy.get('[data-test-id="save-book-metadata"]').click()
+  })
+
+  it('checking updated file and deleting contributors', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('div', 'Part45').click()
+
+    cy.get('[name="metadata.editor[0].surname"]').should(
+      'have.value',
+      'williams',
+    )
+
+    cy.get('[name="metadata.editor[0].givenName"]').should(
+      'have.value',
+      'serina',
+    )
+
+    cy.get('[name="metadata.editor[0].suffix"]').should('have.value', '1010')
+
+    cy.get('[data-test-id="delete-1"]').click()
+
+    cy.contains('No contributors added yet')
+    cy.get('[data-test-id="save-book-metadata"]').click()
   })
 })
