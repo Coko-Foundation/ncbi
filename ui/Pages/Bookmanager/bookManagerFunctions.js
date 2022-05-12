@@ -71,17 +71,21 @@ export const getTreeList = (list, allList) => {
 }
 
 export const countComponents = ({ type, id, bookComponents }) => {
-  if (!id || !bookComponents?.length || type === 'part') return 0
+  try {
+    if (!id || !bookComponents?.length || type === 'part') return 0
 
-  let count = 0
+    let count = 0
 
-  bookComponents.filter(x => x.id === id)
+    bookComponents.filter(x => x.id === id)
 
-  _.forEach(bookComponents, item => {
-    count += item.bookComponents?.filter(x => x === id).length
-  })
+    _.forEach(bookComponents, item => {
+      count += item.bookComponents?.filter(x => x === id).length
+    })
 
-  return count
+    return count
+  } catch {
+    return 0
+  }
 }
 
 export const pushCardFn = (
