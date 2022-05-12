@@ -342,6 +342,17 @@ const BooksCollectionsPage = ({
     },
   }
 
+  const showFilter = () => {
+    if (showFilters) {
+      setShowFilters(!showFilters)
+      setSelectedWorkflow(null)
+      setSelectedStatus(null)
+      setSelectedType(null)
+    } else {
+      setShowFilters(!showFilters)
+    }
+  }
+
   return (
     <Root>
       <Top>
@@ -370,7 +381,7 @@ const BooksCollectionsPage = ({
             <StyledCheckbox
               checked={showFilters}
               label="Show filters"
-              onClick={() => setShowFilters(!showFilters)}
+              onClick={() => showFilter()}
             />
 
             <Search
@@ -400,8 +411,7 @@ const BooksCollectionsPage = ({
             <Filter
               isClearable
               onChange={v => {
-                if (!v) setSelectedWorkflow(null)
-                if (v) setSelectedType(v.value)
+                setSelectedType(v ? v.value : null)
               }}
               options={[
                 { value: 'book', label: 'Book' },
