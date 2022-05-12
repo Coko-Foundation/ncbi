@@ -105,7 +105,10 @@ const EditorMentions = ({
       .addMark(
         from,
         from + item.username.length + 1,
-        picker.view.state.schema.marks.mention_tag.create(),
+        picker.view.state.schema.marks.mention_tag.create({
+          class: 'mention-tag',
+          id: item.id,
+        }),
       )
 
     picker.view.dispatch(tr)
@@ -219,7 +222,10 @@ const EditorMentions = ({
           tr.addMark(
             oldFrom,
             oldFrom + item.username.length + 1,
-            action.view.state.schema.marks.mention_tag.create(),
+            action.view.state.schema.marks.mention_tag.create({
+              class: 'mention-tag',
+              id: item.id,
+            }),
           ),
         )
 

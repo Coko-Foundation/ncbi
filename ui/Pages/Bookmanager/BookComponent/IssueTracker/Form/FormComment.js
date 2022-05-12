@@ -8,7 +8,7 @@ import { isEmpty } from 'lodash'
 import styled from 'styled-components'
 import { Button } from '../../../../../components'
 import useUploadFile from '../../../../../common/useUploadFile'
-import IssueComments from '../IssueComments'
+import IssueComments from './IssueComments'
 
 import { EditorMentions } from '../../../../../components/wax'
 

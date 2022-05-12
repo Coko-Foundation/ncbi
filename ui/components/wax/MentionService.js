@@ -13,6 +13,7 @@ class MentionService extends Service {
       mention_tag: {
         attrs: {
           class: { default: 'mention-tag' },
+          id: { default: '' },
         },
         inclusive: false,
         parseDOM: [
@@ -21,6 +22,7 @@ class MentionService extends Service {
             getAttrs(dom) {
               return {
                 class: dom.getAttribute('class'),
+                id: dom.getAttribute('id'),
               }
             },
           },

@@ -1,9 +1,9 @@
 /* eslint-disable no-console */
 import React, { useEffect } from 'react'
 import { useQuery } from '@apollo/client'
-import query from '../../graphql'
-import { Comment } from '../../../../components'
-import { getDisplayName } from '../../../../common/utils'
+import query from '../../../graphql'
+import { Comment } from '../../../../../components'
+import { getDisplayName } from '../../../../../common/utils'
 
 const IssueComments = ({ issue }) => {
   let comments = []
