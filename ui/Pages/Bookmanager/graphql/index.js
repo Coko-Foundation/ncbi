@@ -1436,6 +1436,16 @@ const GET_ORGANIZATION = gql`
   }
 `
 
+const GET_GLOBAL_TEAMS = gql`
+  query teams($where: TeamWhereInput) {
+    teams(where: $where) {
+      id
+      role
+      name
+    }
+  }
+`
+
 const GET_ALL_USERS = gql`
   query AllUsers($input: SearchModelInput) {
     searchUsers(input: $input) {
@@ -1511,4 +1521,5 @@ export default {
   GET_ORGANIZATION,
   RETRY,
   GET_ALL_USERS,
+  GET_GLOBAL_TEAMS,
 }
