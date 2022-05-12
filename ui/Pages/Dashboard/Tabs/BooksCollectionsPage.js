@@ -411,7 +411,7 @@ const BooksCollectionsPage = ({
             <Filter
               isClearable
               onChange={v => {
-                if (!v) setSelectedType(null)
+                if (!v) setSelectedType(v ? v.value : null)
                 if (v) setSelectedType(v.value)
               }}
               options={[
