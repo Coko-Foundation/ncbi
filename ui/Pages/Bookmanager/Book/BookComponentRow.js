@@ -89,9 +89,9 @@ class BookComponentRow extends Component {
           collapsedParts && collapsedParts.findIndex(x => x === row.id) > -1
         }
         counter={countComponents({
-          type: row.componentType,
-          id: row.id,
-          bookComponents: book.bookComponents,
+          type: row?.componentType,
+          id: row?.id,
+          bookComponents: book?.bookComponents || [],
         })}
         disableCheck={disableCheck(row)}
         divisionName={divisionName}
