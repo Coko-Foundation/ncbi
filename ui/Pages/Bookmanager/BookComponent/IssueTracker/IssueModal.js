@@ -59,25 +59,36 @@ const IssueModal = ({
     },
   )
 
+  const { data: globalTeam, loading: loadingTeams } = useQuery(
+    query.GET_GLOBAL_TEAMS,
+    {
+      variables: { where: { global: true } },
+    },
+  )
+
   const usersList = loadingUsers
     ? []
-    : allusers?.searchUsers.results.filter(
-        x =>
-          x.auth.isSysAdmin ||
-          x.auth.isPDF2XMLVendor ||
-          x.auth.orgAdminForOrganisation.some(org => org === organizationId),
-      )
-
-  const roles = loadingOrg
-    ? []
-    : orgDt?.getOrganisation.teams
-        .filter(
+    : [
+        ...allusers?.searchUsers.results.filter(
           x =>
-            x.role === 'orgAdmin' ||
-            x.role === 'sysAdmin' ||
-            x.role === 'PDF2XMLVendor',
-        )
-        ?.map(({ id, role, name }) => ({
+            x.auth.isSysAdmin ||
+            x.auth.isPDF2XMLVendor ||
+            x.auth.orgAdminForOrganisation.some(org => org === organizationId),
+        ),
+      ]
+
+  const roles =
+    loadingOrg || loadingTeams
+      ? []
+      : [
+          ...orgDt?.getOrganisation.teams.filter(
+            x =>
+              x.role === 'orgAdmin' ||
+              x.role === 'sysAdmin' ||
+              x.role === 'PDF2XMLVendor',
+          ),
+          globalTeam?.teams.find(x => x.role === 'pdf2xmlVendor'),
+        ]?.map(({ id, role, name }) => ({
           username: `${name}s`,
           id,
           name,
