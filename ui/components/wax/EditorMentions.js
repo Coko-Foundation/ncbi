@@ -54,6 +54,7 @@ const EditorMentions = ({
   mentionsList,
   readOnly,
   id,
+  key,
 }) => {
   let filter = ''
   let currentIndex = 0
@@ -273,6 +274,7 @@ const EditorMentions = ({
         editorType="issues"
         field={{ name, value }}
         form={{ setFieldValue }}
+        key={key}
         label={label}
         readonly={readOnly}
       />

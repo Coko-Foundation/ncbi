@@ -1,11 +1,12 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable jsx-a11y/label-has-associated-control */
-import React, { useImperativeHandle } from 'react'
+import React, { useImperativeHandle, useState } from 'react'
 import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { withFormik, Form } from 'formik'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
+import { v4 as uuid } from 'uuid'
 import { Button } from '../../../../../components'
 import useUploadFile from '../../../../../common/useUploadFile'
 import IssueComments from './IssueComments'
@@ -61,6 +62,8 @@ const Basic = ({
     },
   })
 
+  const [key, setKey] = useState(uuid())
+
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
@@ -91,6 +94,42 @@ const Basic = ({
     },
   }))
 
+  const saveComment = async () => {
+    if (values.comment !== '') {
+      await createComment({
+        variables: {
+          issueId: issue.id,
+          content: values.comment,
+          type: 'comment',
+          files: fileList.map(fileVersion => ({
+            data: fileVersion,
+          })),
+        },
+      }).catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not create comment',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
+
+      setFieldValue('comment', '')
+      setKey(uuid())
+
+      fileList &&
+        fileList.map(fileVersion =>
+          dispatch({
+            payload: {
+              name: fileVersion.name,
+            },
+            type: 'remove',
+          }),
+        )
+    }
+  }
+
   return (
     <Form onSubmit={handleSubmit}>
       {issue.id && (
@@ -104,6 +143,7 @@ const Basic = ({
               value: values.comment,
             }}
             id="comment-editor"
+            key={key}
             mentionsList={usersData}
           />
 
@@ -151,41 +191,7 @@ const Basic = ({
           <Button
             disabled={loading}
             loading={creatingComment}
-            onClick={async () => {
-              if (values.comment !== '') {
-                await createComment({
-                  // refetchQueries: [getOperationName(query.GET_COMMENTS)],
-                  variables: {
-                    issueId: issue.id,
-                    content: values.comment,
-                    type: 'comment',
-                    files: fileList.map(fileVersion => ({
-                      data: fileVersion,
-                    })),
-                  },
-                }).catch(res => {
-                  console.error(res)
-
-                  Notification({
-                    message: 'Could not create comment',
-                    type: 'danger',
-                    title: 'Error',
-                  })
-                })
-
-                setFieldValue('comment', '')
-
-                fileList &&
-                  fileList.map(fileVersion =>
-                    dispatch({
-                      payload: {
-                        name: fileVersion.name,
-                      },
-                      type: 'remove',
-                    }),
-                  )
-              }
-            }}
+            onClick={saveComment}
             status="primary"
           >
             Comment

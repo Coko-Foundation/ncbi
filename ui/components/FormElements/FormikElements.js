@@ -358,7 +358,7 @@ export const RadioComponent = props => {
 }
 
 export const EditorComponent = props => {
-  const { disabled, field, form, label, required, ...rest } = props
+  const { disabled, field, form, label, required, key, ...rest } = props
   const { name, value } = field
   const { setFieldTouched, setFieldValue } = form
 
@@ -370,7 +370,7 @@ export const EditorComponent = props => {
       return (
         <Editor
           inline
-          key={disabled}
+          key={key || disabled}
           name={name}
           onBlur={handleBlur}
           onChange={handleChange}
@@ -380,7 +380,7 @@ export const EditorComponent = props => {
         />
       )
     },
-    [disabled, value],
+    [value, disabled],
   )
 
   return (
