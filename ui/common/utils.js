@@ -663,6 +663,9 @@ export const getPdfDowloadSettings = ({ book, organizationType }) => {
 export const getLongDate = dt =>
   moment.utc(dt).utcOffset(moment().utcOffset()).format('MM/DD/YYYY hh:mm A')
 
+export const getFromNowDate = dt =>
+  moment.utc(dt).utcOffset(moment().utcOffset()).fromNow()
+
 export const WordBulkUploadText = () => (
   <div>
     Bulk upload only supports uploading one or more Word documents using the

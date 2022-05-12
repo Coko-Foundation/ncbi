@@ -12,7 +12,7 @@ import {
   Notification,
   FixedLoader,
 } from '../../../../components'
-import { getDisplayName, getLongDate } from '../../../../common/utils'
+import { getDisplayName, getFromNowDate } from '../../../../common/utils'
 import { Table } from '../../../../components/Datatable'
 import IssueModal from './IssueModal'
 
@@ -30,6 +30,10 @@ const TopButtons = styled.div`
   width: 100%;
 `
 
+const Content = styled.span`
+  line-height: 5px;
+`
+
 const columns = [
   {
     cellRenderer: () => ({ cellData }) => (
@@ -41,12 +45,15 @@ const columns = [
   },
   {
     cellRenderer: () => ({ cellData }) => (
-      <div
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{
-          __html: `${cellData && cellData.substring(0, 70)} ...`,
-        }}
-      />
+      <Content>
+        <div
+          dangerouslySetInnerHTML={{
+            __html: `${cellData && cellData.substring(0, 120)} ...`,
+          }}
+          // eslint-disable-next-line react/no-danger
+          title="Click to see full content"
+        />
+      </Content>
     ),
     dataKey: 'content',
     disableSort: true,
@@ -55,20 +62,22 @@ const columns = [
   {
     cellRenderer: () => ({ cellData, rowData }) => (
       <span title={cellData}>
-        {getLongDate(cellData)} by {getDisplayName(rowData.user || {})}
+        {getFromNowDate(cellData)} by {getDisplayName(rowData.user || {})}
       </span>
     ),
     dataKey: 'created',
     disableSort: true,
     label: 'Created',
+    width: 600,
   },
   {
-    cellRenderer: () => ({ cellData, rowData }) => (
-      <span title={cellData}>{getLongDate(cellData)} </span>
+    cellRenderer: () => ({ cellData }) => (
+      <span title={cellData}>{getFromNowDate(cellData)} </span>
     ),
     dynamicHeight: true,
     dataKey: 'updated',
     disableSort: true,
+    width: 600,
     label: 'Last Updated',
   },
   {
@@ -222,9 +231,11 @@ const IssueTracker = ({ bookComponentId, organizationId }) => {
   if (loading) return <FixedLoader title="Loading data" />
   return (
     <Page>
+      <br />
       <TopButtons pushRightAfter={1}>
         <Button
           disabled={updateingIssue}
+          icon="plus"
           onClick={e => {
             setIssue({})
             setIsOpen(true)

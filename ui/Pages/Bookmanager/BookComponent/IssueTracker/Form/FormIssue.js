@@ -149,7 +149,7 @@ const Basic = ({
                 })}
               >
                 <input {...getInputProps({ multiple: true })} type="file" />
-                <Button icon="paperclip" outline />
+                <Button icon="paperclip" outline title="Attach Files" />
               </span>
             )}
           </AlignEnd>

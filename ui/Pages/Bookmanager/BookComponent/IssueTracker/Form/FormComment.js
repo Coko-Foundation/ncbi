@@ -184,7 +184,12 @@ const Basic = ({
                 })}
               >
                 <input {...getInputProps({ multiple: true })} type="file" />
-                <Button disabled={creatingComment} icon="paperclip" outline />
+                <Button
+                  disabled={creatingComment}
+                  icon="paperclip"
+                  outline
+                  title="Attach Files"
+                />
               </span>
             </AlignEnd>
           </Inline>
