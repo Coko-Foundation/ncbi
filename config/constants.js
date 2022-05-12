@@ -176,6 +176,8 @@ module.exports = {
         'Indicates where figures, tables, or boxes are to be rendered',
       footnotesDecimal:
         'Re-labels chapter-level footnotes and their callouts in decimal style',
+      groupChaptersInParts:
+        'Manually create part-level headings in the body of a books table of contents. Chapters are sorted within parts per the selected chapter ordering setting.',
       indexChaptersInPubmed:
         'Indicates whether chapter-level records have been submitted to PubMed or triggers submission of the records',
       indexInPubmed:
