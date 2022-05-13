@@ -26,6 +26,7 @@ import {
   collectionMetadataToCollectionAPI,
 } from './_helpers/collectionSettingsToApiConverter'
 import { Notification } from '../../ui/components'
+import PermissionsGate from '../../ui/common/PermissionsGate'
 
 const PAGE = 'collectionManager'
 
@@ -262,27 +263,29 @@ const CollectionManager = () => {
   }
 
   return (
-    <CollectionManagerUI
-      collection={collection}
-      collectionMetadata={collectionMetadata}
-      collectionSettings={collectionSettings}
-      createTemplate={createTemplateFn}
-      isEditor={isEditor}
-      isOrgAdmin={isOrgAdmin}
-      isSavingTemplate={
-        isSavingCreateBookSettings || isSavingUpdateBookSettings
-      }
-      isSysAdmin={isSysAdmin}
-      isUpdatingCollection={isUpdatingCollection}
-      loading={loading}
-      saveCollectionSettings={saveCollectionSettings}
-      searchGranthub={searchGranthubFn}
-      templates={templates}
-      templatesLoading={templatesLoading}
-      updateCollectionMetadata={saveCollectionMetadata}
-      updateCollectionOrder={updateCollectionOrderFn}
-      updateTemplate={updateTemplateFn}
-    />
+    <PermissionsGate scopes={['edit-collection']}>
+      <CollectionManagerUI
+        collection={collection}
+        collectionMetadata={collectionMetadata}
+        collectionSettings={collectionSettings}
+        createTemplate={createTemplateFn}
+        isEditor={isEditor}
+        isOrgAdmin={isOrgAdmin}
+        isSavingTemplate={
+          isSavingCreateBookSettings || isSavingUpdateBookSettings
+        }
+        isSysAdmin={isSysAdmin}
+        isUpdatingCollection={isUpdatingCollection}
+        loading={loading}
+        saveCollectionSettings={saveCollectionSettings}
+        searchGranthub={searchGranthubFn}
+        templates={templates}
+        templatesLoading={templatesLoading}
+        updateCollectionMetadata={saveCollectionMetadata}
+        updateCollectionOrder={updateCollectionOrderFn}
+        updateTemplate={updateTemplateFn}
+      />
+    </PermissionsGate>
   )
   // #endregion UI
 }
