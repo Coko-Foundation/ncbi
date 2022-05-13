@@ -25,6 +25,7 @@ import {
   LastUpdatedDate,
 } from './bookManagerFunctions'
 import { canModifyBook } from '../../common/userRights'
+import PermissionsGate from '../../common/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;
@@ -150,9 +151,15 @@ const BookComponentPage = props => {
           childrenRight={
             hasEditRight && (
               <ButtonGroup>
-                <BookMetadata book={book} />
-                <BookSettings book={book} />
-                <BookTeams book={book} />
+                <PermissionsGate scopes={['view-book']}>
+                  <BookMetadata book={book} />
+                </PermissionsGate>
+                <PermissionsGate scopes={['view-book']}>
+                  <BookSettings book={book} />
+                </PermissionsGate>
+                <PermissionsGate scopes={['view-book']}>
+                  <BookTeams book={book} />
+                </PermissionsGate>
               </ButtonGroup>
             )
           }
