@@ -440,6 +440,7 @@ module.exports = {
     newFtp: 'New FTP',
     newUpload: 'New Upload',
     newVersion: 'New Version',
+    openIssues: 'Vendor queries',
     preview: 'Previewing',
     previewErrors: 'Preview Errors',
     published: 'Published',
@@ -453,6 +454,7 @@ module.exports = {
     tagging: 'Tagging',
     technicalReview: 'Technical Review',
     unpublished: 'Unpublished',
+    vendor: 'Vendor queries',
     warning: 'Warning',
   },
   upload: {

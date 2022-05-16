@@ -269,13 +269,21 @@ const BooksCollectionsPage = ({
                 rowData.errors,
                 rowData.settings.chapterIndependently,
               )}
+            {rowData.__typename === 'Book' &&
+            rowData?.bookComponents[0]?.issues.filter(
+              issues => issues.status === 'open',
+            ).length > 0 ? (
+              <Status status="vendor-issues" />
+            ) : (
+              ''
+            )}
           </>
         )
       },
       dataKey: 'status',
       disableSort: true,
       width: 400,
-      label: 'Errors',
+      label: 'Errors and queries',
     },
   ]
 

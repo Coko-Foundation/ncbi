@@ -171,6 +171,11 @@ const COLLECTION_FIELDS = gql`
       bookComponents {
         id
         bookComponentVersionId
+        issues {
+          id
+          status
+          title
+        }
       }
       metadata {
         volume

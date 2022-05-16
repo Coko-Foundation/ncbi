@@ -351,9 +351,17 @@ const RowElement = React.forwardRef(
                   {publishedDate(row)}
                 </Label>
               </ColumnDates>
-
               <ColumnDates onClick={() => onRowClick(row)}>
                 <Status status={row.status} />
+              </ColumnDates>
+              <ColumnDates onClick={() => onRowClick(row)}>
+                {row?.bookComponents[0]?.issues.filter(
+                  issues => issues.status === 'open',
+                ).length > 0 ? (
+                  <Status status="vendor-issues" />
+                ) : (
+                  ''
+                )}
               </ColumnDates>
               <ColumnLabel>
                 <TOCLabel missing={showTOCLabel(row)} />

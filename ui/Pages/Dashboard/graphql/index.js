@@ -62,6 +62,11 @@ const GET_DASHBOARD = gql`
           bookComponents {
             id
             bookComponentVersionId
+            issues {
+              id
+              status
+              title
+            }
           }
           settings {
             toc {
