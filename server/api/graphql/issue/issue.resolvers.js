@@ -1,10 +1,13 @@
+/* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
-const { File, Comment, User } = require('@pubsweet/models')
+const { File, Comment, User, BookComponent } = require('@pubsweet/models')
 
 const { SearchService } = require('../../../services')
 
 const Issue = require('../../../models/issue/issue')
 const util = require('../util')
+
+const notify = require('../../../services/notify')
 
 const resolvers = {
   Issue: {
@@ -37,6 +40,31 @@ const resolvers = {
       // list of roles that can be mentioned Sys Admins, PDF2XML Vendor,Org Admins
       // !Warning for: Org Admins - send email only to org admins of this organization
       // mentions should be implemented in create comments too
+
+      const { title: bookComponentTitle } = await BookComponent.query().findOne(
+        {
+          id: bookComponentId,
+        },
+      )
+
+      const regex = new RegExp(
+        /<span.*? class="mention-tag" id="([^"]*?)".*?>(.+?)<\/span>/gm,
+      )
+
+      const mentions = content.matchAll(regex)
+
+      const mentionedIds = []
+
+      // eslint-disable-next-line no-restricted-syntax
+      for (const match of mentions) {
+        mentionedIds.push(match[1])
+      }
+
+      notify('mentionVendorIssue', {
+        bookComponentTitle,
+        mentionedIds,
+        userId: context.user,
+      })
 
       const savedIssue = await new Issue({
         title,
