@@ -24,15 +24,22 @@ export default function PermissionsGate({
 
   const renderPermissionMessage = <div>You are not assigned any role yet</div>
 
-  const { roles } = useGetRole({ organizationId, bookId, bookComponentId })
+  const { roles } = useGetRole({
+    organizationId,
+    bookId,
+    bookComponentVersionId: bookComponentId,
+  })
 
   const permissions = []
+  if (roles.includes('sysAdmin')) return <>{children}</>
 
   roles.forEach(
     role => PERMISSIONS[role] && permissions.push(...PERMISSIONS[role]),
   )
 
   const permissionGranted = hasPermission({ permissions, scopes })
+  // eslint-disable-next-line no-console
+  console.info(scopes, roles, permissionGranted)
 
   if (!permissionGranted && showPermissionInfo) return renderPermissionMessage
 

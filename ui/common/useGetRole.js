@@ -1,12 +1,12 @@
 import { useContext } from 'react'
-
+import { useQuery } from '@apollo/client'
 import UserContext from '../../app/userContext'
+import { GET_BOOK_COMPONENT, GET_BOOK } from './bookComponentQuery'
 
-const useGetRole = ({ organizationId, bookId, bookComponentId }) => {
+const useGetRole = ({ organizationId, bookId, bookComponentVersionId }) => {
   const roles = []
 
   const { currentUser } = useContext(UserContext)
-
   currentUser.auth.isSysAdmin && roles.push('sysAdmin')
   currentUser.auth.isPDF2XMLVendor && roles.push('PDF2XMLVendor')
 
@@ -35,7 +35,35 @@ const useGetRole = ({ organizationId, bookId, bookComponentId }) => {
   currentUser.auth.previewerForBook.includes(bookId) &&
     roles.push('previewerForBook')
 
-  // roles for book component
+  const { data: bookData } = useQuery(GET_BOOK, {
+    skip: !bookId,
+    variables: { id: bookId },
+  })
+
+  // Check if user has roles in any of book components
+  if (bookData?.getBook) {
+    const bookComps = bookData?.getBook.bookComponents.map(x => x.id)
+
+    bookComps.forEach(item => {
+      currentUser.auth.editorForBookComponent.includes(item) &&
+        roles.push('editorForBookComponent')
+
+      currentUser.auth.authorForBookComponent?.includes(item) &&
+        roles.push('authorForBookComponent')
+
+      currentUser.auth.previewerForBookComponent.includes(item) &&
+        roles.push('previewerForBookComponent')
+    })
+  }
+
+  // if we are inside book component page
+
+  const { data: bookComponentData } = useQuery(GET_BOOK_COMPONENT, {
+    skip: !bookComponentVersionId,
+    variables: { id: bookComponentVersionId },
+  })
+
+  const bookComponentId = bookComponentData?.getBookComponent.id
 
   currentUser.auth.editorForBookComponent.includes(bookComponentId) &&
     roles.push('editorForBookComponent')

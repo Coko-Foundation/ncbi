@@ -22,73 +22,71 @@ export const ROLES = {
 }
 
 export const SCOPES = {
-  canViewDashboard: 'view-dashboard',
-  canViewBook: 'view-book',
-  canViewBookComponent: 'view-book-component',
-
-  canEditBook: 'edit-book',
-  canEditBookMetadata: 'edit-book-metadata',
-  canEditCollection: 'edit-collection',
-
   // Dashboard
-
+  canViewDashboard: 'view-dashboard',
   canViewOrganizationTab: 'view-organization-tab',
-  canViewOrganizationModal: 'view-organization-modal',
+  canViewOrganizationsTab: 'view-organizations-tab',
+  canCreateOrganization: 'create-organization',
+  canCreateCollection: 'create-collection',
   canViewUserTab: 'view-user-tab',
+  canAcceptRejectUser: 'accept-reject-user',
   canGiveRoleSysAdmin: 'edit-role-sysadmin',
   canGiveRolePDF2XML: 'edit-role-PDF2XML',
-  canAcceptRejectUser: 'accept-reject-user',
   canGiveRoleOrgAdmin: 'edit-role-orgAdmin',
   canGiveRoleEditor: 'edit-role-editor',
   canGiveRoleAuthor: 'edit-role-author',
   canGiveRolePreviewer: 'edit-role-previewer',
   canInviteOrgAdmin: 'invite-orgAdmin',
-  canCreateBook: 'create-book',
-  canCreateCollection: 'create-collection',
   canApproveUser: 'approve-user',
+
+  canCreateBook: 'create-book',
   canPublishBook: 'publish-book',
   canDownloadBook: 'download-bok',
-  canDeleteCollection: 'delete-collection',
   canArchiveBook: 'archive-book',
-  canArchiveCollection: 'archive-collection',
   canDeleteBook: 'delete-book',
 
-  // Collection Manager
+  canArchiveCollection: 'archive-collection',
+  canDeleteCollection: 'delete-collection',
 
-  canViewCollectionTeamModal: 'view-collection-team-modal', // (not developed yet)
-  canViewCollectionSettingModal: 'view-collection-setting-modal',
-  canViewCollectionMetaDataModal: 'view-collection-metadata-modal',
-  canSubmitWholebooks: 'submit-wholebooks',
-  canReloadPreviewWholebooks: 'reload-preview-wholebooks',
-  canPublishWholebooks: 'publish-wholebooks',
+  // Collection Manager
+  canViewCollectionTeam: 'view-collection-team', // (not developed yet)
+  canViewCollectionSetting: 'view-collection-setting',
+  canViewCollectionMetaData: 'view-collection-metadata',
+  canSubmitWholeBooks: 'submit-whole-books',
+  canReloadPreviewWholeBooks: 'reload-preview-whole-books',
+  canPublishWholeBooks: 'publish-whole-books',
   canDownloadFromCollection: 'download-from-collection', // (not developed yet)
   canArchiveFromCollection: 'archive-from-collection', // (not developed yet)
   canDeleteFromCollection: 'delete-from-collection', // (not developed yet)
   canMoveBooksToGroups: 'move-books-to-groups',
-  canCollectionOrderByDragDrop: 'collection-order-by-drag-drop',
+  canManualOrderCollection: 'collection-manual-order',
   canViewCollectionToc: 'view-collection-toc',
   canPublishCollectionToc: 'publish-collection-toc',
 
   // Book Manager
-  canUploadChaptersModal: 'upload-chapters-modal',
-  canViewBookTeamModal: 'view-book-team-modal',
-  canViewBookSettingModal: 'view-book-setting-modal',
-  canViewBookMetaDataModal: 'view-book-metadata-modal',
+  canViewBook: 'view-book',
+  canEditBook: 'edit-book',
+  canEditBookMetadata: 'edit-book-metadata',
+  canEditBookSettings: 'edit-book-settings',
+  canEditBookTeam: 'edit-book-team',
+  canEditCollection: 'edit-collection',
+  canBulkUploadChapters: 'upload-bulk-chapters',
+  canViewBookTeamModal: 'view-book-team',
+  canViewBookSettingModal: 'view-book-settings',
+  canViewBookMetaDataModal: 'view-book-metadata',
   canViewBookToc: 'view-book-toc',
-  canBookSubmit: 'book-submit',
-  canBookReloadPreview: 'book-reload-preview',
-  canBookPublish: 'book-publish',
-  canBookPublishToc: 'book-publish-toc',
-  canBookDownload: 'book-download',
-  canBookArchive: 'book-archive',
-  canBookDelete: 'book-delete',
-  canBookMoveTo: 'book-move-to',
-  canBookAddPart: 'book-add-part',
-  canBookOrderByDragDrop: 'book-order-by-drag-drop',
+  canSubmitBook: 'submit-book',
+  canReloadPreviewBook: 'book-reload-preview',
+  canPublishTocBook: 'publish-book-toc',
+  canMoveBookTo: 'move-book-to',
+  // canAddPartBook: 'add-part', its same as can edit book
+  canManualOrderBook: 'order-by-drag-drop',
 
   // Book Component
+  canViewBookComponent: 'view-book-component',
+  canEditBookComponent: 'edit-book-component',
+
   canViewNewVersion: 'view-new-version',
-  canViewPreviewTab: 'view-preview-tab',
 
   canViewBookComponentRequestReview: 'view-book-component-request-review',
   canViewBookComponentRevise: 'view-book-component-revise',
@@ -102,125 +100,28 @@ export const SCOPES = {
   canViewBookComponentFileTab: 'view-book-component-file-tab',
   canViewBookComponentSubmit: 'view-book-component-submit',
   canViewBookComponentReloadPreview: 'view-book-component-reload-preview',
-  canViewBookComponentUploadSourceFileVersion:
-    'view-book-component-upload-source-file-version',
-  canViewBookComponentUploadConvertedFileVersion:
-    'view-book-component-upload-converted-file-version',
-  canViewBookComponentDownloadFileVersion:
-    'view-book-component-download-file-version',
-  canBookComponentPdfUploadFiles: 'book-component-pdf-upload-files',
-  canBookComponentPdfDeleteFiles: 'book-component-pdf-delete-files',
-  canViewBookComponentImage: 'view-book-component-image',
-  canViewBookComponentDownload: 'view-book-component-download',
-  canViewBookComponentSupport: 'view-book-component-support',
-  canViewBookComponentSupportDownload: 'view-book-component-support-download',
-  canViewBookComponentReview: 'view-book-component-review',
-  canViewBookComponentReviewDownload: 'view-book-component-review-download',
+  canViewBookComponentUploadSourceFileVersion: 'upload-source-file',
+  canViewBookComponentUploadConvertedFileVersion: 'upload-converted-file',
+  canViewBookComponentDownloadFileVersion: 'download-file',
+  canBookComponentPdfUploadFiles: 'pdf-upload-files',
+  canBookComponentPdfDeleteFiles: 'pdf-delete-files',
+  canViewBookComponentImage: 'view-image-files',
+  canViewBookComponentDownload: 'view-download-files',
+  canViewBookComponentSupport: 'view-support-files',
+  canViewBookComponentReview: 'view-review-files',
+  canViewBookComponentReviewDownload: 'view-review-download',
   canViewBookComponentMetadataTab: 'view-book-component-metadata-tab',
   canViewBookComponentErrorsTab: 'view-book-component-errors-tab',
-  canViewBookComponentView: 'view-book-component-view',
   canViewBookComponentComment: 'view-book-component-comment',
-  canViewBookComponentVendorTab: 'view-book-component-vendor-tab',
-  canViewBookComponentOpenIssue: 'view-book-component-open-issue',
-  canViewBookComponentCloseIssue: 'view-book-component-close-issue',
-  canViewBookComponentCommentOnIssue: 'view-book-component-comment-on-issue',
-  canViewBookComponentSupplementaryUploadFiles:
-    'view-book-component-supplementary-upload-files',
-  canViewBookComponentSupplementaryDeleteFiles:
-    'view-book-component-supplementary-delete-files',
+  canViewVendorTab: 'view-vendor-tab',
+  canOpenIssue: 'create-issue',
+  canCloseIssue: 'close-issue',
+  canCommentOnIssue: 'comment-on-issue',
+  canUploadSupplementaryFiles: 'upload-supplementary-files',
+  canDeleteSupplementaryFiles: 'delete-supplementary-files',
 }
 
 export const PERMISSIONS = {
-  [ROLES.sysAdmin]: [
-    SCOPES.canViewBook,
-    SCOPES.canCreateBook,
-    SCOPES.canCreateCollection,
-    SCOPES.canEditBook,
-    SCOPES.canEditBookMetadata,
-    SCOPES.canEditCollection,
-    SCOPES.canDeleteBook,
-    SCOPES.canDeleteCollection,
-    SCOPES.canDownloadBook,
-    SCOPES.canPublishBook,
-    SCOPES.canArchiveBook,
-    SCOPES.canArchiveCollection,
-    SCOPES.canViewUserTab,
-    SCOPES.canGiveRoleSysAdmin,
-    SCOPES.canGiveRolePDF2XML,
-    SCOPES.canAcceptRejectUser,
-    SCOPES.canGiveRoleOrgAdmin,
-    SCOPES.canGiveRoleEditor,
-    SCOPES.canGiveRoleAuthor,
-    SCOPES.canGiveRolePreviewer,
-    SCOPES.canInviteOrgAdmin,
-    SCOPES.canViewOrganizationTab,
-
-    // Collection Manager
-    SCOPES.canViewTeamModal,
-    SCOPES.canViewSettingModal,
-    SCOPES.canViewMetaDataModal,
-    SCOPES.canSubmitWholebooks,
-    SCOPES.canReloadPreviewWholebooks,
-    SCOPES.canPublishWholebooks,
-    SCOPES.canDownloadFromCollection,
-    SCOPES.canArchiveFromCollection,
-    SCOPES.canDeleteFromCollection,
-    SCOPES.canMoveBooksToGroups,
-    SCOPES.canCollectionOrderByDragDrop,
-    SCOPES.canViewCollectionToc,
-    SCOPES.canPublishCollectionToc,
-
-    // Book Manager
-    SCOPES.canUploadChaptersModal,
-    SCOPES.canViewBookTeamModal,
-    SCOPES.canViewBookSettingModal,
-    SCOPES.canViewBookMetaDataModal,
-    SCOPES.canViewBookToc,
-    SCOPES.canBookSubmit,
-    SCOPES.canBookReloadPreview,
-    SCOPES.canBookPublish,
-    SCOPES.canBookPublishToc,
-    SCOPES.canBookDownload,
-    SCOPES.canBookArchive,
-    SCOPES.canBookDelete,
-    SCOPES.canBookMoveTo,
-    SCOPES.canBookAddPart,
-    SCOPES.canBookOrderByDragDrop,
-
-    // Book Component
-    SCOPES.canViewNewVersion,
-    SCOPES.canViewPreviewTab,
-    SCOPES.canViewReviewCommentPanel,
-    SCOPES.canViewBookComponentPublish,
-    SCOPES.canViewBookComponentManageTab,
-    SCOPES.canViewBookComponentAddMember,
-    SCOPES.canViewBookComponentRemoveFromTeam,
-    SCOPES.canViewBookComponentFileTab,
-    SCOPES.canViewBookComponentSubmit,
-    SCOPES.canViewBookComponentReloadPreview,
-    SCOPES.canViewBookComponentUploadSourceFileVersion,
-    SCOPES.canViewBookComponentUploadConvertedFileVersion,
-    SCOPES.canViewBookComponentDownloadFileVersion,
-    SCOPES.canBookComponentPdfUploadFiles,
-    SCOPES.canBookComponentPdfDeleteFiles,
-    SCOPES.canViewBookComponentImage,
-    SCOPES.canViewBookComponentDownload,
-    SCOPES.canViewBookComponentSupport,
-    SCOPES.canViewBookComponentSupportDownload,
-    SCOPES.canViewBookComponentReview,
-    SCOPES.canViewBookComponentReviewDownload,
-    SCOPES.canViewBookComponentMetadataTab,
-    SCOPES.canViewBookComponentErrorsTab,
-    SCOPES.canViewBookComponentView,
-    SCOPES.canViewBookComponentComment,
-    SCOPES.canViewBookComponentVendorTab,
-    SCOPES.canViewBookComponentOpenIssue,
-    SCOPES.canViewBookComponentCloseIssue,
-    SCOPES.canViewBookComponentCommentOnIssue,
-    SCOPES.canViewBookComponentSupplementaryUploadFiles,
-    SCOPES.canViewBookComponentSupplementaryDeleteFiles,
-  ],
-
   [ROLES.orgAdminForOrganisation]: [
     SCOPES.canArchiveBook,
     SCOPES.canArchiveCollection,
@@ -228,7 +129,7 @@ export const PERMISSIONS = {
     SCOPES.canPublishBook,
     SCOPES.canApproveUser,
     SCOPES.canCreateBook,
-    SCOPES.canViewOrganizationModal,
+    SCOPES.canCreateOrganization,
     SCOPES.canViewUserTab,
     SCOPES.canAcceptRejectUser,
     SCOPES.canGiveRoleOrgAdmin,
@@ -243,30 +144,32 @@ export const PERMISSIONS = {
     SCOPES.canViewTeamModal,
     SCOPES.canViewSettingModal,
     SCOPES.canViewMetaDataModal,
-    SCOPES.canSubmitWholebooks,
-    SCOPES.canReloadPreviewWholebooks,
-    SCOPES.canPublishWholebooks,
+    SCOPES.canSubmitWholeBooks,
+    SCOPES.canReloadPreviewWholeBooks,
+    SCOPES.canPublishWholeBooks,
     SCOPES.canDownloadFromCollection,
     SCOPES.canArchiveFromCollection,
     SCOPES.canMoveBooksToGroups,
-    SCOPES.canCollectionOrderByDragDrop,
+    SCOPES.canManualOrderCollection,
     SCOPES.canViewCollectionToc,
 
     // Book Manager
-    SCOPES.canUploadChaptersModal,
+    SCOPES.canBulkUploadChapters,
+    SCOPES.canEditBookMetadata,
+    SCOPES.canEditBookSettings,
     SCOPES.canViewBookTeamModal,
     SCOPES.canViewBookSettingModal,
     SCOPES.canViewBookMetaDataModal,
     SCOPES.canViewBookToc,
-    SCOPES.canBookSubmit,
-    SCOPES.canBookReloadPreview,
-    SCOPES.canBookPublish,
-    SCOPES.canBookPublishToc,
-    SCOPES.canBookDownload,
-    SCOPES.canBookArchive,
+    SCOPES.canSubmitBook,
+    SCOPES.canReloadPreviewBook,
+    SCOPES.canPublishBook,
+    SCOPES.canPublishTocBook,
+    SCOPES.canDownloadBook,
+    SCOPES.canArchiveBook,
     SCOPES.canBookMoveTo,
     SCOPES.canBookAddPart,
-    SCOPES.canBookOrderByDragDrop,
+    SCOPES.canManualOrderBook,
 
     // Book Component
     SCOPES.canViewNewVersion,
@@ -285,104 +188,114 @@ export const PERMISSIONS = {
     SCOPES.canViewBookComponentImage,
     SCOPES.canViewBookComponentDownload,
     SCOPES.canViewBookComponentSupport,
-    SCOPES.canViewBookComponentSupportDownload,
+
     SCOPES.canViewBookComponentReview,
     SCOPES.canViewBookComponentReviewDownload,
     SCOPES.canViewBookComponentMetadataTab,
     SCOPES.canViewBookComponentErrorsTab,
-    SCOPES.canViewBookComponentView,
+    SCOPES.canViewBookComponent,
     SCOPES.canViewBookComponentComment,
     SCOPES.canViewBookComponentVendorTab,
     SCOPES.canViewBookComponentOpenIssue,
     SCOPES.canViewBookComponentCloseIssue,
     SCOPES.canViewBookComponentCommentOnIssue,
-    SCOPES.canViewBookComponentSupplementaryUploadFiles,
-    SCOPES.canViewBookComponentSupplementaryDeleteFiles,
+    SCOPES.canUploadSupplementaryFiles,
+    SCOPES.canDeleteSupplementaryFiles,
   ],
 
   [ROLES.editorForOrganisation]: [
     SCOPES.canViewDashboard,
     SCOPES.canCreateBook,
     SCOPES.canArchiveBook,
-    SCOPES.canArchiveCollection, // if member of book team
-    SCOPES.canDownloadBook, // if member of book team
-    SCOPES.canPublishBook, // if member of book team
     SCOPES.canGiveRoleAuthor,
     SCOPES.canGiveRolePreviewer,
     SCOPES.canAcceptRejectUser,
     SCOPES.canViewUserTab,
     SCOPES.canViewOrganizationTab, // if member of more than one
-
+    SCOPES.canViewBook,
     // Collection Manager
 
-    SCOPES.canViewTeamModal, // if editor of collection team
-    SCOPES.canViewSettingModal, // if editor of collection team
-    SCOPES.canViewMetaDataModal, // if editor of collection team
-    SCOPES.canSubmitWholebooks, // if editor of collection team
-    SCOPES.canReloadPreviewWholebooks, // if editor of collection team
-    SCOPES.canPublishWholebooks, // if editor of collection team
-    SCOPES.canDownloadFromCollection, // if editor of collection team
-    SCOPES.canArchiveFromCollection, // if editor of collection team
-    SCOPES.canMoveBooksToGroups, // if editor of collection team
-    SCOPES.canCollectionOrderByDragDrop, // if editor of collection team
-    SCOPES.canViewCollectionToc, // if editor of collection team
-
     // Book Manager
-    SCOPES.canUploadChaptersModal, // if member of book  team
-    SCOPES.canViewBookTeamModal, // if member of book  team
-    SCOPES.canViewBookSettingModal, // if member of book  team
-    SCOPES.canViewBookMetaDataModal, // if member of book  team
-    SCOPES.canViewBookToc, // if member of book  team
-    SCOPES.canBookSubmit, // if member of book  team
-    SCOPES.canBookReloadPreview, // if member of book  team
-    SCOPES.canBookPublish, // if member of book  team
-    SCOPES.canBookPublishToc, // if member of book  team
-    SCOPES.canBookDownload,
-    SCOPES.canBookArchive,
-    SCOPES.canBookMoveTo, // if member of book  team
-    SCOPES.canBookAddPart, // if member of book  team
-    SCOPES.canBookOrderByDragDrop, // if member of book  team
+    SCOPES.canViewBookTeamModal,
+    SCOPES.canViewBookSettingModal,
+    SCOPES.canViewBookMetaDataModal,
+    SCOPES.canViewBookToc,
+    SCOPES.canDownloadBook,
+    SCOPES.canArchiveBook,
+  ],
 
+  [ROLES.editorForBook]: [
+    SCOPES.canViewBook,
+
+    SCOPES.canViewBookTeamModal,
+    SCOPES.canViewBookSettingModal,
+    SCOPES.canViewBookMetaDataModal,
+    SCOPES.canViewBookToc,
+    SCOPES.canDownloadBook,
+    SCOPES.canEditBook,
+    SCOPES.canEditBookMetadata,
+    SCOPES.canEditBookSettings,
+    SCOPES.canEditBookTeam,
+  ],
+
+  [ROLES.editorForBookComponent]: [
+    SCOPES.canViewBook,
+    SCOPES.canViewBookTeamModal,
+    SCOPES.canViewBookSettingModal,
+    SCOPES.canViewBookMetaDataModal,
+    SCOPES.canViewBookToc,
     // Book Component
-    SCOPES.canViewNewVersion, // if member of book or book component team
-    SCOPES.canViewBookComponentRequestReview, // if member of book or book component team
-    SCOPES.canViewReviewCommentPanel, // if member of book or book component team
-    SCOPES.canViewBookComponentPublish, // if member of book or book component team
-    SCOPES.canViewBookComponentManageTab, // if member of book or book component team
-    SCOPES.canViewBookComponentAddMember, // if member of book or book component team
-    SCOPES.canViewBookComponentRemoveFromTeam, // if member of book or book component team
-    SCOPES.canViewBookComponentFileTab, // if member of book or book component team
-    SCOPES.canViewBookComponentSubmit, // if member of book or book component team
-    SCOPES.canViewBookComponentReloadPreview, // if member of book or book component team
-    SCOPES.canViewBookComponentUploadSourceFileVersion, // if member of book or book component team
-    SCOPES.canViewBookComponentDownloadFileVersion, // if member of book or book component team
-    SCOPES.canBookComponentPdfUploadFiles, // if member of book or book component team
-    SCOPES.canBookComponentPdfDeleteFiles, // if member of book or book component team
-    SCOPES.canViewBookComponentImage, // if member of book or book component team
-    SCOPES.canViewBookComponentDownload, // if member of book or book component team
-    SCOPES.canViewBookComponentSupport, // if member of book or book component team
-    SCOPES.canViewBookComponentSupportDownload, // if member of book or book component team
-    SCOPES.canViewBookComponentReview, // if member of book or book component team
-    SCOPES.canViewBookComponentReviewDownload, // if member of book or book component team
-    SCOPES.canViewBookComponentMetadataTab, // if member of book or book component team
-    SCOPES.canViewBookComponentErrorsTab, // if member of book or book component team
-    SCOPES.canViewBookComponentView, // if member of book or book component team
-    SCOPES.canViewBookComponentComment, // if member of book or book component team
-    SCOPES.canViewBookComponentSupplementaryUploadFiles, // if member of book or book component team
-    SCOPES.canViewBookComponentSupplementaryDeleteFiles, // if member of book or book component team
+    SCOPES.canViewBookComponent,
+    SCOPES.canEditBookComponent,
   ],
 
   [ROLES.authorForOrganisation]: [
     // Dashboard
     SCOPES.canDownloadBook, // if member of book team
-    SCOPES.canViewOrganizationModal,
+    SCOPES.canCreateOrganization,
     SCOPES.canViewOrganizationTab, // if member of more than one
 
     // Book Manager
-    SCOPES.canUploadChaptersModal,
-    SCOPES.canBookSubmit,
-    SCOPES.canBookReloadPreview,
-    SCOPES.canBookDownload,
+    SCOPES.canBulkUploadChapters,
+    SCOPES.canSubmitBook,
+    SCOPES.canReloadPreviewBook,
+    SCOPES.canDownloadBook,
+    SCOPES.canViewBookSettingModal, // View only
+    SCOPES.canViewBookMetaDataModal, // View only
+    SCOPES.canViewBookToc, // View only
+
+    // Book Component
+    SCOPES.canViewBookComponentRequestReview,
+  ],
+
+  [ROLES.authorForBook]: [
+    // Dashboard
+    SCOPES.canDownloadBook, // if member of book team
+    SCOPES.canCreateOrganization,
+    SCOPES.canViewOrganizationTab, // if member of more than one
+
+    // Book Manager
+    // SCOPES.canBulkUploadChapters,
+    // SCOPES.canSubmitBook,
+    // SCOPES.canReloadPreviewBook,
+    SCOPES.canDownloadBook,
+    SCOPES.canViewBookSettingModal, // View only
+    SCOPES.canViewBookMetaDataModal, // View only
+    SCOPES.canViewBookToc, // View only
+
+    // Book Component
+    SCOPES.canViewBookComponentRequestReview,
+  ],
+
+  [ROLES.authorForBookComponent]: [
+    // Dashboard
+    SCOPES.canDownloadBook, // if member of book team
+    SCOPES.canCreateOrganization,
+    SCOPES.canViewOrganizationTab, // if member of more than one
+
+    // Book Manager
+
+    SCOPES.canDownloadBook,
     SCOPES.canViewBookSettingModal, // View only
     SCOPES.canViewBookMetaDataModal, // View only
     SCOPES.canViewBookToc, // View only
@@ -393,15 +306,47 @@ export const PERMISSIONS = {
 
   [ROLES.previewerForOrganisation]: [
     // Dashboard
-    SCOPES.canViewOrganizationModal,
+    SCOPES.canCreateOrganization,
     SCOPES.canViewOrganizationTab, // if member of more than one
 
     // Book Component
     SCOPES.canViewBookComponentFileTab,
     SCOPES.canViewBookComponentReview,
     SCOPES.canViewBookComponentDownloadFileVersion, // only current Version
-    SCOPES.canViewBookComponentSupplementaryUploadFiles,
-    SCOPES.canViewBookComponentSupplementaryDeleteFiles,
+    SCOPES.canUploadSupplementaryFiles,
+    SCOPES.canDeleteSupplementaryFiles,
+    SCOPES.canViewBookComponentRevise,
+    SCOPES.canViewBookComponentApprove,
+    SCOPES.canViewBookToc, // View only
+  ],
+
+  [ROLES.previewerForBook]: [
+    // Dashboard
+    SCOPES.canCreateOrganization,
+    SCOPES.canViewOrganizationTab, // if member of more than one
+
+    // Book Component
+    SCOPES.canViewBookComponentFileTab,
+    SCOPES.canViewBookComponentReview,
+    SCOPES.canViewBookComponentDownloadFileVersion, // only current Version
+    SCOPES.canUploadSupplementaryFiles,
+    SCOPES.canDeleteSupplementaryFiles,
+    SCOPES.canViewBookComponentRevise,
+    SCOPES.canViewBookComponentApprove,
+    SCOPES.canViewBookToc, // View only
+  ],
+
+  [ROLES.previewerForBookComponent]: [
+    // Dashboard
+    SCOPES.canCreateOrganization,
+    SCOPES.canViewOrganizationTab, // if member of more than one
+
+    // Book Component
+    SCOPES.canViewBookComponentFileTab,
+    SCOPES.canViewBookComponentReview,
+    SCOPES.canViewBookComponentDownloadFileVersion, // only current Version
+    SCOPES.canUploadSupplementaryFiles,
+    SCOPES.canDeleteSupplementaryFiles,
     SCOPES.canViewBookComponentRevise,
     SCOPES.canViewBookComponentApprove,
     SCOPES.canViewBookToc, // View only
@@ -415,19 +360,20 @@ export const PERMISSIONS = {
     // Book Manager
     SCOPES.canViewBookSettingModal, // View only
     SCOPES.canViewBookMetaDataModal, // View only
-    SCOPES.canBookReloadPreview,
-    SCOPES.canBookDownload,
+    SCOPES.canReloadPreviewBook,
+    SCOPES.canDownloadBook,
 
     // Book Component
+    SCOPES.canViewBookComponent,
     SCOPES.canViewBookComponentImage,
     SCOPES.canViewBookComponentDownload,
     SCOPES.canViewBookComponentSupport,
-    SCOPES.canViewBookComponentSupportDownload,
+
     SCOPES.canViewBookComponentReview,
     SCOPES.canViewBookComponentReviewDownload,
     SCOPES.canViewBookComponentMetadataTab, // View only
     SCOPES.canViewBookComponentErrorsTab,
-    SCOPES.canViewBookComponentView,
+
     SCOPES.canViewBookComponentComment,
     SCOPES.canViewBookComponentVendorTab,
     SCOPES.canViewBookComponentOpenIssue,
@@ -439,7 +385,6 @@ export const PERMISSIONS = {
     SCOPES.canViewBookComponentFileTab,
     SCOPES.canViewBookComponentReloadPreview,
     SCOPES.canViewReviewCommentPanel,
-    SCOPES.canViewPreviewTab,
-    SCOPES.canViewBookComponentSupplementaryUploadFiles,
+    SCOPES.canUploadSupplementaryFiles,
   ],
 }

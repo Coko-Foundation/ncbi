@@ -902,11 +902,12 @@ const CollectionMetadataForm = props => {
     submissionType,
     submitButtonLabel,
     variant,
+    readonly,
   } = props
 
   const { s } = useContext(ConstantsContext)
   const initialValues = merge({}, defaultInitialValues, initialFormValues)
-  const readOnly = isSaving
+  const readOnly = isSaving || readonly
 
   const validations = makeValidations(variant, submissionType)
 
@@ -1666,6 +1667,7 @@ CollectionMetadataForm.propTypes = {
   showSubmitButton: PropTypes.bool,
   submissionType: PropTypes.oneOf(['chapterProcessed', 'wholeBook']),
   submitButtonLabel: PropTypes.string,
+  readonly: PropTypes.bool,
 }
 
 CollectionMetadataForm.defaultProps = {
@@ -1681,6 +1683,7 @@ CollectionMetadataForm.defaultProps = {
   showSubmitButton: false,
   submissionType: null,
   submitButtonLabel: 'Submit',
+  readonly: false,
 }
 
 export default CollectionMetadataForm

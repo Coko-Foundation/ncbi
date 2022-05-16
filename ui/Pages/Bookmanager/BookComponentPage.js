@@ -151,13 +151,13 @@ const BookComponentPage = props => {
           childrenRight={
             hasEditRight && (
               <ButtonGroup>
-                <PermissionsGate scopes={['view-book']}>
+                <PermissionsGate scopes={['view-book-metadata']}>
                   <BookMetadata book={book} />
                 </PermissionsGate>
-                <PermissionsGate scopes={['view-book']}>
+                <PermissionsGate scopes={['view-book-settings']}>
                   <BookSettings book={book} />
                 </PermissionsGate>
-                <PermissionsGate scopes={['view-book']}>
+                <PermissionsGate scopes={['view-book-team']}>
                   <BookTeams book={book} />
                 </PermissionsGate>
               </ButtonGroup>
@@ -228,59 +228,76 @@ const BookComponentPage = props => {
         {loadingNewVersion && <FixedLoader title="Creating new version..." />}
 
         {isPart ? (
-          <BookComponentPart
-            addBodyToParts={book.settings.toc.add_body_to_parts}
-            backPressed={backPressed}
-            bookComponent={bookComponent}
-          />
+          <PermissionsGate
+            scopes={[
+              book.settings.chapterIndependently
+                ? 'view-book-component'
+                : 'view-book',
+            ]}
+          >
+            <BookComponentPart
+              addBodyToParts={book.settings.toc.add_body_to_parts}
+              backPressed={backPressed}
+              bookComponent={bookComponent}
+            />
+          </PermissionsGate>
         ) : (
-          <BookComponentTabs
-            book={book}
-            bookComponent={bookComponent}
-            bookComponentMetadata={bookComponentMetadata}
-            handleSaveMetadata={handleSaveMetadata}
-            isSaving={isSaving}
-            organizationId={organizationId}
-            searchGranthub={searchGranthub}
-            tabsRightComponent={
-              <RightComponent>
-                <LastUpdatedDate bookComponent={bookComponent} />
-                <LastPublishedDate bookComponent={bookComponent} />
-                <StatusView book={book} bookComponent={bookComponent} />
-                {counter.length > 1 && <TOCLabel dublicate />}
-                {book?.settings?.multiplePublishedVersions && (
-                  <>
-                    <Separator />
+          <PermissionsGate
+            scopes={[
+              book.settings.chapterIndependently
+                ? 'view-book-component'
+                : 'view-book',
+            ]}
+          >
+            <BookComponentTabs
+              book={book}
+              bookComponent={bookComponent}
+              bookComponentMetadata={bookComponentMetadata}
+              handleSaveMetadata={handleSaveMetadata}
+              isSaving={isSaving}
+              organizationId={organizationId}
+              searchGranthub={searchGranthub}
+              tabsRightComponent={
+                <RightComponent>
+                  <LastUpdatedDate bookComponent={bookComponent} />
+                  <LastPublishedDate bookComponent={bookComponent} />
+                  <StatusView book={book} bookComponent={bookComponent} />
+                  {counter.length > 1 && <TOCLabel dublicate />}
+                  {book?.settings?.multiplePublishedVersions && (
+                    <>
+                      <Separator />
 
-                    <Button
-                      disabled={
-                        loadingNewVersion ||
-                        activeBookComponentVersion !==
-                          bookComponentVersionsCount ||
-                        (bookComponent && bookComponent.status !== 'published')
-                      }
-                      onClick={createNewBookcomponentVersion}
-                      outlined
-                      status="primary"
-                    >
-                      New Published Version
-                    </Button>
+                      <Button
+                        disabled={
+                          loadingNewVersion ||
+                          activeBookComponentVersion !==
+                            bookComponentVersionsCount ||
+                          (bookComponent &&
+                            bookComponent.status !== 'published')
+                        }
+                        onClick={createNewBookcomponentVersion}
+                        outlined
+                        status="primary"
+                      >
+                        New Published Version
+                      </Button>
 
-                    <Pagination
-                      currentPage={activeBookComponentVersion}
-                      navigationIcons
-                      onPageChanged={onPageClick}
-                      pageLimit={1}
-                      renderPage={page => `V${page}`}
-                      showFirstPage
-                      totalRecords={bookComponentVersionsCount}
-                      versionStyle
-                    />
-                  </>
-                )}
-              </RightComponent>
-            }
-          />
+                      <Pagination
+                        currentPage={activeBookComponentVersion}
+                        navigationIcons
+                        onPageChanged={onPageClick}
+                        pageLimit={1}
+                        renderPage={page => `V${page}`}
+                        showFirstPage
+                        totalRecords={bookComponentVersionsCount}
+                        versionStyle
+                      />
+                    </>
+                  )}
+                </RightComponent>
+              }
+            />
+          </PermissionsGate>
         )}
       </Root>
     </Wrapper>
