@@ -21,6 +21,7 @@ const UsersTable = ({
   setFieldValue,
   values,
   team,
+  readonly,
   props,
 }) => {
   // todo: replace with getdisplayname from utils1 after merge
@@ -40,6 +41,7 @@ const UsersTable = ({
       cellRenderer: () => ({ rowData, ...params }) => (
         <LastColumn>
           <Button
+            disabled={readonly}
             icon="trash-2"
             onClick={() => {
               const updatedValues = []

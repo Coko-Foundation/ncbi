@@ -15,7 +15,7 @@ import {
 } from '../../../../components'
 
 import { FormBookTeam } from '../Form'
-
+import PermissionsGate from '../../../../common/PermissionsGate'
 import query from '../../graphql'
 
 const BookTitle = styled.span`
@@ -35,6 +35,45 @@ export default ({ book }) => {
   const modalRef = useRef(null)
   const [updateBookTeam, { loading }] = useMutation(query.UPDATE_BOOK_TEAM)
   const toggleModal = () => setIsOpen(!modalIsOpen)
+
+  const saveBookTeam = async () => {
+    const formData = await modalRef.current.triggerSave()
+
+    if (formData) {
+      const members = formData.teams.map(team => ({
+        id: team.id,
+        team: {
+          members: team.members.map(tm => ({
+            status: tm.status,
+            user: { id: tm.user.id },
+          })),
+        },
+      }))
+
+      updateBookTeam({
+        awaitRefetchQueries: true,
+        refetchQueries: [
+          getOperationName(query.GET_BOOK_USERS),
+          getOperationName(query.GET_BOOK_COMPONENT),
+        ],
+        variables: {
+          input: members,
+        },
+      })
+        .then(() => {
+          setIsOpen(false)
+        })
+        .catch(res => {
+          console.error(res)
+
+          Notification({
+            message: 'Could not update',
+            type: 'danger',
+            title: 'Error',
+          })
+        })
+    }
+  }
 
   return (
     <>
@@ -56,61 +95,30 @@ export default ({ book }) => {
               Team: <BookTitle>{book.title}</BookTitle>
             </ModalHeader>
             <ModalBody height="60vh">
-              <FormBookTeam
-                formikFormRef={modalRef}
-                tableProps={tableProps}
-                values={book}
-              />
+              <PermissionsGate
+                errorProps={{ readonly: true }}
+                scopes={['edit-book-team']}
+              >
+                <FormBookTeam
+                  formikFormRef={modalRef}
+                  tableProps={tableProps}
+                  values={book}
+                />
+              </PermissionsGate>
             </ModalBody>
             <ModalFooter>
               <Container>
                 <div>
-                  <Button
-                    data-test-id="save-book-team"
-                    disabled={loading}
-                    onClick={async () => {
-                      const formData = await modalRef.current.triggerSave()
-
-                      if (formData) {
-                        const members = formData.teams.map(team => ({
-                          id: team.id,
-                          team: {
-                            members: team.members.map(tm => ({
-                              status: tm.status,
-                              user: { id: tm.user.id },
-                            })),
-                          },
-                        }))
-
-                        updateBookTeam({
-                          awaitRefetchQueries: true,
-                          refetchQueries: [
-                            getOperationName(query.GET_BOOK_USERS),
-                            getOperationName(query.GET_BOOK_COMPONENT),
-                          ],
-                          variables: {
-                            input: members,
-                          },
-                        })
-                          .then(() => {
-                            setIsOpen(false)
-                          })
-                          .catch(res => {
-                            console.error(res)
-
-                            Notification({
-                              message: 'Could not update',
-                              type: 'danger',
-                              title: 'Error',
-                            })
-                          })
-                      }
-                    }}
-                    status="primary"
-                  >
-                    {loading ? 'Saving...' : 'Save'}
-                  </Button>
-
+                  <PermissionsGate scopes={['edit-book-team']}>
+                    <Button
+                      data-test-id="save-book-team"
+                      disabled={loading}
+                      onClick={saveBookTeam}
+                      status="primary"
+                    >
+                      {loading ? 'Saving...' : 'Save'}
+                    </Button>
+                  </PermissionsGate>
                   <Button
                     data-test-id="cancel-book-metadata"
                     onClick={() => setIsOpen(false)}
@@ -120,18 +128,20 @@ export default ({ book }) => {
                     {loading ? 'Close' : 'Cancel'}
                   </Button>
                 </div>
-                <Button
-                  icon="trash-2"
-                  iconPosition="end"
-                  onClick={async () => {
-                    modalRef.current.unassign(tableProps.selectedRows)
-                  }}
-                  outlined
-                  size="small"
-                  status="primary"
-                >
-                  Remove from team
-                </Button>
+                <PermissionsGate scopes={['edit-book-team']}>
+                  <Button
+                    icon="trash-2"
+                    iconPosition="end"
+                    onClick={async () => {
+                      modalRef.current.unassign(tableProps.selectedRows)
+                    }}
+                    outlined
+                    size="small"
+                    status="primary"
+                  >
+                    Remove from team
+                  </Button>
+                </PermissionsGate>
               </Container>
             </ModalFooter>
           </Modal>

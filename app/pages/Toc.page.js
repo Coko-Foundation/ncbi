@@ -117,16 +117,11 @@ const Toc = () => {
       .utcOffset(moment().utcOffset())
       .format('L LT')
 
-  const {
-    orgAdminForOrganisation,
-    editorForOrganisation,
-    isSysAdmin,
-  } = currentUser.auth
+  const { orgAdminForOrganisation, isSysAdmin } = currentUser.auth
 
   const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
-  const isEditor = editorForOrganisation.includes(organizationId)
 
-  const canViewTabs = isSysAdmin || isOrgAdmin || isEditor
+  const canViewTabs = isSysAdmin || isOrgAdmin
 
   const handlePublishToc = () =>
     publishTocs({
@@ -156,7 +151,6 @@ const Toc = () => {
   return (
     <TocUI
       canPublishToc={bookId ? canViewTabs : isSysAdmin}
-      canViewTabs={canViewTabs}
       disableDownloadToc={disableDownloadToc}
       disablePublishToc={disablePublishToc}
       errorData={errorData}

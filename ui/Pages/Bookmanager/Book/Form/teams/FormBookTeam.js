@@ -114,6 +114,7 @@ const Basic = ({
   values,
   validateForm,
   book,
+  readonly,
   ...props
 }) => {
   const { formikFormRef } = props
@@ -160,6 +161,7 @@ const Basic = ({
                         classNamePrefix="select"
                         component={SelectComponent}
                         defaultOptions
+                        disabled={readonly}
                         isClearable={false}
                         menuPortalTarget={document.body}
                         multiple
@@ -174,42 +176,47 @@ const Basic = ({
                       />
                     </UserSelect>
                     <div>
-                      <Button
-                        onClick={() => {
-                          const foundUsers = findSpecifiedTeamUsers(
-                            values.organizationTeams,
-                            team.role.toLowerCase(),
-                          ).filter(x => values.added[team.role].includes(x.id))
+                      {!readonly && (
+                        <Button
+                          onClick={() => {
+                            const foundUsers = findSpecifiedTeamUsers(
+                              values.organizationTeams,
+                              team.role.toLowerCase(),
+                            ).filter(x =>
+                              values.added[team.role].includes(x.id),
+                            )
 
-                          if (values.added[team.role]) {
-                            const teamMembers = cloneDeep(values.teams)
+                            if (values.added[team.role]) {
+                              const teamMembers = cloneDeep(values.teams)
 
-                            foundUsers.forEach(f => {
-                              teamMembers[index].members.push({
-                                status: 'enabled',
-                                user: f,
+                              foundUsers.forEach(f => {
+                                teamMembers[index].members.push({
+                                  status: 'enabled',
+                                  user: f,
+                                })
                               })
-                            })
 
-                            setFieldValue(`teams`, teamMembers)
+                              setFieldValue(`teams`, teamMembers)
 
-                            setFieldValue(`added`, {
-                              editor: [],
-                              previewer: [],
-                              author: [],
-                            })
-                          }
-                        }}
-                        status="primary"
-                      >
-                        Add Member
-                      </Button>
+                              setFieldValue(`added`, {
+                                editor: [],
+                                previewer: [],
+                                author: [],
+                              })
+                            }
+                          }}
+                          status="primary"
+                        >
+                          Add Member
+                        </Button>
+                      )}
                     </div>
                   </HorizontalWraper>
 
                   <UsersTable
                     data={teamdata(team.members)}
                     key={`users_${team.role}`}
+                    readonly={readonly}
                     selectedRows={selectedRows}
                     setFieldValue={setFieldValue}
                     setSelectedRows={setSelectedRows}

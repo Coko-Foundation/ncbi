@@ -24,6 +24,7 @@ import {
 } from '../../../../../app/pages/_helpers'
 import CurrentUserContext from '../../../../../app/userContext'
 import query from '../../graphql'
+import PermissionsGate from '../../../../common/PermissionsGate'
 
 const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
@@ -130,34 +131,40 @@ export default ({ book }) => {
         </ModalHeader>
 
         <ModalBody>
-          <BookSettingsForm
-            collectionOptions={collectionOptions}
-            inCollection={inCollection}
-            inFundedCollection={inFundedCollection}
-            initialFormValues={initialFormValues}
-            innerRef={formRef}
-            isEditor={isEditor}
-            isOrgAdmin={isOrgAdmin}
-            isSysAdmin={isSysAdmin}
-            onSubmit={handleSubmit}
-            publisherOptions={publisherOptions}
-            type={bookType}
-            variant="bookSettings"
-            workflow={workflow}
-          />
+          <PermissionsGate
+            errorProps={{ readonly: true }}
+            scopes={['edit-book-settings']}
+          >
+            <BookSettingsForm
+              collectionOptions={collectionOptions}
+              inCollection={inCollection}
+              inFundedCollection={inFundedCollection}
+              initialFormValues={initialFormValues}
+              innerRef={formRef}
+              isEditor={isEditor}
+              isOrgAdmin={isOrgAdmin}
+              isSysAdmin={isSysAdmin}
+              onSubmit={handleSubmit}
+              publisherOptions={publisherOptions}
+              type={bookType}
+              variant="bookSettings"
+              workflow={workflow}
+            />
+          </PermissionsGate>
         </ModalBody>
 
         <ModalFooter>
-          <Button
-            data-test-id="save-book-settings"
-            disabled={loading}
-            loading={loading}
-            onClick={handleClickSave}
-            status="primary"
-          >
-            {loading ? 'Saving...' : 'Save'}
-          </Button>
-
+          <PermissionsGate scopes={['edit-book-settings']}>
+            <Button
+              data-test-id="save-book-settings"
+              disabled={loading}
+              loading={loading}
+              onClick={handleClickSave}
+              status="primary"
+            >
+              {loading ? 'Saving...' : 'Save'}
+            </Button>
+          </PermissionsGate>
           <Button
             data-test-id="cancel-book-metadata"
             onClick={handleClickCancel}
