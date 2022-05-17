@@ -203,7 +203,7 @@ module.exports = {
 
       const errorslist = await Errors.query()
         .whereIn(
-          'bcmsId',
+          'objectId',
           bookComponents.map(x => x.alias),
         )
         .where({ history: false })

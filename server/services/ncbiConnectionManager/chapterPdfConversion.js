@@ -23,7 +23,7 @@ class ChapterPdfConversion extends WordPackage {
 
     this.data[this.id] = vendorMeta.jobId
 
-    const name = `${this.data.domain}.${vendorMeta.bcmsId}.${moment().format(
+    const name = `${this.data.domain}.${vendorMeta.objectId}.${moment().format(
       'YYYY_MM_DD-hh_mm_ss',
     )}`
 

@@ -24,7 +24,7 @@ const dummyData = [
         severity: 'error',
         assignee: 'Publisher',
         message: 'Cannot determine parent document: rid="ch03.F3" type="fig" ',
-        bcmsId: '060bcb3f-f41c-495c-8f2f-20c56ac29986',
+        objectId: '060bcb3f-f41c-495c-8f2f-20c56ac29986',
         __typename: 'Error',
       },
       {
@@ -33,7 +33,7 @@ const dummyData = [
         severity: 'warning',
         assignee: 'Unknown',
         message: 'Conversion errors were encountered, aborting ...<br>',
-        bcmsId: '060bcb3f-f41c-495c-8f2f-20c56ac29986',
+        objectId: '060bcb3f-f41c-495c-8f2f-20c56ac29986',
         __typename: 'Error',
       },
     ],
@@ -56,7 +56,7 @@ const dummyData = [
         assignee: 'Publisher',
         message:
           'Another Cannot determine parent document: rid="ch03.F3" type="fig" ',
-        bcmsId: '060bcb3f-f41c-495c-8f2f-20c56ac29986',
+        objectId: '060bcb3f-f41c-495c-8f2f-20c56ac29986',
         __typename: 'Error',
       },
       {
@@ -65,7 +65,7 @@ const dummyData = [
         severity: 'error',
         assignee: 'Publisher',
         message: 'Cannot determine parent document: rid="ch06.F1" type="fig"',
-        bcmsId: '060bcb3f-f41c-495c-8f2f-20c56ac29986',
+        objectId: '060bcb3f-f41c-495c-8f2f-20c56ac29986',
         __typename: 'Error',
       },
       {
@@ -74,7 +74,7 @@ const dummyData = [
         severity: 'warning',
         assignee: 'Unknown',
         message: 'Conversion errors were encountered, aborting ...<br>',
-        bcmsId: '060bcb3f-f41c-495c-8f2f-20c56ac29986',
+        objectId: '060bcb3f-f41c-495c-8f2f-20c56ac29986',
         __typename: 'Error',
       },
     ],

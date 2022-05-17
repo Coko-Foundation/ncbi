@@ -52,7 +52,7 @@ class PublishComponent {
     const loadingErrors = await Errors.query(this.transaction)
       .distinctOn('severity')
       .where({
-        bcmsId: alias,
+        objectId: alias,
         history: false,
         errorCategory: 'loading-errors',
       })
@@ -170,7 +170,7 @@ class PublishComponent {
       assignee: 'PMC',
       severity: 'error',
       message: error.toString(),
-      bcmsId: bookComponent.alias,
+      objectId: bookComponent.alias,
       jobId: crypto.randomBytes(3).toString('hex'),
     })
 

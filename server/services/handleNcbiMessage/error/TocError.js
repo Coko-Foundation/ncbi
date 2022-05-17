@@ -56,7 +56,7 @@ class PreviewError extends Error {
           noticeTypeName: notice.notice_type_name,
           errorType: notice.error_type,
           errorCategory: this.errorCategory,
-          bcmsId: toc.alias,
+          objectId: toc.alias,
           jobId: id,
         }),
       ),

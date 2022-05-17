@@ -19,7 +19,7 @@ class TocPreview extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
 
-    const { bcmsId, options } = await NcbiNotificationMessage.query(
+    const { objectId, options } = await NcbiNotificationMessage.query(
       this.trx,
     ).findOne({ jobId: this.notification.data.id })
 
@@ -31,7 +31,7 @@ class TocPreview extends HandleNcbiMessage {
 
     const toc = await Toc.query(this.trx)
       .findOne({
-        alias: bcmsId,
+        alias: objectId,
       })
       .throwIfNotFound()
 
