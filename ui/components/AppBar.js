@@ -36,6 +36,7 @@ const TopLogo = styled.img`
 
 const LogoLink = styled(Link)`
   margin-right: ${grid(1)};
+  min-width: 67px;
   padding: 10px ${grid(1)} ${grid(0.5)} ${grid(0.5)};
 `
 
