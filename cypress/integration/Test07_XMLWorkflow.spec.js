@@ -1,7 +1,6 @@
 import {
   admin,
   chapterProcessedBook,
-  // completeBook,
   organisation,
   workflows,
 } from '../support/credentials'
@@ -108,5 +107,150 @@ describe('Testing XML workflow', () => {
       organisation.name,
       chapterProcessedBook.title,
     )
+  })
+})
+
+describe('Files Tab - Upload check for all the sections', () => {
+  beforeEach(() => {
+    cy.login(admin)
+    cy.get('[data-test-id="organizations-tab"]').click()
+  })
+
+  it('Uploading Source files', () => {
+    cy.contains(organisation.name).click()
+
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('button[data-test-id="bookUpload"]').click()
+
+    cy.get('input[type="file"]').attachFile(['PB-0016-Bland.xml'])
+    cy.get('button[data-test-id="book-uplaod"]').click()
+  })
+
+  it('Uploading Converted file', () => {
+    cy.contains(organisation.name).click()
+
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('[data-test-id="body"]').click()
+    cy.get('div[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile([
+      'introduction.docx',
+    ])
+
+    cy.contains('Filename should be PB-0016-Bland.bxml')
+    cy.contains('Remove').click()
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile([
+      'PB-0016-Bland.bxml',
+    ])
+
+    cy.contains('Save').click()
+  })
+
+  it('Uploading Bookshelf Display PDFs file', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('[data-test-id="body"]').click()
+    cy.get('div[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-displayPDFs-input"]').attachFile([
+      'pdf-chap.pdf',
+    ])
+
+    cy.contains('Bookshelf Display PDFs').click()
+    cy.contains('Save').scrollIntoView().click()
+  })
+
+  it('Uploading a single file in Supplementary', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('[data-test-id="body"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
+      'piroxicam.docx',
+    ])
+
+    cy.contains('Supplementary').click()
+    cy.contains('Save').scrollIntoView().click()
+  })
+
+  it('Deleting a file from Supplementary', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('[data-test-id="body"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.contains('Supplementary').click()
+
+    cy.get('button[data-test-id="book-comp-delete"]').click()
+    cy.get('button[data-test-id="confirm"]').click()
+    cy.contains('No files available').scrollIntoView().click()
+  })
+
+  it('Uploading multiple Supplementary files', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('[data-test-id="body"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
+      'piroxicam.docx',
+      'img12.png',
+      'app5-Table3.pdf',
+      'appg-et1.xlsx',
+    ])
+
+    cy.contains('Supplementary').click()
+    cy.contains('Save').scrollIntoView().click()
+  })
+
+  it('Uploading one Image', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('[data-test-id="body"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-images-input"]').attachFile(['img13.jpg'])
+
+    cy.contains('Images').click()
+    cy.contains('Save').scrollIntoView().click()
+  })
+
+  it('Deleting a file from Images', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('[data-test-id="body"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.contains('Images').click()
+
+    cy.get('span[data-test-id="extended-icon-trash-2"]').click()
+    cy.get('button[data-test-id="confirm"]').click()
+    cy.contains('No files available').scrollIntoView().click()
+  })
+
+  it('Uploading Images', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('[data-test-id="body"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-images-input"]').attachFile([
+      'img13.jpg',
+      'img12.png',
+    ])
+
+    cy.contains('Images').click()
+    cy.contains('Save').scrollIntoView().click()
   })
 })
