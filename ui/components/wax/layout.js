@@ -133,6 +133,8 @@ const EditorContainer = styled.div`
     content: '¬';
     font-size: 20px;
     font-weight: bold;
+  }
+
   .ProseMirror[contenteditable='false'] {
     width: 100%;
   }
