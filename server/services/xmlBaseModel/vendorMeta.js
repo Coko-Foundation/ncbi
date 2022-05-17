@@ -4,7 +4,7 @@ const XmlBase = require('./xmlBase')
 class VendorMeta extends XmlBase {
   schema() {
     return {
-      bcmsId: {
+      objectId: {
         path: {
           location: `book-submit:bcms-id`,
         },
