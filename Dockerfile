@@ -4,8 +4,7 @@ FROM node:16.14.2-bullseye-slim
 RUN apt-get update && apt-get install -y \
     make \
     g++ \
-    python3 \
-    git
+    python3
 
 WORKDIR /home/node/app
 
