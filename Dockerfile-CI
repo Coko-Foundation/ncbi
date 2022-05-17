@@ -5,7 +5,8 @@ RUN apt-get update && apt-get install -y \
     make \
     g++ \
     python3 \
-    p7zip-full
+    p7zip-full \
+    git
 
 WORKDIR /home/node/app
 
