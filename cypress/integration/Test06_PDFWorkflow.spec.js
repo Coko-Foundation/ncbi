@@ -64,7 +64,7 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  it('metadata form validation', () => {
+  it('metadata updates', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookMetadata"]').click()
@@ -75,9 +75,7 @@ describe('Testing PDF workflow', () => {
     cy.contains('div', 'Publication date type is required')
     cy.get('[data-test-id="ncbi-custom-metadata"]').scrollIntoView()
     cy.contains('div', 'Book source type is required')
-  })
 
-  it('metadata updates', () => {
     cy.updateChapterProcessedMetadata(
       false,
       organisation.name,
