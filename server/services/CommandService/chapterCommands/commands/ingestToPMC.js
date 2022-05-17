@@ -144,7 +144,7 @@ class IngestToPMC {
         throw new Error(data.error)
       }
 
-      data.bcmsId = this.bookComponent.alias
+      data.objectId = this.bookComponent.alias
       // eslint-disable-next-line no-await-in-loop
       msg = await iteration.next()
     }

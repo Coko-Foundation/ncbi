@@ -18,7 +18,7 @@ class Errors extends BaseModel {
         assignee: {
           type: ['string', 'null'],
         },
-        bcmsId: integerNullable,
+        objectId: integerNullable,
         message: {
           type: ['string', 'null'],
         },

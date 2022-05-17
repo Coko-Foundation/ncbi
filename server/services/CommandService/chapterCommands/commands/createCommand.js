@@ -97,7 +97,7 @@ class CreateCommand {
   async createVendorMetaFile(chapterIndependently, alias) {
     const vendorMeta = new VendorMeta({
       submissionType: chapterIndependently ? 'chapter' : 'book',
-      bcmsId: `bcms${alias}`,
+      objectId: `bcms${alias}`,
     })
 
     const { id, name } = await FileService.write({

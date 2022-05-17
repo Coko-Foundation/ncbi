@@ -166,7 +166,7 @@ const BOOK_COMPONENT_FIELDS = gql`
       severity
       assignee
       message
-      bcmsId
+      objectId
     }
   }
 `
@@ -296,7 +296,7 @@ const GET_BOOK_USERS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
         sourceFiles {
           id
@@ -966,8 +966,8 @@ const MESSAGES_SUBSCRIPTION = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($bcmsId: Int, $showHistory: Boolean) {
-    getErrors(bcmsId: $bcmsid, showHistory: $showHistory) {
+  query getErrors($objectId: Int, $showHistory: Boolean) {
+    getErrors(objectId: $objectId, showHistory: $showHistory) {
       ... on JobReportError {
         id
         jobId
@@ -981,7 +981,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
       }
       ... on BcmsReportError {
@@ -994,7 +994,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
       }
     }

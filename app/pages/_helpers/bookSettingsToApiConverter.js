@@ -14,7 +14,7 @@ const metadataMapper = {
   abstractGraphic: 'fileAbstract',
   alternativeTitle: 'altTitle',
   authors: 'metadata.author',
-  bcmsId: 'alias',
+  objectId: 'alias',
   bookSourceType: 'metadata.sourceType',
   bookSubmitId: 'bookSubmitId',
   collaborativeAuthors: 'metadata.collaborativeAuthors',
