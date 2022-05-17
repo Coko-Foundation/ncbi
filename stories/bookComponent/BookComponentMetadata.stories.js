@@ -11,7 +11,7 @@ const initialFormValues = {
   altTitle: 'alterative Title',
   label: 'on-hold',
   chapterId: 1231,
-  bcmsId: 'asdsad_ASf',
+  objectId: 'asdsad_ASf',
   language: 'en',
   dateOfPublication: { startYear: 1998, endYear: 2019 },
   dateCreated: { startYear: 2001, endYear: '' },

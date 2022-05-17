@@ -85,7 +85,7 @@ const getChaptersOverview = async (_, args, ctx) => {
 
     results[i].notification = await NcbiNotificationMessage.query()
       .findOne({
-        bcmsId: results[i].alias,
+        objectId: results[i].alias,
       })
       .orderByRaw('"ncbi_notification_messages"."created" desc')
 
@@ -414,7 +414,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         },
       })
 
-      data.bcmsId = bcFileMapper[data.files[0].id]
+      data.objectId = bcFileMapper[data.files[0].id]
 
       const chapter = new Chapter({
         alias: bcFileMapper[data.files[0].id],
@@ -686,13 +686,13 @@ const retry = async (_, { bcmsid }, ctx) => {
   for (let i = 0, len = bcmsid.length; i < len; i++) {
     // eslint-disable-next-line no-shadow
     const { retry } = await NcbiNotificationMessage.query().findOne({
-      bcmsId: bcmsid[i],
+      objectId: bcmsid[i],
     })
 
     await NcbiNotificationMessage.query()
       .patch({ retry: parseInt(retry || 0, 10) + 1 })
       .findOne({
-        bcmsId: bcmsid[i],
+        objectId: bcmsid[i],
       })
       .orderBy('created', 'desc')
   }
@@ -804,7 +804,7 @@ module.exports = {
     },
     async errors(bookComponent, _, ctx) {
       const errorslist = await Errors.query()
-        .where({ bcmsId: bookComponent.alias, history: false })
+        .where({ objectId: bookComponent.alias, history: false })
         .orderBy('created')
 
       return errorslist

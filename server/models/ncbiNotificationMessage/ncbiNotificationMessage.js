@@ -14,7 +14,7 @@ class NcbiNotificationMessage extends BaseModel {
   static get schema() {
     return {
       properties: {
-        bcmsId: integerNullable,
+        objectId: integerNullable,
         data: {
           default: {
             converted_files: null,
@@ -103,15 +103,15 @@ class NcbiNotificationMessage extends BaseModel {
     }
   }
 
-  static async expiredNotifications(bcmsId, trx) {
+  static async expiredNotifications(objectId, trx) {
     let notProcessed = await NcbiNotificationMessage.query(trx).where({
-      bcmsId,
+      objectId,
       proccessed: false,
       uploaded: true,
     })
 
     const notifications = await NcbiNotificationMessage.activeNotifications(
-      bcmsId,
+      objectId,
       trx,
     )
 

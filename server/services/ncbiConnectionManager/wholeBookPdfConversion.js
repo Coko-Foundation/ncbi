@@ -62,7 +62,7 @@ class WholeBookPdfPackage extends Package {
 
     this.data.main_xml = file.name
 
-    const name = `${this.data.domain}.${vendorMeta.bcmsId}.${moment().format(
+    const name = `${this.data.domain}.${vendorMeta.objectId}.${moment().format(
       'YYYY_MM_DD-hh_mm_ss',
     )}`
 

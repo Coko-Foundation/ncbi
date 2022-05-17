@@ -43,7 +43,7 @@ class Error {
           noticeTypeName: notice.notice_type_name,
           errorType: notice.error_type,
           errorCategory: this.errorCategory,
-          bcmsId: bookComponent.alias,
+          objectId: bookComponent.alias,
           jobId: id,
         }),
       ),

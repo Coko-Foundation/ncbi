@@ -76,7 +76,7 @@ class ScheduledTaskService {
                 )
 
               await Errors.query(trx).insert(
-                notProcessed.map(({ jobId, bcmsId }) => ({
+                notProcessed.map(({ jobId, objectId }) => ({
                   assignee: 'publisher',
                   severity: 'error',
                   message:
@@ -84,7 +84,7 @@ class ScheduledTaskService {
                   noticeTypeName: 'Failed: Timeout',
                   errorType: 'failed',
                   errorCategory: 'Timeout',
-                  bcmsId,
+                  objectId,
                   jobId,
                 })),
               )
