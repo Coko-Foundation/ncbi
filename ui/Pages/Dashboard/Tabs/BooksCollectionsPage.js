@@ -12,7 +12,7 @@ import { grid } from '@pubsweet/ui-toolkit'
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 import { Table } from '../../../components/Datatable'
-import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
+// import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
 
 import {
   Button,
@@ -202,7 +202,8 @@ const BooksCollectionsPage = ({
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <TitleWrap>
-          <DisplayInlineEditor content={cellData} />
+          {/* <DisplayInlineEditor content={cellData} /> breaking responsivity */}
+          <div dangerouslySetInnerHTML={{ __html: cellData }} />
           <span data-test-id={rowData.organisation?.name}>
             {rowData.organisation?.name}
           </span>
