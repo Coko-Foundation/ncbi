@@ -54,6 +54,21 @@ Cypress.Commands.add(
   ) => {
     cy.get('button[data-test-id="create-new-organisation"]').click()
     cy.contains('New Organization')
+    //
+
+    cy.get('input[name="name"]').focus().blur()
+    cy.get('input[name="abbreviation"]').focus().blur()
+    cy.get('input[name="settings.type.funder"]').should('have.value', 'false')
+
+    cy.get('input[name="settings.type.publisher"]').should(
+      'have.value',
+      'false',
+    )
+
+    cy.get('button[data-test-id="save-new-organisation"]').click()
+    cy.contains('Name is required')
+    cy.contains('Abbreviated name is required')
+    //
     cy.get('input[name="name"]').type(organisation.name)
     cy.get('input[name="abbreviation"]').type(organisation.abbreviatedName)
     cy.get(`input[${bookShelfType}]`).click({ force: true })
@@ -76,10 +91,37 @@ Cypress.Commands.add(
 
 Cypress.Commands.add(
   'addBook',
-  (bookTitle, wfName, bookType, collectionName = '') => {
+  (bookTitle, wfName1, bookType, collectionName = '', wfName2 = '') => {
     cy.get('[data-test-id="create-new-book"]').click()
+    //
+    cy.get('[name="title"]').focus().blur()
+    cy.contains('div', 'Title is required')
+
+    if (wfName1 !== 'Word' && wfName2 !== 'Word') {
+      cy.contains('span', 'Word').should('have.attr', 'disabled')
+    } else {
+      cy.contains('span', 'Word').should('not.have.attr', 'disabled')
+    }
+
+    if (wfName1 !== 'PDF' && wfName2 !== 'PDF') {
+      cy.contains('span', 'PDF').should('have.attr', 'disabled')
+    } else {
+      cy.contains('span', 'PDF').should('not.have.attr', 'disabled')
+    }
+
+    if (wfName1 !== 'XML' && wfName2 !== 'XML') {
+      cy.contains('span', 'XML').should('have.attr', 'disabled')
+    } else {
+      cy.contains('span', 'XML').should('not.have.attr', 'disabled')
+    }
+
+    cy.contains('button', 'Next').click()
+    cy.contains('div', 'Conversion workflow is required')
+    cy.contains('div', 'Submission type is required')
+
+    //
     cy.get('[name="title"]').type(bookTitle)
-    cy.contains('span', wfName).click({ force: true })
+    cy.contains('span', wfName1).click({ force: true })
     cy.contains('span', bookType).click()
 
     cy.get('[data-test-id="collection-select"]').type(
@@ -108,6 +150,26 @@ Cypress.Commands.add(
 
 Cypress.Commands.add('addCollection', (title, publisher, location) => {
   cy.get('button[data-test-id="create-new-collection"]').click()
+  cy.get('[data-test-id="collection-type"]').click()
+  cy.get('.ProseMirror').click()
+  cy.contains('div', 'Collection type is required')
+  cy.get('[name="publisherName"]').focus().blur()
+  cy.contains('div', 'Publisher name is required')
+  cy.get('[name="publisherLocation"]').focus().blur()
+  cy.get('[data-test-id="pubdate-type-select"]').click()
+  cy.get('[data-test-id="wholeBookSourceType-select"]').click()
+
+  cy.get('[data-test-id="chapterProcessedSourceType-select"]').scrollIntoView()
+
+  cy.get('input[data-test-id="start-month"]').focus().blur()
+  cy.contains('div', 'Date of publication is required')
+  cy.get('[data-test-id="chapterProcessedSourceType-select"]').click()
+  cy.contains('button', 'Next').click({ force: true })
+  cy.contains('div', 'Publication date type is required')
+  cy.contains('div', 'Whole book source type is required')
+  cy.contains('div', 'Chapter processed source type is required')
+  cy.get('[data-test-id="collection-type"]').scrollIntoView()
+  cy.contains('div', 'Title is required')
   cy.get('[data-test-id="collection-type"]').click()
   cy.contains('div', 'Book Series Collection').click()
   cy.get('.ProseMirror').type(title)
@@ -145,9 +207,6 @@ Cypress.Commands.add('addCollection', (title, publisher, location) => {
 Cypress.Commands.add(
   'updateChapterProcessedMetadata',
   (word, orgName, bookTitle) => {
-    cy.contains(orgName).click()
-    cy.contains(bookTitle).click()
-    cy.get('[data-test-id="bookMetadata"]').click()
     cy.get(`input[data-test-id="uploadcover"]`).attachFile('img12.png')
     cy.contains('[data-test-id="cover-filename"]', 'img12.png')
     cy.get('[data-test-id="subtitle"] div.ProseMirror').type('booksubtitle')
