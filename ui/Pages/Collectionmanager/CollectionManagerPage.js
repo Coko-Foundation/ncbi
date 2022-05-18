@@ -16,6 +16,7 @@ import {
   DragAndDrop,
   Spinner,
   Status,
+  FixedLoader,
 } from '../../components'
 import { FilterButton } from '../Filters'
 import CollectionMetadata from './Modals/CollectionMetadata'
@@ -57,6 +58,7 @@ const SelectAll = styled.div`
 
 const CollectionManagerPage = props => {
   const {
+    canPublish,
     collection,
     collectionMetadata,
     collectionSettings,
@@ -67,6 +69,7 @@ const CollectionManagerPage = props => {
     isSysAdmin,
     isUpdatingCollection,
     loading,
+    actionsLoader,
     saveCollectionSettings,
     searchGranthub,
     templates,
@@ -74,6 +77,12 @@ const CollectionManagerPage = props => {
     updateCollectionMetadata,
     updateCollectionOrder,
     updateTemplate,
+    submitBooks,
+    publishBooks,
+    reloadPreviewBooks,
+    disablePublish,
+    disableReloadPreview,
+    disableSubmit,
   } = props
 
   const history = useHistory()
@@ -225,6 +234,14 @@ const CollectionManagerPage = props => {
     return false
   }
 
+  const areChapterProcessedBooks = () => {
+    return selectedRows.some(item => item.settings.chapterIndependently)
+  }
+
+  const getWholeBookComponent = areChapterProcessedBooks()
+    ? []
+    : selectedRows.map(x => x.bookComponents[0])
+
   return (
     <RootPage>
       <BookHeader
@@ -341,10 +358,65 @@ const CollectionManagerPage = props => {
           updateOrder={updateOrder}
         />
       </Root>
-      {hasCustomGroups && (
-        <ActionBar
-          leftComponent={
-            <ButtonGroup>
+
+      <ActionBar
+        leftComponent={
+          <ButtonGroup>
+            <Button
+              dataTestId="book-comp-publish"
+              disabled={
+                areChapterProcessedBooks() ||
+                disablePublish(getWholeBookComponent) ||
+                !canPublish(selectedRows)
+              }
+              loading={actionsLoader.isPublishing}
+              onClick={() => {
+                publishBooks(getWholeBookComponent)
+                setSelectedRows([])
+
+                // oneOfBooks.settings.approvalPreviewer
+                //   ? setReviewConfirmIsOpen(true)
+                //   : setConfimIsOpen(true)
+              }}
+              publishBooks
+              status="primary"
+            >
+              Publish
+            </Button>
+
+            <Button
+              data-test-id="reload-preview-books"
+              disabled={
+                areChapterProcessedBooks() ||
+                disableReloadPreview(getWholeBookComponent)
+              }
+              key="reload-preview-books"
+              loading={actionsLoader.isReconverting}
+              onClick={() => {
+                reloadPreviewBooks(selectedRows.map(x => x.bookComponents[0]))
+                setSelectedRows([])
+              }}
+              primary
+            >
+              Reload preview
+            </Button>
+            <Button
+              data-test-id="submit-books"
+              disabled={
+                areChapterProcessedBooks() ||
+                disableSubmit(getWholeBookComponent)
+              }
+              key="submit-book-component"
+              loading={actionsLoader.isSubmitting}
+              onClick={() => {
+                submitBooks(getWholeBookComponent)
+                setSelectedRows([])
+              }}
+              primary
+            >
+              Submit
+            </Button>
+            {hasCustomGroups && (
               <MoveBookToGroup
                 books={selectedRows}
                 collectionId={collection.id}
@@ -353,13 +425,22 @@ const CollectionManagerPage = props => {
                   cloneDeep(collection.customGroups),
                   collection.components,
                 )}
-                key="3-update-book-component-status"
+                key="3-update-books-status"
                 setSelectAll={setSelectAll}
                 setSelectedRows={setSelectedRows}
               />
-            </ButtonGroup>
-          }
-        />
+            )}
+          </ButtonGroup>
+        }
+      />
+      {actionsLoader.isSubmitting && (
+        <FixedLoader title="Submitting Books..." />
+      )}
+      {actionsLoader.isReconverting && (
+        <FixedLoader title="Reloading preview of Books..." />
+      )}
+      {actionsLoader.isPublishing && (
+        <FixedLoader title="Publishing Books..." />
       )}
     </RootPage>
   )
