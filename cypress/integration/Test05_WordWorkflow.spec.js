@@ -277,15 +277,9 @@ describe('Testing word workflow', () => {
       url: 'http://localhost:3000/graphql',
     }).as('waitForUpload1')
 
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForUpload2')
-
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.wait('@waitForUpload1')
 
-    cy.wait('@waitForUpload2')
     cy.get('[data-test-id="metadata-tab"]').click()
 
     cy.get('[name="title"]').should(
