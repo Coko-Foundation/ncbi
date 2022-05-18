@@ -64,8 +64,8 @@ export default ({
       variables: {
         ...variables,
         input: {
-          ...variables.input,
-          skip: variables.input.skip - variables.input.take,
+          ...variables?.input,
+          skip: (variables?.input?.skip || 0) - (variables?.input?.take || 0),
         },
       },
     })
@@ -157,7 +157,7 @@ export default ({
               <Pagination
                 currentPage={
                   variables
-                    ? variables.input.skip / variables.input.take + 1
+                    ? variables?.input?.skip / variables?.input?.take + 1
                     : 1
                 }
                 key="pagination"
@@ -177,7 +177,9 @@ export default ({
                     }),
                   })
                 }}
-                pageLimit={variables ? parseInt(variables.input.take, 10) : 10}
+                pageLimit={
+                  variables ? parseInt(variables?.input?.take, 10) : 10
+                }
                 pageNeighbours={1}
                 showFirstPage={false}
                 totalRecords={parseInt(count, 10)}
