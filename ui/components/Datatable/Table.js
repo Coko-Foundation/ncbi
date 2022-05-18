@@ -130,11 +130,6 @@ const TableContainer = styled.div`
 
 const ROW_HEIGHT = 44
 
-const deferredMeasurementCache = new CellMeasurerCache({
-  fixedWidth: true,
-  minHeight: ROW_HEIGHT,
-})
-
 const Table = ({
   columns,
   count,
@@ -145,7 +140,6 @@ const Table = ({
   onColumnClick,
   onRowClick,
   rowStyle,
-  selectedRows,
 }) => {
   return (
     <Root>
@@ -159,69 +153,77 @@ const Table = ({
           rowCount={count}
           threshold={4}
         >
-          {({ onRowsRendered, registerChild }) => (
-            <AutoSizerWrapper>
-              <AutoSizer>
-                {({ width, height }) => (
-                  <TableContainer>
-                    <Tablet
-                      headerHeight={ROW_HEIGHT}
-                      height={height}
-                      noRowsRenderer={() => (
-                        <NoData>
-                          {' '}
-                          {noDataMessage || ' No data available in table'}{' '}
-                        </NoData>
-                      )}
-                      onColumnClick={onColumnClick}
-                      onRowClick={({ event, index, rowData }) => {
-                        onRowClick({
-                          data: loadedData,
-                          event,
-                          index,
-                          rowData,
-                        })
-                      }}
-                      // onRowsRendered={props => {
-                      //   handleRowsScroll(props)
-                      // }}
-                      rowCount={loadedData.length}
-                      rowGetter={({ index }) => loadedData[index]}
-                      rowHeight={
-                        deferredMeasurementCache
-                          ? deferredMeasurementCache.rowHeight
-                          : ROW_HEIGHT
-                      }
-                      rowStyle={rowStyle}
-                      width={width - 2}
-                    >
-                      {columns.map(column => {
-                        const columnProps = calculateColumnProps(
-                          loadedData,
-                          column,
-                        )
+          {({ onRowsRendered, registerChild }) => {
+            const deferredMeasurementCache = new CellMeasurerCache({
+              fixedWidth: true,
+              minHeight: ROW_HEIGHT,
+            })
 
-                        if (columnProps.dynamicHeight) {
-                          columnProps.cellRenderer = CellMeasurer(
-                            columnProps.cellRenderer,
-                            deferredMeasurementCache,
-                          )
+            return (
+              <AutoSizerWrapper>
+                <AutoSizer>
+                  {({ width, height }) => (
+                    <TableContainer>
+                      <Tablet
+                        headerHeight={ROW_HEIGHT}
+                        height={height}
+                        noRowsRenderer={() => (
+                          <NoData>
+                            {' '}
+                            {noDataMessage ||
+                              ' No data available in table'}{' '}
+                          </NoData>
+                        )}
+                        onColumnClick={onColumnClick}
+                        onRowClick={({ event, index, rowData }) => {
+                          onRowClick({
+                            data: loadedData,
+                            event,
+                            index,
+                            rowData,
+                          })
+                        }}
+                        // onRowsRendered={props => {
+                        //   handleRowsScroll(props)
+                        // }}
+                        rowCount={loadedData.length}
+                        rowGetter={({ index }) => loadedData[index]}
+                        rowHeight={
+                          deferredMeasurementCache
+                            ? deferredMeasurementCache.rowHeight
+                            : ROW_HEIGHT
                         }
+                        rowStyle={rowStyle}
+                        width={width - 2}
+                      >
+                        {columns.map(column => {
+                          const columnProps = calculateColumnProps(
+                            loadedData,
+                            column,
+                          )
 
-                        return (
-                          <Column
-                            key={uniqueId('column-')}
-                            {...columnProps}
-                            width={Number(columnProps.width)}
-                          />
-                        )
-                      })}
-                    </Tablet>
-                  </TableContainer>
-                )}
-              </AutoSizer>
-            </AutoSizerWrapper>
-          )}
+                          if (columnProps.dynamicHeight) {
+                            columnProps.cellRenderer = CellMeasurer(
+                              columnProps.cellRenderer,
+                              deferredMeasurementCache,
+                            )
+                          }
+
+                          return (
+                            <Column
+                              key={uniqueId('column-')}
+                              {...columnProps}
+                              width={Number(columnProps.width)}
+                            />
+                          )
+                        })}
+                      </Tablet>
+                    </TableContainer>
+                  )}
+                </AutoSizer>
+              </AutoSizerWrapper>
+            )
+          }}
         </InfiniteLoader>
       )}
       {!infinityScroll && (
@@ -229,6 +231,11 @@ const Table = ({
           <AutoSizerWrapper>
             <AutoSizer>
               {({ width, height }) => {
+                const deferredMeasurementCache = new CellMeasurerCache({
+                  fixedWidth: true,
+                  minHeight: ROW_HEIGHT,
+                })
+
                 return (
                   <TableContainer>
                     <Tablet

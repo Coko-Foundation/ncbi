@@ -14,7 +14,10 @@ import FixedLoader from './common/FixedLoader'
 import Checkbox from './common/Checkbox'
 
 import Icon from './common/Icon'
-import { MoveComponents as MoveIcon } from './common/SvgIcon'
+import {
+  MoveComponents as MoveIcon,
+  RepeatComponents as RepeatIcon,
+} from './common/SvgIcon'
 import { getSelectedParts } from '../common/utils'
 
 const Root = styled.div`
@@ -76,13 +79,15 @@ const MoveComponents = ({
   }
 
   useEffect(() => {
-    selectedBookComponents.length === 1 &&
-      setSelectedOptions(
-        getSelectedParts({
-          bookComponentId: selectedBookComponents[0].id,
-          parts: partsList,
-        }),
-      )
+    selectedBookComponents.length === 1
+      ? setSelectedOptions(
+          getSelectedParts({
+            bookComponentId: selectedBookComponents[0].id,
+            parts: partsList,
+            bodyId,
+          }),
+        )
+      : setSelectedOptions([])
   }, [modalIsOpen])
 
   const handleSelectPart = partId => {
@@ -106,7 +111,7 @@ const MoveComponents = ({
           repeatChapters ? 'repeat-chapters-to' : 'move-chapters-to'
         }
         disabled={idDisabled || isLoading}
-        icon={<MoveIcon />}
+        icon={repeatChapters ? <RepeatIcon /> : <MoveIcon />}
         isLoading={isLoading}
         onClick={e => {
           setIsOpen(true)

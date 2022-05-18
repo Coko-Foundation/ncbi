@@ -11,7 +11,11 @@ import {
   UPDATE_BOOK_SETTINGS_TEMPLATE,
   UPDATE_COLLECTION,
   UPDATE_CUSTOM_GROUP_ORDER,
+  SUBMIT_BOOK_COMPONENTS,
+  BOOK_COMPONENT_PUBLISH,
+  RECONVERT_FILE,
 } from '../graphql/collectionManager'
+
 import CollectionManagerUI from '../../ui/Pages/Collectionmanager/CollectionManagerPage'
 import {
   transformTemplatesToUIData,
@@ -26,6 +30,15 @@ import {
   collectionMetadataToCollectionAPI,
 } from './_helpers/collectionSettingsToApiConverter'
 import { Notification } from '../../ui/components'
+import PermissionsGate from '../../ui/common/PermissionsGate'
+
+import {
+  disableReloadPreview,
+  disabledSubmit,
+  disablePublish,
+} from '../../ui/common/statusActions'
+
+import { canPublishMultiple } from '../../ui/common/userRights'
 
 const PAGE = 'collectionManager'
 
@@ -228,6 +241,69 @@ const CollectionManager = () => {
         Notification(templateError(error))
       })
   }
+
+  const [submitComponentsFn, { loading: isSubmitting }] = useMutation(
+    SUBMIT_BOOK_COMPONENTS,
+  )
+
+  const [publishBookComponent, { loading: isPublishing }] = useMutation(
+    BOOK_COMPONENT_PUBLISH,
+  )
+
+  const [reconvertBookComponent, { loading: isReconverting }] = useMutation(
+    RECONVERT_FILE,
+  )
+
+  const submitComponents = selectedRows => {
+    return submitComponentsFn({
+      variables: {
+        bookComponents: selectedRows.map(selected => selected.id),
+      },
+    }).catch(e => {
+      Notification({
+        title: 'Error happened while submiting',
+        message: e.message,
+        type: 'danger',
+      })
+    })
+  }
+
+  const publishBookcompFn = selectedRows => {
+    return publishBookComponent({
+      refetchQueries: [
+        { query: GET_COLLECTION, variables: { id: collection.id } },
+      ],
+      variables: {
+        bookComponent: selectedRows
+          // .filter(sel => sel.checked)
+          .map(item => item.id),
+      },
+    })
+      .then(() => {
+        // setConfimIsOpen(false)
+        // setReviewConfirmIsOpen(false)
+        // setSelectedRows([])
+      })
+      .catch(e => {
+        Notification({
+          type: 'danger',
+          message: e.message || "Can't publish",
+          title: 'Error',
+        })
+      })
+  }
+
+  const handleReloadPreview = selectedRows => {
+    return reconvertBookComponent({
+      refetchQueries: [
+        { query: GET_COLLECTION, variables: { id: collectionId } },
+      ],
+      variables: {
+        ids: selectedRows.map(selected => selected.id),
+      },
+    })
+  }
+
   // #endregion MUTATIONS
 
   // #region PERMISSIONS
@@ -261,28 +337,84 @@ const CollectionManager = () => {
     return 'You do not have sufficient permissions to access this page'
   }
 
+  const canPublish = selectedRows =>
+    selectedRows.every(book =>
+      canPublishMultiple({
+        currentUser,
+        organizationId,
+        bookId: book.id,
+      }),
+    )
+
+  const disablePublishBtn = selectedRows => {
+    if (isPublishing || selectedRows.length === 0) return true
+
+    return (
+      selectedRows.filter(x => {
+        return disablePublish({
+          url: x.metadata.url,
+          status: x.status,
+          sourceFiles: x.sourceFiles,
+          convertedFile: x.convertedFile,
+        })
+      }).length > 0
+    )
+  }
+
+  const disableReloadPreviewBtn = selectedRows =>
+    isReconverting ||
+    isSubmitting ||
+    (selectedRows.length > 0
+      ? selectedRows.filter(item => !disableReloadPreview(item)).length !==
+        selectedRows.length
+      : true)
+
+  const disableSubmitBtn = selectedRows =>
+    isSubmitting ||
+    isReconverting ||
+    (selectedRows.length > 0
+      ? selectedRows.filter(item => !disabledSubmit(item)).length !==
+        selectedRows.length
+      : true)
+
+  const actionsLoader = {
+    isSubmitting,
+    isReconverting,
+    isPublishing,
+  }
+
   return (
-    <CollectionManagerUI
-      collection={collection}
-      collectionMetadata={collectionMetadata}
-      collectionSettings={collectionSettings}
-      createTemplate={createTemplateFn}
-      isEditor={isEditor}
-      isOrgAdmin={isOrgAdmin}
-      isSavingTemplate={
-        isSavingCreateBookSettings || isSavingUpdateBookSettings
-      }
-      isSysAdmin={isSysAdmin}
-      isUpdatingCollection={isUpdatingCollection}
-      loading={loading}
-      saveCollectionSettings={saveCollectionSettings}
-      searchGranthub={searchGranthubFn}
-      templates={templates}
-      templatesLoading={templatesLoading}
-      updateCollectionMetadata={saveCollectionMetadata}
-      updateCollectionOrder={updateCollectionOrderFn}
-      updateTemplate={updateTemplateFn}
-    />
+    <PermissionsGate scopes={['view-collection']}>
+      <CollectionManagerUI
+        actionsLoader={actionsLoader}
+        canPublish={canPublish}
+        collection={collection}
+        collectionMetadata={collectionMetadata}
+        collectionSettings={collectionSettings}
+        createTemplate={createTemplateFn}
+        disablePublish={disablePublishBtn}
+        disableReloadPreview={disableReloadPreviewBtn}
+        disableSubmit={disableSubmitBtn}
+        isEditor={isEditor}
+        isOrgAdmin={isOrgAdmin}
+        isSavingTemplate={
+          isSavingCreateBookSettings || isSavingUpdateBookSettings
+        }
+        isSysAdmin={isSysAdmin}
+        isUpdatingCollection={isUpdatingCollection}
+        loading={loading}
+        publishBooks={publishBookcompFn}
+        reloadPreviewBooks={handleReloadPreview}
+        saveCollectionSettings={saveCollectionSettings}
+        searchGranthub={searchGranthubFn}
+        submitBooks={submitComponents}
+        templates={templates}
+        templatesLoading={templatesLoading}
+        updateCollectionMetadata={saveCollectionMetadata}
+        updateCollectionOrder={updateCollectionOrderFn}
+        updateTemplate={updateTemplateFn}
+      />
+    </PermissionsGate>
   )
   // #endregion UI
 }

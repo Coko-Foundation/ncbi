@@ -7,6 +7,7 @@ import Errors from './Tabs/ErrorsTab'
 import Status from '../../components/Status'
 import Tabs from '../../components/common/Tabs'
 import Spinner from '../../components/common/Spinner'
+import PermissionsGate from '../../common/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;
@@ -51,15 +52,9 @@ const TabContainer = styled.div`
   width: 100%;
 `
 
-const NoRolesWrapper = styled.div`
-  padding-top: ${grid(2)};
-  text-align: center;
-`
-
 const TocPage = props => {
   const {
     status,
-    canViewTabs,
     previewLink,
     noPreviewMessage,
     disablePublishToc,
@@ -111,7 +106,7 @@ const TocPage = props => {
       <PageMenu>Table of contents</PageMenu>
       <PageWrapper>
         <TabsWrapper>
-          {canViewTabs ? (
+          <PermissionsGate scopes={['view-book-toc']} showPermissionInfo>
             <Tabs
               activeKey={previewTab.key}
               rightComponent={
@@ -124,9 +119,7 @@ const TocPage = props => {
               }
               tabItems={[previewTab, errorsTab]}
             />
-          ) : (
-            <NoRolesWrapper>You are not assigned any role yet</NoRolesWrapper>
-          )}
+          </PermissionsGate>
         </TabsWrapper>
       </PageWrapper>
     </Wrapper>
@@ -148,7 +141,6 @@ TocPage.propTypes = {
   isUpdatingToc: PropTypes.bool.isRequired,
   handleRepublishToc: PropTypes.func.isRequired,
   handleDownloadToc: PropTypes.func.isRequired,
-  canViewTabs: PropTypes.bool.isRequired,
   loading: PropTypes.bool.isRequired,
   lastPublishedDate: PropTypes.string,
   errorData: PropTypes.arrayOf(PropTypes.object),

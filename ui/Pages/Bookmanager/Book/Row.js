@@ -425,6 +425,15 @@ const RowElement = React.forwardRef(
               <RightAlign>
                 <Column flexgrow={1}>
                   <Label>
+                    {row.issues.length > 0 ? (
+                      <Status status="vendor-issues" />
+                    ) : (
+                      ''
+                    )}
+                  </Label>
+                </Column>
+                <Column flexgrow={1}>
+                  <Label>
                     <span>Last Updated:</span>
                     {moment(row.updated).fromNow()}
                   </Label>

@@ -129,12 +129,63 @@ export const ErrorIcon = styled.div`
     font-size: 20px;
     justify-content: center;
     line-height: 1;
+    width: 20px;
   }
 
   @-moz-document url-prefix() {
     &::after {
       margin-top: -1px;
     }
+  }
+`
+export const VendorIcon = styled.div`
+  align-items: center;
+  border: 2px solid ${props => props.background || th('colorWarning')};
+  border-radius: 50%;
+  /* stylelint-disable-next-line declaration-no-important */
+  display: flex !important;
+  height: 21px;
+  justify-content: center;
+  position: relative;
+  width: 21px;
+
+  &::after {
+    align-content: center;
+    background: ${props => props.background || th('colorWarning')};
+    border-radius: 50%;
+    color: ${props => props.color || 'white'};
+    content: '? ';
+    display: flex;
+    font-size: 12px;
+    height: 12px;
+    justify-content: center;
+    line-height: 1;
+    width: 12px;
+  }
+
+  @-moz-document url-prefix() {
+    &::after {
+      margin-top: -1px;
+    }
+  }
+`
+
+export const OpenIssuesIcon = styled.div`
+  border: 2px solid ${props => props.background || th('colorPrimary')};
+  height: 28px;
+  margin: 4px;
+  width: 90px;
+
+  &::after {
+    color: ${props => props.color || th('colorPrimary')};
+    /* stylelint-disable-next-line declaration-no-important */
+    content: 'OPEN ${props => `${props.numerator}/${props.denominator}` || ''}';
+    /* stylelint-disable-next-line declaration-no-important */
+    display: flex !important;
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    justify-content: center;
   }
 `
 

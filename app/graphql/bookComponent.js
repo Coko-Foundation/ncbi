@@ -284,6 +284,11 @@ const GET_BOOK_USERS = gql`
         divisionId
         versionName
         status
+        issues {
+          id
+          status
+          title
+        }
         errors {
           id
           noticeTypeName

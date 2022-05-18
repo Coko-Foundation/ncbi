@@ -7,13 +7,14 @@ import 'react-datepicker/dist/react-datepicker.css'
 
 import { Tabs, ActionBar, Button } from '../../../components'
 import { Files, Preview, ManageTeams, Errors, Metadata } from '.'
-// import IssuesTracker from './IssueTracker/IssueTracker'
+import IssuesTracker from './IssueTracker/IssueTracker'
 import CurrentUserContext from '../../../../app/userContext'
 import {
   isOnlyPreviewer,
   canPublish,
   hasOneModifierRole,
 } from '../../../common/userRights'
+import { OpenIssuesIcon } from '../../../components/Icons'
 
 const Wrapper = styled.div`
   display: flex;
@@ -130,15 +131,36 @@ const BookComponentTabs = props => {
     ),
   }
 
-  // const vendorIssuesTab = {
-  //   label: 'Vendor Issues',
-  //   key: '#vendorissues',
-  //   content: (
-  //     <TabContainer>
-  //       <IssuesTracker book={book} bookComponentId={bookComponent?.id} />
-  //     </TabContainer>
-  //   ),
-  // }
+  const openIssues = book.bookComponents[0].issues.filter(
+    issues => issues.status === 'open',
+  ).length
+
+  const totalIssues = book.bookComponents[0].issues.length
+
+  const closedIssues = book.bookComponents[0].issues.filter(
+    issues => issues.status === 'closed',
+  ).length
+
+  const vendorIssuesTab = {
+    label: (
+      <>
+        {' '}
+        <OpenIssuesIcon denominator={totalIssues} numerator={openIssues} />{' '}
+        Vendor Issues{' '}
+      </>
+    ),
+    key: '#vendorissues',
+    content: (
+      <TabContainer>
+        <IssuesTracker
+          book={book}
+          bookComponentId={bookComponent?.id}
+          closedIssues={closedIssues}
+          openIssues={openIssues}
+        />
+      </TabContainer>
+    ),
+  }
 
   const manageTeamTab = {
     label: 'Manage Team',
@@ -216,13 +238,9 @@ const BookComponentTabs = props => {
             filesTab,
             metadataTab,
             errorsTab,
-            // vendorIssuesTab,
+            vendorIssuesTab,
           ]
-        : [
-            previewTab,
-            filesTab,
-            errorsTab, // vendorIssuesTab
-          ]
+        : [previewTab, filesTab, errorsTab, vendorIssuesTab]
 
       break
     default:

@@ -5,12 +5,7 @@ import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { cloneDeep } from 'lodash'
 import { useHistory, useParams } from 'react-router-dom'
 import { th, grid } from '@pubsweet/ui-toolkit'
-import {
-  canModifyBook,
-  canUploadBulk,
-  canPublishMultiple,
-  canViewBook,
-} from '../../../common/userRights'
+import { canPublishMultiple } from '../../../common/userRights'
 
 import DivisionContainer from './DivisionContainer'
 import query from '../graphql'
@@ -54,6 +49,7 @@ import {
 } from '../bookManagerFunctions'
 
 import MoveComponents from '../../../components/MoveComponents'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const Root = styled.div`
   box-sizing: border-box;
@@ -92,11 +88,11 @@ const BookManagerPage = () => {
   const { bookId, organizationId } = useParams()
   const client = useApolloClient()
 
-  const [confimIsOpen, setConfimIsOpen] = useState(false)
+  const [confirmIsOpen, setConfirmIsOpen] = useState(false)
   const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([])
-  const [collapseAll, setcollapseAll] = useState(false)
+  const [collapseAll, setCollapseAll] = useState(false)
   const [selectAll, setSelectAll] = useState(false)
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
@@ -143,7 +139,7 @@ const BookManagerPage = () => {
     REPEAT_BOOK_COMPONENT,
   )
 
-  const [submitComponentsFn, { loading: isSubmiting }] = useMutation(
+  const [submitComponentsFn, { loading: isSubmitting }] = useMutation(
     SUBMIT_BOOK_COMPONENTS,
   )
 
@@ -158,7 +154,7 @@ const BookManagerPage = () => {
       },
     }).catch(e => {
       Notification({
-        title: 'Error happened while submiting',
+        title: 'Error happened while submitting',
         message: e.message,
         type: 'danger',
       })
@@ -175,7 +171,7 @@ const BookManagerPage = () => {
       },
     })
       .then(() => {
-        setConfimIsOpen(false)
+        setConfirmIsOpen(false)
         setReviewConfirmIsOpen(false)
         setSelectedRows([])
       })
@@ -298,7 +294,6 @@ const BookManagerPage = () => {
   const body = data?.getBook.divisions.find(div => div.label === 'body')
   const bodyDivisionId = body?.id
   const { currentUser } = useContext(CurrentUserContext)
-  const canUpload = canUploadBulk({ currentUser, organizationId, bookId })
 
   const allowedStatusesToMove = [
     'loading-preview',
@@ -324,14 +319,14 @@ const BookManagerPage = () => {
 
   const disableReloadPreviewBtn =
     reconvertingBc ||
-    isSubmiting ||
+    isSubmitting ||
     (selectedRowsCounter > 0
       ? selectedRows.filter(item => !disableReloadPreview(item)).length !==
         selectedRowsCounter
       : true)
 
   const isDisabledSubmit =
-    isSubmiting ||
+    isSubmitting ||
     reconvertingBc ||
     (selectedRowsCounter > 0
       ? selectedRows.filter(item => !disabledSubmit(item)).length !==
@@ -551,7 +546,7 @@ const BookManagerPage = () => {
 
   const handleCollapseAll = e => {
     e.stopPropagation()
-    setcollapseAll(!collapseAll)
+    setCollapseAll(!collapseAll)
   }
 
   const handleDragComponent = async ({
@@ -580,18 +575,6 @@ const BookManagerPage = () => {
 
   const canDragItemsInDivision =
     data.getBook.settings?.toc?.order_chapters_by === 'manual'
-
-  const hasEditRight = canModifyBook({
-    currentUser,
-    organizationId,
-    bookId: data?.getBook.id,
-  })
-
-  const hasViewRoles = canViewBook({
-    currentUser,
-    organizationId,
-    bookId: data?.getBook.id,
-  })
 
   const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
     const finalPostObject = {
@@ -653,11 +636,20 @@ const BookManagerPage = () => {
       />
       <BookHeader
         childrenRight={
-          hasEditRight && (
-            <ButtonGroup>
+          <ButtonGroup>
+            <PermissionsGate scopes={['view-book-metadata']}>
               <BookMetadata book={data && data.getBook} />
+            </PermissionsGate>
+
+            <PermissionsGate scopes={['view-book-settings']}>
               <BookSettings book={data && data.getBook} />
+            </PermissionsGate>
+
+            <PermissionsGate scopes={['view-book-team']}>
               <BookTeams book={data && data.getBook} />
+            </PermissionsGate>
+
+            <PermissionsGate scopes={['view-book-toc']}>
               <Button
                 data-test-id="book-toc"
                 icon={<Status hideText status={tocComponent?.status} />}
@@ -673,10 +665,9 @@ const BookManagerPage = () => {
               >
                 TOC
               </Button>
-
-              <FilterButton />
-            </ButtonGroup>
-          )
+            </PermissionsGate>
+            <FilterButton />
+          </ButtonGroup>
         }
         title={data?.getBook.title}
         type={
@@ -686,34 +677,39 @@ const BookManagerPage = () => {
         }
         workflow={workflow}
       />
-      {hasViewRoles ? (
+      <PermissionsGate scopes={['view-book']} showPermissionInfo>
         <Root>
-          <div>{canUpload && <BookUpload book={data && data.getBook} />}</div>
-
+          <PermissionsGate scopes={['upload-bulk-chapters']}>
+            <div>
+              <BookUpload book={data && data.getBook} />
+            </div>
+          </PermissionsGate>
           {data.getBook.divisions.map((section, sectionIndex) => [
             <Accordion
               headerRightComponent={
                 showHeaderRightComponent(section) && (
-                  <ButtonGroup>
-                    <Button
-                      data-test-id="addBookPart"
-                      icon="plus"
-                      onClick={addPartFn}
-                      primary
-                      size="small"
-                    >
-                      Add Part
-                    </Button>
+                  <PermissionsGate scopes={['book-add-part']}>
+                    <ButtonGroup>
+                      <Button
+                        data-test-id="addBookPart"
+                        icon="plus"
+                        onClick={addPartFn}
+                        primary
+                        size="small"
+                      >
+                        Add Part
+                      </Button>
 
-                    <Button
-                      color="colorPrimaryDarker"
-                      onClick={handleCollapseAll}
-                      outline
-                      size="small"
-                    >
-                      {collapseAll ? 'Expand all' : 'Collapse all'}
-                    </Button>
-                  </ButtonGroup>
+                      <Button
+                        color="colorPrimaryDarker"
+                        onClick={handleCollapseAll}
+                        outline
+                        size="small"
+                      >
+                        {collapseAll ? 'Expand all' : 'Collapse all'}
+                      </Button>
+                    </ButtonGroup>
+                  </PermissionsGate>
                 )
               }
               key="acc_1"
@@ -759,20 +755,15 @@ const BookManagerPage = () => {
           <Space />
 
           {publishing && <FixedLoader title="Publishing in progress..." />}
-          {isSubmiting && <FixedLoader title="Submitting Files..." />}
+          {isSubmitting && <FixedLoader title="Submitting Files..." />}
           {updatingOrder && <FixedLoader title="Updating order" />}
           {reconvertingBc && <FixedLoader title="Reloading preview..." />}
           {/*  todo: should we remove this?  */}
         </Root>
-      ) : (
-        <center>
-          <br />
-          You are not assigned any role yet
-        </center>
-      )}
-      {hasEditRight && (
-        <ActionBar
-          leftComponent={
+      </PermissionsGate>
+      <ActionBar
+        leftComponent={
+          <PermissionsGate scopes={['edit-book']}>
             <ButtonGroup>
               {canPublishBc && (
                 <Button
@@ -784,7 +775,7 @@ const BookManagerPage = () => {
                   onClick={() => {
                     data?.getBook.settings.approvalPreviewer
                       ? setReviewConfirmIsOpen(true)
-                      : setConfimIsOpen(true)
+                      : setConfirmIsOpen(true)
                   }}
                   status="primary"
                 >
@@ -805,7 +796,7 @@ const BookManagerPage = () => {
                 data-test-id="submit-book-component"
                 disabled={isDisabledSubmit}
                 key="submit-book-component"
-                loading={isSubmiting}
+                loading={isSubmitting}
                 onClick={() => {
                   submitComponents()
                   setSelectedRows([])
@@ -838,9 +829,10 @@ const BookManagerPage = () => {
                 />
               )}
             </ButtonGroup>
-          }
-        />
-      )}
+          </PermissionsGate>
+        }
+      />
+
       <ConfirmReviewPublish
         data={getReviewData() || []}
         hasTitle
@@ -851,10 +843,10 @@ const BookManagerPage = () => {
       />
       <ConfirmPublishing
         bookComponents={selectedRows}
-        modalIsOpen={confimIsOpen}
+        modalIsOpen={confirmIsOpen}
         publishBookComponent={publishBookcompFn}
         publishing={publishing}
-        setIsOpen={setConfimIsOpen}
+        setIsOpen={setConfirmIsOpen}
       />
     </RootPage>
   )

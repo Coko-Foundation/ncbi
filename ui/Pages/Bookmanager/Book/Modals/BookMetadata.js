@@ -20,7 +20,7 @@ import {
   bookMetadataToBookAPI,
 } from '../../../../../app/pages/_helpers/bookSettingsToApiConverter'
 import Granthub from '../../../../../app/pages/_helpers/Granthub'
-
+import PermissionsGate from '../../../../common/PermissionsGate'
 import query from '../../graphql'
 
 const PAGE = 'bookManager'
@@ -115,33 +115,39 @@ export default ({ book }) => {
         </ModalHeader>
 
         <ModalBody noPadding>
-          <MetadataForm
-            applyCoverFromParent={applyCoverFromParent}
-            applyPermissionsFromParent={applyPermissionsFromParent}
-            applyPublisherFromParent={applyPublisherFromParent}
-            conversionWorkflow={conversionWorkflow}
-            inCollection={inCollection}
-            initialFormValues={formValues}
-            innerRef={formRef}
-            isSaving={loading}
-            onSubmit={handleSubmit}
-            searchGranthub={searchGranthubFn}
-            submissionType={submissionType}
-            variant="book"
-          />
+          <PermissionsGate
+            errorProps={{ readonly: true }}
+            scopes={['edit-book-metadata']}
+          >
+            <MetadataForm
+              applyCoverFromParent={applyCoverFromParent}
+              applyPermissionsFromParent={applyPermissionsFromParent}
+              applyPublisherFromParent={applyPublisherFromParent}
+              conversionWorkflow={conversionWorkflow}
+              inCollection={inCollection}
+              initialFormValues={formValues}
+              innerRef={formRef}
+              isSaving={loading}
+              onSubmit={handleSubmit}
+              searchGranthub={searchGranthubFn}
+              submissionType={submissionType}
+              variant="book"
+            />
+          </PermissionsGate>
         </ModalBody>
 
         <ModalFooter>
-          <Button
-            data-test-id="save-book-metadata"
-            disabled={loading}
-            loading={loading}
-            onClick={handleSave}
-            status="primary"
-          >
-            {loading ? 'Saving...' : 'Save'}
-          </Button>
-
+          <PermissionsGate scopes={['edit-book-metadata']}>
+            <Button
+              data-test-id="save-book-metadata"
+              disabled={loading}
+              loading={loading}
+              onClick={handleSave}
+              status="primary"
+            >
+              {loading ? 'Saving...' : 'Save'}
+            </Button>
+          </PermissionsGate>
           <Button
             data-test-id="cancel-book-metadata"
             onClick={toggleModal}
