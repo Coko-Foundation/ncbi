@@ -76,13 +76,15 @@ const MoveComponents = ({
   }
 
   useEffect(() => {
-    selectedBookComponents.length === 1 &&
-      setSelectedOptions(
-        getSelectedParts({
-          bookComponentId: selectedBookComponents[0].id,
-          parts: partsList,
-        }),
-      )
+    selectedBookComponents.length === 1
+      ? setSelectedOptions(
+          getSelectedParts({
+            bookComponentId: selectedBookComponents[0].id,
+            parts: partsList,
+            bodyId,
+          }),
+        )
+      : setSelectedOptions([])
   }, [modalIsOpen])
 
   const handleSelectPart = partId => {
