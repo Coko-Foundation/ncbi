@@ -280,6 +280,7 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.wait('@waitForUpload1')
 
+    cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="metadata-tab"]').click()
 
     cy.get('[name="title"]').should(
