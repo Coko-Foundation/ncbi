@@ -229,7 +229,7 @@ const Errors = ({ errorData, isUpdating }) => {
 
 Errors.propTypes = {
   isUpdating: PropTypes.bool.isRequired,
-  errorData: PropTypes.arrayOf(PropTypes.object),
+  errorData: PropTypes.arrayOf(PropTypes.objectOf(PropTypes.object())),
 }
 
 Errors.defaultProps = {
