@@ -294,6 +294,7 @@ describe('Testing word workflow', () => {
       'Synonyms: Biotin-Responsive Basal Ganglia Disease (BBGD), BTBGD, Thiamine Metabolism Dysfunction Syndrome-2, Thiamine Transporter-2 Deficiency',
     )
 
+    cy.get('[name="label"]').should('have.value', 'biotin-label')
     cy.get('[name="chapterId"]').should('have.value', 'bgd-biotin-NoAbHead')
     // cy.get('[name="bcmsId"]').should('not.be.empty')
     cy.get('[name="language"]').should('have.value', 'en')
