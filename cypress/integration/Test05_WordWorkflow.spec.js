@@ -111,7 +111,7 @@ describe('Testing word workflow', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookUpload"]').click()
-    cy.get('[type="file"]').attachFile('app5-Table3.pdf')
+    cy.get('[type="file"]').attachFile('/wordwf/bgd-biotin.docx')
     cy.get('[data-test-id="book-uplaod"]').click()
 
     cy.contains('div', 'New Upload').click()
@@ -129,7 +129,7 @@ describe('Testing word workflow', () => {
 
     cy.contains(
       '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
-      'Filename does not match previous version (app5-Table3.pdf)',
+      'Filename does not match previous version (bgd-biotin.docx)',
     )
 
     cy.get('[data-test-id="source-remove-btn"]').click()
@@ -147,7 +147,7 @@ describe('Testing word workflow', () => {
 
     cy.contains(
       '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
-      'Filename should be app5-Table3.xml',
+      'Filename should be bgd-biotin.xml',
     )
 
     cy.get('[data-test-id="converted-remove-btn"]').click()
@@ -260,5 +260,114 @@ describe('Testing word workflow', () => {
 
     cy.contains('No contributors added yet')
     cy.get('[data-test-id="save-book-metadata"]').click()
+  })
+
+  it('uploading converted file checking wholebook metadata', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile(
+      '/wordwf/bgd-biotin.xml',
+    )
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload1')
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload2')
+
+    cy.get('[data-test-id="converted-save-btn"]').click()
+    cy.wait('@waitForUpload1')
+
+    cy.wait('@waitForUpload2')
+    cy.get('[data-test-id="metadata-tab"]').click()
+
+    cy.get('[name="title"]').should(
+      'have.value',
+      'Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file',
+    )
+
+    cy.get('[name="subTitle"]').should('have.value', 'Biotene-thiamine')
+
+    cy.get('[name="altTitle"]').should(
+      'have.value',
+      'Synonyms: Biotin-Responsive Basal Ganglia Disease (BBGD), BTBGD, Thiamine Metabolism Dysfunction Syndrome-2, Thiamine Transporter-2 Deficiency',
+    )
+
+    cy.get('[name="chapterId"]').should('have.value', 'bgd-biotin-NoAbHead')
+    // cy.get('[name="bcmsId"]').should('not.be.empty')
+    cy.get('[name="language"]').should('have.value', 'en')
+
+    cy.get(
+      '[data-test-id="date-of-publication"] input[placeholder="MM"]',
+    ).should('have.value', '11')
+
+    cy.get(
+      '[data-test-id="date-of-publication"] input[placeholder="DD"]',
+    ).should('have.value', '09')
+
+    cy.get(
+      '[data-test-id="date-of-publication"] input[placeholder="YYYY"]',
+    ).should('have.value', '2020')
+
+    cy.get('[data-test-id="date-created"] input[placeholder="MM"]').should(
+      'have.value',
+      '11',
+    )
+
+    cy.get('[data-test-id="date-created"] input[placeholder="DD"]').should(
+      'have.value',
+      '21',
+    )
+
+    cy.get('[data-test-id="date-created"] input[placeholder="YYYY"]').should(
+      'have.value',
+      '2013',
+    )
+
+    cy.get('[data-test-id="date-updated"] input[placeholder="MM"]').should(
+      'have.value',
+      '4',
+    )
+
+    cy.get('[data-test-id="date-updated"] input[placeholder="DD"]').should(
+      'have.value',
+      '16',
+    )
+
+    cy.get('[data-test-id="date-updated"] input[placeholder="YYYY"]').should(
+      'have.value',
+      '2020',
+    )
+
+    cy.get('[data-test-id="date-revised"] input[placeholder="MM"]').should(
+      'have.value',
+      '8',
+    )
+
+    cy.get('[data-test-id="date-revised"] input[placeholder="DD"]').should(
+      'have.value',
+      '20',
+    )
+
+    cy.get('[data-test-id="date-revised"] input[placeholder="YYYY"]').should(
+      'have.value',
+      '2020',
+    )
+
+    cy.get('[name="authors[0].surname"]').should('have.value', 'Tabarki')
+    cy.get('[name="authors[0].givenName"]').should('have.value', 'Brahim')
+
+    cy.get('[name="authors[1].surname"]').should('have.value', 'Al-Hashem')
+    cy.get('[name="authors[1].givenName"]').should('have.value', 'Amal')
+
+    cy.get('[name="authors[2].surname"]').should('have.value', 'Alfadhel')
+    cy.get('[name="authors[2].givenName"]').should('have.value', 'Majid')
   })
 })
