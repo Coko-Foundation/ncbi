@@ -809,12 +809,12 @@ function searchTree(element, id) {
   return array
 }
 
-export const getSelectedParts = ({ bookComponentId, parts }) => {
+export const getSelectedParts = ({ bookComponentId, parts, bodyId }) => {
   const temp = []
 
   forEach(parts, part => {
     temp.push(...searchTree(part, bookComponentId))
   })
 
-  return temp
+  return temp.length > 0 ? temp : [bodyId]
 }
