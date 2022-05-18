@@ -17,6 +17,37 @@ const COLLECTION_FIELDS = gql`
         bookComponents {
           id
           bookComponentVersionId
+          status
+          sourceFiles {
+            id
+            status
+            id
+            created
+            updated
+          }
+          convertedFile {
+            id
+            status
+            id
+            created
+            updated
+          }
+
+          metadata {
+            collaborativeAuthors
+            date_publication
+            chapter_number
+            book_component_id
+            language
+            alt_title
+            sub_title
+            date_created
+            date_updated
+            date_revised
+            section_titles
+            filename
+            url
+          }
         }
         edition
         id
@@ -171,6 +202,37 @@ const COLLECTION_FIELDS = gql`
       bookComponents {
         id
         bookComponentVersionId
+        status
+        sourceFiles {
+          id
+          status
+          id
+          created
+          updated
+        }
+        convertedFile {
+          id
+          status
+          id
+          created
+          updated
+        }
+
+        metadata {
+          collaborativeAuthors
+          date_publication
+          chapter_number
+          book_component_id
+          language
+          alt_title
+          sub_title
+          date_created
+          date_updated
+          date_revised
+          section_titles
+          filename
+          url
+        }
         issues {
           id
           status
@@ -252,6 +314,49 @@ const COLLECTION_TEMPLATES = gql`
   }
 `
 
+const SUBMIT_BOOK_COMPONENTS = gql`
+  mutation submitBookComponents($bookComponents: [ID]) {
+    submitBookComponents(bookComponents: $bookComponents) {
+      id
+      title
+      status
+      bookComponents {
+        id
+        bookId
+        divisionId
+        componentType
+        bookComponentVersionId
+        title
+        status
+      }
+      divisions {
+        id
+        bookId
+        label
+        bookComponents
+      }
+    }
+  }
+`
+
+const BOOK_COMPONENT_PUBLISH = gql`
+  mutation publishBookComponents($bookComponent: [ID!]) {
+    publishBookComponents(bookComponent: $bookComponent) {
+      id
+      status
+    }
+  }
+`
+
+const RECONVERT_FILE = gql`
+  mutation reconvertBookComponent($ids: [ID!]!) {
+    reconvertBookComponent(ids: $ids) {
+      id
+      status
+    }
+  }
+`
+
 export {
   GET_COLLECTION,
   COLLECTION_TEMPLATES,
@@ -259,4 +364,7 @@ export {
   UPDATE_BOOK_SETTINGS_TEMPLATE,
   UPDATE_COLLECTION,
   UPDATE_CUSTOM_GROUP_ORDER,
+  SUBMIT_BOOK_COMPONENTS,
+  BOOK_COMPONENT_PUBLISH,
+  RECONVERT_FILE,
 }
