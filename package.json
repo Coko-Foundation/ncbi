@@ -138,7 +138,6 @@
     "wax-prosemirror-plugins": "^0.2.6",
     "wax-prosemirror-services": "^0.2.6",
     "wax-prosemirror-utilities": "^0.2.6",
-    "@guardian/prosemirror-invisibles": "^1.2.0",
     "winston": "^2.4.5",
     "xml2js": "^0.4.23",
     "xmlbuilder2": "^2.1.5",
