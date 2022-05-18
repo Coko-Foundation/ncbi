@@ -278,6 +278,7 @@ describe('System Admin pages (Organisation)', () => {
       workflows[wfIndex2].name,
       'Complete books and documents',
       collection.title,
+      workflows[wfIndex1].name,
     )
   })
 
@@ -289,6 +290,7 @@ describe('System Admin pages (Organisation)', () => {
       workflows[wfIndex1].name,
       'Individual chapters',
       collection.title,
+      workflows[wfIndex2].name,
     )
   })
 
@@ -300,6 +302,7 @@ describe('System Admin pages (Organisation)', () => {
       workflows[wfIndex1].name,
       'Individual chapters',
       collection.title,
+      workflows[wfIndex2].name,
     )
   })
 
