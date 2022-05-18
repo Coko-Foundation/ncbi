@@ -281,8 +281,7 @@ export const TextAreaFieldComponent = ({ field, form, ...props }) => {
 }
 
 export const DateInputComponent = props => {
-  const { field, form, ...rest } = props
-
+  const { field, form, testId, ...rest } = props
   const { name, value } = field
   const { setFieldTouched, setFieldValue } = form
 
@@ -292,7 +291,7 @@ export const DateInputComponent = props => {
 
   const validationStatus = showThisError ? 'error' : 'default'
   return (
-    <div>
+    <div data-test-id={testId}>
       <DateInput
         name={name}
         onBlur={handleBlur}
