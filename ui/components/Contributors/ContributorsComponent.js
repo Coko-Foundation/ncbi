@@ -151,7 +151,7 @@ ContributorsComponent.propTypes = {
   disabled: PropTypes.bool,
   name: PropTypes.string.isRequired,
   onChange: PropTypes.func,
-  value: PropTypes.arrayOf(PropTypes.object),
+  value: PropTypes.arrayOf(PropTypes.objectOf(PropTypes.object())),
   variant: PropTypes.oneOf([
     'seriesEditors',
     'collaborativeAuthors',

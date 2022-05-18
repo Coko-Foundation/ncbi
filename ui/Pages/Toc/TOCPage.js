@@ -143,7 +143,7 @@ TocPage.propTypes = {
   handleDownloadToc: PropTypes.func.isRequired,
   loading: PropTypes.bool.isRequired,
   lastPublishedDate: PropTypes.string,
-  errorData: PropTypes.arrayOf(PropTypes.object),
+  errorData: PropTypes.arrayOf(PropTypes.objectOf(PropTypes.object())),
   isCollection: PropTypes.bool,
 }
 
