@@ -308,7 +308,11 @@ export default ({
               })}
             >
               {' '}
-              <input {...getInputProps({ multiple: false })} type="file" />
+              <input
+                data-test-id="file-input-feedback"
+                {...getInputProps({ multiple: false })}
+                type="file"
+              />
               {!hideFiles ? (
                 <PapperIcon
                   background="#eee"
@@ -347,7 +351,7 @@ export default ({
             </File>
 
             <SendButton
-              dataTestId="send-feedback"
+              data-test-id="send-feedback"
               onClick={() => sendMessage()}
               status="primary"
             >

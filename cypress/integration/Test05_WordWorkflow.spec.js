@@ -111,10 +111,21 @@ describe('Testing word workflow', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookUpload"]').click()
-    cy.get('[type="file"]').attachFile('/wordwf/bgd-biotin.docx')
+
+    cy.get('[type="file"]').attachFile(
+      '/wordwf/chapterProcessed/bgd-biotin.docx',
+    )
+
     cy.get('[data-test-id="book-uplaod"]').click()
 
     cy.contains('div', 'New Upload').click()
+
+    cy.log('Adding files to review tab')
+
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('[data-test-id="file-input-feedback"]').attachFile('ack.docx')
+    cy.get('[data-test-id="send-feedback"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.log('Source')
@@ -176,6 +187,8 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="supplementary-remove-btn"]').click()
 
     cy.contains('Supplementary').click()
+    cy.contains('Review').click()
+    cy.contains('div', 'ack.docx')
   })
 
   it('Adding part', () => {
@@ -269,7 +282,7 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
-      '/wordwf/bgd-biotin.xml',
+      '/wordwf/chapterProcessed/bgd-biotin.xml',
     )
 
     cy.intercept({
@@ -366,4 +379,62 @@ describe('Testing word workflow', () => {
     cy.get('[name="authors[2].surname"]').should('have.value', 'Alfadhel')
     cy.get('[name="authors[2].givenName"]').should('have.value', 'Majid')
   })
+
+  it('checking if files are uploaded into their sections properly', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookUpload"]').click()
+
+    cy.get('[type="file"]').attachFile([
+      '/wordwf/chapterProcessed/frontmatterpart.docx',
+      '/wordwf/chapterProcessed/glossary.docx',
+      '/wordwf/chapterProcessed/bgd-biotin.docx',
+    ])
+
+    cy.get('[data-test-id="book-uplaod"]').click()
+    cy.get('[data-test-id="extended-icon-minimize"]').click()
+
+    cy.contains('frontmatterpart.docx').click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile(
+      '/wordwf/chapterProcessed/frontmatterpart.xml',
+    )
+
+    cy.get('[data-test-id="converted-save-btn"]').click()
+    cy.get('[data-test-id="back-link"]').click()
+
+    cy.contains('bgd-biotin.docx').click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile(
+      '/wordwf/chapterProcessed/bgd-biotin.xml',
+    )
+
+    cy.get('[data-test-id="converted-save-btn"]').click()
+    cy.get('[data-test-id="back-link"]').click()
+
+    cy.contains('glossary.docx').click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile(
+      '/wordwf/chapterProcessed/glossary.xml',
+    )
+
+    cy.get('[data-test-id="converted-save-btn"]').click()
+    cy.get('[data-test-id="back-link"]').click()
+
+    cy.contains('[data-test-id="frontMatter-section"]', 'frontmatterpart.xml')
+
+    cy.contains('[data-test-id="body-section"]', 'bgd-biotin.xml')
+    cy.contains('[data-test-id="backMatter-section"]', 'glossary.xml')
+  })
+  // it("checking versions in supplementary files",()=>{
+  //   cy.contains("TestOrganisation385").click()
+  //   cy.contains("chapterProcessedBook385").click()
+  //   cy.contains("div","New Upload").click()
+  //   cy.get('[data-test-id="files-tab"]').click()
+  //   cy.get('[data-test-id="upload-supplementary-input"]').attachFile("pdf-chap.pdf")
+
+  // })
 })

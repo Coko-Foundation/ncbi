@@ -628,69 +628,71 @@ const BookManagerPage = () => {
           <div>{canUpload && <BookUpload book={data && data.getBook} />}</div>
 
           {data.getBook.divisions.map((section, sectionIndex) => [
-            <Accordion
-              headerRightComponent={
-                showHeaderRightComponent(section) && (
-                  <ButtonGroup>
-                    <Button
-                      data-test-id="addBookPart"
-                      icon="plus"
-                      onClick={addPartFn}
-                      primary
-                      size="small"
-                    >
-                      Add Part
-                    </Button>
+            <div data-test-id={`${section.label}-section`} key="acc_1">
+              <Accordion
+                headerRightComponent={
+                  showHeaderRightComponent(section) && (
+                    <ButtonGroup>
+                      <Button
+                        data-test-id="addBookPart"
+                        icon="plus"
+                        onClick={addPartFn}
+                        primary
+                        size="small"
+                      >
+                        Add Part
+                      </Button>
 
-                    <Button
-                      color="colorPrimaryDarker"
-                      onClick={handleCollapseAll}
-                      outline
-                      size="small"
-                    >
-                      {collapseAll ? 'Expand all' : 'Collapse all'}
-                    </Button>
-                  </ButtonGroup>
-                )
-              }
-              key="acc_1"
-              label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-              startExpanded
-            >
-              {section.label === 'body' && (
-                <SelectAll>
-                  <Checkbox
-                    checked={selectAll}
-                    label="Select all"
-                    name="selectAll"
-                    onClick={() => setSelectAll(!selectAll)}
-                    value={selectAll}
-                  />
-                </SelectAll>
-              )}
+                      <Button
+                        color="colorPrimaryDarker"
+                        onClick={handleCollapseAll}
+                        outline
+                        size="small"
+                      >
+                        {collapseAll ? 'Expand all' : 'Collapse all'}
+                      </Button>
+                    </ButtonGroup>
+                  )
+                }
+                key="acc_1"
+                label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+                startExpanded
+              >
+                {section.label === 'body' && (
+                  <SelectAll>
+                    <Checkbox
+                      checked={selectAll}
+                      label="Select all"
+                      name="selectAll"
+                      onClick={() => setSelectAll(!selectAll)}
+                      value={selectAll}
+                    />
+                  </SelectAll>
+                )}
 
-              <DivisionContainer
-                allowedStatusesToMove={allowedStatusesToMove}
-                book={data && data.getBook}
-                bookComponents={getTreeList(section.bookComponents, treeList)}
-                canDragItemsInDivision={canDragItemsInDivision}
-                collapsed={collapsed}
-                divisionId={section.id}
-                divisionName={section.label}
-                dragComponent={handleDragComponent}
-                id={section.id}
-                key={`division${section.id}`}
-                onRowClick={item => handleRowClick(item)}
-                rootComponents={getTreeList(section.bookComponents, treeList)}
-                selectedRows={selectedRows}
-                setCollapsedPart={setCollapsedPart}
-                setPartIsOpen={setPartIsOpen}
-                setPartModalValues={setModalValues}
-                setSelectedRows={setSelectedRows}
-                testId={section.label}
-                updateOrder={handleUpdateOrder}
-              />
-            </Accordion>,
+                <DivisionContainer
+                  allowedStatusesToMove={allowedStatusesToMove}
+                  book={data && data.getBook}
+                  bookComponents={getTreeList(section.bookComponents, treeList)}
+                  canDragItemsInDivision={canDragItemsInDivision}
+                  collapsed={collapsed}
+                  divisionId={section.id}
+                  divisionName={section.label}
+                  dragComponent={handleDragComponent}
+                  id={section.id}
+                  key={`division${section.id}`}
+                  onRowClick={item => handleRowClick(item)}
+                  rootComponents={getTreeList(section.bookComponents, treeList)}
+                  selectedRows={selectedRows}
+                  setCollapsedPart={setCollapsedPart}
+                  setPartIsOpen={setPartIsOpen}
+                  setPartModalValues={setModalValues}
+                  setSelectedRows={setSelectedRows}
+                  testId={section.label}
+                  updateOrder={handleUpdateOrder}
+                />
+              </Accordion>
+            </div>,
             sectionIndex !== 2 ? <Line key="line" /> : '',
           ])}
           <Space />
