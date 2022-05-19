@@ -3,7 +3,7 @@ import React from 'react'
 import styled from 'styled-components'
 import { Field } from 'formik'
 import { useLazyQuery } from '@apollo/client'
-
+import { debounce } from 'lodash'
 import { Link, ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
@@ -57,11 +57,11 @@ const SignupForm = ({ handleSubmit, isValid, status, setFieldValue }) => {
     },
   })
 
-  const validateUsername = value => {
+  const validateUsername = debounce(value => {
     if (value != null) {
       checkUser({ variables: { search: value } })
     }
-  }
+  })
 
   return (
     <FormWrapper>
