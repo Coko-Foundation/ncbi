@@ -77,29 +77,28 @@ const getChaptersOverview = async (_, args, ctx) => {
 
   // eslint-disable-next-line no-plusplus
   for (let i = 0; i < results.length; i++) {
+    const chapter = results[i]
+
     const book = await Book.query().findOne({
-      id: results[i].bookId,
+      id: chapter.bookId,
     })
 
-    results[i].organisationId = book.organisationId
+    chapter.organisationId = book.organisationId
 
-    results[i].notification = await NcbiNotificationMessage.query()
+    chapter.notification = await NcbiNotificationMessage.query()
       .findOne({
-        objectId: results[i].alias,
+        objectId: chapter.id,
       })
       .orderByRaw('"ncbi_notification_messages"."created" desc')
 
-    if (results[i].notification) {
-      const timeToExpire = moment(results[i].notification.updated).add(
-        4,
-        'hours',
-      )
+    if (chapter.notification) {
+      const timeToExpire = moment(chapter.notification.updated).add(4, 'hours')
 
       const duration = moment.duration(now.diff(timeToExpire))
-      results[i].notification.timeout = duration.asHours()
+      chapter.notification.timeout = duration.asHours()
 
-      results[i].notification.options = JSON.stringify(
-        results[i].notification.options,
+      chapter.notification.options = JSON.stringify(
+        chapter.notification.options,
       )
     }
   }
