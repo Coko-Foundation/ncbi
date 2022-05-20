@@ -388,7 +388,7 @@ const DateInput = ({
 
   return (
     <Wrapper onBlur={onBlur}>
-      {label && <Label required={required} value={label} />}
+      {label && <Label name={name} required={required} value={label} />}
 
       <Main>
         <Input name={name} type="checkbox" value={state} />
