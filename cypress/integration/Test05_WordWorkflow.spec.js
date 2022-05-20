@@ -429,12 +429,51 @@ describe('Testing word workflow', () => {
     cy.contains('[data-test-id="body-section"]', 'bgd-biotin.xml')
     cy.contains('[data-test-id="backMatter-section"]', 'glossary.xml')
   })
-  // it("checking versions in supplementary files",()=>{
-  //   cy.contains("TestOrganisation385").click()
-  //   cy.contains("chapterProcessedBook385").click()
-  //   cy.contains("div","New Upload").click()
-  //   cy.get('[data-test-id="files-tab"]').click()
-  //   cy.get('[data-test-id="upload-supplementary-input"]').attachFile("pdf-chap.pdf")
 
-  // })
+  it('checking versions in supplementary files', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('bgd-biotin.xml').click()
+    cy.get('[data-test-id="files-tab"]').click()
+    cy.contains('div', 'Source').click()
+    cy.contains('div', 'Converted').click()
+    cy.contains('div', 'Supplementary').click()
+
+    cy.get('[data-test-id="upload-supplementary-input"]').attachFile(
+      'wordwf/chapterProcessed/bgd-biotin.docx',
+    )
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload1')
+
+    cy.get('[data-test-id="supplementary-save-btn"]').click()
+    cy.wait('@waitForUpload1')
+
+    cy.contains('[aria-rowindex="1"] [aria-colindex="3"]', 'V1.1')
+
+    cy.get('[data-test-id="upload-supplementary-input"]').attachFile(
+      'wordwf/chapterProcessed/bgd-biotin.docx',
+    )
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload2')
+
+    cy.get('[data-test-id="supplementary-save-btn"]').click()
+
+    cy.wait('@waitForUpload2')
+
+    cy.contains('[aria-rowindex="1"] [aria-colindex="3"]', 'V1.2')
+    cy.contains('button', 'Show all versions').click()
+    cy.contains('[aria-rowindex="1"] [aria-colindex="3"]', 'V1.2')
+    cy.contains('[aria-rowindex="2"] [aria-colindex="3"]', 'V1.1')
+    cy.get('[data-test-id="book-comp-delete"]').click()
+    cy.contains('Current Version (V2)').click()
+    cy.get('[id=react-select-2-option-1]').click()
+    cy.get('[data-test-id="confirm"]').click()
+    cy.contains('No files available')
+  })
 })
