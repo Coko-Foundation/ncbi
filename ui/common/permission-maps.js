@@ -88,6 +88,9 @@ export const SCOPES = {
   // canAddPartBook: 'add-part', its same as can edit book
   canManualOrderBook: 'order-by-drag-drop',
   canViewBookFileTab: 'view-book-file-tab',
+  canPublishBookComponent: 'publish-book-component',
+  canAddPartBook: 'add-part',
+  canRepeatBookTo: 'repeat-book-to',
 
   // Book Component
   canViewBookComponent: 'view-book-component',
@@ -104,7 +107,6 @@ export const SCOPES = {
   canViewBookComponentApprove: 'view-book-component-approve',
 
   canViewReviewCommentPanel: 'view-review-comment-panel',
-  canPublishBookComponent: 'publish-book-component',
   canViewBookComponentTeamTab: 'view-book-component-team-tab',
   canViewBookComponentAddMember: 'view-book-component-add-member',
   canViewBookComponentRemoveFromTeam: 'remove-from-team-book-component',
@@ -200,6 +202,10 @@ export const PERMISSIONS = {
     SCOPES.canBookMoveTo,
     SCOPES.canBookAddPart,
     SCOPES.canManualOrderBook,
+    SCOPES.canPublishBookComponent,
+    SCOPES.canAddPartBook,
+    SCOPES.canMoveBookTo,
+    SCOPES.canRepeatBookTo,
 
     // Book Component
     SCOPES.canViewNewVersion,

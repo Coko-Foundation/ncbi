@@ -693,16 +693,17 @@ const BookManagerPage = () => {
                 showHeaderRightComponent(section) && (
                   <PermissionsGate scopes={['book-add-part']}>
                     <ButtonGroup>
-                      <Button
-                        data-test-id="addBookPart"
-                        icon="plus"
-                        onClick={addPartFn}
-                        primary
-                        size="small"
-                      >
-                        Add Part
-                      </Button>
-
+                      <PermissionsGate scopes={['add-part']}>
+                        <Button
+                          data-test-id="addBookPart"
+                          icon="plus"
+                          onClick={addPartFn}
+                          primary
+                          size="small"
+                        >
+                          Add Part
+                        </Button>
+                      </PermissionsGate>
                       <Button
                         color="colorPrimaryDarker"
                         onClick={handleCollapseAll}
@@ -730,28 +731,29 @@ const BookManagerPage = () => {
                   />
                 </SelectAll>
               )}
-
-              <DivisionContainer
-                allowedStatusesToMove={allowedStatusesToMove}
-                book={data && data.getBook}
-                bookComponents={getTreeList(section.bookComponents, treeList)}
-                canDragItemsInDivision={canDragItemsInDivision}
-                collapsed={collapsed}
-                divisionId={section.id}
-                divisionName={section.label}
-                dragComponent={handleDragComponent}
-                id={section.id}
-                key={`division${section.id}`}
-                onRowClick={item => handleRowClick(item)}
-                rootComponents={getTreeList(section.bookComponents, treeList)}
-                selectedRows={selectedRows}
-                setCollapsedPart={setCollapsedPart}
-                setPartIsOpen={setPartIsOpen}
-                setPartModalValues={setModalValues}
-                setSelectedRows={setSelectedRows}
-                testId={section.label}
-                updateOrder={handleUpdateOrder}
-              />
+              <PermissionsGate scopes={['order-by-drag-drop']}>
+                <DivisionContainer
+                  allowedStatusesToMove={allowedStatusesToMove}
+                  book={data && data.getBook}
+                  bookComponents={getTreeList(section.bookComponents, treeList)}
+                  canDragItemsInDivision={canDragItemsInDivision}
+                  collapsed={collapsed}
+                  divisionId={section.id}
+                  divisionName={section.label}
+                  dragComponent={handleDragComponent}
+                  id={section.id}
+                  key={`division${section.id}`}
+                  onRowClick={item => handleRowClick(item)}
+                  rootComponents={getTreeList(section.bookComponents, treeList)}
+                  selectedRows={selectedRows}
+                  setCollapsedPart={setCollapsedPart}
+                  setPartIsOpen={setPartIsOpen}
+                  setPartModalValues={setModalValues}
+                  setSelectedRows={setSelectedRows}
+                  testId={section.label}
+                  updateOrder={handleUpdateOrder}
+                />
+              </PermissionsGate>
             </Accordion>,
             sectionIndex !== 2 ? <Line key="line" /> : '',
           ])}
@@ -769,56 +771,67 @@ const BookManagerPage = () => {
           <PermissionsGate scopes={['edit-book']}>
             <ButtonGroup>
               {canPublishBc && (
-                <Button
-                  dataTestId="book-comp-publish"
-                  disabled={
-                    selectedRows.length === 0 || publishing || disablePublishBtn
-                  }
-                  loading={publishing}
-                  onClick={() => {
-                    data?.getBook.settings.approvalPreviewer
-                      ? setReviewConfirmIsOpen(true)
-                      : setConfirmIsOpen(true)
-                  }}
-                  status="primary"
-                >
-                  {publishing ? 'Publishing...' : 'Publish'}
-                </Button>
+                <PermissionsGate scopes={['publish-book-component']}>
+                  <Button
+                    dataTestId="book-comp-publish"
+                    disabled={
+                      selectedRows.length === 0 ||
+                      publishing ||
+                      disablePublishBtn
+                    }
+                    loading={publishing}
+                    onClick={() => {
+                      data?.getBook.settings.approvalPreviewer
+                        ? setReviewConfirmIsOpen(true)
+                        : setConfirmIsOpen(true)
+                    }}
+                    status="primary"
+                  >
+                    {publishing ? 'Publishing...' : 'Publish'}
+                  </Button>
+                </PermissionsGate>
               )}
-              <Button
-                data-test-id="reload-preview-book-components"
-                disabled={disableReloadPreviewBtn || publishing}
-                key="reload-preview-book-components"
-                loading={reconvertingBc}
-                onClick={handleReloadPreview}
-                primary
-              >
-                Reload preview
-              </Button>
-              <Button
-                data-test-id="submit-book-component"
-                disabled={isDisabledSubmit}
-                key="submit-book-component"
-                loading={isSubmitting}
-                onClick={() => {
-                  submitComponents()
-                  setSelectedRows([])
-                }}
-                primary
-              >
-                Submit
-              </Button>
+              <PermissionsGate scopes={['book-reload-preview']}>
+                <Button
+                  data-test-id="reload-preview-book-components"
+                  disabled={disableReloadPreviewBtn || publishing}
+                  key="reload-preview-book-components"
+                  loading={reconvertingBc}
+                  onClick={handleReloadPreview}
+                  primary
+                >
+                  Reload preview
+                </Button>
+              </PermissionsGate>
+
+              <PermissionsGate scopes={['submit-book']}>
+                <Button
+                  data-test-id="submit-book-component"
+                  disabled={isDisabledSubmit}
+                  key="submit-book-component"
+                  loading={isSubmitting}
+                  onClick={() => {
+                    submitComponents()
+                    setSelectedRows([])
+                  }}
+                  primary
+                >
+                  Submit
+                </Button>
+              </PermissionsGate>
 
               {data?.getBook?.settings.toc.group_chapters_in_parts && (
-                <MoveComponents
-                  bodyId={bodyDivisionId}
-                  idDisabled={!isAllowedToMoveChapters}
-                  isLoading={updatingOrder}
-                  key="move-book-component"
-                  listOfParts={partsList}
-                  selectedBookComponents={selectedRows}
-                  updatePlacement={updatePlacement}
-                />
+                <PermissionsGate scopes={['move-book-to']}>
+                  <MoveComponents
+                    bodyId={bodyDivisionId}
+                    idDisabled={!isAllowedToMoveChapters}
+                    isLoading={updatingOrder}
+                    key="move-book-component"
+                    listOfParts={partsList}
+                    selectedBookComponents={selectedRows}
+                    updatePlacement={updatePlacement}
+                  />
+                </PermissionsGate>
               )}
               {data?.getBook?.settings.toc.group_chapters_in_parts && (
                 <MoveComponents
