@@ -158,6 +158,7 @@ describe('System Admin pages (Organisation)', () => {
 
   it('adding book to a collection', () => {
     cy.contains(organisation.name).click()
+    cy.get('[data-test-id="books-and collections-tab"]').click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookSettings"]').click()
 
