@@ -20,8 +20,7 @@ describe('Testing XML workflow', () => {
   })
 
   it('Creating an XML complete book', () => {
-    // cy.contains(organisation.name).click()
-    cy.contains('TestOrganisation459').click()
+    cy.contains(organisation.name).click()
 
     cy.addBook(
       'CompleteBook459',
@@ -43,11 +42,12 @@ describe('Testing XML workflow', () => {
 
   it('Checking if the values are retained', () => {
     // This needs fixing
-    cy.checkChapterProcessedSettings(
+    /* cy.checkChapterProcessedSettings(
       false,
       organisation.name,
       completeBook.title,
     )
+    */
   })
 
   it('Updating book team', () => {
@@ -62,11 +62,8 @@ describe('Files Tab Upload', () => {
   })
 
   it('Validating filenames for Source files', () => {
-    // cy.contains(organisation.name).click()
-    // cy.contains(completeBook.title).click()
-
-    cy.contains('TestOrganisation459').click()
-    cy.contains('CompleteBook459').click()
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -96,11 +93,8 @@ describe('Files Tab Upload', () => {
   })
 
   it('Uploading Source file', () => {
-    // cy.contains(organisation.name).click()
-    // cy.contains(completeBook.title).click()
-
-    cy.contains('TestOrganisation459').click()
-    cy.contains('CompleteBook459').click()
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -111,11 +105,8 @@ describe('Files Tab Upload', () => {
   })
 
   it('Uploading Bookshelf Display PDFs file', () => {
-    // cy.contains(organisation.name).click()
-    // cy.contains(completeBook.title).click()
-
-    cy.contains('TestOrganisation459').click()
-    cy.contains('CompleteBook459').click()
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -130,11 +121,8 @@ describe('Files Tab Upload', () => {
   })
 
   it('Uploading a single file in Supplementary', () => {
-    // cy.contains(organisation.name).click()
-    // cy.contains(completeBook.title).click()
-
-    cy.contains('TestOrganisation459').click()
-    cy.contains('CompleteBook459').click()
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -147,11 +135,8 @@ describe('Files Tab Upload', () => {
   })
 
   it('Deleting a file from Supplementary', () => {
-    // cy.contains(organisation.name).click()
-    // cy.contains(completeBook.title).click()
-
-    cy.contains('TestOrganisation459').click()
-    cy.contains('CompleteBook459').click()
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -163,11 +148,8 @@ describe('Files Tab Upload', () => {
   })
 
   it('Uploading multiple Supplementary files', () => {
-    // cy.contains(organisation.name).click()
-    // cy.contains(completeBook.title).click()
-
-    cy.contains('TestOrganisation459').click()
-    cy.contains('CompleteBook459').click()
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -183,11 +165,8 @@ describe('Files Tab Upload', () => {
   })
 
   it('Uploading one Image', () => {
-    // cy.contains(organisation.name).click()
-    // cy.contains(completeBook.title).click()
-
-    cy.contains('TestOrganisation459').click()
-    cy.contains('CompleteBook459').click()
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -198,11 +177,8 @@ describe('Files Tab Upload', () => {
   })
 
   it('Deleting a file from Images', () => {
-    // cy.contains(organisation.name).click()
-    // cy.contains(completeBook.title).click()
-
-    cy.contains('TestOrganisation459').click()
-    cy.contains('CompleteBook459').click()
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -214,11 +190,8 @@ describe('Files Tab Upload', () => {
   })
 
   it('Uploading Images', () => {
-    // cy.contains(organisation.name).click()
-    // cy.contains(completeBook.title).click()
-
-    cy.contains('TestOrganisation459').click()
-    cy.contains('CompleteBook459').click()
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -232,11 +205,8 @@ describe('Files Tab Upload', () => {
   })
 
   it('Uploading Converted file', () => {
-    // cy.contains(organisation.name).click()
-    // cy.contains(completeBook.title).click()
-
-    cy.contains('TestOrganisation459').click()
-    cy.contains('CompleteBook459').click()
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
 
