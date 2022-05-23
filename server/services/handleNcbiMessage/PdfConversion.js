@@ -48,7 +48,7 @@ class PdfConversion extends BookComponentConversion {
       if (notificationData.objectId) {
         const bookComponent = await BookComponent.query(this.trx)
           .findOne({
-            alias: notificationData.objectId,
+            id: notificationData.objectId,
           })
           .throwIfNotFound()
 
