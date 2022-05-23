@@ -1376,6 +1376,7 @@ const BookSettings = props => {
                       form={formProps}
                       label="Create version link"
                       labelPosition="left"
+                      testId="create-version-link"
                     />
                   )}
 
