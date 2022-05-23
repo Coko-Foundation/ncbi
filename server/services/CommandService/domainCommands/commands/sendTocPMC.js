@@ -81,7 +81,7 @@ class SendTocPmcCommand {
             isCollection: tocEntity.type === 'collection',
             domain: tocEntity.domain,
             files,
-            objectId: tocs[i].alias,
+            objectId: tocs[i].id,
           })
         }
       }

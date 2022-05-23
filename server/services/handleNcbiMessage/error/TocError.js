@@ -56,13 +56,13 @@ class PreviewError extends Error {
           noticeTypeName: notice.notice_type_name,
           errorType: notice.error_type,
           errorCategory: this.errorCategory,
-          objectId: toc.alias,
+          objectId: toc.id,
           jobId: id,
         }),
       ),
     )
 
-    logger.info(`kafka Errors Saved for BookComponent alias: ${toc.alias} `)
+    logger.info(`kafka Errors Saved for BookComponent id: ${toc.id} `)
   }
 }
 

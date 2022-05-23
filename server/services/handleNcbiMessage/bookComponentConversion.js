@@ -36,7 +36,7 @@ class BookComponentConversion extends HandleNcbiMessage {
       componentType,
       abstract,
     } = await BookComponent.query(this.trx)
-      .findOne({ alias: objectId })
+      .findOne({ id: objectId })
       .throwIfNotFound()
 
     const book = await Book.query(this.trx)
