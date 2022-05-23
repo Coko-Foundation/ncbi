@@ -513,3 +513,189 @@ Cypress.Commands.add(
     )
   },
 )
+
+Cypress.Commands.add(
+  'updateCompleteBookSettings',
+  (word, orgName, bookTitle) => {
+    cy.contains(orgName).click()
+    cy.contains(bookTitle).click()
+    cy.get('[data-test-id="bookSettings"]').click()
+    cy.get('[data-test-id="open-access-status-lock"]').click({ force: true })
+    cy.get('[name="openAccessStatus"]').click({ force: true })
+    cy.get('[data-test-id="ukpmc-lock"]').click({ force: true })
+    cy.get('[data-test-id="ukpmc-lock"]').scrollIntoView({ force: true })
+    cy.get('[name="UKPMC"]').click({ force: true })
+
+    cy.get('[name="indexInPubmed"]').click({ force: true })
+    cy.get('[name="indexChaptersInPubmed"]').click({ force: true })
+    cy.get('[name="publisherUrl"]').type('https://www.google.com/')
+    cy.get('[name="citationSelfUrl"]').type('https:///wwww.yahoo.com/')
+    cy.get('[name="specialPublisherLinkUrl"]').type('https://www.reddit.com/')
+    cy.get('[name="specialPublisherLinkText"]').type('special link text')
+    cy.get('[name="bookLevelLinks"]').click({ force: true })
+    cy.get('[name="bookLevelLinksMarkdown"]').type('https://www.amazon.com')
+
+    if (word) {
+      cy.get('[data-test-id="create-book-level-pdf-for-download-lock"]').click({
+        force: true,
+      })
+
+      cy.get('[name="createBookLevelPdf"]').click({ force: true })
+
+      cy.get(
+        '[data-test-id="create-chapter-level-pdf-for-download-lock"]',
+      ).click({ force: true })
+    }
+
+    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+    cy.get('[name="displayHeadingLevel"]').type(`{backspace} 2`)
+    cy.get('[name="tocExpansionLevel"]').type(`{backspace} 2`)
+    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+    cy.get('[name="tocContributors"]').click({ force: true })
+    cy.get('[name="tocChapterLevelDates"]').click({ force: true })
+    cy.get('[name="tocSubtitle"]').click({ force: true })
+    cy.get('[name="tocAltTitle"]').click({ force: true })
+    cy.get('[name="footnotesDecimal"]').click({ force: true })
+    cy.get('[name="footnotesDecimal"]').scrollIntoView()
+    cy.get('[data-test-id="question-answer-style-select"]').type(`FAQ {enter}`)
+
+    cy.get('[data-test-id="display-objects-location-select"]').type(
+      `In place {enter}`,
+    )
+
+    cy.get('[data-test-id="chapter-level-affiliation-select"]').type(
+      `By contrib {enter}`,
+    )
+
+    cy.get('[data-test-id="book-level-affiliation-select"]').type(
+      `By contrib {enter}`,
+    )
+
+    if (word) {
+      cy.get('[data-test-id="citiation-select"]').type(
+        `Numbered square {enter}`,
+      )
+    }
+
+    cy.get('[data-test-id="book-level-affiliation-select"]').scrollIntoView()
+    cy.get('[data-test-id="reference-list-select"]').type(`Circle {enter}`)
+    cy.get('[data-test-id="xref-anchor-select"]').type(`Superscripted {enter}`)
+    cy.get('[name="createVersionLink"]').click({ force: true })
+    cy.get('[name="versionLinkText"]').type('version link text')
+    cy.get('[name="versionLinkUri"]').type('https://versionpage.in')
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForSettings')
+
+    cy.get('[data-test-id="save-book-settings"]').click()
+    cy.wait('@waitForSettings')
+  },
+)
+
+Cypress.Commands.add(
+  'checkCompleteBookSettings',
+  (word, orgName, bookTitle) => {
+    cy.contains(orgName).click()
+    cy.contains(bookTitle).click()
+    cy.get('[data-test-id="bookSettings"]').click()
+    cy.get('[name="openAccessStatus"]').should('have.value', 'false')
+    cy.get('[data-test-id="ukpmc-lock"]').scrollIntoView()
+    cy.get('[name="UKPMC"]').should('have.value', 'true')
+
+    cy.get('[name="indexInPubmed"]').should('have.value', 'true')
+    cy.get('[name="indexChaptersInPubmed"]').should('have.value', 'true')
+
+    cy.get('[name="publisherUrl"]').should(
+      'have.value',
+      'https://www.google.com/',
+    )
+
+    cy.get('[name="citationSelfUrl"]').should(
+      'have.value',
+      'https:///wwww.yahoo.com/',
+    )
+
+    cy.get('[name="specialPublisherLinkUrl"]').should(
+      'have.value',
+      'https://www.reddit.com/',
+    )
+
+    cy.get('[name="specialPublisherLinkText"]').should(
+      'have.value',
+      'special link text',
+    )
+
+    cy.get('[name="bookLevelLinks"]').should('have.value', 'true')
+
+    cy.get('[name="bookLevelLinksMarkdown"]').should(
+      'have.value',
+      'https://www.amazon.com',
+    )
+
+    if (word) {
+      cy.get('[name="createBookLevelPdf"]').should('have.value', 'true')
+    }
+
+    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+
+    cy.get('[name="displayHeadingLevel"]').should('have.value', `2`)
+    cy.get('[name="tocExpansionLevel"]').should('have.value', `2`)
+    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+    cy.get('[name="tocContributors"]').should('have.value', 'false')
+    cy.get('[name="tocChapterLevelDates"]').should('have.value', 'false')
+    cy.get('[name="tocSubtitle"]').should('have.value', 'false')
+    cy.get('[name="tocAltTitle"]').should('have.value', 'true')
+    cy.get('[name="footnotesDecimal"]').should('have.value', 'true')
+    cy.get('[name="footnotesDecimal"]').scrollIntoView()
+
+    cy.contains(
+      '[data-test-id="question-answer-style-select"] div.css-1uccc91-singleValue',
+      `FAQ`,
+    )
+
+    cy.contains(
+      '[data-test-id="display-objects-location-select"] div.css-1uccc91-singleValue',
+      `In place`,
+    )
+
+    cy.contains(
+      '[data-test-id="chapter-level-affiliation-select"] div.css-1uccc91-singleValue',
+      `By contrib`,
+    )
+
+    cy.contains(
+      '[data-test-id="book-level-affiliation-select"] div.css-1uccc91-singleValue',
+      `By contrib`,
+    )
+
+    if (word) {
+      cy.contains(
+        '[data-test-id="citiation-select"] div.css-1uccc91-singleValue',
+        `Numbered square`,
+      )
+    }
+
+    cy.get(
+      '[data-test-id="book-level-affiliation-select"] div.css-1uccc91-singleValue',
+    ).scrollIntoView()
+
+    cy.contains(
+      '[data-test-id="reference-list-select"] div.css-1uccc91-singleValue',
+      `Circle`,
+    )
+
+    cy.contains(
+      '[data-test-id="xref-anchor-select"] div.css-1uccc91-singleValue',
+      `Superscripted`,
+    )
+
+    cy.get('[name="versionLinkText"]').should('have.value', 'version link text')
+
+    cy.get('[name="versionLinkUri"]').should(
+      'have.value',
+      'https://versionpage.in',
+    )
+  },
+)
