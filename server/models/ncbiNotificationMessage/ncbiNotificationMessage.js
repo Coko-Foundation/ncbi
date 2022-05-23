@@ -1,5 +1,5 @@
 const BaseModel = require('@pubsweet/base-model')
-const { integerNullable } = require('../_helpers/types')
+const { idNullable } = require('../_helpers/types')
 
 class NcbiNotificationMessage extends BaseModel {
   constructor(properties) {
@@ -14,7 +14,7 @@ class NcbiNotificationMessage extends BaseModel {
   static get schema() {
     return {
       properties: {
-        objectId: integerNullable,
+        objectId: idNullable,
         data: {
           default: {
             converted_files: null,
