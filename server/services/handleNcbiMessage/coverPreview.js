@@ -9,7 +9,7 @@ class CoverPreview extends HandleNcbiMessage {
     })
 
     this.bookComponent = await BookComponent.query(this.trx).findOne({
-      alias: objectId,
+      id: objectId,
     })
 
     return {

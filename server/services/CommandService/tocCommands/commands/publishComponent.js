@@ -188,7 +188,7 @@ class PublishComponent {
       assignee: 'PMC',
       severity: 'error',
       message: error.toString(),
-      objectId: toc.alias,
+      objectId: toc.id,
       jobId: crypto.randomBytes(3).toString('hex'),
     })
 

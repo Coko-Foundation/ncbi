@@ -41,7 +41,7 @@ class BookComponentPreview extends HandleNcbiMessage {
 
     const bookComponent = await BookComponent.query(this.trx)
       .findOne({
-        alias: objectId,
+        id: objectId,
       })
       .throwIfNotFound()
 
