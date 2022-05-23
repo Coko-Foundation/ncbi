@@ -31,7 +31,7 @@ class TocPreview extends HandleNcbiMessage {
 
     const toc = await Toc.query(this.trx)
       .findOne({
-        alias: objectId,
+        id: objectId,
       })
       .throwIfNotFound()
 
