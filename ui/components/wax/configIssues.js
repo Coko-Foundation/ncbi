@@ -7,6 +7,8 @@ import {
   BaseService,
   BaseToolGroupService,
   LinkService,
+  CodeBlockService,
+  CodeBlockToolGroupService,
 } from 'wax-prosemirror-services'
 import { WaxSelectionPlugin } from 'wax-prosemirror-plugins'
 import invisibles, { hardBreak } from '@guardian/prosemirror-invisibles'
@@ -36,8 +38,9 @@ const configIssues = autocompleteReducer => {
           },
           {
             name: 'Annotations',
-            exclude: ['StrikeThrough', 'Underline', 'SmallCaps'],
+            exclude: ['Code', 'StrikeThrough', 'Underline', 'SmallCaps'],
           },
+          'CodeBlock',
           'Lists',
         ],
       },
@@ -63,6 +66,9 @@ const configIssues = autocompleteReducer => {
       new LinkService(),
       new ListToolGroupService(),
       new BaseService(),
+      new CodeBlockService(),
+      new CodeBlockToolGroupService(),
+
       new ListsService(),
       new BaseToolGroupService(),
     ],

@@ -215,17 +215,19 @@ const IssueTracker = ({ bookComponentId, organizationId }) => {
     }
   }, [hideClosed])
 
-  const { data, loading } = useQuery(query.GET_VENDOR_ISSUESDT, {
-    variables: {
-      input: {
-        skip: 0,
-        sort: { direction: 'desc', field: ['created'] },
-        take: 10,
-        search: {
-          criteria: criterias,
-        },
+  const queryVariables = {
+    input: {
+      skip: 0,
+      sort: { direction: 'desc', field: ['created'] },
+      take: 10,
+      search: {
+        criteria: criterias,
       },
     },
+  }
+
+  const { loading } = useQuery(query.GET_VENDOR_ISSUESDT, {
+    variables: queryVariables,
   })
 
   if (loading) return <FixedLoader title="Loading data" />
@@ -259,12 +261,14 @@ const IssueTracker = ({ bookComponentId, organizationId }) => {
       </TopButtons>
 
       <TableWithToolbar
-        data={data?.getIssuesDatatable}
+        query={query.GET_VENDOR_ISSUESDT}
         selectedRows={selectedRows}
+        target="getIssuesDatatable"
         tools={{
           right: [],
           left: [CloseIssue, OpenIssue],
         }}
+        variables={queryVariables}
       >
         {({
           checkboxColumn,
@@ -295,6 +299,8 @@ const IssueTracker = ({ bookComponentId, organizationId }) => {
               rowHeight={40}
               selectedRows={selectedRows}
               setSelectedRows={inerSetSelctedRows}
+              target="getIssuesDatatable"
+              variables={queryVariables}
             />
           )
         }}
