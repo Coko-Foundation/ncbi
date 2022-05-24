@@ -74,8 +74,12 @@ Cypress.Commands.add(
     cy.get(`input[${bookShelfType}]`).click({ force: true })
     cy.get(`input[${collectionType}]`).click({ force: true })
 
-    if (workflow) {
+    if (workflow && !Array.isArray(workflow)) {
       cy.get(`input[${workflow.selector}]`).click({ force: true })
+    } else if (workflow) {
+      workflow.forEach(wf => {
+        cy.get(`input[${wf.selector}]`).click({ force: true })
+      })
     }
 
     cy.intercept({
