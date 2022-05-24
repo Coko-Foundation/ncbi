@@ -42,7 +42,7 @@ class PublishComponent {
   }
 
   async validate() {
-    const { status, alias } = await Toc.query(this.transaction).findOne({
+    const { status, id } = await Toc.query(this.transaction).findOne({
       id: this.id,
     })
 
@@ -51,7 +51,7 @@ class PublishComponent {
     const loadingErrors = await Errors.query(this.transaction)
       .distinctOn('severity')
       .where({
-        objectId: alias,
+        objectId: id,
         history: false,
         errorCategory: 'loading-errors',
       })
