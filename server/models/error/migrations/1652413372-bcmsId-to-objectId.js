@@ -8,10 +8,11 @@ const Book = require(`${process.cwd()}/server/models/book/book`)
 const BookComponent = require(`${process.cwd()}/server/models/bookComponent/bookComponent`)
 const Toc = require(`${process.cwd()}/server/models/toc/toc`)
 
-exports.up = knex =>
-  addObjectIdColumn(knex)
-    .then(populateObjectIdsFromBcmsId(knex))
-    .then(dropBcmsIdColumn(knex))
+exports.up = async knex => {
+  await addObjectIdColumn(knex)
+  await populateObjectIdsFromBcmsId(knex)
+  await dropBcmsIdColumn(knex)
+}
 
 const addObjectIdColumn = knex =>
   knex.schema.table('errors', table => {
