@@ -7,6 +7,8 @@ import {
   BaseService,
   BaseToolGroupService,
   LinkService,
+  TrackChangeService,
+  CommentsService,
   CodeBlockService,
   CodeBlockToolGroupService,
 } from 'wax-prosemirror-services'
@@ -38,7 +40,7 @@ const configIssues = autocompleteReducer => {
           },
           {
             name: 'Annotations',
-            exclude: ['Code', 'StrikeThrough', 'Underline', 'SmallCaps'],
+            exclude: ['StrikeThrough', 'Underline', 'SmallCaps'],
           },
           'CodeBlock',
           'Lists',
@@ -66,6 +68,8 @@ const configIssues = autocompleteReducer => {
       new LinkService(),
       new ListToolGroupService(),
       new BaseService(),
+      new TrackChangeService(),
+      new CommentsService(),
       new CodeBlockService(),
       new CodeBlockToolGroupService(),
 
