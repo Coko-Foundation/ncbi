@@ -13,7 +13,7 @@ class VendorMeta extends XmlBuilder {
 
   get attributes() {
     return {
-      'bcms-id': this.data.objectId,
+      'bcms-id': this.data.bcmsId,
       'job-id': crypto.randomBytes(3).toString('hex'),
       'submission-type': this.data.submissionType,
     }
