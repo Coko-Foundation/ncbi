@@ -1133,7 +1133,7 @@ const MESSAGES_SUBSCRIPTION = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($objectId: Int, $showHistory: Boolean) {
+  query getErrors($objectId: ID, $showHistory: Boolean) {
     getErrors(objectId: $objectId, showHistory: $showHistory) {
       ... on JobReportError {
         id

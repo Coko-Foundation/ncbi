@@ -204,7 +204,7 @@ module.exports = {
       const errorslist = await Errors.query()
         .whereIn(
           'objectId',
-          bookComponents.map(x => x.alias),
+          bookComponents.map(x => x.id),
         )
         .where({ history: false })
         .orderBy('created')

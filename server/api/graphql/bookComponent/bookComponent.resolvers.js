@@ -803,7 +803,7 @@ module.exports = {
     },
     async errors(bookComponent, _, ctx) {
       const errorslist = await Errors.query()
-        .where({ objectId: bookComponent.alias, history: false })
+        .where({ objectId: bookComponent.id, history: false })
         .orderBy('created')
 
       return errorslist
