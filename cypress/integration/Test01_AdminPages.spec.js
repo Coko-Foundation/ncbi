@@ -260,7 +260,7 @@ describe('System Admin pages (Organisation)', () => {
     })
 
     cy.get('[data-test-id="move-chapters-to"]').click()
-    cy.get('.css-g1d714-ValueContainer').type(`group1 {enter}`)
+    cy.contains('Select...').type(`group1 {enter}`)
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.contains('div', chapterProcessedBook.title)
 
