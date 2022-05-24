@@ -39,7 +39,7 @@ describe('System Admin pages (Organisation)', () => {
   })
 
   it('Creating a new organisation ', () => {
-    cy.addOrganisation(organisation)
+    cy.addOrganisation(organisation, [workflows[wfIndex1], workflows[wfIndex2]])
   })
 
   it('Searching a organisation ', () => {
@@ -52,9 +52,6 @@ describe('System Admin pages (Organisation)', () => {
   it('Updating organisation settings', () => {
     cy.contains(organisation.name).click()
     cy.contains('div', 'Settings').click()
-    cy.get(`[${workflows[wfIndex1].selector}]`).click({ force: true })
-    cy.get(`input[${workflows[wfIndex2].selector}]`).click({ force: true })
-
     cy.get('input[name="settings.collections.funded"]').click({ force: true })
 
     cy.get('input[name="settings.collections.bookSeries"]').click({
