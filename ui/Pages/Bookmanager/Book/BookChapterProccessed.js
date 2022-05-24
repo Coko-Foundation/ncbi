@@ -731,29 +731,27 @@ const BookManagerPage = () => {
                   />
                 </SelectAll>
               )}
-              <PermissionsGate scopes={['order-by-drag-drop']}>
-                <DivisionContainer
-                  allowedStatusesToMove={allowedStatusesToMove}
-                  book={data && data.getBook}
-                  bookComponents={getTreeList(section.bookComponents, treeList)}
-                  canDragItemsInDivision={canDragItemsInDivision}
-                  collapsed={collapsed}
-                  divisionId={section.id}
-                  divisionName={section.label}
-                  dragComponent={handleDragComponent}
-                  id={section.id}
-                  key={`division${section.id}`}
-                  onRowClick={item => handleRowClick(item)}
-                  rootComponents={getTreeList(section.bookComponents, treeList)}
-                  selectedRows={selectedRows}
-                  setCollapsedPart={setCollapsedPart}
-                  setPartIsOpen={setPartIsOpen}
-                  setPartModalValues={setModalValues}
-                  setSelectedRows={setSelectedRows}
-                  testId={section.label}
-                  updateOrder={handleUpdateOrder}
-                />
-              </PermissionsGate>
+              <DivisionContainer
+                allowedStatusesToMove={allowedStatusesToMove}
+                book={data && data.getBook}
+                bookComponents={getTreeList(section.bookComponents, treeList)}
+                canDragItemsInDivision={canDragItemsInDivision}
+                collapsed={collapsed}
+                divisionId={section.id}
+                divisionName={section.label}
+                dragComponent={handleDragComponent}
+                id={section.id}
+                key={`division${section.id}`}
+                onRowClick={item => handleRowClick(item)}
+                rootComponents={getTreeList(section.bookComponents, treeList)}
+                selectedRows={selectedRows}
+                setCollapsedPart={setCollapsedPart}
+                setPartIsOpen={setPartIsOpen}
+                setPartModalValues={setModalValues}
+                setSelectedRows={setSelectedRows}
+                testId={section.label}
+                updateOrder={handleUpdateOrder}
+              />
             </Accordion>,
             sectionIndex !== 2 ? <Line key="line" /> : '',
           ])}
@@ -821,28 +819,32 @@ const BookManagerPage = () => {
               </PermissionsGate>
 
               {data?.getBook?.settings.toc.group_chapters_in_parts && (
-                <PermissionsGate scopes={['move-book-to']}>
-                  <MoveComponents
-                    bodyId={bodyDivisionId}
-                    idDisabled={!isAllowedToMoveChapters}
-                    isLoading={updatingOrder}
-                    key="move-book-component"
-                    listOfParts={partsList}
-                    selectedBookComponents={selectedRows}
-                    updatePlacement={updatePlacement}
-                  />
+                <PermissionsGate scopes={['order-by-drag-drop']}>
+                  <PermissionsGate scopes={['move-book-to']}>
+                    <MoveComponents
+                      bodyId={bodyDivisionId}
+                      idDisabled={!isAllowedToMoveChapters}
+                      isLoading={updatingOrder}
+                      key="move-book-component"
+                      listOfParts={partsList}
+                      selectedBookComponents={selectedRows}
+                      updatePlacement={updatePlacement}
+                    />
+                  </PermissionsGate>
                 </PermissionsGate>
               )}
               {data?.getBook?.settings.toc.group_chapters_in_parts && (
-                <MoveComponents
-                  idDisabled={!isAllowedToRepeatChapters}
-                  isLoading={loadingRepeat}
-                  key="repeat-book-component"
-                  listOfParts={partsList}
-                  repeatChapters
-                  selectedBookComponents={selectedRows}
-                  updatePlacement={repeatChapters}
-                />
+                <PermissionsGate scopes={['repeat-book-to']}>
+                  <MoveComponents
+                    idDisabled={!isAllowedToRepeatChapters}
+                    isLoading={loadingRepeat}
+                    key="repeat-book-component"
+                    listOfParts={partsList}
+                    repeatChapters
+                    selectedBookComponents={selectedRows}
+                    updatePlacement={repeatChapters}
+                  />
+                </PermissionsGate>
               )}
             </ButtonGroup>
           </PermissionsGate>
