@@ -416,7 +416,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       data.objectId = bcFileMapper[data.files[0].id]
 
       const chapter = new Chapter({
-        alias: bcFileMapper[data.files[0].id],
+        id: bcFileMapper[data.files[0].id],
         transaction: trx,
         currentUser: context.user,
       })
