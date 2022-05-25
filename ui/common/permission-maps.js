@@ -326,6 +326,11 @@ export const PERMISSIONS = {
     SCOPES.canOpenIssue,
     SCOPES.canCloseIssue,
     SCOPES.canCommentOnIssue,
+    SCOPES.canMoveBookTo,
+    SCOPES.canRepeatBookTo,
+    SCOPES.canAddPartBook,
+    SCOPES.canReloadPreviewBook,
+    SCOPES.canPublishBookComponent,
   ],
 
   [ROLES.editorForBookComponent]: [
