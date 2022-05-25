@@ -388,9 +388,40 @@ const makeValidations = (variant, submissionType) => {
         'Please enter valid date',
         function validateDateOfPublication(val, { parent }) {
           const { month, year, day } = val
-          if (month) return moment(month, 'MM', true).isValid()
-          if (day) return moment(day, 'DD', true).isValid()
-          if (year) return moment(year, 'YYYY', true).isValid()
+
+          if (day && month && year) {
+            return (
+              moment(month, 'MM', true).isValid() &&
+              moment(day, 'DD', true).isValid() &&
+              moment(year, 'YYYY', true).isValid()
+            )
+          }
+
+          if (day && month) {
+            return (
+              moment(month, 'MM', true).isValid() &&
+              moment(day, 'DD', true).isValid()
+            )
+          }
+
+          if (day && year) {
+            return (
+              moment(year, 'YYYY', true).isValid() &&
+              moment(day, 'DD', true).isValid()
+            )
+          }
+
+          if (month && year) {
+            return (
+              moment(month, 'MM', true).isValid() &&
+              moment(year, 'YYYY', true).isValid()
+            )
+          }
+
+          if (day) {
+            return moment(day, 'DD', true).isValid()
+          }
+
           return true
         },
       )
@@ -460,9 +491,40 @@ const makeValidations = (variant, submissionType) => {
         'Please enter valid date',
         function validateDateOfPublication(val, { parent }) {
           const { month, year, day } = val
-          if (month) return moment(month, 'MM', true).isValid()
-          if (day) return moment(day, 'DD', true).isValid()
-          if (year) return moment(year, 'YYYY', true).isValid()
+
+          if (day && month && year) {
+            return (
+              moment(month, 'MM', true).isValid() &&
+              moment(day, 'DD', true).isValid() &&
+              moment(year, 'YYYY', true).isValid()
+            )
+          }
+
+          if (day && month) {
+            return (
+              moment(month, 'MM', true).isValid() &&
+              moment(day, 'DD', true).isValid()
+            )
+          }
+
+          if (day && year) {
+            return (
+              moment(year, 'YYYY', true).isValid() &&
+              moment(day, 'DD', true).isValid()
+            )
+          }
+
+          if (month && year) {
+            return (
+              moment(month, 'MM', true).isValid() &&
+              moment(year, 'YYYY', true).isValid()
+            )
+          }
+
+          if (day) {
+            return moment(day, 'DD', true).isValid()
+          }
+
           return true
         },
       )
