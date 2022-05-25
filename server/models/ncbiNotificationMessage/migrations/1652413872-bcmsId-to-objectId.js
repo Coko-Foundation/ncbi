@@ -38,7 +38,7 @@ const populateObjectIdsFromBcmsId = async knex => {
     const toc = await Toc.query().findOne({ alias })
 
     if (toc) {
-      return bookComponent
+      return toc
     }
 
     return null
