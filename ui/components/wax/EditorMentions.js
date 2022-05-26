@@ -1,16 +1,6 @@
 /* eslint-disable react/prop-types */
-<<<<<<< HEAD
 import React, { useState } from 'react'
 import styled from 'styled-components'
-<<<<<<< HEAD
-=======
-/* eslint-disable jsx-a11y/label-has-associated-control */
-import React, { useEffect, useState } from 'react'
-import styled from 'styled-components'
-
->>>>>>> chore(ui): mentions plugin
-=======
->>>>>>> refactor(ui): add mentions in comment
 import { EditorComponent as Editor } from '../FormElements/FormikElements'
 
 const EditorWrapper = styled.div`
@@ -47,7 +37,6 @@ const List = styled.ul`
   }
 `
 
-<<<<<<< HEAD
 const ActionKind = {
   open: 'open',
   close: 'close',
@@ -59,19 +48,13 @@ const ActionKind = {
   enter: 'enter',
 }
 
-=======
->>>>>>> chore(ui): mentions plugin
 const EditorMentions = ({
   field: { setFieldValue, name, value },
   label,
   mentionsList,
-<<<<<<< HEAD
   readOnly,
   id,
-<<<<<<< HEAD
   key,
-=======
->>>>>>> refactor(ui): add mentions in comment
 }) => {
   let filter = ''
   let currentIndex = 0
@@ -79,17 +62,6 @@ const EditorMentions = ({
   const [stateFilter, setFilter] = useState()
   const [listStyle, setListStyle] = useState({ top: `${0}px`, left: `${0}px` })
 
-=======
-}) => {
-  const [showMentions, setShowMentions] = useState(false)
-  let filter = ''
-  const [stateFilter, setFilter] = useState()
-  let filteredList = mentionsList
-  const [listStyle, setListStyle] = useState({ top: `${0}px`, left: `${0}px` })
-
-  let currentIndex = 0
-
->>>>>>> chore(ui): mentions plugin
   const [picker, setPicker] = useState({
     view: null,
     open: false,
@@ -97,11 +69,8 @@ const EditorMentions = ({
     range: null,
   })
 
-<<<<<<< HEAD
   let filteredList = mentionsList
 
-=======
->>>>>>> chore(ui): mentions plugin
   let NUM_SUGGESTIONS = filteredList.length
 
   stateFilter
@@ -119,15 +88,7 @@ const EditorMentions = ({
       .getBoundingClientRect()
 
     const editorDescription = document
-<<<<<<< HEAD
-<<<<<<< HEAD
       .getElementById(`${id}`)
-=======
-      .getElementById('editorDescription')
->>>>>>> chore(ui): mentions plugin
-=======
-      .getElementById(`${id}`)
->>>>>>> refactor(ui): add mentions in comment
       .getBoundingClientRect()
 
     setListStyle({
@@ -136,36 +97,12 @@ const EditorMentions = ({
     })
   }
 
-<<<<<<< HEAD
   const handleClickOption = item => {
-=======
-  const ActionKind = {
-    open: 'open',
-    close: 'close',
-    filter: 'filter',
-    up: 'ArrowUp',
-    down: 'ArrowDown',
-    left: 'ArrowLeft',
-    right: 'ArrowRight',
-    enter: 'enter',
-  }
-
-  useEffect(() => {
-    filter = ''
-    setFilter('')
-    currentIndex = 0
-
-    setShowMentions(picker.open)
-  }, [picker.open])
-
-  const selectMention = item => {
->>>>>>> chore(ui): mentions plugin
     const { from, to } = picker.range
 
     const tr = picker.view.state.tr
       .deleteRange(from, to) // This is the full selection
       .insertText(`@${item.username} `)
-<<<<<<< HEAD
       .addMark(
         from,
         from + item.username.length + 1,
@@ -174,8 +111,6 @@ const EditorMentions = ({
           id: item.id,
         }),
       )
-=======
->>>>>>> chore(ui): mentions plugin
 
     picker.view.dispatch(tr)
     picker.view.focus()
@@ -191,10 +126,7 @@ const EditorMentions = ({
     return true
   }
 
-<<<<<<< HEAD
   // mentions reducer
-=======
->>>>>>> chore(ui): mentions plugin
   const autocompleteReducer = action => {
     switch (action.kind) {
       case ActionKind.open:
@@ -220,10 +152,7 @@ const EditorMentions = ({
 
         return true
       case ActionKind.filter:
-<<<<<<< HEAD
         currentIndex = 0
-=======
->>>>>>> chore(ui): mentions plugin
         filter = action.filter
         setFilter(action.filter)
         return true
@@ -284,16 +213,12 @@ const EditorMentions = ({
         NUM_SUGGESTIONS = filteredList.length
 
         const item = filteredList[currentIndex]
-<<<<<<< HEAD
         const oldFrom = action.range.from
-=======
->>>>>>> chore(ui): mentions plugin
 
         const tr = action.view.state.tr
           .deleteRange(action.range.from, action.range.to)
           .insertText(`@${item.username} `)
 
-<<<<<<< HEAD
         action.view.dispatch(
           tr.addMark(
             oldFrom,
@@ -304,9 +229,6 @@ const EditorMentions = ({
             }),
           ),
         )
-=======
-        action.view.dispatch(tr)
->>>>>>> chore(ui): mentions plugin
 
         action.view.focus()
         setFilter('')
@@ -321,16 +243,8 @@ const EditorMentions = ({
   }
 
   return (
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> refactor(ui): add mentions in comment
     <EditorWrapper id={id}>
       {picker.open && (
-=======
-    <EditorWrapper id="editorDescription">
-      {showMentions && (
->>>>>>> chore(ui): mentions plugin
         <Suggestions style={listStyle}>
           <List
             className="mentions__suggestions__list"
@@ -345,13 +259,8 @@ const EditorMentions = ({
                 }`}
                 id="aeae9ce74b08e-0"
                 key={item.id}
-<<<<<<< HEAD
                 onClick={() => handleClickOption(item)}
                 onKeyPress={() => handleClickOption(item)}
-=======
-                onClick={() => selectMention(item)}
-                onKeyPress={() => selectMention(item)}
->>>>>>> chore(ui): mentions plugin
                 role="option"
               >
                 {item.username}
@@ -365,13 +274,9 @@ const EditorMentions = ({
         editorType="issues"
         field={{ name, value }}
         form={{ setFieldValue }}
-<<<<<<< HEAD
         key={key}
         label={label}
         readonly={readOnly}
-=======
-        label={label}
->>>>>>> chore(ui): mentions plugin
       />
     </EditorWrapper>
   )

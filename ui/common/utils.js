@@ -35,7 +35,7 @@ export function mapOrder(array, order, key) {
 export const getBookComponentUsers = (teams = []) => {
   let usersList = []
 
-  _.forEach(teams, item => {
+  forEach(teams, item => {
     item &&
       usersList.push(
         ...item.members.map(itm => ({
@@ -63,6 +63,27 @@ export const getBookComponentUsers = (teams = []) => {
   })
 
   return _.uniqBy(usersList, 'id')
+}
+
+export const getAllUsersForIssues = book => {
+  const admins =
+    book &&
+    book.organisation?.teams?.filter(
+      item =>
+        item.role === 'sysAdmin' ||
+        item.role === 'orgAdmin' ||
+        item.role === 'pdf2XmlVendor',
+    )
+
+  const adminsRoles = admins.map(x => ({ id: x.id, display: `${x.name}s` }))
+
+  const members = []
+
+  forEach(admins, item => {
+    members.push(...item.members.map(x => x.user))
+  })
+
+  return [...adminsRoles, ...members]
 }
 
 export const getAllUsers = (book, bookComponent) => {
@@ -96,51 +117,6 @@ export const getAllUsers = (book, bookComponent) => {
     ...bookEditorUsers,
     ...bookOrgAdminUsers,
   ]
-}
-
-export const getPdfUserRoles = (book, bookComponent) => {
-  const bookCompRoles =
-    (bookComponent.teams &&
-      bookComponent?.teams?.map(({ id, role, name }) => ({
-        display: `${name}s`,
-        id,
-        name,
-        role,
-      }))) ||
-    []
-
-  const bookEditor =
-    book?.teams?.map(({ id, role, name }) => ({
-      display: `${name}s`,
-      id,
-      name,
-      role,
-    })) || []
-
-  const bookPreviewer =
-    book?.teams
-      ?.filter(x => x.role === 'previewer')
-      ?.map(({ id, role, name }) => ({
-        display: `${name}s`,
-        id,
-        name,
-        role,
-      })) || []
-
-  const orgAdmin =
-    book?.organisation?.teams
-      .filter(x => x.role === 'adminOrganisation')
-      ?.map(({ id, role, name }) => ({
-        display: `${name}s`,
-        id,
-        name,
-        role,
-      })) || []
-
-  return _.uniqBy(
-    [...bookCompRoles, ...bookEditor, ...bookPreviewer, ...orgAdmin],
-    'id',
-  )
 }
 
 export const getAllRoles = (book, bookComponent) => {
@@ -686,6 +662,9 @@ export const getPdfDowloadSettings = ({ book, organizationType }) => {
 
 export const getLongDate = dt =>
   moment.utc(dt).utcOffset(moment().utcOffset()).format('MM/DD/YYYY hh:mm A')
+
+export const getFromNowDate = dt =>
+  moment.utc(dt).utcOffset(moment().utcOffset()).fromNow()
 
 export const WordBulkUploadText = () => (
   <div>
