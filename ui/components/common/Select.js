@@ -178,6 +178,7 @@ const Select = props => {
           bold={boldLabel}
           description={description}
           htmlFor={name}
+          name={name}
           required={required}
           value={label}
         />

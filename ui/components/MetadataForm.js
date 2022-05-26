@@ -23,6 +23,7 @@ import Granthub from './Granthub/Granthub'
 import ConstantsContext from '../../app/constantsContext'
 import ContributorsComponent from './Contributors/ContributorsComponent'
 import Note from './Note'
+import ScrollToFieldError from './common/ScrollToFieldError'
 
 // #region styled
 const Wrapper = styled.div`
@@ -1047,6 +1048,7 @@ const CollectionMetadataForm = props => {
 
           return (
             <Form noValidate>
+              <ScrollToFieldError errors={errors} />
               {show('coverSection') && (
                 <FormSection label="Cover">
                   {applyCoverFromParent && appliedTag}
