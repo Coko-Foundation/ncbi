@@ -24,7 +24,7 @@ const AlignEnd = styled.div`
 `
 
 const Inline = styled.div`
-  display: flex;
+  display: flex1;
   flex-direction: row;
 `
 
