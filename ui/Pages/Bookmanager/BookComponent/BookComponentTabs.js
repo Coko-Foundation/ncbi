@@ -153,10 +153,10 @@ const BookComponentTabs = props => {
     content: (
       <TabContainer>
         <IssuesTracker
+          book={book}
           bookComponentId={bookComponent?.id}
           closedIssues={closedIssues}
           openIssues={openIssues}
-          organizationId={organizationId}
         />
       </TabContainer>
     ),

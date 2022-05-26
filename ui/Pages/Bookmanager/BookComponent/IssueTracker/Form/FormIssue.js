@@ -97,18 +97,10 @@ const Basic = ({
       <Block>
         <EditorMentions
           field={{ setFieldValue, name: 'content', value: values.content }}
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> refactor(ui): add mentions in comment
           id="issue-editor"
           label="Description"
           mentionsList={usersData}
           readOnly={readOnly}
-=======
-          label="Description"
-          mentionsList={usersData}
->>>>>>> chore(ui): mentions plugin
         />
 
         <div>

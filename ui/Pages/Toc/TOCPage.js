@@ -126,22 +126,6 @@ const TocPage = props => {
   )
 }
 
-const errorItemShape = {
-  noticeTypeName: PropTypes.string,
-  severity: PropTypes.string,
-  assignee: PropTypes.string,
-  message: PropTypes.string,
-}
-
-const errorDataShape = {
-  jobId: PropTypes.string,
-  sessionId: PropTypes.string,
-  status: PropTypes.string,
-  url: PropTypes.string,
-  updated: PropTypes.string,
-  errors: PropTypes.arrayOf(PropTypes.shape(errorItemShape)),
-}
-
 TocPage.propTypes = {
   status: PropTypes.oneOf([
     'unpublished',
@@ -159,7 +143,7 @@ TocPage.propTypes = {
   handleDownloadToc: PropTypes.func.isRequired,
   loading: PropTypes.bool.isRequired,
   lastPublishedDate: PropTypes.string,
-  errorData: PropTypes.arrayOf(PropTypes.shape(errorDataShape)),
+  errorData: PropTypes.arrayOf(PropTypes.object),
   isCollection: PropTypes.bool,
 }
 

@@ -1482,42 +1482,6 @@ const GET_ALL_USERS = gql`
   }
 `
 
-const GET_ALL_USERS = gql`
-  query AllUsers($input: SearchModelInput) {
-    searchUsers(input: $input) {
-      results {
-        id
-        username
-        email
-        givenName
-        surname
-        auth {
-          isSysAdmin
-          isPDF2XMLVendor
-          sysAdminForOrganisation
-          orgAdminForOrganisation
-        }
-        organisations {
-          id
-          name
-          teams {
-            id
-            role
-            name
-            members {
-              id
-              status
-              user {
-                id
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-`
-
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -1557,8 +1521,5 @@ export default {
   GET_ORGANIZATION,
   RETRY,
   GET_ALL_USERS,
-<<<<<<< HEAD
   GET_GLOBAL_TEAMS,
-=======
->>>>>>> refactor(ui): add mentions in comment
 }

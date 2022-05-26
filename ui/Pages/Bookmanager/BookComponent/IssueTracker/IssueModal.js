@@ -1,20 +1,23 @@
-import React, { useRef } from 'react'
+import React, { useRef, useMemo, useState } from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import { useMutation, useQuery } from '@apollo/client'
+import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import query from '../../graphql'
-
+import IssueComments from './IssueComments'
 import {
   Button,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Editor,
   Notification,
+  Icon,
 } from '../../../../components'
-import { FormIssue, FormComment } from './Form'
+import { FormIssue } from './Form'
+import useUploadFile from '../../../../common/useUploadFile'
 
 const IssueTitle = styled.span`
   color: ${darken('colorpPrimary', 0.5)};
@@ -25,75 +28,42 @@ const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
 
+const CommentsBlock = styled.div`
+  display: ${props => (props.canComment ? 'block' : 'none')};
+`
+
+const Label = styled.p`
+  font-family: ${th('fontInterface')};
+  font-size: 12pt;
+  font-weight: 600;
+  margin-top: 0;
+`
+
+const AlignStart = styled.div`
+  flex-basis: 100%;
+  padding: calc(${th('gridUnit')} / 2) 0;
+`
+
+const AlignEnd = styled.div`
+  align-self: flex-start;
+  padding: calc(${th('gridUnit')} / 2) 0;
+`
+
+const Inline = styled.div`
+  display: flex;
+  flex-direction: row;
+`
+
+const FileWrapper = styled.div`
+  display: flex;
+`
+
 const StyledFooter = ({ children }) => {
   return <ModalFooter>{children}</ModalFooter>
 }
 
-const IssueModal = ({
-  bookComponentId,
-  organizationId,
-  issue,
-  modalIsOpen,
-  setIsOpen,
-}) => {
+const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
   const modalRef = useRef(null)
-
-  const { data: allusers, loading: loadingUsers } = useQuery(
-    query.GET_ALL_USERS,
-    {
-      variables: {
-        input: {
-          sort: {
-            direction: 'asc',
-            field: ['username', 'givenName', 'lastName'],
-          },
-        },
-      },
-    },
-  )
-
-  const { data: orgDt, loading: loadingOrg } = useQuery(
-    query.GET_ORGANIZATION,
-    {
-      variables: { id: organizationId },
-    },
-  )
-
-  const { data: globalTeam, loading: loadingTeams } = useQuery(
-    query.GET_GLOBAL_TEAMS,
-    {
-      variables: { where: { global: true } },
-    },
-  )
-
-  const usersList = loadingUsers
-    ? []
-    : [
-        ...allusers?.searchUsers.results.filter(
-          x =>
-            x.auth.isSysAdmin ||
-            x.auth.isPDF2XMLVendor ||
-            x.auth.orgAdminForOrganisation.some(org => org === organizationId),
-        ),
-      ]
-
-  const roles =
-    loadingOrg || loadingTeams
-      ? []
-      : [
-          ...orgDt?.getOrganisation.teams.filter(
-            x =>
-              x.role === 'orgAdmin' ||
-              x.role === 'sysAdmin' ||
-              x.role === 'PDF2XMLVendor',
-          ),
-          globalTeam?.teams.find(x => x.role === 'pdf2xmlVendor'),
-        ]?.map(({ id, role, name }) => ({
-          username: `${name}s`,
-          id,
-          name,
-          role,
-        })) || []
 
   const [createIssue, { loading: createingIssue }] = useMutation(
     query.NEW_ISSUE,
@@ -107,6 +77,27 @@ const IssueModal = ({
     query.NEW_COMMENT,
   )
 
+  const [comment, setComment] = useState('')
+  const [commentSubmited, setCommentSubmited] = useState(false)
+
+  const { dispatch, getInputProps, getRootProps, fileList } = useUploadFile({
+    validationFn: files => {
+      return files
+    },
+  })
+
+  const WaxComment = useMemo(
+    () => (
+      <Editor
+        onChange={data => {
+          setComment(data)
+        }}
+        value={comment}
+      />
+    ),
+    [commentSubmited],
+  )
+
   return (
     <Root>
       <Modal isOpen={modalIsOpen}>
@@ -117,16 +108,103 @@ const IssueModal = ({
           <FormIssue
             formikFormRef={modalRef}
             readOnly={issue.id}
-            usersData={[...roles, ...usersList]}
             values={issue}
           />
-          <FormComment
-            createComment={createComment}
-            creatingComment={creatingComment}
-            issue={issue}
-            loading={updateingIssue || creatingComment}
-            usersData={[...roles, ...usersList]}
-          />
+          {issue.id && (
+            <CommentsBlock canComment={issue?.id}>
+              <br />
+              <Label>Comments</Label>
+              <IssueComments issue={issue} />
+              {WaxComment}
+              <Inline>
+                <AlignStart>
+                  <div>
+                    {fileList?.length > 0 &&
+                      fileList.map(fileVersion => (
+                        <FileWrapper key={fileVersion.name}>
+                          {fileVersion.name}
+                          {!creatingComment && (
+                            <Icon
+                              color="red"
+                              onClick={() => {
+                                dispatch({
+                                  payload: {
+                                    name: fileVersion.name,
+                                  },
+                                  type: 'remove',
+                                })
+                              }}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              x
+                            </Icon>
+                          )}
+                        </FileWrapper>
+                      ))}
+                  </div>
+                </AlignStart>
+                <AlignEnd>
+                  <span
+                    {...getRootProps({
+                      className: 'dropzone',
+                      accept:
+                        '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                      multiple: true,
+                    })}
+                  >
+                    <input {...getInputProps({ multiple: true })} type="file" />
+                    <Button
+                      disabled={creatingComment}
+                      icon="paperclip"
+                      outline
+                    />
+                  </span>
+                </AlignEnd>
+              </Inline>
+              <Button
+                disabled={createingIssue || updateingIssue || creatingComment}
+                onClick={async () => {
+                  if (comment !== '') {
+                    await createComment({
+                      refetchQueries: [getOperationName(query.GET_COMMENTS)],
+                      variables: {
+                        issueId: issue.id,
+                        content: comment,
+                        type: 'comment',
+                        files: fileList.map(fileVersion => ({
+                          data: fileVersion,
+                        })),
+                      },
+                    }).catch(res => {
+                      console.error(res)
+
+                      Notification({
+                        message: 'Could not create comment',
+                        type: 'danger',
+                        title: 'Error',
+                      })
+                    })
+
+                    fileList &&
+                      fileList.map(fileVersion =>
+                        dispatch({
+                          payload: {
+                            name: fileVersion.name,
+                          },
+                          type: 'remove',
+                        }),
+                      )
+
+                    setCommentSubmited(!commentSubmited)
+                    setComment('')
+                  }
+                }}
+                status="primary"
+              >
+                {creatingComment ? 'Adding comment...' : 'Comment'}
+              </Button>
+            </CommentsBlock>
+          )}
         </ModalBody>
         <StyledFooter>
           {issue.id && issue.status === 'open' && (
@@ -180,6 +258,7 @@ const IssueModal = ({
                   })
                 }
               }}
+              outlined
               status="primary"
             >
               Close Issue
@@ -218,6 +297,7 @@ const IssueModal = ({
                     })
                 }
               }}
+              outlined
               status="primary"
             >
               Open Issue
@@ -240,7 +320,6 @@ const IssueModal = ({
 IssueModal.propTypes = {
   bookComponentId: PropTypes.string,
   issue: PropTypes.node,
-  organizationId: PropTypes.string.isRequired,
   modalIsOpen: PropTypes.bool,
   setIsOpen: PropTypes.func,
 }

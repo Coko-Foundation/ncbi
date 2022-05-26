@@ -227,25 +227,9 @@ const Errors = ({ errorData, isUpdating }) => {
   )
 }
 
-const errorItemShape = {
-  noticeTypeName: PropTypes.string,
-  severity: PropTypes.string,
-  assignee: PropTypes.string,
-  message: PropTypes.string,
-}
-
-const errorDataShape = {
-  jobId: PropTypes.string,
-  sessionId: PropTypes.string,
-  status: PropTypes.string,
-  url: PropTypes.string,
-  updated: PropTypes.string,
-  errors: PropTypes.arrayOf(PropTypes.shape(errorItemShape)),
-}
-
 Errors.propTypes = {
   isUpdating: PropTypes.bool.isRequired,
-  errorData: PropTypes.arrayOf(PropTypes.shape(errorDataShape)),
+  errorData: PropTypes.arrayOf(PropTypes.object),
 }
 
 Errors.defaultProps = {
