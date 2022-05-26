@@ -7,6 +7,7 @@ const changesRequested = require('./changesRequested')
 const collectionCreated = require('./collectionCreated')
 const errors = require('./errors')
 const mention = require('./mention')
+const mentionVendorIssue = require('./mentionVendorIssue')
 const previewGenerated = require('./previewGenerated')
 const requestAccessToOrganisation = require('./requestAccessToOrganisation')
 const reviewRequested = require('./reviewRequested')
@@ -24,6 +25,7 @@ module.exports = {
   collectionCreated,
   errors,
   mention,
+  mentionVendorIssue,
   previewGenerated,
   requestAccessToOrganisation,
   reviewApproval,
