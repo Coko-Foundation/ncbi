@@ -1420,6 +1420,64 @@ const GET_ORGANIZATION = gql`
     getOrganisation(id: $id) {
       id
       name
+      teams {
+        id
+        role
+        name
+        members {
+          status
+          user {
+            id
+            username
+          }
+        }
+      }
+    }
+  }
+`
+
+const GET_GLOBAL_TEAMS = gql`
+  query teams($where: TeamWhereInput) {
+    teams(where: $where) {
+      id
+      role
+      name
+    }
+  }
+`
+
+const GET_ALL_USERS = gql`
+  query AllUsers($input: SearchModelInput) {
+    searchUsers(input: $input) {
+      results {
+        id
+        username
+        email
+        givenName
+        surname
+        auth {
+          isSysAdmin
+          isPDF2XMLVendor
+          sysAdminForOrganisation
+          orgAdminForOrganisation
+        }
+        organisations {
+          id
+          name
+          teams {
+            id
+            role
+            name
+            members {
+              id
+              status
+              user {
+                id
+              }
+            }
+          }
+        }
+      }
     }
   }
 `
@@ -1462,4 +1520,6 @@ export default {
   COMMENTS_SUBSCRIPTION,
   GET_ORGANIZATION,
   RETRY,
+  GET_ALL_USERS,
+  GET_GLOBAL_TEAMS,
 }
