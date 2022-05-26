@@ -385,7 +385,7 @@ export const EditorComponent = props => {
 
   return (
     <EditorWrapper disabled={disabled}>
-      <Label required={required} value={label} />
+      <Label name={name} required={required} value={label} />
       {Wax}
       <ErrorMessage component={Error} name={name} />
     </EditorWrapper>

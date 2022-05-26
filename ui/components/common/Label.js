@@ -40,12 +40,13 @@ const Label = props => {
     description,
     htmlFor,
     inline,
+    name,
     required,
     value,
   } = props
 
   return (
-    <Wrapper bold={bold} className={className} inline={inline}>
+    <Wrapper bold={bold} className={className} inline={inline} name={name}>
       <label htmlFor={htmlFor}>{value}</label>
       {required && <Required>*</Required>}
       {description && <Description content={description} />}
@@ -55,7 +56,7 @@ const Label = props => {
 
 Label.propTypes = {
   value: PropTypes.string.isRequired,
-
+  name: PropTypes.string,
   bold: PropTypes.bool,
   description: PropTypes.string,
   htmlFor: PropTypes.string,
@@ -66,6 +67,7 @@ Label.propTypes = {
 Label.defaultProps = {
   bold: false,
   description: null,
+  name: null,
   htmlFor: null,
   inline: false,
   required: false,
