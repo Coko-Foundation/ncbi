@@ -47,12 +47,6 @@ const Username = styled.span`
 
 const Body = styled.div`
   display: flex;
-
-  span.mention-tag {
-    background-color: #b6d2f3;
-    border-radius: 5px;
-    color: ${th('colorPrimary')};
-  }
 `
 
 const Files = styled.div`

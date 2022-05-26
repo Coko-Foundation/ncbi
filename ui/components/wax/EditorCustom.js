@@ -1,24 +1,17 @@
-/* eslint-disable react/prop-types */
 import React from 'react'
 import { Wax } from 'wax-prosemirror-core'
 import configAbstract from './configAbstract'
 import configAffiliations from './configAffiliations'
 import configNotes from './configNotes'
 import configInline from './configInline'
-import configIssues from './configIssues'
 import configInlineStatement from './configInlineStatement'
 import configInlineLicenseStatement from './configInlineLicenseStatement'
 import config from './config'
 import layout from './layout'
 import layoutInline from './layoutInline'
 
-const Editor = ({
-  onChange,
-  value,
-  editorType,
-  autocompleteReducer,
-  ...rest
-}) => {
+// eslint-disable-next-line react/prop-types
+const Editor = ({ onChange, value, editorType, ...rest }) => {
   let configuration = config
   let layoutEditor = layout
 
@@ -45,9 +38,6 @@ const Editor = ({
       break
     case 'notes':
       configuration = configNotes
-      break
-    case 'issues':
-      configuration = configIssues(autocompleteReducer)
       break
     default:
       configuration = config

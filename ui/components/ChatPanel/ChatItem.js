@@ -1,4 +1,3 @@
-/* eslint-disable react/destructuring-assignment */
 /* eslint-disable no-unreachable */
 /* eslint-disable react/no-danger */
 import React from 'react'

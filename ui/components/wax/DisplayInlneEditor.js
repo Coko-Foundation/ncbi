@@ -16,7 +16,7 @@ const WrapperEdditor = styled.div`
 `
 
 const Wrapper = styled.div`
-  display: inline;
+  /* display: inline;
 
   > div {
     display: inline;
@@ -33,7 +33,7 @@ const Wrapper = styled.div`
     white-space: pre;
     width: 497px;
     word-wrap: break-word;
-  }
+  } */
 `
 
 /* eslint-disable-next-line react/prop-types */

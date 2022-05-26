@@ -147,19 +147,11 @@ const ContributorsComponent = props => {
   )
 }
 
-const contributorShape = {
-  label: PropTypes.string,
-  placeholder: PropTypes.string,
-  key: PropTypes.string,
-  name: PropTypes.string,
-  value: PropTypes.string,
-}
-
 ContributorsComponent.propTypes = {
   disabled: PropTypes.bool,
   name: PropTypes.string.isRequired,
   onChange: PropTypes.func,
-  value: PropTypes.arrayOf(PropTypes.shape(contributorShape)),
+  value: PropTypes.arrayOf(PropTypes.object),
   variant: PropTypes.oneOf([
     'seriesEditors',
     'collaborativeAuthors',

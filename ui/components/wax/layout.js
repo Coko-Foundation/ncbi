@@ -19,13 +19,11 @@ const Wrapper = styled.div`
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   max-width: 100%;
-  position: relative;
 `
 
 const Main = styled.div`
   display: flex;
   max-width: 100%;
-  position: relative;
 `
 
 const TopMenu = styled.div`
@@ -46,7 +44,6 @@ const TopMenu = styled.div`
 const EditorArea = styled.div`
   flex-grow: 1;
   max-width: 100%;
-  position: relative;
 `
 
 const WaxSurfaceScroll = styled.div`
@@ -65,30 +62,17 @@ const WaxSurfaceScroll = styled.div`
 `
 
 const EditorContainer = styled.div`
-  font-feature-settings: 'tnum';
-  font-variant: tabular-nums;
   height: 100%;
-  line-height: 1.5715;
   max-width: 100%;
   min-width: 99%;
   position: relative;
 
   .ProseMirror {
-    border-top: none;
     box-sizing: border-box;
-    counter-reset: footnote 0;
-    font-feature-settings: 'liga' 0;
-    font-size: ${th('fontSizeBase')};
-    font-variant-ligatures: none;
-    line-height: 12px;
-    margin-right: ${grid(1)};
     max-width: 100%;
     min-height: 100%;
-    min-width: 99%;
     overflow-wrap: break-word;
-    overflow-x: auto;
     padding: ${grid(1)};
-    position: relative;
     white-space: break-spaces;
     width: 100%;
     word-break: break-word;
@@ -97,18 +81,6 @@ const EditorContainer = styled.div`
       max-width: 100%;
       min-width: 0;
       word-break: break-word;
-    }
-
-    code {
-      background-color: #f1f1f1;
-      color: crimson;
-      padding: 2px;
-    }
-
-    span.mention-tag {
-      background-color: #b6d2f3;
-      border-radius: 5px;
-      color: ${th('colorPrimary')};
     }
   }
 
@@ -133,10 +105,6 @@ const EditorContainer = styled.div`
     content: '¬';
     font-size: 20px;
     font-weight: bold;
-  }
-
-  .ProseMirror[contenteditable='false'] {
-    width: 100%;
   }
 `
 

@@ -171,23 +171,21 @@ export const VendorIcon = styled.div`
 `
 
 export const OpenIssuesIcon = styled.div`
-  border: 1px solid ${props => props.background || th('colorPrimary')};
-  height: 20px;
+  border: 2px solid ${props => props.background || th('colorPrimary')};
+  height: 28px;
   margin: 4px;
-  padding: 4px;
+  width: 90px;
 
   &::after {
-    align-items: center;
     color: ${props => props.color || th('colorPrimary')};
+    /* stylelint-disable-next-line declaration-no-important */
     content: 'OPEN ${props => `${props.numerator}/${props.denominator}` || ''}';
-    display: flex;
-    font-size: 12px;
-    font-weight: 400;
-    height: 100%;
+    /* stylelint-disable-next-line declaration-no-important */
+    display: flex !important;
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
     justify-content: center;
-
-    /* stylelint-disable-next-line declaration-no-important */
-    /* stylelint-disable-next-line declaration-no-important */
   }
 `
 
