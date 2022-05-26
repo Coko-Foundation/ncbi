@@ -147,7 +147,7 @@ const BookComponentTabs = props => {
         {openIssues > 0 && (
           <OpenIssuesIcon denominator={totalIssues} numerator={openIssues} />
         )}
-        Vendor Issues
+        Vendor Issues1
       </>
     ),
     key: '#vendorissues',
