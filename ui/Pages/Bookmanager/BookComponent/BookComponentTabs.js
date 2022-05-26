@@ -144,10 +144,9 @@ const BookComponentTabs = props => {
   const vendorIssuesTab = {
     label: (
       <>
-        {openIssues > 0 && (
-          <OpenIssuesIcon denominator={totalIssues} numerator={openIssues} />
-        )}
-        Vendor Issues1
+        {' '}
+        <OpenIssuesIcon denominator={totalIssues} numerator={openIssues} />{' '}
+        Vendor Issues{' '}
       </>
     ),
     key: '#vendorissues',
