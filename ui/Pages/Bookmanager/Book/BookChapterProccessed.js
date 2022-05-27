@@ -819,18 +819,16 @@ const BookManagerPage = () => {
               </PermissionsGate>
 
               {data?.getBook?.settings.toc.group_chapters_in_parts && (
-                <PermissionsGate scopes={['order-by-drag-drop']}>
-                  <PermissionsGate scopes={['move-book-to']}>
-                    <MoveComponents
-                      bodyId={bodyDivisionId}
-                      idDisabled={!isAllowedToMoveChapters}
-                      isLoading={updatingOrder}
-                      key="move-book-component"
-                      listOfParts={partsList}
-                      selectedBookComponents={selectedRows}
-                      updatePlacement={updatePlacement}
-                    />
-                  </PermissionsGate>
+                <PermissionsGate scopes={['move-book-to']}>
+                  <MoveComponents
+                    bodyId={bodyDivisionId}
+                    idDisabled={!isAllowedToMoveChapters}
+                    isLoading={updatingOrder}
+                    key="move-book-component"
+                    listOfParts={partsList}
+                    selectedBookComponents={selectedRows}
+                    updatePlacement={updatePlacement}
+                  />
                 </PermissionsGate>
               )}
               {data?.getBook?.settings.toc.group_chapters_in_parts && (

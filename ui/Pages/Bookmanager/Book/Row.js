@@ -13,6 +13,7 @@ import * as icons from 'react-feather'
 import { Status, Checkbox } from '../../../components'
 import { Icon, TOCLabel } from '../../../components/common'
 import { getLongDate } from '../../../common/utils'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region  Styles
 const Wrapper = styled.div`
@@ -345,7 +346,11 @@ const RowElement = React.forwardRef(
                 </Icon>
               )}
 
-              {canDrag && <MoveIcon ref={dragHandlerRef} />}
+              {canDrag && (
+                <PermissionsGate scopes={['order-by-drag-drop']}>
+                  <MoveIcon ref={dragHandlerRef} />
+                </PermissionsGate>
+              )}
 
               <CenterSpan>
                 {showRowDetails && (
