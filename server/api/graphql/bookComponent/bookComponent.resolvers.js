@@ -343,7 +343,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         }
 
         const fileIds = bcf.map(bcVer => {
-          bcFileMapper[bcVer.fileId] = bc.alias
+          bcFileMapper[bcVer.fileId] = bc.id
           return bcVer.fileId
         })
 
