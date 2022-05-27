@@ -94,6 +94,7 @@ const LoginForm = ({
           disabled={!isValid}
           onClick={handleSubmit}
           status="primary"
+          type="submit"
         >
           Log in
         </SubmitButton>

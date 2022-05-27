@@ -105,6 +105,7 @@ const SignupForm = ({ handleSubmit, isValid, status, setFieldValue }) => {
           disabled={!isValid}
           onClick={handleSubmit}
           status="primary"
+          type="submit"
         >
           Register
         </SubmitButton>
