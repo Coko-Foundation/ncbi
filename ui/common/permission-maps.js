@@ -262,6 +262,14 @@ export const PERMISSIONS = {
     SCOPES.canViewBook,
     SCOPES.canViewOrganizationSettingTab,
     // Collection Manager
+
+    // Book Manager
+    SCOPES.canViewBookTeamModal,
+    SCOPES.canViewBookSettingModal,
+    SCOPES.canViewBookMetaDataModal,
+    SCOPES.canViewBookToc,
+    SCOPES.canDownloadBook,
+    SCOPES.canArchiveBook,
   ],
 
   [ROLES.editorForBook]: [
