@@ -208,6 +208,7 @@ export const PERMISSIONS = {
     SCOPES.canMoveBookTo,
     SCOPES.canRepeatBookTo,
     SCOPES.canEditBook,
+    SCOPES.canViewBook,
 
     // Book Component
     SCOPES.canViewNewVersion,
