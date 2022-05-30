@@ -6,6 +6,7 @@ const SendTocPMC = require('./sendTocPMC')
 const UpdateCollectionCommand = require('./updateCollectionCommand')
 const UpdateCommand = require('./updateCommand')
 const UpdateDomainTemplate = require('./updateDomainTemplate')
+const NewVersion = require('./newVersion')
 
 module.exports = {
   CreateCommand,
@@ -16,4 +17,5 @@ module.exports = {
   UpdateCollectionCommand,
   UpdateCommand,
   UpdateDomainTemplate,
+  NewVersion,
 }
