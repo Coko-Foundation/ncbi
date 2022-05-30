@@ -1,4 +1,4 @@
-import { cloneDeep, forEach } from 'lodash'
+import { cloneDeep, forEach, sortBy } from 'lodash'
 
 export const bcListFlatDivison = (data, divisionId) => {
   const dt = cloneDeep(
@@ -41,54 +41,95 @@ export const bcListFlatDivison = (data, divisionId) => {
   return returnArr
 }
 
-export const getNavigationComponents = (bookObject, bookComponentId) => {
-  let [prevComp, nextComp] = [null, null]
+export const bookComponentsFlatList = ({ book, divisionId }) => {
+  const returnArr = []
+  const division = book?.divisions.find(x => x.id === divisionId)
 
-  if (bookObject?.bookComponents) {
-    const divisionId = bookObject?.bookComponents?.find(
-      x =>
-        x.bookComponentVersionId === bookComponentId ||
-        x.publishedVersions.some(
-          y => y.bookComponentVersionId === bookComponentId,
-        ),
-    )?.divisionId
+  const sortedDivisionBC = division?.bookComponents
+    .map(bcID => book?.bookComponents.find(x => x.id === bcID))
+    .filter(x => x.divisionId === divisionId)
 
-    const flatOrderedBookComponents = bcListFlatDivison(bookObject, divisionId)
+  forEach(sortedDivisionBC, item => {
+    returnArr.push({ parentId: divisionId, ...item })
 
-    const curBvId = bookObject.bookComponents.find(
-      x =>
-        x.bookComponentVersionId === bookComponentId ||
-        x.publishedVersions.some(
-          y => y.bookComponentVersionId === bookComponentId,
-        ),
-    )?.id
+    // division book components
+    if (item.componentType === 'part' && item.bookComponents.length > 0) {
+      // part level 1  book components
+      const partBookComponents = book.bookComponents.filter(x =>
+        item.bookComponents.includes(x.id),
+      )
 
-    const currentIndex = flatOrderedBookComponents?.findIndex(
-      x => x === curBvId,
-    )
+      const sortedPartBookComponents = sortBy(partBookComponents, i => {
+        return item.bookComponents.indexOf(i.id)
+      })
 
-    const previousIndex = currentIndex - 1
-    const nextIndex = currentIndex + 1
+      forEach(sortedPartBookComponents, item2 => {
+        returnArr.push({ parentId: item.id, ...item2 })
 
-    if (previousIndex >= 0) {
-      const previousId = flatOrderedBookComponents[previousIndex]
+        if (item2.componentType === 'part' && item2.bookComponents.length > 0) {
+          const nestedPartsL2 = book.bookComponents
+            .filter(x => item2.bookComponents.includes(x.id))
+            .map(x => ({
+              parentId: item2.id,
+              ...x,
+            }))
 
-      const component = bookObject.bookComponents.find(x => x.id === previousId)
+          const sortedPartBookComponentsL2 = sortBy(nestedPartsL2, i => {
+            return item2.bookComponents.indexOf(i.id)
+          })
 
-      if (component) {
-        prevComp = component.bookComponentVersionId
-      }
+          // part level 2  book compoennts
+          returnArr.push(...sortedPartBookComponentsL2)
+        }
+      })
+      // }
     }
+  })
 
-    if (nextIndex < flatOrderedBookComponents.length) {
-      const nextId = flatOrderedBookComponents[nextIndex]
-      const component = bookObject.bookComponents.find(x => x.id === nextId)
+  return returnArr
+}
 
-      if (component) {
-        nextComp = component.bookComponentVersionId
-      }
-    }
-  }
+export const getNavigationComponents = ({
+  book,
+  divisionId,
+  bookComponentVersionId,
+  partId,
+}) => {
+  const flatOrderedBookComponents = cloneDeep(
+    bookComponentsFlatList({
+      book,
+      divisionId,
+    }),
+  )
 
-  return { prevComp, nextComp }
+  const itemsReturn = flatOrderedBookComponents.map(x => ({
+    id: x.id,
+    title: x.title,
+    bookComponentVersionId: x.bookComponentVersionId,
+    partId: x.parentId,
+    metadata: {
+      filename: x.metadata?.filename,
+    },
+  }))
+
+  let nextComp = null
+  let prevComp = null
+
+  const index = !partId
+    ? itemsReturn?.findIndex(
+        x => x.bookComponentVersionId === bookComponentVersionId,
+      )
+    : itemsReturn?.findIndex(
+        x =>
+          x.bookComponentVersionId === bookComponentVersionId &&
+          x.partId === partId,
+      )
+
+  const currentComp = itemsReturn[index]
+
+  nextComp = index + 1 < itemsReturn.length ? itemsReturn[index + 1] : null
+
+  prevComp = index - 1 > -1 ? itemsReturn[index - 1] : null
+
+  return { prevComp, currentComp, nextComp }
 }

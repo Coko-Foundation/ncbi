@@ -78,6 +78,12 @@ const routes = (
           exact
           path="/organizations/:organizationId/bookmanager/:bookId/:bookComponentId"
         />
+
+        <PrivateRoute
+          component={BookComponentManager}
+          exact
+          path="/organizations/:organizationId/bookmanager/:bookId/part/:partId/:bookComponentId"
+        />
         <PrivateRoute
           component={Toc}
           exact

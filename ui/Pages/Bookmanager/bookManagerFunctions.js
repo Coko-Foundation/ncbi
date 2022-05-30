@@ -26,14 +26,18 @@ export const arrayMove = (array, oldIndex, newIndex) => {
   return arr // for testing
 }
 
-const getSubList = (list, allList) => {
-  const returnarray = []
+const getSubList = (list, allList, parentNode) => {
+  const subList = []
 
   _.forEach(list, node => {
-    returnarray.push({ ...allList.find(x => x.id === node), children: [] })
+    subList.push({
+      ...allList.find(x => x.id === node),
+      children: [],
+      parent: parentNode.id,
+    })
   })
 
-  return returnarray
+  return subList
 }
 
 export const getTreeList = (list, allList) => {
@@ -41,24 +45,29 @@ export const getTreeList = (list, allList) => {
 
   // build the list
   _.forEach(list, node => {
-    newTree.push({ ...allList.find(x => x.id === node), children: [] })
+    newTree.push({
+      ...allList.find(x => x.id === node),
+      children: [],
+      parent: node.divisionId,
+    })
   })
 
   // iterate to push the children
   _.forEach(newTree, node => {
     if (node.bookComponents) {
-      node.children = cloneDeep(getSubList(node.bookComponents, allList)) || []
+      node.children =
+        cloneDeep(getSubList(node.bookComponents, allList, node)) || []
 
       _.forEach(node.children, nodeL1 => {
         if (nodeL1.bookComponents) {
           nodeL1.children = cloneDeep(
-            getSubList(nodeL1.bookComponents, allList),
+            getSubList(nodeL1.bookComponents, allList, nodeL1),
           )
 
           _.forEach(nodeL1.children, nodeL2 => {
             if (nodeL2.bookComponents) {
               nodeL2.children = cloneDeep(
-                getSubList(nodeL2.bookComponents, allList),
+                getSubList(nodeL2.bookComponents, allList, nodeL2),
               )
             }
           })
@@ -559,58 +568,6 @@ export const StatusView = ({ bookComponent, book }) => {
       status={bcStatus}
     />
   )
-}
-
-export const getNavigationCompoennts = (bookObject, bookComponentId) => {
-  let [prevComp, nextComp] = [null, null]
-
-  if (bookObject?.bookComponents) {
-    const divisionId = bookObject?.bookComponents?.find(
-      x =>
-        x.bookComponentVersionId === bookComponentId ||
-        x.publishedVersions.some(
-          y => y.bookComponentVersionId === bookComponentId,
-        ),
-    )?.divisionId
-
-    const flatOrderedBookComponents = bcListFlatDivison(bookObject, divisionId)
-
-    const curBvId = bookObject.bookComponents.find(
-      x =>
-        x.bookComponentVersionId === bookComponentId ||
-        x.publishedVersions.some(
-          y => y.bookComponentVersionId === bookComponentId,
-        ),
-    )?.id
-
-    const currentIndex = flatOrderedBookComponents?.findIndex(
-      x => x === curBvId,
-    )
-
-    const previousIndex = currentIndex - 1
-    const nextIndex = currentIndex + 1
-
-    if (previousIndex >= 0) {
-      const previousId = flatOrderedBookComponents[previousIndex]
-
-      const component = bookObject.bookComponents.find(x => x.id === previousId)
-
-      if (component) {
-        prevComp = component.bookComponentVersionId
-      }
-    }
-
-    if (nextIndex < flatOrderedBookComponents.length) {
-      const nextId = flatOrderedBookComponents[nextIndex]
-      const component = bookObject.bookComponents.find(x => x.id === nextId)
-
-      if (component) {
-        nextComp = component.bookComponentVersionId
-      }
-    }
-  }
-
-  return { prevComp, nextComp }
 }
 
 // const bodySection = book => book.divisions.find(x => x.label === 'body')
