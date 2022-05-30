@@ -769,6 +769,8 @@ const BookSettings = props => {
                       form={formProps}
                       label="Index book in PubMed"
                       labelPosition="left"
+                      locked
+                      lockPosition="left"
                     />
                   )}
 
@@ -783,6 +785,8 @@ const BookSettings = props => {
                       form={formProps}
                       label="Index chapters in PubMed"
                       labelPosition="left"
+                      locked
+                      lockPosition="left"
                     />
                   )}
                 </FormSection>
