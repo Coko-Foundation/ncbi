@@ -106,10 +106,8 @@ const handlePermissions = (
     displayObjectsLocation: isEditorAndAbove,
     footnotesDecimal: isEditorAndAbove,
     groupChaptersInParts: isSysAdmin,
-    indexChaptersInPubmed:
-      (isWholeBook && isSysAdmin) || (isChapterProcessed && isEditorAndAbove),
-    indexInPubmed:
-      (isWholeBook && isEditorAndAbove) || (isChapterProcessed && isSysAdmin),
+    indexChaptersInPubmed: (isWholeBook || isChapterProcessed) && isSysAdmin,
+    indexInPubmed: (isWholeBook || isChapterProcessed) && isSysAdmin,
     openAccessStatus: isSysAdmin,
     orderChaptersBy: isEditorAndAbove,
     publisher: isSysAdmin,
