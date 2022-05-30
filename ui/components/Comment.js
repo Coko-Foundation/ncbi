@@ -5,7 +5,7 @@ import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import { Link } from '.'
-import { getDownloadLink } from '../common/utils'
+import { getDownloadLink } from '../common/utilsConfig'
 
 const Wrapper = styled.div`
   background: ${th('colorBackground')};

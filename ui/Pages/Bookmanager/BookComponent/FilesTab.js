@@ -27,10 +27,9 @@ import query from '../graphql'
 import {
   validateFileName,
   validateWholeBookSourceFiles,
-  serverUrl,
   openWindowWithPost,
 } from '../../../common/utils'
-
+import { serverUrl } from '../../../common/utilsConfig'
 import {
   areFilesTaged,
   disableReloadPreview,

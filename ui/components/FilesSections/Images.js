@@ -2,11 +2,8 @@
 import React, { useState, useEffect } from 'react'
 import moment from 'moment'
 import { Button, FileSection, FlexSpace } from '..'
-import {
-  getDisplayName,
-  getDownloadLink,
-  validateImagesFile,
-} from '../../common/utils'
+import { getDisplayName, validateImagesFile } from '../../common/utils'
+import { getDownloadLink } from '../../common/utilsConfig'
 import useUploadFile from '../../common/useUploadFile'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 import { getDataTableFiles } from './common'
