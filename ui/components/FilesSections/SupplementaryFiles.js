@@ -24,8 +24,8 @@ import {
   getDisplayName,
   validateSuplementaryFile,
   validateFileName,
-  getDownloadLink,
 } from '../../common/utils'
+import { getDownloadLink } from '../../common/utilsConfig'
 
 const ACCEPTED_TYPES_SUPPLEMENTARY =
   '.doc,.docx,application/mswor.pdf,.ppt,.txt,.xml,.csv,.xls ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip'

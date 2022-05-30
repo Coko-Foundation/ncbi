@@ -5,11 +5,8 @@ import { Link } from '@pubsweet/ui'
 import moment from 'moment'
 import useUploadFile from '../../common/useUploadFile'
 import { FileSection, Button } from '..'
-import {
-  getDownloadLink,
-  getDisplayName,
-  validateFileNameConverted,
-} from '../../common/utils'
+import { getDisplayName, validateFileNameConverted } from '../../common/utils'
+import { getDownloadLink } from '../../common/utilsConfig'
 import { getDataTableFiles } from './common'
 import {
   versionName as versionNameCol,
