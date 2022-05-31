@@ -426,8 +426,12 @@ export const validateFileNameConverted = (files, fileNameCompare) => {
   files.map(file => {
     const filename = file.name
 
-    if (filename !== fileNameCompare) {
-      file.errors.push(`Filename should be ${fileNameCompare}`)
+    if (!fileNameCompare.includes(filename)) {
+      file.errors.push(
+        `Filename should be ${fileNameCompare[0]} ` +
+          ' OR ' +
+          `${fileNameCompare[1]}`,
+      )
     }
 
     if (file.errors.length > 0) {
