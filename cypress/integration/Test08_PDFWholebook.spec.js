@@ -167,4 +167,58 @@ describe('Test for PDF compolete books', () => {
   it('check settings', () => {
     cy.checkCompleteBookSettings(false, organisation.name, completeBook.title)
   })
+
+  it('uploading converted file and checking metadata', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(completeBook.title).click()
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile(
+      '/pdfwf/wholebook/rethinking.xml',
+    )
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload')
+
+    cy.get('[data-test-id="converted-save-btn"]').click()
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
+
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="bookMetadata"]').click()
+
+    cy.get('[name="title"]').should('have.value', 'Rethinking Moral Status')
+
+    cy.get('[name="subtitle"]').should(
+      'have.value',
+      'rethinking moral status subtitle',
+    )
+
+    cy.get('[name="alternativeTitle"]').should(
+      'have.value',
+      'Rethinking moral staus alt title',
+    )
+
+    cy.get('[name="edition"]').should('have.value', '10')
+
+    cy.get('[name="publisherName"]').should(
+      'have.value',
+      'Oxford University Press',
+    )
+
+    cy.get('[name="publisherLocation"]').should('have.value', 'Oxford (UK)')
+
+    cy.get('[data-test-id="publication-date"] input[placeholder="MM"]').should(
+      'have.value',
+      '08',
+    )
+
+    cy.get(
+      '[data-test-id="publication-date"] input[placeholder="YYYY"]',
+    ).should('have.value', '2021')
+  })
 })
