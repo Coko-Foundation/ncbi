@@ -1,4 +1,5 @@
 const { logger } = require('@coko/server')
+const { Book } = require('@pubsweet/models')
 
 class NewVersion {
   constructor({ transaction, user, ...data }) {
@@ -17,12 +18,18 @@ class NewVersion {
 
   // eslint-disable-next-line class-methods-use-this
   async run() {
+    logger.info(`running: ${this.title()}`)
+
     const { bookId, workflow, fundedContentType } = this.data
 
-    logger.info(`running: ${this.title()}`)
     logger.info(`bookId: ${bookId}`)
     logger.info(`workflow: ${workflow}`)
     logger.info(`fundedContentType: ${fundedContentType}`)
+
+    const book = await Book.query(this.transaction).findOne({ id: bookId })
+
+    return book
+
     // Update the column "components" of the Collection because it will have the reference to the old version of the book
   }
 }
