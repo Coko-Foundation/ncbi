@@ -63,7 +63,7 @@ class ScheduledTaskService {
             logger.info(`*** Checking BookComponent ${id} / bcms${alias} ***`)
 
             const notProcessed = await NcbiNotificationMessage.expiredNotifications(
-              alias,
+              id,
               trx,
             )
 
@@ -91,7 +91,7 @@ class ScheduledTaskService {
             }
 
             const notifications = await NcbiNotificationMessage.activeNotifications(
-              alias,
+              id,
               trx,
             )
 
