@@ -1,7 +1,7 @@
 /* eslint-disable no-return-await */
 const { pubsubManager } = require('pubsweet-server')
 
-const { File } = require('@pubsweet/models')
+const { File, BookComponent, Issue } = require('@pubsweet/models')
 const util = require('../util')
 
 const { getPubsub } = pubsubManager
@@ -10,6 +10,7 @@ const { getPubsub } = pubsubManager
 const COMMENT_CREATED = 'COMMENT_CREATED'
 
 const Comment = require('../../../models/comment/comment')
+const notify = require('../../../services/notify')
 
 const resolvers = {
   Comment: {
@@ -34,6 +35,33 @@ const resolvers = {
         userId: context.user,
         type,
       }).save()
+
+      const { bookComponentId } = await Issue.query().findOne({ id: issueId })
+
+      const { title: bookComponentTitle } = await BookComponent.query().findOne(
+        {
+          id: bookComponentId,
+        },
+      )
+
+      const regex = new RegExp(
+        /<span.*? class="mention-tag" id="([^"]*?)".*?>(.+?)<\/span>/gm,
+      )
+
+      const mentions = content.matchAll(regex)
+
+      const mentionedIds = []
+
+      // eslint-disable-next-line no-restricted-syntax
+      for (const match of mentions) {
+        mentionedIds.push(match[1])
+      }
+
+      notify('mentionVendorIssue', {
+        bookComponentTitle,
+        mentionedIds,
+        userId: context.user,
+      })
 
       const comment = await Comment.query()
         .findById(savedComment.id)

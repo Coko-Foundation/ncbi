@@ -5,7 +5,7 @@ import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import { Link } from '.'
-import { getDownloadLink } from '../common/utils'
+import { getDownloadLink } from '../common/utilsConfig'
 
 const Wrapper = styled.div`
   background: ${th('colorBackground')};
@@ -47,6 +47,12 @@ const Username = styled.span`
 
 const Body = styled.div`
   display: flex;
+
+  span.mention-tag {
+    background-color: #b6d2f3;
+    border-radius: 5px;
+    color: ${th('colorPrimary')};
+  }
 `
 
 const Files = styled.div`

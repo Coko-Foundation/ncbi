@@ -40,5 +40,5 @@ export const Unpublished = () => <Status status="unpublished" />
 
 export default {
   component: Status,
-  title: 'common/Status',
+  title: 'common/Statuses',
 }

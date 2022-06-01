@@ -14,6 +14,7 @@ const mapper = {
   collectionCreated: ['email'],
   errors: ['email'],
   mention: ['email'],
+  mentionVendorIssue: ['email'],
   requestAccessToOrganisation: ['email'],
   reviewApproval: ['email'],
   reviewRequested: ['email'],

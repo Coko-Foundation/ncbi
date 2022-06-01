@@ -23,7 +23,7 @@ import Granthub from './_helpers/Granthub'
 const PAGE = 'bookComponent'
 
 const BookComponentManager = () => {
-  const { bookId, bookComponentId, organizationId } = useParams()
+  const { bookId, bookComponentId, organizationId, partId } = useParams()
 
   const history = useHistory()
 
@@ -104,6 +104,17 @@ const BookComponentManager = () => {
   /* DATA WRANGLING */
   const book = bookData?.getBook
 
+  const body = book?.divisions.find(div => div.label === 'body')
+  const bodyDivisionId = body?.id
+
+  const flatOrderedBookComponents = getNavigationComponents({
+    book,
+    divisionId: bodyDivisionId,
+    bookComponentVersionId: bookComponentId,
+    partId, // optional
+  })
+
+  const { prevComp, nextComp } = flatOrderedBookComponents
   const bookComponent = bookComponentData?.getBookComponent
 
   const isMultiChapterBook = book?.settings.chapterIndependently
@@ -143,7 +154,7 @@ const BookComponentManager = () => {
     })
 
     window.location.assign(
-      `/organizations/${organizationId}/bookmanager/${bookId}/${createNewPublishedVersion?.bookComponentVersionId}`,
+      `/organizations/${organizationId}/bookmanager/${bookId}/part/${partId}/${createNewPublishedVersion?.bookComponentVersionId}`,
     )
   }
 
@@ -153,7 +164,7 @@ const BookComponentManager = () => {
     ]
 
     history.push(
-      `/organizations/${organizationId}/bookmanager/${bookId}/${bookComponentVersionId}`,
+      `/organizations/${organizationId}/bookmanager/${bookId}}/part/${partId}/${bookComponentVersionId}`,
     )
   }
 
@@ -163,8 +174,6 @@ const BookComponentManager = () => {
       x => x.bookComponentVersionId === bookComponentId,
     ) + 1,
   ]
-
-  const { prevComp, nextComp } = getNavigationComponents(book, bookComponentId)
 
   const bookComponentMetadata =
     bookComponent &&

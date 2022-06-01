@@ -139,7 +139,11 @@ const NotesContainer = props => {
               form={form}
               label={s('form.title')}
             />
-
+            <div id="suggestion" style={{ display: 'none' }}>
+              <div>Suggestion 1</div>
+              <div>Suggestion 2</div>
+              <div>Suggestion 3</div>
+            </div>
             <Editor
               disabled={readOnly}
               editorType="notes"

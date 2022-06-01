@@ -569,7 +569,10 @@ const BookManagerPage = () => {
   }
 
   const handleRowClick = item => {
-    const bookComponentUrl = `/organizations/${organizationId}/bookmanager/${bookId}/${item.bookComponentVersionId}`
+    const bookComponentUrl = item.parent
+      ? `/organizations/${organizationId}/bookmanager/${bookId}/part/${item.parent}/${item.bookComponentVersionId}`
+      : `/organizations/${organizationId}/bookmanager/${bookId}/${item.bookComponentVersionId}`
+
     history.push(bookComponentUrl)
   }
 

@@ -1,16 +1,12 @@
 /* eslint-disable no-param-reassign */
 
 import React from 'react'
-import _, { forEach } from 'lodash'
-import config from 'config'
+import uniqBy from 'lodash/uniqBy'
+import forEach from 'lodash/forEach'
 import moment from 'moment'
 import { Link } from '@pubsweet/ui'
 
 const [WORD, PDF, XML, FUNDER] = ['word', 'pdf', 'xml', 'funder']
-
-export const serverUrl = config['pubsweet-client'].baseUrl
-  ? config['pubsweet-client'].baseUrl
-  : window.location.origin
 
 export const getDisplayName = ({ givenName, surname, username }) => {
   return givenName || surname ? `${givenName || ''} ${surname || ''}` : username
@@ -35,7 +31,7 @@ export function mapOrder(array, order, key) {
 export const getBookComponentUsers = (teams = []) => {
   let usersList = []
 
-  _.forEach(teams, item => {
+  forEach(teams, item => {
     item &&
       usersList.push(
         ...item.members.map(itm => ({
@@ -62,7 +58,28 @@ export const getBookComponentUsers = (teams = []) => {
     }
   })
 
-  return _.uniqBy(usersList, 'id')
+  return uniqBy(usersList, 'id')
+}
+
+export const getAllUsersForIssues = book => {
+  const admins =
+    book &&
+    book.organisation?.teams?.filter(
+      item =>
+        item.role === 'sysAdmin' ||
+        item.role === 'orgAdmin' ||
+        item.role === 'pdf2XmlVendor',
+    )
+
+  const adminsRoles = admins.map(x => ({ id: x.id, display: `${x.name}s` }))
+
+  const members = []
+
+  forEach(admins, item => {
+    members.push(...item.members.map(x => x.user))
+  })
+
+  return [...adminsRoles, ...members]
 }
 
 export const getAllUsers = (book, bookComponent) => {
@@ -139,7 +156,7 @@ export const getAllRoles = (book, bookComponent) => {
         role,
       })) || []
 
-  return _.uniqBy(
+  return uniqBy(
     [...bookCompRoles, ...bookEditor, ...bookPreviewer, ...orgAdmin],
     'id',
   )
@@ -260,15 +277,6 @@ export const getBookComponentReviewResponse = ({ bookTeams, component }) => {
   }))
 
   return { approvedUsers, pendingUsers, revisedUsers }
-}
-
-export const onClickFileDownload = fileId => {
-  const fileLink = `${serverUrl}/downloadFileVersion?id=${fileId}&category=comment`
-  window.location.href = fileLink
-}
-
-export const getDownloadLink = (fileId, category) => {
-  return `${serverUrl}/downloadFileVersion?id=${fileId}&category=${category}`
 }
 
 export const openWindowWithPost = (url, data) => {
@@ -641,6 +649,9 @@ export const getPdfDowloadSettings = ({ book, organizationType }) => {
 
 export const getLongDate = dt =>
   moment.utc(dt).utcOffset(moment().utcOffset()).format('MM/DD/YYYY hh:mm A')
+
+export const getFromNowDate = dt =>
+  moment.utc(dt).utcOffset(moment().utcOffset()).fromNow()
 
 export const WordBulkUploadText = () => (
   <div>

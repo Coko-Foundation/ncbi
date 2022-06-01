@@ -49,6 +49,8 @@ const FieldWithError = styled.div`
 `
 
 const EditorWrapper = styled.div`
+  position: relative;
+
   > div:nth-child(2) {
     ${props =>
       props.disabled &&
@@ -356,7 +358,7 @@ export const RadioComponent = props => {
 }
 
 export const EditorComponent = props => {
-  const { disabled, field, form, label, required, ...rest } = props
+  const { disabled, field, form, label, required, key, ...rest } = props
   const { name, value } = field
   const { setFieldTouched, setFieldValue } = form
 
@@ -364,24 +366,26 @@ export const EditorComponent = props => {
   const handleChange = data => setFieldValue(name, data)
 
   const Wax = useMemo(
-    () => (
-      <Editor
-        inline
-        key={disabled}
-        name={name}
-        onBlur={handleBlur}
-        onChange={handleChange}
-        readonly={disabled}
-        value={value}
-        {...rest}
-      />
-    ),
-    [disabled],
+    e => {
+      return (
+        <Editor
+          inline
+          key={key || disabled}
+          name={name}
+          onBlur={handleBlur}
+          onChange={handleChange}
+          readonly={disabled}
+          value={value}
+          {...rest}
+        />
+      )
+    },
+    [value, disabled],
   )
 
   return (
     <EditorWrapper disabled={disabled}>
-      <Label required={required} value={label} />
+      <Label name={name} required={required} value={label} />
       {Wax}
       <ErrorMessage component={Error} name={name} />
     </EditorWrapper>

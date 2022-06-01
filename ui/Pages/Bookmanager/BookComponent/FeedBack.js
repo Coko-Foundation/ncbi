@@ -4,11 +4,8 @@ import { cloneDeep } from 'lodash'
 import { ChatBox } from '../../../components'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
-import {
-  getAllRoles,
-  getAllUsers,
-  onClickFileDownload,
-} from '../../../common/utils'
+import { getAllRoles, getAllUsers } from '../../../common/utils'
+import { onClickFileDownload } from '../../../common/utilsConfig'
 
 export default ({
   book,

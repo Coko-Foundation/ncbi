@@ -1,19 +1,15 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable jsx-a11y/label-has-associated-control */
-import React, { useImperativeHandle, useMemo } from 'react'
+import React, { useImperativeHandle } from 'react'
 import { ErrorText, Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-import {
-  TextFieldComponent,
-  Editor,
-  Button,
-  Link,
-} from '../../../../../components'
+import { TextFieldComponent, Button, Link } from '../../../../../components'
 import useUploadFile from '../../../../../common/useUploadFile'
-import { getDownloadLink } from '../../../../../common/utils'
+import { getDownloadLink } from '../../../../../common/utilsConfig'
+import { EditorMentions } from '../../../../../components/wax'
 
 const Block = styled.div`
   display: block;
@@ -46,12 +42,12 @@ const File = styled.span`
 const Basic = ({
   submitForm,
   handleSubmit,
-  errors,
   values,
   validateForm,
   formikFormRef,
   setFieldValue,
   readOnly,
+  usersData,
 }) => {
   const { dispatch, getInputProps, getRootProps, fileList } = useUploadFile({
     validationFn: files => {
@@ -89,20 +85,6 @@ const Basic = ({
     },
   }))
 
-  const MemorizedWaxDescription = useMemo(
-    () => (
-      <Editor
-        // contentEditable={!readOnly}
-        onChange={data => {
-          setFieldValue('content', data)
-        }}
-        readonly={readOnly}
-        value={values.content}
-      />
-    ),
-    [],
-  )
-
   return (
     <Form onSubmit={handleSubmit}>
       <Field
@@ -112,8 +94,14 @@ const Basic = ({
         readOnly={readOnly}
       />
       <Block>
-        <label htmlFor="content">Description</label>
-        {MemorizedWaxDescription}
+        <EditorMentions
+          field={{ setFieldValue, name: 'content', value: values.content }}
+          id="issue-editor"
+          label="Description"
+          mentionsList={usersData}
+          readOnly={readOnly}
+        />
+
         <div>
           {values.files.map(fileVersion => (
             <File key={fileVersion.id}>
@@ -160,7 +148,7 @@ const Basic = ({
                 })}
               >
                 <input {...getInputProps({ multiple: true })} type="file" />
-                <Button icon="paperclip" outline />
+                <Button icon="paperclip" outline title="Attach Files" />
               </span>
             )}
           </AlignEnd>

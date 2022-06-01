@@ -141,7 +141,7 @@ const BookComponentPage = props => {
 
   const counter = selectedParentParts({
     book,
-    bookComponentId: bookComponent.id,
+    bookComponentId: bookComponent?.id,
   })
 
   return (
@@ -176,7 +176,7 @@ const BookComponentPage = props => {
               <Center>
                 <LinkNav
                   data-test-id="previous-book-component"
-                  to={`/organizations/${organizationId}/bookmanager/${bookId}/${prevComponent}`}
+                  to={`/organizations/${organizationId}/bookmanager/${bookId}/part/${prevComponent.partId}/${prevComponent.bookComponentVersionId}`}
                 >
                   <Icon>chevron-left</Icon>
 
@@ -210,7 +210,7 @@ const BookComponentPage = props => {
               <Right>
                 <LinkNav
                   data-test-id="next-book-component"
-                  to={`/organizations/${organizationId}/bookmanager/${bookId}/${nextComponent}`}
+                  to={`/organizations/${organizationId}/bookmanager/${bookId}/part/${nextComponent.partId}/${nextComponent.bookComponentVersionId}`}
                 >
                   <span>Next </span>
 
