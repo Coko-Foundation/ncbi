@@ -52,6 +52,7 @@ class NewVersion {
       ...bookNewVerData,
       user: this.user,
       transaction: this.transaction,
+      isNewVersion: true,
     })
 
     const bookNewVer = await domain.executeCommand('create')
