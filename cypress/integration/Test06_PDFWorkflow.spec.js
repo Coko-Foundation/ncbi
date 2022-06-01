@@ -246,6 +246,14 @@ describe('Testing PDF workflow', () => {
 
     cy.get('[data-test-id="support-remove-btn"]').click()
     cy.contains('Support').click()
+
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('[data-test-id="file-input-feedback"]').attachFile('ack.docx')
+    cy.get('[data-test-id="send-feedback"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
+    cy.contains('Review').click()
+    cy.contains('div', 'ack.docx')
   })
 
   it('uploading converted file and checking metadata', () => {
@@ -352,5 +360,66 @@ describe('Testing PDF workflow', () => {
 
     cy.get('[name="authors[2].surname"]').should('have.value', 'Quay')
     cy.get('[name="authors[2].givenName"]').should('have.value', 'Teo')
+  })
+
+  it('check versions,delete supplementary files and images ', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="files-tab"]').click()
+    cy.contains('Source').click()
+    cy.contains('Converted').click()
+    cy.contains('Supplementary').click()
+    cy.get('[data-test-id="upload-supplementary-input"]').attachFile('ack.docx')
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload')
+
+    cy.get('[data-test-id="supplementary-save-btn"]').click()
+    cy.wait('@waitForUpload')
+    cy.contains('[aria-rowindex="1"] [aria-colindex="3"]', 'V1.1')
+    cy.get('[data-test-id="upload-supplementary-input"]').attachFile('ack.docx')
+
+    cy.get('[data-test-id="supplementary-save-btn"]').click()
+    cy.wait('@waitForUpload')
+
+    cy.contains('[aria-rowindex="1"] [aria-colindex="3"]', 'V1.2')
+    cy.contains('button', 'Show all versions').click()
+    cy.contains('[aria-rowindex="1"] [aria-colindex="3"]', 'V1.2')
+    cy.contains('[aria-rowindex="2"] [aria-colindex="3"]', 'V1.1')
+    cy.get('[data-test-id="book-comp-delete"]').click()
+    cy.contains('Current Version (V2)').click()
+    cy.get('[id=react-select-2-option-1]').click()
+    cy.get('[data-test-id="confirm"]').click()
+    cy.contains('No files available')
+    cy.contains('Supplementary').click()
+    cy.contains('Images').click()
+    cy.get('[data-test-id="upload-images-input"]').attachFile('img12.png')
+    cy.get('[data-test-id="images-save-btn"]').click()
+    cy.wait('@waitForUpload')
+    cy.contains('[aria-rowindex="1"] [aria-colindex="4"]', 'V1.1')
+    cy.get('[data-test-id="upload-images-input"]').attachFile('img12.png')
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload1')
+
+    cy.get('[data-test-id="images-save-btn"]').click()
+    cy.wait('@waitForUpload1')
+
+    cy.contains('button', 'Show all versions').click()
+    cy.contains('button', 'Show all versions').click()
+
+    cy.contains('[aria-rowindex="1"] [aria-colindex="4"]', 'V1.2')
+    cy.contains('[aria-rowindex="2"] [aria-colindex="4"]', 'V1.1')
+
+    cy.get('[data-test-id="book-comp-delete"]').click()
+    cy.contains('Current Version (V2)').click()
+    cy.get('#react-select-3-option-1').click()
+    cy.get('[data-test-id="confirm"]').click()
+    cy.contains('No files available')
   })
 })
