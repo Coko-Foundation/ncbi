@@ -237,13 +237,9 @@ input CreateBookInput {
 }
 
 input CreateBookVersionInput {
-  title: String!
-  workflow: String!
+  bookId: ID
   fundedContentType: FundedContentType
-  organisationId: ID!
-  collectionId: ID
-  metadata: MetadataBookInput
-  settings: SettingsBookInput
+  workflow: String!
 }
 
 input UpdateInput {
