@@ -27,13 +27,14 @@ class CreateCommand {
     return 'Book Create Command'
   }
 
-  constructor({ transaction, user, ...data }) {
+  constructor({ transaction, user, isNewVersion = false, ...data }) {
     this.data = {
       ...data,
     }
 
     this.userId = user
     this.transaction = transaction
+    this.isNewVersion = isNewVersion
   }
 
   async run() {
@@ -49,7 +50,7 @@ class CreateCommand {
       id,
     } = await Book.create({
       ...this.data,
-      status: 'new-book',
+      status: this.isNewVersion ? 'new-version' : 'new-book',
       ownerId: this.userId,
       transaction: this.transaction,
       alias: await getNewAlias({ from: this.data.alias }),
