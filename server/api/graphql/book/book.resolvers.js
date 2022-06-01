@@ -47,6 +47,30 @@ const createBookVersion = async (_, { input }, ctx) =>
     return book
   })
 
+const createBookVersion = async (_, { input }, ctx) =>
+  useTransaction(async transaction => {
+    const domain = new Domain({ ...input, user: ctx.user, transaction })
+    const bookVersion = await domain.executeCommand('newVersion')
+
+    // create bookComponent only for the case of wholebook scenario
+    // with empty filename
+    if (input.settings && input.settings.chapterIndependently === false) {
+      await Chapter.createVersion({
+        bookId: bookVersion.id,
+        versionName: '1',
+        componentType: 'chapter',
+        filename: null,
+        fileId: null,
+        ownerId: ctx.user,
+        files: [],
+        isWholeBook: true,
+        transaction,
+      })
+    }
+
+    return bookVersion
+  })
+
 const getBook = async (_, args, ctx) => {
   const { id, limit = 50, before } = args
 
