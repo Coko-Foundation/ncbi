@@ -1,5 +1,6 @@
 const { logger } = require('@coko/server')
 const { Book } = require('@pubsweet/models')
+const pick = require('lodash/pick')
 
 class NewVersion {
   constructor({ transaction, user, ...data }) {
@@ -18,6 +19,9 @@ class NewVersion {
 
   // eslint-disable-next-line class-methods-use-this
   async run() {
+    // eslint-disable-next-line global-require
+    const Domain = require('../domain')
+
     logger.info(`running: ${this.title()}`)
 
     const { bookId, workflow, fundedContentType } = this.data
@@ -26,11 +30,33 @@ class NewVersion {
     logger.info(`workflow: ${workflow}`)
     logger.info(`fundedContentType: ${fundedContentType}`)
 
-    const book = await Book.query(this.transaction).findOne({ id: bookId })
+    const bookCurrVer = await Book.query(this.transaction).findOne({
+      id: bookId,
+    })
 
-    return book
+    const bookNewVerData = {
+      ...pick(bookCurrVer, [
+        'title',
+        'workflow',
+        'fundedContentType',
+        'organisationId',
+        'collectionId',
+        'metadata',
+        'settings',
+      ]),
+      workflow,
+      fundedContentType,
+    }
 
-    // Update the column "components" of the Collection because it will have the reference to the old version of the book
+    const domain = new Domain({
+      ...bookNewVerData,
+      user: this.user,
+      transaction: this.transaction,
+    })
+
+    const bookNewVer = await domain.executeCommand('create')
+
+    return bookNewVer
   }
 }
 
