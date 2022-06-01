@@ -9,6 +9,7 @@ const {
   UpdateCollectionCommand,
   UpdateCommand,
   UpdateDomainTemplate,
+  NewVersion,
 } = require('./commands')
 
 const COMMANDS = {
@@ -20,6 +21,7 @@ const COMMANDS = {
   updateCollection: UpdateCollectionCommand,
   update: UpdateCommand,
   updateDomainTemplate: UpdateDomainTemplate,
+  newVersion: NewVersion,
 }
 
 class Domain extends BaseCommand {
