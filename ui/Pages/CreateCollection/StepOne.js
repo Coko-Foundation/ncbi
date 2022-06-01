@@ -129,10 +129,10 @@ const StepOne = props => {
   ]
 
   const sourceTypeOptions = [
-    { label: 'Report', value: 'report' },
-    { label: 'Book', value: 'book' },
-    { label: 'Database', value: 'database' },
-    { label: 'Documentation', value: 'documentation' },
+    { label: 'Report', value: 'Report' },
+    { label: 'Book', value: 'Book' },
+    { label: 'Database', value: 'Database' },
+    { label: 'Documentation', value: 'Documentation' },
   ]
 
   const handleSubmit = v => onSubmit(v)
