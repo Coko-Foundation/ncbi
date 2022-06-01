@@ -236,6 +236,16 @@ input CreateBookInput {
   settings: SettingsBookInput
 }
 
+input CreateBookVersionInput {
+  title: String!
+  workflow: String!
+  fundedContentType: FundedContentType
+  organisationId: ID!
+  collectionId: ID
+  metadata: MetadataBookInput
+  settings: SettingsBookInput
+}
+
 input UpdateInput {
   abstract: String
   abstractTitle: String
@@ -332,4 +342,5 @@ extend type Mutation {
   updateBookTeamMembers(input: [BookTeamMemberInput]): [Team]
   deleteBook(id: [ID]): [ID]
   checkAllBook(action: Actions!): String!
+  createBookVersion(input: CreateBookVersionInput!): Book!
 }
