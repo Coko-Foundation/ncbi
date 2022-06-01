@@ -40,6 +40,7 @@ import {
   disableUploadSupport,
   disableUploadPDFs,
 } from '../../../common/statusActions'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 import PermissionsGate from '../../../common/PermissionsGate'
 
@@ -490,6 +491,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                   key="book"
                   scopes={['view-book-component-reload-preview']}
                 >
+<<<<<<< HEAD
                   <Button
                     disabled={
                       isLoadingSubmit ||
@@ -506,6 +508,11 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                   key="sumbit"
                   scopes={['view-book-component-submit']}
                 >
+=======
+                  Reload Preview
+                </Button>,
+                <PermissionsGate key="submit" scopes={['submit-book']}>
+>>>>>>> cde56c2e (refactor(ui): add permissions for XML2PDF user)
                   <Button
                     disabled={
                       !isTagged ||
@@ -513,6 +520,10 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                       reconvertingBc ||
                       disabledSubmit(statusActionObject)
                     }
+<<<<<<< HEAD
+=======
+                    key="submit"
+>>>>>>> cde56c2e (refactor(ui): add permissions for XML2PDF user)
                     onClick={submitComponents}
                     primary
                   >

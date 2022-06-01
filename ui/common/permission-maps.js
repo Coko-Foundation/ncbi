@@ -262,6 +262,7 @@ export const PERMISSIONS = {
     SCOPES.canViewOrganizationTab, // if member of more than one
     SCOPES.canViewBook,
     SCOPES.canViewOrganizationSettingTab,
+    SCOPES.canBulkUploadChapters,
     // Collection Manager
 
     // Book Manager
@@ -539,6 +540,7 @@ export const PERMISSIONS = {
     SCOPES.canViewBookMetaDataModal, // View only
     SCOPES.canReloadPreviewBook,
     SCOPES.canDownloadBook,
+    SCOPES.canViewBook,
 
     // Book Component
     SCOPES.canViewBookComponent,
