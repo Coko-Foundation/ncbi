@@ -1,6 +1,7 @@
 const { logger } = require('@coko/server')
-const { Book } = require('@pubsweet/models')
+const { Book, Collection } = require('@pubsweet/models')
 const pick = require('lodash/pick')
+const cloneDeep = require('lodash/cloneDeep')
 
 class NewVersion {
   constructor({ transaction, user, ...data }) {
@@ -56,6 +57,23 @@ class NewVersion {
     })
 
     const bookNewVer = await domain.executeCommand('create')
+
+    // Remove the old book version from the collection it was part of.
+    if (bookCurrVer.collectionId) {
+      const collection = await Collection.query(this.transaction).findOne({
+        id: bookCurrVer.collectionId,
+      })
+
+      const newComponents = cloneDeep(collection.components) || []
+      const oldVerIndex = newComponents.findIndex(x => x === bookCurrVer.id)
+      newComponents.splice(oldVerIndex, 1)
+
+      await Collection.query(this.transaction)
+        .patch({
+          components: newComponents,
+        })
+        .where('id', collection.id)
+    }
 
     return bookNewVer
   }
