@@ -56,6 +56,23 @@ class NewVersion {
     await this.removeOldVersionFromCollection(bookCurrVer)
     await this.moveTeamsFromOldVersion(bookCurrVer, bookNewVer)
 
+    // Remove the old book version from the collection it was part of.
+    if (bookCurrVer.collectionId) {
+      const collection = await Collection.query(this.transaction).findOne({
+        id: bookCurrVer.collectionId,
+      })
+
+      const newComponents = cloneDeep(collection.components) || []
+      const oldVerIndex = newComponents.findIndex(x => x === bookCurrVer.id)
+      newComponents.splice(oldVerIndex, 1)
+
+      await Collection.query(this.transaction)
+        .patch({
+          components: newComponents,
+        })
+        .where('id', collection.id)
+    }
+
     return bookNewVer
   }
 
