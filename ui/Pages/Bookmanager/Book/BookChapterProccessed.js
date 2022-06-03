@@ -691,29 +691,27 @@ const BookManagerPage = () => {
             <Accordion
               headerRightComponent={
                 showHeaderRightComponent(section) && (
-                  <PermissionsGate scopes={['book-add-part']}>
-                    <ButtonGroup>
-                      <PermissionsGate scopes={['add-part']}>
-                        <Button
-                          data-test-id="addBookPart"
-                          icon="plus"
-                          onClick={addPartFn}
-                          primary
-                          size="small"
-                        >
-                          Add Part
-                        </Button>
-                      </PermissionsGate>
+                  <ButtonGroup>
+                    <PermissionsGate scopes={['add-part']}>
                       <Button
-                        color="colorPrimaryDarker"
-                        onClick={handleCollapseAll}
-                        outline
+                        data-test-id="addBookPart"
+                        icon="plus"
+                        onClick={addPartFn}
+                        primary
                         size="small"
                       >
-                        {collapseAll ? 'Expand all' : 'Collapse all'}
+                        Add Part
                       </Button>
-                    </ButtonGroup>
-                  </PermissionsGate>
+                    </PermissionsGate>
+                    <Button
+                      color="colorPrimaryDarker"
+                      onClick={handleCollapseAll}
+                      outline
+                      size="small"
+                    >
+                      {collapseAll ? 'Expand all' : 'Collapse all'}
+                    </Button>
+                  </ButtonGroup>
                 )
               }
               key="acc_1"
@@ -799,7 +797,7 @@ const BookManagerPage = () => {
               </Button>
             </PermissionsGate>
 
-            <PermissionsGate scopes={['submit-book']}>
+            <PermissionsGate scopes={['view-book-component-submit']}>
               <Button
                 data-test-id="submit-book-component"
                 disabled={isDisabledSubmit}

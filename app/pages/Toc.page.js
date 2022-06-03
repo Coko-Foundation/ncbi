@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery, useMutation } from '@apollo/client'
 import moment from 'moment'
@@ -12,7 +12,8 @@ import {
   TOC_PUBLISH,
   CONVERT_SUBSCRIPTION,
 } from '../graphql/toc'
-import CurrentUserContext from '../userContext'
+// import CurrentUserContext from '../userContext'
+// import PermissionsGate from '../../ui/common/PermissionsGate'
 
 const PUBLISHING = 'publishing'
 const UNPUBLISHED = 'unpublished'
@@ -35,8 +36,7 @@ const getMessage = (status, isCollection) => {
 }
 
 const Toc = () => {
-  const { organizationId, collectionId, bookId, id } = useParams()
-  const { currentUser } = useContext(CurrentUserContext)
+  const { collectionId, bookId, id } = useParams()
 
   //    Queries
   const { loading, data, subscribeToMore } = useQuery(GET_TOC, {
@@ -117,11 +117,11 @@ const Toc = () => {
       .utcOffset(moment().utcOffset())
       .format('L LT')
 
-  const { orgAdminForOrganisation, isSysAdmin } = currentUser.auth
+  // const { orgAdminForOrganisation, isSysAdmin } = currentUser.auth
 
-  const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
+  // const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
 
-  const canViewTabs = isSysAdmin || isOrgAdmin
+  // const canViewTabs = isSysAdmin || isOrgAdmin
 
   const handlePublishToc = () =>
     publishTocs({
@@ -150,7 +150,6 @@ const Toc = () => {
 
   return (
     <TocUI
-      canPublishToc={bookId ? canViewTabs : isSysAdmin}
       disableDownloadToc={disableDownloadToc}
       disablePublishToc={disablePublishToc}
       errorData={errorData}

@@ -74,18 +74,23 @@ const TocPage = props => {
     key: '#preview',
     content: (
       <TabContainer>
-        <Preview
-          canPublishToc={canPublishToc}
-          disableDownloadToc={disableDownloadToc}
-          disablePublishToc={disablePublishToc}
-          handleDownloadToc={handleDownloadToc}
-          handleRepublishToc={handleRepublishToc}
-          isCollection={isCollection}
-          isUpdatingToc={isUpdatingToc}
-          noPreviewMessage={noPreviewMessage}
-          previewLink={previewLink}
-          tocStatus={status}
-        />
+        <PermissionsGate
+          errorProps={{ canPublishToc: false }}
+          scopes={['publish-book-toc']}
+        >
+          <Preview
+            canPublishToc={canPublishToc}
+            disableDownloadToc={disableDownloadToc}
+            disablePublishToc={disablePublishToc}
+            handleDownloadToc={handleDownloadToc}
+            handleRepublishToc={handleRepublishToc}
+            isCollection={isCollection}
+            isUpdatingToc={isUpdatingToc}
+            noPreviewMessage={noPreviewMessage}
+            previewLink={previewLink}
+            tocStatus={status}
+          />
+        </PermissionsGate>
       </TabContainer>
     ),
   }

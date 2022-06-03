@@ -4,6 +4,7 @@ import React, { Component } from 'react'
 import { map } from 'lodash'
 import { countComponents } from '../bookManagerFunctions'
 // import Row from './Row'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const canDragComp = ({
   allowedStatusesToMove,
@@ -74,128 +75,130 @@ class BookComponentRow extends Component {
 
     const workflow = book?.workflow
     return (
-      <RowComponent
-        book={book}
-        canDrag={canDragComp({
-          row,
-          canDragItemsInDivision,
-          divisionName,
-          workflow,
-          allowedStatusesToMove,
-        })}
-        changeSection={changeSection}
-        check={this.check}
-        collapsed={
-          collapsedParts && collapsedParts.findIndex(x => x === row.id) > -1
-        }
-        counter={countComponents({
-          type: row?.componentType,
-          id: row?.id,
-          bookComponents: book?.bookComponents || [],
-        })}
-        disableCheck={disableCheck(row)}
-        divisionName={divisionName}
-        index={index}
-        key={`l0${row.id}`}
-        listId={listId}
-        onRowClick={onRowClick}
-        orderSetting={orderSetting}
-        props={this.props}
-        row={row}
-        selectedRows={selectedRows}
-        setCollapsed={() => setCollapsed(row.id)}
-        setPartIsOpen={setPartIsOpen}
-        setPartModalValues={setPartModalValues}
-        showTOCLabel={showTOCLabel}
-        unCheck={this.unCheck}
-        updateOrder={updateOrder}
-      >
-        {row.children &&
-          map(row.children, (rowL1, keyL1) => (
-            <RowComponent
-              book={book}
-              canDrag={canDragComp({
-                allowedStatusesToMove,
-                row: rowL1,
-                canDragItemsInDivision,
-                divisionName,
-                workflow,
-              })}
-              changeSection={changeSection}
-              check={this.check}
-              collapsed={
-                collapsedParts &&
-                collapsedParts.findIndex(x => x === rowL1.id) > -1
-              }
-              counter={countComponents({
-                type: rowL1.componentType,
-                id: rowL1.id,
-                bookComponents: book.bookComponents,
-              })}
-              disableCheck={disableCheck(rowL1)}
-              divisionName={divisionName}
-              index={keyL1}
-              key={`l1${rowL1.id}`}
-              listId={listId}
-              // index={`${index}.${keyL1}`}
-              marginChildren="30px"
-              onRowClick={onRowClick}
-              orderSetting={orderSetting}
-              props={this.props}
-              row={rowL1}
-              selectedRows={selectedRows}
-              setCollapsed={() => setCollapsed(rowL1.id)}
-              setPartIsOpen={setPartIsOpen}
-              setPartModalValues={setPartModalValues}
-              showTOCLabel={showTOCLabel}
-              unCheck={this.unCheck}
-              updateOrder={updateOrder}
-            >
-              {rowL1.children &&
-                map(rowL1.children, (rowL2, keyL2) => (
-                  <div>
-                    <RowComponent
-                      book={book}
-                      canDrag={canDragComp({
-                        allowedStatusesToMove,
-                        row: rowL2,
-                        canDragItemsInDivision,
-                        divisionName,
-                        workflow,
-                      })}
-                      changeSection={changeSection}
-                      check={this.check}
-                      collapsed={
-                        collapsedParts &&
-                        collapsedParts.findIndex(x => x === rowL2.id) > -1
-                      }
-                      counter={countComponents({
-                        type: rowL2.componentType,
-                        id: rowL2.id,
-                        bookComponents: book.bookComponents,
-                      })}
-                      disableCheck={disableCheck(rowL2)}
-                      divisionName={divisionName}
-                      // index={`${index}.${keyL1}.${keyL2}`}
-                      index={keyL2}
-                      key={`l2${rowL2.id}`}
-                      listId={listId}
-                      marginChildren="60px"
-                      onRowClick={onRowClick}
-                      orderSetting={orderSetting}
-                      props={this.props}
-                      row={rowL2}
-                      selectedRows={selectedRows}
-                      setCollapsed={() => setCollapsed(rowL2.id)}
-                      showTOCLabel={showTOCLabel}
-                      unCheck={this.unCheck}
-                      updateOrder={updateOrder}
-                    />
-                  </div>
-                ))}
-            </RowComponent>
-          ))}
-      </RowComponent>
+      <PermissionsGate>
+        <RowComponent
+          book={book}
+          canDrag={canDragComp({
+            row,
+            canDragItemsInDivision,
+            divisionName,
+            workflow,
+            allowedStatusesToMove,
+          })}
+          changeSection={changeSection}
+          check={this.check}
+          collapsed={
+            collapsedParts && collapsedParts.findIndex(x => x === row.id) > -1
+          }
+          counter={countComponents({
+            type: row?.componentType,
+            id: row?.id,
+            bookComponents: book?.bookComponents || [],
+          })}
+          disableCheck={disableCheck(row)}
+          divisionName={divisionName}
+          index={index}
+          key={`l0${row.id}`}
+          listId={listId}
+          onRowClick={onRowClick}
+          orderSetting={orderSetting}
+          props={this.props}
+          row={row}
+          selectedRows={selectedRows}
+          setCollapsed={() => setCollapsed(row.id)}
+          setPartIsOpen={setPartIsOpen}
+          setPartModalValues={setPartModalValues}
+          showTOCLabel={showTOCLabel}
+          unCheck={this.unCheck}
+          updateOrder={updateOrder}
+        >
+          {row.children &&
+            map(row.children, (rowL1, keyL1) => (
+              <RowComponent
+                book={book}
+                canDrag={canDragComp({
+                  allowedStatusesToMove,
+                  row: rowL1,
+                  canDragItemsInDivision,
+                  divisionName,
+                  workflow,
+                })}
+                changeSection={changeSection}
+                check={this.check}
+                collapsed={
+                  collapsedParts &&
+                  collapsedParts.findIndex(x => x === rowL1.id) > -1
+                }
+                counter={countComponents({
+                  type: rowL1.componentType,
+                  id: rowL1.id,
+                  bookComponents: book.bookComponents,
+                })}
+                disableCheck={disableCheck(rowL1)}
+                divisionName={divisionName}
+                index={keyL1}
+                key={`l1${rowL1.id}`}
+                listId={listId}
+                // index={`${index}.${keyL1}`}
+                marginChildren="30px"
+                onRowClick={onRowClick}
+                orderSetting={orderSetting}
+                props={this.props}
+                row={rowL1}
+                selectedRows={selectedRows}
+                setCollapsed={() => setCollapsed(rowL1.id)}
+                setPartIsOpen={setPartIsOpen}
+                setPartModalValues={setPartModalValues}
+                showTOCLabel={showTOCLabel}
+                unCheck={this.unCheck}
+                updateOrder={updateOrder}
+              >
+                {rowL1.children &&
+                  map(rowL1.children, (rowL2, keyL2) => (
+                    <div>
+                      <RowComponent
+                        book={book}
+                        canDrag={canDragComp({
+                          allowedStatusesToMove,
+                          row: rowL2,
+                          canDragItemsInDivision,
+                          divisionName,
+                          workflow,
+                        })}
+                        changeSection={changeSection}
+                        check={this.check}
+                        collapsed={
+                          collapsedParts &&
+                          collapsedParts.findIndex(x => x === rowL2.id) > -1
+                        }
+                        counter={countComponents({
+                          type: rowL2.componentType,
+                          id: rowL2.id,
+                          bookComponents: book.bookComponents,
+                        })}
+                        disableCheck={disableCheck(rowL2)}
+                        divisionName={divisionName}
+                        // index={`${index}.${keyL1}.${keyL2}`}
+                        index={keyL2}
+                        key={`l2${rowL2.id}`}
+                        listId={listId}
+                        marginChildren="60px"
+                        onRowClick={onRowClick}
+                        orderSetting={orderSetting}
+                        props={this.props}
+                        row={rowL2}
+                        selectedRows={selectedRows}
+                        setCollapsed={() => setCollapsed(rowL2.id)}
+                        showTOCLabel={showTOCLabel}
+                        unCheck={this.unCheck}
+                        updateOrder={updateOrder}
+                      />
+                    </div>
+                  ))}
+              </RowComponent>
+            ))}
+        </RowComponent>
+      </PermissionsGate>
     )
   }
 }
