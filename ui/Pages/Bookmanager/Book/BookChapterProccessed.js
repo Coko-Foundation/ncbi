@@ -766,86 +766,82 @@ const BookManagerPage = () => {
       </PermissionsGate>
       <ActionBar
         leftComponent={
-          <PermissionsGate scopes={['edit-book']}>
-            <ButtonGroup>
-              {canPublishBc && (
-                <PermissionsGate scopes={['publish-book-component']}>
-                  <Button
-                    dataTestId="book-comp-publish"
-                    disabled={
-                      selectedRows.length === 0 ||
-                      publishing ||
-                      disablePublishBtn
-                    }
-                    loading={publishing}
-                    onClick={() => {
-                      data?.getBook.settings.approvalPreviewer
-                        ? setReviewConfirmIsOpen(true)
-                        : setConfirmIsOpen(true)
-                    }}
-                    status="primary"
-                  >
-                    {publishing ? 'Publishing...' : 'Publish'}
-                  </Button>
-                </PermissionsGate>
-              )}
-              <PermissionsGate scopes={['book-reload-preview']}>
+          <ButtonGroup>
+            {canPublishBc && (
+              <PermissionsGate scopes={['publish-book-component']}>
                 <Button
-                  data-test-id="reload-preview-book-components"
-                  disabled={disableReloadPreviewBtn || publishing}
-                  key="reload-preview-book-components"
-                  loading={reconvertingBc}
-                  onClick={handleReloadPreview}
-                  primary
-                >
-                  Reload preview
-                </Button>
-              </PermissionsGate>
-
-              <PermissionsGate scopes={['submit-book']}>
-                <Button
-                  data-test-id="submit-book-component"
-                  disabled={isDisabledSubmit}
-                  key="submit-book-component"
-                  loading={isSubmitting}
+                  dataTestId="book-comp-publish"
+                  disabled={
+                    selectedRows.length === 0 || publishing || disablePublishBtn
+                  }
+                  loading={publishing}
                   onClick={() => {
-                    submitComponents()
-                    setSelectedRows([])
+                    data?.getBook.settings.approvalPreviewer
+                      ? setReviewConfirmIsOpen(true)
+                      : setConfirmIsOpen(true)
                   }}
-                  primary
+                  status="primary"
                 >
-                  Submit
+                  {publishing ? 'Publishing...' : 'Publish'}
                 </Button>
               </PermissionsGate>
+            )}
+            <PermissionsGate scopes={['book-reload-preview']}>
+              <Button
+                data-test-id="reload-preview-book-components"
+                disabled={disableReloadPreviewBtn || publishing}
+                key="reload-preview-book-components"
+                loading={reconvertingBc}
+                onClick={handleReloadPreview}
+                primary
+              >
+                Reload preview
+              </Button>
+            </PermissionsGate>
 
-              {data?.getBook?.settings.toc.group_chapters_in_parts && (
-                <PermissionsGate scopes={['move-book-to']}>
-                  <MoveComponents
-                    bodyId={bodyDivisionId}
-                    idDisabled={!isAllowedToMoveChapters}
-                    isLoading={updatingOrder}
-                    key="move-book-component"
-                    listOfParts={partsList}
-                    selectedBookComponents={selectedRows}
-                    updatePlacement={updatePlacement}
-                  />
-                </PermissionsGate>
-              )}
-              {data?.getBook?.settings.toc.group_chapters_in_parts && (
-                <PermissionsGate scopes={['repeat-book-to']}>
-                  <MoveComponents
-                    idDisabled={!isAllowedToRepeatChapters}
-                    isLoading={loadingRepeat}
-                    key="repeat-book-component"
-                    listOfParts={partsList}
-                    repeatChapters
-                    selectedBookComponents={selectedRows}
-                    updatePlacement={repeatChapters}
-                  />
-                </PermissionsGate>
-              )}
-            </ButtonGroup>
-          </PermissionsGate>
+            <PermissionsGate scopes={['submit-book']}>
+              <Button
+                data-test-id="submit-book-component"
+                disabled={isDisabledSubmit}
+                key="submit-book-component"
+                loading={isSubmitting}
+                onClick={() => {
+                  submitComponents()
+                  setSelectedRows([])
+                }}
+                primary
+              >
+                Submit
+              </Button>
+            </PermissionsGate>
+
+            {data?.getBook?.settings.toc.group_chapters_in_parts && (
+              <PermissionsGate scopes={['move-book-to']}>
+                <MoveComponents
+                  bodyId={bodyDivisionId}
+                  idDisabled={!isAllowedToMoveChapters}
+                  isLoading={updatingOrder}
+                  key="move-book-component"
+                  listOfParts={partsList}
+                  selectedBookComponents={selectedRows}
+                  updatePlacement={updatePlacement}
+                />
+              </PermissionsGate>
+            )}
+            {data?.getBook?.settings.toc.group_chapters_in_parts && (
+              <PermissionsGate scopes={['repeat-book-to']}>
+                <MoveComponents
+                  idDisabled={!isAllowedToRepeatChapters}
+                  isLoading={loadingRepeat}
+                  key="repeat-book-component"
+                  listOfParts={partsList}
+                  repeatChapters
+                  selectedBookComponents={selectedRows}
+                  updatePlacement={repeatChapters}
+                />
+              </PermissionsGate>
+            )}
+          </ButtonGroup>
         }
       />
 
