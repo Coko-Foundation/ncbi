@@ -144,11 +144,6 @@ export const SCOPES = {
 }
 
 export const PERMISSIONS = {
-  [ROLES.editorForBook]: [
-    // Collection Manager
-    SCOPES.canGranthubMetadatamodal,
-  ],
-
   [ROLES.orgAdminForOrganisation]: [
     SCOPES.canArchiveBook,
     SCOPES.canArchiveCollection,
@@ -286,7 +281,7 @@ export const PERMISSIONS = {
     SCOPES.canEditBookSettings,
     SCOPES.canEditBookTeam,
     SCOPES.canViewAllVersions,
-
+    SCOPES.canGranthubMetadatamodal,
     // Book Component
     SCOPES.canViewBookComponent,
     SCOPES.canEditBookComponent,
