@@ -227,6 +227,10 @@ describe('Test for PDF compolete books', () => {
     cy.get(
       '[data-test-id="publication-date"] input[placeholder="YYYY"]',
     ).should('have.value', '2021')
+
+    cy.get('[data-test-id="cancel-book-metadata"]').click()
+    cy.get('[data-test-id="back-link"]').click()
+    cy.contains('div', 'Rethinking Moral Status')
   })
 
   it('check versions,delete supplementary files and images ', () => {
