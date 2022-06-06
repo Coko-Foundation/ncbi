@@ -20,9 +20,12 @@ export default function PermissionsGate({
   scopes = [],
   showPermissionInfo,
 }) {
+  if (scopes.length === 0) return <>{children}</>
   const { bookId, bookComponentId, organizationId } = useParams()
 
-  const renderPermissionMessage = <div>You are not assigned any role yet</div>
+  const renderPermissionMessage = (
+    <div>You don&apos;t have sufficent permissions</div>
+  )
 
   const { roles } = useGetRole({
     organizationId,
@@ -39,14 +42,14 @@ export default function PermissionsGate({
 
   const permissionGranted = hasPermission({ permissions, scopes })
   // eslint-disable-next-line no-console
-  console.info(scopes, roles, permissionGranted)
+  console.info(scopes, roles, { permissionGranted })
 
   if (!permissionGranted && showPermissionInfo) return renderPermissionMessage
 
   if (!permissionGranted && errorProps)
     return cloneElement(children, { ...errorProps })
 
-  if (!permissionGranted) return <></>
+  if (!permissionGranted) return null
 
   return <>{children}</>
 }

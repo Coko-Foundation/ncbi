@@ -93,6 +93,7 @@ const BookComponentMetadataForm = props => {
     searchGranthub,
     showSubmitButton,
     submitButtonLabel,
+    readonly,
   } = props
 
   const { s } = useContext(ConstantsContext)
@@ -318,7 +319,7 @@ const BookComponentMetadataForm = props => {
               <FormSection label="funding">
                 <Granthub
                   awards={values.funding}
-                  disabled={isSaving}
+                  disabled={readonly || isSaving}
                   name="funding"
                   onSearch={searchGranthub}
                   showApply={false}
@@ -384,12 +385,14 @@ BookComponentMetadataForm.propTypes = {
   searchGranthub: PropTypes.func.isRequired,
   showSubmitButton: PropTypes.bool,
   submitButtonLabel: PropTypes.string,
+  readonly: PropTypes.bool,
 }
 
 BookComponentMetadataForm.defaultProps = {
   initialFormValues: {},
   isSaving: false,
   showSubmitButton: false,
+  readonly: false,
   submitButtonLabel: 'Submit',
 }
 

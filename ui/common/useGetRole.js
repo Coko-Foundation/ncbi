@@ -46,13 +46,13 @@ const useGetRole = ({ organizationId, bookId, bookComponentVersionId }) => {
 
     bookComps.forEach(item => {
       currentUser.auth.editorForBookComponent.includes(item) &&
-        roles.push('editorForBookComponent')
+        roles.push('editorForSomeBookComponent')
 
       currentUser.auth.authorForBookComponent?.includes(item) &&
-        roles.push('authorForBookComponent')
+        roles.push('authorForSomeBookComponent')
 
       currentUser.auth.previewerForBookComponent.includes(item) &&
-        roles.push('previewerForBookComponent')
+        roles.push('previewerForSomeBookComponent')
     })
   }
 

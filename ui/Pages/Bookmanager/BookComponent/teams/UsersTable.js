@@ -24,6 +24,7 @@ const UsersTable = ({
   team,
   key,
   owners,
+  readonly,
   props,
 }) => {
   const getName = ({ givenName, surname, username }) => {
@@ -42,7 +43,7 @@ const UsersTable = ({
       cellRenderer: () => ({ rowData, ...params }) => (
         <LastColumn>
           <Button
-            disabled={owners.findIndex(x => x === rowData.id) > -1}
+            disabled={readonly || owners.findIndex(x => x === rowData.id) > -1}
             icon="trash-2"
             onClick={() => {
               const updatedValues = []

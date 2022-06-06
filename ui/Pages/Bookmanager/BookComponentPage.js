@@ -170,58 +170,66 @@ const BookComponentPage = props => {
       )}
 
       {isMultiChapterBook && (
-        <PageMenu>
-          <Part align="left">
-            {prevComponent ? (
-              <Center>
-                <LinkNav
-                  data-test-id="previous-book-component"
-                  to={`/organizations/${organizationId}/bookmanager/${bookId}/part/${prevComponent.partId}/${prevComponent.bookComponentVersionId}`}
-                >
-                  <Icon>chevron-left</Icon>
+        <PermissionsGate
+          scopes={[
+            book.settings.chapterIndependently
+              ? 'view-book-component'
+              : 'view-book',
+          ]}
+        >
+          <PageMenu>
+            <Part align="left">
+              {prevComponent ? (
+                <Center>
+                  <LinkNav
+                    data-test-id="previous-book-component"
+                    to={`/organizations/${organizationId}/bookmanager/${bookId}/part/${prevComponent.partId}/${prevComponent.bookComponentVersionId}`}
+                  >
+                    <Icon>chevron-left</Icon>
 
-                  <span>Previous</span>
-                </LinkNav>
-              </Center>
-            ) : (
-              ''
-            )}
-          </Part>
+                    <span>Previous</span>
+                  </LinkNav>
+                </Center>
+              ) : (
+                ''
+              )}
+            </Part>
 
-          <Part
-            align="center"
-            grow={1}
-            margin={20}
-            title={
-              bookComponent &&
-              (bookComponent.title || '').replace(/<[^>]+>/g, '')
-            }
-          >
-            <div>
-              {bookComponent &&
-                (bookComponent.title || '').replace(/<[^>]+>/g, '')}
-            </div>
+            <Part
+              align="center"
+              grow={1}
+              margin={20}
+              title={
+                bookComponent &&
+                (bookComponent.title || '').replace(/<[^>]+>/g, '')
+              }
+            >
+              <div>
+                {bookComponent &&
+                  (bookComponent.title || '').replace(/<[^>]+>/g, '')}
+              </div>
 
-            <div>{filename && `File name: ${filename}`}</div>
-          </Part>
+              <div>{filename && `File name: ${filename}`}</div>
+            </Part>
 
-          <Part align="right">
-            {nextComponent ? (
-              <Right>
-                <LinkNav
-                  data-test-id="next-book-component"
-                  to={`/organizations/${organizationId}/bookmanager/${bookId}/part/${nextComponent.partId}/${nextComponent.bookComponentVersionId}`}
-                >
-                  <span>Next </span>
+            <Part align="right">
+              {nextComponent ? (
+                <Right>
+                  <LinkNav
+                    data-test-id="next-book-component"
+                    to={`/organizations/${organizationId}/bookmanager/${bookId}/part/${nextComponent.partId}/${nextComponent.bookComponentVersionId}`}
+                  >
+                    <span>Next </span>
 
-                  <Icon>chevron-right</Icon>
-                </LinkNav>
-              </Right>
-            ) : (
-              ''
-            )}
-          </Part>
-        </PageMenu>
+                    <Icon>chevron-right</Icon>
+                  </LinkNav>
+                </Right>
+              ) : (
+                ''
+              )}
+            </Part>
+          </PageMenu>
+        </PermissionsGate>
       )}
 
       <Root>
@@ -234,6 +242,7 @@ const BookComponentPage = props => {
                 ? 'view-book-component'
                 : 'view-book',
             ]}
+            showPermissionInfo
           >
             <BookComponentPart
               addBodyToParts={book.settings.toc.add_body_to_parts}
@@ -248,6 +257,7 @@ const BookComponentPage = props => {
                 ? 'view-book-component'
                 : 'view-book',
             ]}
+            showPermissionInfo
           >
             <BookComponentTabs
               book={book}
@@ -266,32 +276,46 @@ const BookComponentPage = props => {
                   {book?.settings?.multiplePublishedVersions && (
                     <>
                       <Separator />
-
-                      <Button
-                        disabled={
-                          loadingNewVersion ||
-                          activeBookComponentVersion !==
-                            bookComponentVersionsCount ||
-                          (bookComponent &&
-                            bookComponent.status !== 'published')
-                        }
-                        onClick={createNewBookcomponentVersion}
-                        outlined
-                        status="primary"
+                      <PermissionsGate
+                        scopes={[
+                          book.settings.chapterIndependently
+                            ? 'view-book-component-new-version'
+                            : 'view-book-new-version',
+                        ]}
                       >
-                        New Published Version
-                      </Button>
-
-                      <Pagination
-                        currentPage={activeBookComponentVersion}
-                        navigationIcons
-                        onPageChanged={onPageClick}
-                        pageLimit={1}
-                        renderPage={page => `V${page}`}
-                        showFirstPage
-                        totalRecords={bookComponentVersionsCount}
-                        versionStyle
-                      />
+                        <Button
+                          disabled={
+                            loadingNewVersion ||
+                            activeBookComponentVersion !==
+                              bookComponentVersionsCount ||
+                            (bookComponent &&
+                              bookComponent.status !== 'published')
+                          }
+                          onClick={createNewBookcomponentVersion}
+                          outlined
+                          status="primary"
+                        >
+                          New Published Version
+                        </Button>
+                      </PermissionsGate>
+                      <PermissionsGate
+                        scopes={[
+                          book.settings.chapterIndependently
+                            ? 'view-book-component-all-versions'
+                            : 'view-book-all-versions',
+                        ]}
+                      >
+                        <Pagination
+                          currentPage={activeBookComponentVersion}
+                          navigationIcons
+                          onPageChanged={onPageClick}
+                          pageLimit={1}
+                          renderPage={page => `V${page}`}
+                          showFirstPage
+                          totalRecords={bookComponentVersionsCount}
+                          versionStyle
+                        />
+                      </PermissionsGate>
                     </>
                   )}
                 </RightComponent>

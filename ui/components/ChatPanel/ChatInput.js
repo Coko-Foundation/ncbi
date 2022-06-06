@@ -24,6 +24,7 @@ import {
 import { ApproveIcon, ReviewIcon, ReviseIcon } from '../Icons'
 import { Spinner, Icon } from '../common'
 import Notification from '../Notification'
+import PermissionsGate from '../../common/PermissionsGate'
 
 const [RequestReview, RequestChanges, Approve, Comment] = [
   'in-review',
@@ -161,13 +162,7 @@ export default ({
     scrollToBottom()
   })
 
-  const showReviewRequest =
-    users.currentUser.rolesList.findIndex(
-      item =>
-        item.role === 'editor' ||
-        item.role === 'admin' ||
-        item.role === 'author',
-    ) > -1 && reviewStatus.status !== 'in-review'
+  const showReviewRequest = reviewStatus.status !== 'in-review'
 
   const currentUserResponse = (reviewStatus.reviewsResponse &&
     reviewStatus.reviewsResponse.find(
@@ -183,16 +178,10 @@ export default ({
   const showRevise =
     reviewStatus.status === 'in-review' &&
     !showReviewRequest &&
-    users.currentUser.rolesList.findIndex(item => item.role === 'previewer') >
-      -1 &&
     hasNotRequestedChanges
 
   const showApprove =
-    reviewStatus.status === 'in-review' &&
-    !showReviewRequest &&
-    users.currentUser.rolesList.findIndex(item => item.role === 'previewer') >
-      -1 &&
-    hasNotApproved
+    reviewStatus.status === 'in-review' && !showReviewRequest && hasNotApproved
 
   showChatOptions =
     showChatOptions && (showReviewRequest || showRevise || showApprove)
@@ -208,44 +197,47 @@ export default ({
       <ChatContainer>
         {showChatOptions ? (
           <FeedBackOptions>
-            {showReviewRequest && (
-              <Label disabled={disableOptions.requestReview}>
-                <Radio
-                  checked={checkedOption === RequestReview}
-                  disabled={disableOptions.requestReview}
-                  name="action"
-                  onChange={event => setCheckedOption(RequestReview)}
-                />
-                <ReviewIcon /> Request Review
-              </Label>
-            )}
-
-            {showRevise && (
-              <Label disabled={disableOptions.revise}>
-                <Radio
-                  checked={checkedOption === RequestChanges}
-                  disabled={disableOptions.revise}
-                  name="action"
-                  onChange={event => setCheckedOption(RequestChanges)}
-                />
-                <ReviseIcon />
-                Revise
-              </Label>
-            )}
-
-            {showApprove && (
-              <Label disabled={disableOptions.approve}>
-                <Radio
-                  checked={checkedOption === Approve}
-                  disabled={disableOptions.approve}
-                  name="action"
-                  onChange={event => setCheckedOption(Approve)}
-                />
-                <ApproveIcon />
-                Approve
-              </Label>
-            )}
-
+            <PermissionsGate scopes={['view-book-component-request-review']}>
+              {showReviewRequest && (
+                <Label disabled={disableOptions.requestReview}>
+                  <Radio
+                    checked={checkedOption === RequestReview}
+                    disabled={disableOptions.requestReview}
+                    name="action"
+                    onChange={event => setCheckedOption(RequestReview)}
+                  />
+                  <ReviewIcon /> Request Review
+                </Label>
+              )}
+            </PermissionsGate>
+            <PermissionsGate scopes={['view-book-component-revise']}>
+              {showRevise && (
+                <Label disabled={disableOptions.revise}>
+                  <Radio
+                    checked={checkedOption === RequestChanges}
+                    disabled={disableOptions.revise}
+                    name="action"
+                    onChange={event => setCheckedOption(RequestChanges)}
+                  />
+                  <ReviseIcon />
+                  Revise
+                </Label>
+              )}
+            </PermissionsGate>
+            <PermissionsGate scopes={['view-book-component-approve']}>
+              {showApprove && (
+                <Label disabled={disableOptions.approve}>
+                  <Radio
+                    checked={checkedOption === Approve}
+                    disabled={disableOptions.approve}
+                    name="action"
+                    onChange={event => setCheckedOption(Approve)}
+                  />
+                  <ApproveIcon />
+                  Approve
+                </Label>
+              )}
+            </PermissionsGate>
             <Label>
               <Radio
                 checked={checkedOption === Comment}
@@ -345,14 +337,15 @@ export default ({
                 </div>
               )}
             </File>
-
-            <SendButton
-              dataTestId="send-feedback"
-              onClick={() => sendMessage()}
-              status="primary"
-            >
-              Send
-            </SendButton>
+            <PermissionsGate scopes={['view-review-comment-panel']}>
+              <SendButton
+                dataTestId="send-feedback"
+                onClick={() => sendMessage()}
+                status="primary"
+              >
+                Send
+              </SendButton>
+            </PermissionsGate>
           </ButtonsContainer>
         </VerticalContainer>
       </ChatContainer>
