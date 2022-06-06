@@ -2,7 +2,6 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { ActionBar, ButtonGroup, Button } from '../../../components/common'
-import PermissionsGate from '../../../common/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;
@@ -28,7 +27,7 @@ const Preview = ({
   noPreviewMessage,
   disablePublishToc,
   disableDownloadToc,
-  canPublishToc,
+  hideTocButton,
   isCollection,
   isUpdatingToc,
   handleRepublishToc,
@@ -60,7 +59,7 @@ const Preview = ({
       <ActionBar
         leftComponent={
           <ButtonGroup>
-            <PermissionsGate scopes={['publish-collection-toc']}>
+            {!hideTocButton && (
               <Button
                 dataTestId="book-comp-publish"
                 disabled={disablePublishToc || isUpdatingToc}
@@ -70,7 +69,7 @@ const Preview = ({
               >
                 {getBtnText()}
               </Button>
-            </PermissionsGate>
+            )}
           </ButtonGroup>
         }
         rightComponent={
@@ -95,7 +94,7 @@ Preview.propTypes = {
   noPreviewMessage: PropTypes.string,
   disablePublishToc: PropTypes.bool.isRequired,
   disableDownloadToc: PropTypes.bool.isRequired,
-  canPublishToc: PropTypes.bool.isRequired,
+  hideTocButton: PropTypes.bool,
   isCollection: PropTypes.bool,
   isUpdatingToc: PropTypes.bool.isRequired,
   tocStatus: PropTypes.string.isRequired,
@@ -107,6 +106,7 @@ Preview.defaultProps = {
   isCollection: false,
   previewLink: null,
   noPreviewMessage: null,
+  hideTocButton: false,
 }
 
 export default Preview

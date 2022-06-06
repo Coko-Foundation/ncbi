@@ -20,10 +20,6 @@ export const ROLES = {
   authorForBookComponent: 'authorForBookComponent',
   editorForBookComponent: 'editorForBookComponent',
   previewerForBookComponent: 'previewerForBookComponent',
-<<<<<<< HEAD
-=======
-
->>>>>>> 3e377423 (refactor(ui): fix note note_89342)
   editorForSomeBookComponent: 'editorForSomeBookComponent', // editor for one or more components in the book
 }
 export const SCOPES = {
@@ -265,14 +261,13 @@ export const PERMISSIONS = {
     SCOPES.canViewOrganizationTab, // if member of more than one
     SCOPES.canViewBook,
     SCOPES.canViewOrganizationSettingTab,
-   
 
     // Book Manager
     SCOPES.canViewBookTeamModal,
     SCOPES.canViewBookSettingModal,
     SCOPES.canViewBookMetaDataModal,
     SCOPES.canViewBookToc,
-    
+
     SCOPES.canViewBookComponent,
     SCOPES.canDownloadBook,
     SCOPES.canArchiveBook,
@@ -456,13 +451,9 @@ export const PERMISSIONS = {
     SCOPES.canViewBookSettingModal, // View only
     SCOPES.canViewBookMetaDataModal, // View only
     SCOPES.canViewBookToc, // View only
-<<<<<<< HEAD
     SCOPES.canViewNewVersion,
     SCOPES.canViewAllVersions,
-
-=======
     SCOPES.canViewBookComponent,
->>>>>>> 3e377423 (refactor(ui): fix note note_89342)
     // Book Component
     SCOPES.canViewBookComponentUploadSourceFileVersion,
     SCOPES.canViewBookComponentRequestReview,

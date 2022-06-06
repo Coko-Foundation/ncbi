@@ -59,7 +59,6 @@ const TocPage = props => {
     noPreviewMessage,
     disablePublishToc,
     disableDownloadToc,
-    canPublishToc,
     isUpdatingToc,
     isCollection,
     handleRepublishToc,
@@ -75,11 +74,12 @@ const TocPage = props => {
     content: (
       <TabContainer>
         <PermissionsGate
-          errorProps={{ canPublishToc: false }}
-          scopes={['publish-book-toc']}
+          errorProps={{ hideTocButton: true }}
+          scopes={[
+            isCollection ? 'publish-collection-toc' : 'publish-book-toc',
+          ]}
         >
           <Preview
-            canPublishToc={canPublishToc}
             disableDownloadToc={disableDownloadToc}
             disablePublishToc={disablePublishToc}
             handleDownloadToc={handleDownloadToc}
@@ -158,7 +158,6 @@ TocPage.propTypes = {
   noPreviewMessage: PropTypes.string,
   disablePublishToc: PropTypes.bool.isRequired,
   disableDownloadToc: PropTypes.bool.isRequired,
-  canPublishToc: PropTypes.bool.isRequired,
   isUpdatingToc: PropTypes.bool.isRequired,
   handleRepublishToc: PropTypes.func.isRequired,
   handleDownloadToc: PropTypes.func.isRequired,
