@@ -267,7 +267,6 @@ export const PERMISSIONS = {
     SCOPES.canViewBookSettingModal,
     SCOPES.canViewBookMetaDataModal,
     SCOPES.canViewBookToc,
-
     SCOPES.canViewBookComponent,
     SCOPES.canDownloadBook,
     SCOPES.canArchiveBook,
