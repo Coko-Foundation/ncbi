@@ -398,7 +398,7 @@ export const PERMISSIONS = {
     SCOPES.canCloseIssue,
     SCOPES.canCommentOnIssue,
     // Book Manager
-    SCOPES.canBulkUploadChapters,
+
     SCOPES.canViewBookComponentSubmit,
   ],
 
