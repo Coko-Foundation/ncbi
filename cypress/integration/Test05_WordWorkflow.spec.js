@@ -2,6 +2,7 @@ import {
   admin,
   chapterProcessedBook,
   organisation,
+  generalUser,
   workflows,
 } from '../support/credentials'
 
@@ -275,7 +276,7 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="save-book-metadata"]').click()
   })
 
-  it('uploading converted file checking wholebook metadata', () => {
+  it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.contains('div', 'New Upload').click()
@@ -294,90 +295,109 @@ describe('Testing word workflow', () => {
     cy.wait('@waitForUpload1')
 
     cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
     cy.get('[data-test-id="metadata-tab"]').click()
 
-    cy.get('[name="title"]').should(
-      'have.value',
-      'Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file',
-    )
+    cy.get('[name="title"]')
+      .should(
+        'have.value',
+        'Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file',
+      )
+      .should('be.disabled')
 
-    cy.get('[name="subTitle"]').should('have.value', 'Biotene-thiamine')
+    cy.get('[name="subTitle"]')
+      .should('have.value', 'Biotene-thiamine')
+      .should('be.disabled')
 
-    cy.get('[name="altTitle"]').should(
-      'have.value',
-      'Synonyms: Biotin-Responsive Basal Ganglia Disease (BBGD), BTBGD, Thiamine Metabolism Dysfunction Syndrome-2, Thiamine Transporter-2 Deficiency',
-    )
+    cy.get('[name="altTitle"]')
+      .should(
+        'have.value',
+        'Synonyms: Biotin-Responsive Basal Ganglia Disease (BBGD), BTBGD, Thiamine Metabolism Dysfunction Syndrome-2, Thiamine Transporter-2 Deficiency',
+      )
+      .should('be.disabled')
 
-    cy.get('[name="label"]').should('have.value', 'biotin-label')
-    cy.get('[name="chapterId"]').should('have.value', 'bgd-biotin-NoAbHead')
+    cy.get('[name="label"]')
+      .should('have.value', 'biotin-label')
+      .should('be.disabled')
+
+    cy.get('[name="chapterId"]')
+      .should('have.value', 'bgd-biotin-NoAbHead')
+      .should('be.disabled')
     // cy.get('[name="bcmsId"]').should('not.be.empty')
-    cy.get('[name="language"]').should('have.value', 'en')
 
-    cy.get(
-      '[data-test-id="date-of-publication"] input[placeholder="MM"]',
-    ).should('have.value', '11')
+    cy.get('[name="language"]').should('have.value', 'en').should('be.disabled')
 
-    cy.get(
-      '[data-test-id="date-of-publication"] input[placeholder="DD"]',
-    ).should('have.value', '09')
+    cy.get('[data-test-id="date-of-publication"] input[placeholder="MM"]')
+      .should('have.value', '11')
+      .should('be.disabled')
 
-    cy.get(
-      '[data-test-id="date-of-publication"] input[placeholder="YYYY"]',
-    ).should('have.value', '2020')
+    cy.get('[data-test-id="date-of-publication"] input[placeholder="DD"]')
+      .should('have.value', '09')
+      .should('be.disabled')
 
-    cy.get('[data-test-id="date-created"] input[placeholder="MM"]').should(
-      'have.value',
-      '11',
-    )
+    cy.get('[data-test-id="date-of-publication"] input[placeholder="YYYY"]')
+      .should('have.value', '2020')
+      .should('be.disabled')
 
-    cy.get('[data-test-id="date-created"] input[placeholder="DD"]').should(
-      'have.value',
-      '21',
-    )
+    cy.get('[data-test-id="date-created"] input[placeholder="MM"]')
+      .should('have.value', '11')
+      .should('be.disabled')
 
-    cy.get('[data-test-id="date-created"] input[placeholder="YYYY"]').should(
-      'have.value',
-      '2013',
-    )
+    cy.get('[data-test-id="date-created"] input[placeholder="DD"]')
+      .should('have.value', '21')
+      .should('be.disabled')
 
-    cy.get('[data-test-id="date-updated"] input[placeholder="MM"]').should(
-      'have.value',
-      '4',
-    )
+    cy.get('[data-test-id="date-created"] input[placeholder="YYYY"]')
+      .should('have.value', '2013')
+      .should('be.disabled')
 
-    cy.get('[data-test-id="date-updated"] input[placeholder="DD"]').should(
-      'have.value',
-      '16',
-    )
+    cy.get('[data-test-id="date-updated"] input[placeholder="MM"]')
+      .should('have.value', '4')
+      .should('be.disabled')
 
-    cy.get('[data-test-id="date-updated"] input[placeholder="YYYY"]').should(
-      'have.value',
-      '2020',
-    )
+    cy.get('[data-test-id="date-updated"] input[placeholder="DD"]')
+      .should('have.value', '16')
+      .should('be.disabled')
 
-    cy.get('[data-test-id="date-revised"] input[placeholder="MM"]').should(
-      'have.value',
-      '8',
-    )
+    cy.get('[data-test-id="date-updated"] input[placeholder="YYYY"]')
+      .should('have.value', '2020')
+      .should('be.disabled')
 
-    cy.get('[data-test-id="date-revised"] input[placeholder="DD"]').should(
-      'have.value',
-      '20',
-    )
+    cy.get('[data-test-id="date-revised"] input[placeholder="MM"]')
+      .should('have.value', '8')
+      .should('be.disabled')
 
-    cy.get('[data-test-id="date-revised"] input[placeholder="YYYY"]').should(
-      'have.value',
-      '2020',
-    )
+    cy.get('[data-test-id="date-revised"] input[placeholder="DD"]')
+      .should('have.value', '20')
+      .should('be.disabled')
 
-    cy.get('[name="authors[0].surname"]').should('have.value', 'Tabarki')
-    cy.get('[name="authors[0].givenName"]').should('have.value', 'Brahim')
+    cy.get('[data-test-id="date-revised"] input[placeholder="YYYY"]')
+      .should('have.value', '2020')
+      .should('be.disabled')
 
-    cy.get('[name="authors[1].surname"]').should('have.value', 'Al-Hashem')
-    cy.get('[name="authors[1].givenName"]').should('have.value', 'Amal')
+    cy.get('[name="authors[0].surname"]')
+      .should('have.value', 'Tabarki')
+      .should('be.disabled')
 
-    cy.get('[name="authors[2].surname"]').should('have.value', 'Alfadhel')
-    cy.get('[name="authors[2].givenName"]').should('have.value', 'Majid')
+    cy.get('[name="authors[0].givenName"]')
+      .should('have.value', 'Brahim')
+      .should('be.disabled')
+
+    cy.get('[name="authors[1].surname"]')
+      .should('have.value', 'Al-Hashem')
+      .should('be.disabled')
+
+    cy.get('[name="authors[1].givenName"]')
+      .should('have.value', 'Amal')
+      .should('be.disabled')
+
+    cy.get('[name="authors[2].surname"]')
+      .should('have.value', 'Alfadhel')
+      .should('be.disabled')
+
+    cy.get('[name="authors[2].givenName"]')
+      .should('have.value', 'Majid')
+      .should('be.disabled')
   })
 
   it('checking if files are uploaded into their sections properly', () => {
@@ -475,5 +495,93 @@ describe('Testing word workflow', () => {
     cy.get('[id=react-select-2-option-1]').click()
     cy.get('[data-test-id="confirm"]').click()
     cy.contains('No files available')
+  })
+})
+
+describe('User tests', () => {
+  let componentUrl = ''
+
+  it('creating a new user', () => {
+    cy.addUser(generalUser)
+    cy.login(generalUser)
+    cy.get('[data-test-id="org-access-btn"]').click({ force: true })
+    cy.contains('div', 'Organization Access')
+    cy.get('.select__control ').type(`${organisation.name} {enter}`)
+    cy.get('[data-test-id="request-access"]').click()
+    cy.contains('div', 'Request Submitted')
+  })
+
+  it('accepting the user', () => {
+    cy.login(admin)
+    cy.get('[data-test-id="organizations-tab"]').click()
+    cy.contains(organisation.name).click()
+    cy.get('[data-test-id="users-tab"]').click()
+    cy.contains('div', generalUser.username).click()
+
+    cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
+      'waitForReq',
+    )
+
+    cy.get('[data-test-id="accept-user-modal"]').click()
+    cy.wait('@waitForReq')
+    cy.get('input[name="editor"]').click({ force: true }).click({ force: true })
+    cy.get('[data-test-id="saveUserModal"]').click()
+    cy.wait('@waitForReq')
+
+    cy.contains('div', `User ${generalUser.givenName} modified succesfully`)
+    cy.contains('button', 'Cancel').click()
+    cy.get('[data-test-id="books-and collections-tab"]').click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('span', 'bgd-biotin.xml').click()
+    cy.get('[data-test-id="manage-team-tab" ]').click()
+    cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
+    cy.contains('button', 'Add Member').click()
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForCompTeam')
+
+    cy.get('[data-test-id="save-component-team"]').click()
+    cy.wait('@waitForCompTeam')
+    cy.get('[data-test-id="files-tab"]').click()
+
+    cy.url().then(urlString => {
+      componentUrl = urlString
+    })
+  })
+
+  it('checking book component as an editor of the component', () => {
+    cy.visit(componentUrl)
+    cy.get('input[name="username"]').type(generalUser.username)
+    cy.get('input[name="password"]').type(generalUser.password)
+    cy.get('button[type="button"]').click()
+    cy.get('[data-test-id="preview-tab"]').should('exist')
+    cy.get('[data-test-id="manage-team-tab"]').should('exist')
+    cy.get('[data-test-id="files-tab"]').should('exist')
+    cy.get('[data-test-id="files-tab"]').click()
+    cy.contains('a', 'bgd-biotin.docx')
+    cy.get('[data-test-id="metadata-tab"]').should('exist')
+    cy.get('[data-test-id="errors-tab"]').should('exist')
+    cy.get('[data-test-id="back-link"]').click()
+    cy.contains('You are not assigned any role yet')
+  })
+
+  it('adding user to the book team', () => {
+    cy.login(admin)
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookTeams"]').click()
+    cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
+    cy.contains('button', 'Add Member').click()
+    cy.get('[data-test-id="save-book-team"]').click()
+
+    cy.login(generalUser)
+    cy.contains('div', organisation.name).click()
+    cy.contains('div', chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookMetadata"]').should('exist')
+    cy.get('[data-test-id="bookSettings"]').should('exist')
+    cy.get('[data-test-id="bookTeams"]').should('exist')
+    cy.get('[data-test-id="book-toc"]').should('exist')
   })
 })
