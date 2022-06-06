@@ -75,7 +75,7 @@ class BookComponentRow extends Component {
 
     const workflow = book?.workflow
     return (
-      <PermissionsGate>
+      <PermissionsGate scopes={['view-book-component']}>
         <RowComponent
           book={book}
           canDrag={canDragComp({
