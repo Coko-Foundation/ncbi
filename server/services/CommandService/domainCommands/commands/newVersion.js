@@ -47,6 +47,7 @@ class NewVersion {
       ]),
       workflow,
       fundedContentType,
+      status: 'new-version',
     }
 
     const domain = new Domain({
