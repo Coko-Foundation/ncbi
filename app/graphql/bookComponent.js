@@ -460,6 +460,9 @@ const GET_BOOK_USERS = gql`
         author {
           ...editorAuthor
         }
+        collaborativeAuthors {
+          givenName
+        }
         copyrightStatement
         doi
         editor {
@@ -476,7 +479,22 @@ const GET_BOOK_USERS = gql`
         }
         licenseStatement
         licenseType
+        notes {
+          description
+          title
+          type
+        }
         openAccess
+        dateCreated {
+          day
+          month
+          year
+        }
+        dateUpdated {
+          day
+          month
+          year
+        }
         pubDate {
           dateType
           publicationFormat
@@ -486,7 +504,9 @@ const GET_BOOK_USERS = gql`
             year
           }
           dateRange {
+            startMonth
             startYear
+            endMonth
             endYear
           }
         }
