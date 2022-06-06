@@ -48,6 +48,7 @@ class NewVersion {
       workflow,
       fundedContentType,
       status: 'new-version',
+      parentId: bookCurrVer.parentId ? bookCurrVer.parentId : bookCurrVer.id,
     }
 
     const domain = new Domain({
