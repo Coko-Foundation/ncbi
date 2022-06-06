@@ -2,6 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { ActionBar, ButtonGroup, Button } from '../../../components/common'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;
@@ -59,7 +60,7 @@ const Preview = ({
       <ActionBar
         leftComponent={
           <ButtonGroup>
-            {canPublishToc && (
+            <PermissionsGate scopes={['publish-collection-toc']}>
               <Button
                 dataTestId="book-comp-publish"
                 disabled={disablePublishToc || isUpdatingToc}
@@ -69,7 +70,7 @@ const Preview = ({
               >
                 {getBtnText()}
               </Button>
-            )}
+            </PermissionsGate>
           </ButtonGroup>
         }
         rightComponent={
