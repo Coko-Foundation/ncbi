@@ -20,6 +20,7 @@ import {
 
 import { TableLocalData } from '../../../components/Datatable'
 import ErrorsHelp from './ErrorsHelp'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;
@@ -211,13 +212,15 @@ const Errors = ({ book, values }) => {
 
       <ActionBar
         rightComponent={
-          <ErrorsHelp
-            book={book}
-            bookComponent={values}
-            data-test-id="book-component-feedback"
-            key="error-help"
-            primary
-          />
+          <PermissionsGate scopes={['view-book-component-errors-comment']}>
+            <ErrorsHelp
+              book={book}
+              bookComponent={values}
+              data-test-id="book-component-feedback"
+              key="error-help"
+              primary
+            />
+          </PermissionsGate>
         }
       />
 

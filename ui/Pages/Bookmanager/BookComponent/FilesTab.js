@@ -1,10 +1,9 @@
 /* eslint-disable react/prop-types */
-import React, { useContext } from 'react'
+import React from 'react'
 import { useMutation } from '@apollo/client'
 import { th } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
-import CurrentUserContext from '../../../../app/userContext'
 
 import {
   SourceFiles,
@@ -42,6 +41,8 @@ import {
   disableUploadPDFs,
 } from '../../../common/statusActions'
 
+import PermissionsGate from '../../../common/PermissionsGate'
+
 const Root = styled.div`
   display: flex;
   flex-direction: column;
@@ -61,40 +62,6 @@ const Dropdown = styled(uiDropdown)`
   background: white;
 `
 
-const handleShow = (
-  key,
-  chapterIndependently,
-  conversionWorkflow,
-  hasUploadRight,
-  isPDF2XMLVendor,
-  isSysAdmin,
-) => {
-  if (!hasUploadRight) return false
-
-  const isWholeBook = !chapterIndependently
-  const isPdf = conversionWorkflow === 'pdf'
-  const isXml = conversionWorkflow === 'xml'
-
-  const mapper = {
-    source: true,
-    converted: isSysAdmin,
-    supplementary: true,
-    bookShelfDisplayPdf: (isPdf && (isPDF2XMLVendor || isSysAdmin)) || isXml,
-    images: isXml || isPdf,
-    support: isPdf,
-    review: false,
-
-    //  tags for source and  display pdfs
-    tags: isXml && isWholeBook,
-  }
-
-  if (typeof mapper[key] === 'undefined') {
-    console.error(` Requested key ${key} does not exist!`)
-  }
-
-  return mapper[key]
-}
-
 const Files = ({ values = {}, canUpload: hasUploadRight }) => {
   const {
     sourceFiles,
@@ -113,10 +80,6 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
     bookStatus,
     bookComponentVersionId,
   } = values
-
-  const { currentUser } = useContext(CurrentUserContext)
-  // Both workflows allow file uploads in the UI, however in the PDF workflow only System admins and the PDF2XML vendor have permission to do this.
-  const { isPDF2XMLVendor, isSysAdmin } = currentUser.auth
 
   const {
     UPLOAD_CONVERT_FILE,
@@ -364,172 +327,157 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
           <Root>
             <Wrapper>
               <>
-                <SourceFiles
-                  canUpload={handleShow(
-                    'source',
-                    chapterIndependently,
-                    conversionWorkflow,
-                    hasUploadRight,
-                    isPDF2XMLVendor,
-                    isSysAdmin,
-                  )}
-                  checkboxColumn={checkboxColumn}
-                  disableUploadButton={disableUploadSource(statusActionObject)}
-                  files={sourceFiles}
-                  isUploading={isUploading}
-                  refetchQueries={refetchQueriesFileVersion}
-                  saveFileVersion={saveFileVersion}
-                  sectionProps={sectionProps}
-                  selectedRows={selectedRows}
-                  setSelectedRows={setSelectedRows}
-                  showTags={handleShow(
-                    'tags',
-                    chapterIndependently,
-                    conversionWorkflow,
-                    hasUploadRight,
-                    isPDF2XMLVendor,
-                    isSysAdmin,
-                  )}
-                  updateTagFile={saveTagFile}
-                  validateUpload={validateSourceUpload}
-                  versionName={versionName}
-                />
-
-                <ConvertedFiles
-                  canUpload={handleShow(
-                    'converted',
-                    chapterIndependently,
-                    conversionWorkflow,
-                    hasUploadRight,
-                    isPDF2XMLVendor,
-                    isSysAdmin,
-                  )}
-                  checkboxColumn={checkboxColumn}
-                  disableUploadButton={disableUploadConverted(
-                    statusActionObject,
-                  )}
-                  files={convertedFile}
-                  isUploading={isLoadingConv}
-                  refetchQueries={refetchQueriesFileVersion}
-                  saveFileFn={uploadConvertedFilesFn()}
-                  sectionProps={sectionProps}
-                  selectedRows={selectedRows}
-                  setSelectedRows={setSelectedRows}
-                  sourceFile={
-                    values.metadata.filename &&
-                    getSourceFileMatch(values.metadata.filename)
-                  }
-                  validateFile={chapterIndependently}
-                  versionName={versionName}
-                />
+                <PermissionsGate
+                  errorProps={{ canUpload: false }}
+                  scopes={[`upload-source-file`]}
+                >
+                  <SourceFiles
+                    canUpload
+                    checkboxColumn={checkboxColumn}
+                    disableUploadButton={disableUploadSource(
+                      statusActionObject,
+                    )}
+                    files={sourceFiles}
+                    isUploading={isUploading}
+                    refetchQueries={refetchQueriesFileVersion}
+                    saveFileVersion={saveFileVersion}
+                    sectionProps={sectionProps}
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                    showTags={isXml && !chapterIndependently}
+                    updateTagFile={saveTagFile}
+                    validateUpload={validateSourceUpload}
+                    versionName={versionName}
+                  />
+                </PermissionsGate>
+                <PermissionsGate
+                  errorProps={{ canUpload: false }}
+                  scopes={[`upload-converted-file`]}
+                >
+                  <ConvertedFiles
+                    canUpload
+                    checkboxColumn={checkboxColumn}
+                    disableUploadButton={disableUploadConverted(
+                      statusActionObject,
+                    )}
+                    files={convertedFile}
+                    isUploading={isLoadingConv}
+                    refetchQueries={refetchQueriesFileVersion}
+                    saveFileFn={uploadConvertedFilesFn()}
+                    sectionProps={sectionProps}
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                    sourceFile={
+                      values.metadata.filename &&
+                      getSourceFileMatch(values.metadata.filename)
+                    }
+                    validateFile={chapterIndependently}
+                    versionName={versionName}
+                  />
+                </PermissionsGate>
               </>
               {!isWord && (
+                <PermissionsGate
+                  errorProps={{ canUpload: false }}
+                  scopes={[
+                    conversionWorkflow === 'pdf'
+                      ? 'pdf-upload-files-bookShelfDisplayPdf'
+                      : 'xml-upload-files-bookShelfDisplayPdf',
+                  ]}
+                >
+                  <SupplementaryFiles
+                    canUpload
+                    checkboxColumn={checkboxColumn}
+                    deleteFileMutation={deleteFile}
+                    deleteScope={['pdf-delete-files']}
+                    deletingFile={deletingFile}
+                    disableUploadButton={disableUploadPDFs(statusActionObject)}
+                    files={pdf || []}
+                    isUploading={isLoadingSup}
+                    multipleUpload={!chapterIndependently}
+                    saveFileFn={uploadFilesFn('pdf')}
+                    sectionProps={sectionProps}
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                    showTags={isXml && !chapterIndependently}
+                    title="Bookshelf Display PDFs"
+                    updateTagFile={saveTagFile}
+                    versionName={versionName}
+                  />
+                </PermissionsGate>
+              )}
+              <PermissionsGate
+                errorProps={{ canUpload: false }}
+                scopes={['upload-supplementary-files']}
+              >
                 <SupplementaryFiles
-                  canUpload={handleShow(
-                    'bookShelfDisplayPdf',
-                    chapterIndependently,
-                    conversionWorkflow,
-                    hasUploadRight,
-                    isPDF2XMLVendor,
-                    isSysAdmin,
-                  )}
+                  canUpload
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteFile}
+                  deleteScope={['delete-supplementary-files']}
                   deletingFile={deletingFile}
-                  disableUploadButton={disableUploadPDFs(statusActionObject)}
-                  files={pdf || []}
+                  disableUploadButton={disableUploadSupplementary(
+                    statusActionObject,
+                  )}
+                  files={supplementaryFiles}
                   isUploading={isLoadingSup}
-                  multipleUpload={!chapterIndependently}
-                  saveFileFn={uploadFilesFn('pdf')}
+                  saveFileFn={uploadFilesFn('supplement')}
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
-                  showTags={handleShow(
-                    'tags',
-                    chapterIndependently,
-                    conversionWorkflow,
-                    hasUploadRight,
-                    isPDF2XMLVendor,
-                    isSysAdmin,
-                  )}
-                  title="Bookshelf Display PDFs"
-                  updateTagFile={saveTagFile}
                   versionName={versionName}
                 />
-              )}
-              <SupplementaryFiles
-                canUpload={handleShow(
-                  'supplementary',
-                  chapterIndependently,
-                  conversionWorkflow,
-                  hasUploadRight,
-                  isPDF2XMLVendor,
-                  isSysAdmin,
-                )}
-                checkboxColumn={checkboxColumn}
-                deleteFileMutation={deleteFile}
-                deletingFile={deletingFile}
-                disableUploadButton={disableUploadSupplementary(
-                  statusActionObject,
-                )}
-                files={supplementaryFiles}
-                isUploading={isLoadingSup}
-                saveFileFn={uploadFilesFn('supplement')}
-                sectionProps={sectionProps}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                versionName={versionName}
-              />
-              <Images
-                canUpload={handleShow(
-                  'images',
-                  chapterIndependently,
-                  conversionWorkflow,
-                  hasUploadRight,
-                  isPDF2XMLVendor,
-                  isSysAdmin,
-                )}
-                checkboxColumn={checkboxColumn}
-                deleteFileMutation={deleteFile}
-                deletingFile={deletingFile}
-                disableUploadButton={disableUploadImages(statusActionObject)}
-                files={images || []}
-                isUploading={isLoadingSup}
-                saveFileFn={uploadFilesFn('image')}
-                sectionProps={sectionProps}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                versionName={versionName}
-              />
-              <Support
-                canUpload={handleShow(
-                  'support',
-                  chapterIndependently,
-                  conversionWorkflow,
-                  hasUploadRight,
-                  isPDF2XMLVendor,
-                  isSysAdmin,
-                )}
-                checkboxColumn={checkboxColumn}
-                deleteFileMutation={deleteFile}
-                deletingFile={deletingFile}
-                disableUploadButton={disableUploadSupport(statusActionObject)}
-                files={supportFiles || []}
-                isUploading={isLoadingSup}
-                saveFileFn={uploadFilesFn('support')}
-                sectionProps={sectionProps}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                versionName={versionName}
-              />
-              <Review
-                checkboxColumn={checkboxColumn}
-                files={reviewsFiles || []}
-                sectionProps={sectionProps}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                workflow={conversionWorkflow}
-              />
+              </PermissionsGate>
+              <PermissionsGate
+                errorProps={{ canUpload: false }}
+                scopes={['upload-image-files']}
+              >
+                <Images
+                  canUpload={!isWord}
+                  checkboxColumn={checkboxColumn}
+                  deleteFileMutation={deleteFile}
+                  deleteScope={['delete-image-files']}
+                  deletingFile={deletingFile}
+                  disableUploadButton={disableUploadImages(statusActionObject)}
+                  files={images || []}
+                  isUploading={isLoadingSup}
+                  saveFileFn={uploadFilesFn('image')}
+                  sectionProps={sectionProps}
+                  selectedRows={selectedRows}
+                  setSelectedRows={setSelectedRows}
+                  versionName={versionName}
+                />
+              </PermissionsGate>
+              <PermissionsGate
+                errorProps={{ canUpload: false }}
+                scopes={['upload-support-files']}
+              >
+                <Support
+                  canUpload={conversionWorkflow === 'pdf'}
+                  checkboxColumn={checkboxColumn}
+                  deleteFileMutation={deleteFile}
+                  deleteScope={['upload-support-files']}
+                  deletingFile={deletingFile}
+                  disableUploadButton={disableUploadSupport(statusActionObject)}
+                  files={supportFiles || []}
+                  isUploading={isLoadingSup}
+                  saveFileFn={uploadFilesFn('support')}
+                  sectionProps={sectionProps}
+                  selectedRows={selectedRows}
+                  setSelectedRows={setSelectedRows}
+                  versionName={versionName}
+                />
+              </PermissionsGate>
+              <PermissionsGate scopes={['view-review-files']}>
+                <Review
+                  checkboxColumn={checkboxColumn}
+                  files={reviewsFiles || []}
+                  sectionProps={sectionProps}
+                  selectedRows={selectedRows}
+                  setSelectedRows={setSelectedRows}
+                  workflow={conversionWorkflow}
+                />
+              </PermissionsGate>
             </Wrapper>
 
             {isLoadingSubmit && <FixedLoader title="Submitting files..." />}
@@ -538,31 +486,39 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
             {deletingFile && <FixedLoader title=" Deleting file ..." />}
             <ActionBar
               leftComponent={[
-                <Button
-                  disabled={
-                    isLoadingSubmit ||
-                    reconvertingBc ||
-                    disableReloadPreview(statusActionObject)
-                  }
+                <PermissionsGate
                   key="book"
-                  onClick={handleReloadPreview}
-                  primary
+                  scopes={['view-book-component-reload-preview']}
                 >
-                  Reload Preview
-                </Button>,
-                <Button
-                  disabled={
-                    !isTagged ||
-                    isLoadingSubmit ||
-                    reconvertingBc ||
-                    disabledSubmit(statusActionObject)
-                  }
+                  <Button
+                    disabled={
+                      isLoadingSubmit ||
+                      reconvertingBc ||
+                      disableReloadPreview(statusActionObject)
+                    }
+                    onClick={handleReloadPreview}
+                    primary
+                  >
+                    Reload Preview
+                  </Button>
+                </PermissionsGate>,
+                <PermissionsGate
                   key="sumbit"
-                  onClick={submitComponents}
-                  primary
+                  scopes={['view-book-component-submit']}
                 >
-                  Submit
-                </Button>,
+                  <Button
+                    disabled={
+                      !isTagged ||
+                      isLoadingSubmit ||
+                      reconvertingBc ||
+                      disabledSubmit(statusActionObject)
+                    }
+                    onClick={submitComponents}
+                    primary
+                  >
+                    Submit
+                  </Button>
+                </PermissionsGate>,
               ]}
               rightComponent={[
                 <Dropdown

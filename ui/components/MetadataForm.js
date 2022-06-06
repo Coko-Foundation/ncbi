@@ -1615,7 +1615,7 @@ const CollectionMetadataForm = props => {
                 <FormSection label="funding">
                   <Granthub
                     awards={values.funding}
-                    disabled={isSaving}
+                    disabled={readonly || isSaving}
                     name="funding"
                     onSearch={searchGranthub}
                     showApply={showGranthubApply}

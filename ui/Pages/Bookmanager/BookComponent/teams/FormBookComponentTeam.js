@@ -149,6 +149,7 @@ const Basic = ({
   values,
   validateForm,
   book,
+  readonly,
   ...props
 }) => {
   const { formikFormRef } = props
@@ -199,6 +200,7 @@ const Basic = ({
                         classNamePrefix="select"
                         component={SelectComponent}
                         defaultOptions
+                        disabled={readonly}
                         isClearable={false}
                         menuPortalTarget={document.body}
                         multiple
@@ -223,6 +225,7 @@ const Basic = ({
                     </UserSelect>
                     <div>
                       <Button
+                        disabled={readonly}
                         onClick={() => {
                           const foundUsers = findSpecifiedTeamUsers(
                             values.organizationTeams,
@@ -259,6 +262,7 @@ const Basic = ({
                     data={teamdata(team.members)}
                     key={`users_${team.role}`}
                     owners={values.owners}
+                    readonly={readonly}
                     selectedRows={selectedRows}
                     setFieldValue={setFieldValue}
                     setSelectedRows={setSelectedRows}
