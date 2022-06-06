@@ -35,6 +35,8 @@ class NewVersion {
       id: bookId,
     })
 
+    const newBookVersion = await this.getNewBookVersion()
+
     const bookNewVerData = {
       ...pick(bookCurrVer, [
         'title',
@@ -48,7 +50,8 @@ class NewVersion {
       workflow,
       fundedContentType,
       status: 'new-version',
-      parentId: bookCurrVer.parentId ? bookCurrVer.parentId : bookCurrVer.id,
+      parentId: bookCurrVer.parentId || bookCurrVer.id,
+      version: newBookVersion,
     }
 
     const domain = new Domain({
@@ -78,6 +81,24 @@ class NewVersion {
     }
 
     return bookNewVer
+  }
+
+  async getNewBookVersion() {
+    const FIRST_VERSION = '2'
+
+    const { bookId } = this.data
+
+    const [{ count: existingVersionsCount }] = await Book.query(
+      this.transaction,
+    )
+      .where('parentId', bookId)
+      .count()
+
+    if (existingVersionsCount > 0) {
+      return (parseInt(existingVersionsCount, 10) + 1).toString()
+    }
+
+    return FIRST_VERSION
   }
 }
 
