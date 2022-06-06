@@ -38,6 +38,8 @@ export const SCOPES = {
   canGiveRolePreviewer: 'edit-role-previewer',
   canInviteOrgAdmin: 'invite-orgAdmin',
   canApproveUser: 'approve-user',
+  editOrganizationSettingModal: 'edit-organization-setting-modal',
+  canViewOrganizationSettingTab: 'view-organization-setting-tab',
 
   canCreateBook: 'create-book',
   canPublishBook: 'publish-book',
@@ -49,6 +51,7 @@ export const SCOPES = {
   canDeleteCollection: 'delete-collection',
 
   // Collection Manager
+  canViewCollection: 'view-collection',
   canViewCollectionTeam: 'view-collection-team', // (not developed yet)
   canViewCollectionSetting: 'view-collection-setting',
   canViewCollectionMetaData: 'view-collection-metadata',
@@ -59,9 +62,12 @@ export const SCOPES = {
   canArchiveFromCollection: 'archive-from-collection', // (not developed yet)
   canDeleteFromCollection: 'delete-from-collection', // (not developed yet)
   canMoveBooksToGroups: 'move-books-to-groups',
-  canManualOrderCollection: 'collection-manual-order',
+  canManualOrderCollection: 'order-by-drag-drop-collection',
   canViewCollectionToc: 'view-collection-toc',
   canPublishCollectionToc: 'publish-collection-toc',
+  canGranthubMetadatamodal: 'granthub-metadata-modal',
+  canEditCollectionMetaData: 'edit-collection-metadata',
+  canEditCollectionSetting: 'edit-collection-setting',
 
   // Book Manager
   canViewBook: 'view-book',
@@ -134,6 +140,11 @@ export const SCOPES = {
 }
 
 export const PERMISSIONS = {
+  [ROLES.editorForBook]: [
+    // Collection Manager
+    SCOPES.canGranthubMetadatamodal,
+  ],
+
   [ROLES.orgAdminForOrganisation]: [
     SCOPES.canArchiveBook,
     SCOPES.canArchiveCollection,
@@ -149,6 +160,10 @@ export const PERMISSIONS = {
     SCOPES.canGiveRoleAuthor,
     SCOPES.canGiveRolePreviewer,
     SCOPES.canInviteOrgAdmin,
+    SCOPES.canViewCollection,
+    SCOPES.canEditCollectionSetting,
+    SCOPES.canEditCollectionMetaData,
+    SCOPES.canViewOrganizationSettingTab,
     SCOPES.canViewOrganizationTab, // if member of more than one
 
     // Collection Manager
@@ -238,6 +253,7 @@ export const PERMISSIONS = {
     SCOPES.canViewUserTab,
     SCOPES.canViewOrganizationTab, // if member of more than one
     SCOPES.canViewBook,
+    SCOPES.canViewOrganizationSettingTab,
     // Collection Manager
   ],
 
@@ -534,5 +550,10 @@ export const PERMISSIONS = {
     SCOPES.canOpenIssue,
     SCOPES.canCloseIssue,
     SCOPES.canCommentOnIssue,
+  ],
+  [ROLES.sysAdmin]: [
+    // Dashboard
+    SCOPES.canCreateeditOrganizationSettingModalOrganization,
+    SCOPES.canGranthubMetadatamodal,
   ],
 }

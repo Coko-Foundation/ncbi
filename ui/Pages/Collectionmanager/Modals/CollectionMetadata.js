@@ -14,6 +14,7 @@ import {
 import MetadataForm from '../../../components/MetadataForm'
 import ConstantsContext from '../../../../app/constantsContext'
 import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const CollectionMetadata = props => {
   const {
@@ -55,31 +56,35 @@ const CollectionMetadata = props => {
 
         <ModalBody noPadding>
           <DragAndDrop>
-            <MetadataForm
-              initialFormValues={data}
-              innerRef={formRef}
-              isBookSeriesCollection={isBookSeriesCollection}
-              isFundedCollection={isFundedCollection}
-              isSaving={isSaving}
-              onSubmit={update}
-              searchGranthub={searchGranthub}
-              variant="collection"
-            />
+            <PermissionsGate scopes={['edit-collection-metadata']}>
+              <MetadataForm
+                initialFormValues={data}
+                innerRef={formRef}
+                isBookSeriesCollection={isBookSeriesCollection}
+                isFundedCollection={isFundedCollection}
+                isSaving={isSaving}
+                onSubmit={update}
+                searchGranthub={searchGranthub}
+                variant="collection"
+              />
+            </PermissionsGate>
           </DragAndDrop>
         </ModalBody>
 
         <ModalFooter>
           <ButtonGroup>
-            <Button
-              data-test-id="save-collection-metadata"
-              disabled={isSaving}
-              loading={isSaving}
-              onClick={handleSubmit}
-              outline
-              status="primary"
-            >
-              {loading ? s('form.saving') : s('form.save')}
-            </Button>
+            <PermissionsGate scopes={['edit-collection-metadata']}>
+              <Button
+                data-test-id="save-collection-metadata"
+                disabled={isSaving}
+                loading={isSaving}
+                onClick={handleSubmit}
+                outline
+                status="primary"
+              >
+                {loading ? s('form.saving') : s('form.save')}
+              </Button>
+            </PermissionsGate>
 
             <Button
               data-test-id="cancel-collection-metadata"

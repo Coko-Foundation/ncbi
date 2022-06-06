@@ -24,6 +24,7 @@ import ConstantsContext from '../../app/constantsContext'
 import ContributorsComponent from './Contributors/ContributorsComponent'
 import Note from './Note'
 import ScrollToFieldError from './common/ScrollToFieldError'
+import PermissionsGate from '../common/PermissionsGate'
 
 // #region styled
 const Wrapper = styled.div`
@@ -1612,16 +1613,18 @@ const CollectionMetadataForm = props => {
               )}
 
               {show('funding') && (
-                <FormSection label="funding">
-                  <Granthub
-                    awards={values.funding}
-                    disabled={readonly || isSaving}
-                    name="funding"
-                    onSearch={searchGranthub}
-                    showApply={showGranthubApply}
-                    variant={variant}
-                  />
-                </FormSection>
+                <PermissionsGate scopes={['granthub-metadata-modal']}>
+                  <FormSection label="funding">
+                    <Granthub
+                      awards={values.funding}
+                      disabled={isSaving}
+                      name="funding"
+                      onSearch={searchGranthub}
+                      showApply={showGranthubApply}
+                      variant={variant}
+                    />
+                  </FormSection>
+                </PermissionsGate>
               )}
 
               {showSubmitButton && (

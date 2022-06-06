@@ -13,6 +13,7 @@ import {
 import { CollectionSettingsForm } from '../index'
 import BookSettingsTemplateChooser from '../../Dashboard/BookSettingsTemplateChooser'
 import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const Modal = styled(UIModal)`
   height: 810px;
@@ -64,14 +65,16 @@ const CollectionSettings = props => {
   }
 
   const settingsForm = (
-    <CollectionSettingsForm
-      initialFormValues={settingsValues}
-      innerRef={settingsFormRef}
-      isSaving={isSavingSettings}
-      isSysAdmin={isSysAdmin}
-      onSubmit={saveCollectionSettings}
-      showSubmitButton={false}
-    />
+    <PermissionsGate scopes={['edit-collection-setting']}>
+      <CollectionSettingsForm
+        initialFormValues={settingsValues}
+        innerRef={settingsFormRef}
+        isSaving={isSavingSettings}
+        isSysAdmin={isSysAdmin}
+        onSubmit={saveCollectionSettings}
+        showSubmitButton={false}
+      />
+    </PermissionsGate>
   )
 
   const handleClickSave = () => {
@@ -152,16 +155,17 @@ const CollectionSettings = props => {
           >
             Cancel
           </Button>
-
-          <Button
-            data-test-id="save-collection-settings"
-            disabled={isSavingSettings || isSavingTemplate}
-            loading={isSavingSettings || isSavingTemplate}
-            onClick={handleClickSave}
-            status="primary"
-          >
-            Save
-          </Button>
+          <PermissionsGate scopes={['edit-collection-setting']}>
+            <Button
+              data-test-id="save-collection-settings"
+              disabled={isSavingSettings || isSavingTemplate}
+              loading={isSavingSettings || isSavingTemplate}
+              onClick={handleClickSave}
+              status="primary"
+            >
+              Save
+            </Button>
+          </PermissionsGate>
         </ModalFooter>
       </Modal>
     </>
