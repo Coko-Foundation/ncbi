@@ -485,6 +485,7 @@ class Book extends BaseModel {
           default: '1',
           ...string,
         },
+        parentId: idNullable,
       },
     }
   }
