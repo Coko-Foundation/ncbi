@@ -58,22 +58,8 @@ class NewVersion {
     await this.removeOldVersionFromCollection(bookCurrVer)
     await this.moveTeamsFromOldVersion(bookCurrVer, bookNewVer)
 
-    // Remove the old book version from the collection it was part of.
-    if (bookCurrVer.collectionId) {
-      const collection = await Collection.query(this.transaction).findOne({
-        id: bookCurrVer.collectionId,
-      })
-
-      const newComponents = cloneDeep(collection.components) || []
-      const oldVerIndex = newComponents.findIndex(x => x === bookCurrVer.id)
-      newComponents.splice(oldVerIndex, 1)
-
-      await Collection.query(this.transaction)
-        .patch({
-          components: newComponents,
-        })
-        .where('id', collection.id)
-    }
+    await this.removeOldVersionFromCollection(bookCurrVer)
+    await this.moveTeamsFromOldVersion(bookCurrVer, bookNewVer)
 
     return bookNewVer
   }
@@ -136,6 +122,39 @@ class NewVersion {
     }
 
     return true
+  }
+
+  // Remove the old book version from the collection it was part of.
+  async removeOldVersionFromCollection(oldVersion) {
+    if (oldVersion.collectionId) {
+      const collection = await Collection.query(this.transaction).findOne({
+        id: oldVersion.collectionId,
+      })
+
+      const newComponents = cloneDeep(collection.components) || []
+      const oldVerIndex = newComponents.findIndex(x => x === oldVersion.id)
+      newComponents.splice(oldVerIndex, 1)
+
+      await Collection.query(this.transaction)
+        .patch({
+          components: newComponents,
+        })
+        .where('id', collection.id)
+    }
+  }
+
+  // Move the teams associated with the old book to the latest book version.
+  async moveTeamsFromOldVersion(oldVersion, newVersion) {
+    const teamsMoved = await Team.query(this.transaction)
+      .update({ objectId: newVersion.id, objectType: newVersion.type })
+      .where({
+        objectId: oldVersion.id,
+        objectType: oldVersion.type,
+      })
+
+    logger.info(
+      `Moved ${teamsMoved} teams from book ${oldVersion.id} to ${newVersion.id}`,
+    )
   }
 }
 
