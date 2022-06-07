@@ -397,6 +397,7 @@ const makeValidations = (variant, submissionType) => {
 
           const results = []
           const datePattern = []
+          let inValid = false
 
           date.forEach(element => {
             if (element.value !== null) {
@@ -405,11 +406,13 @@ const makeValidations = (variant, submissionType) => {
             }
           })
 
-          return moment(
+          inValid = moment(
             results.join('-'),
             datePattern.join('-'),
             true,
           ).isValid()
+
+          return results.length > 0 ? inValid : !inValid
         },
       )
       .test(
@@ -487,6 +490,7 @@ const makeValidations = (variant, submissionType) => {
 
           const results = []
           const datePattern = []
+          let inValid = false
 
           date.forEach(element => {
             if (element.value !== null) {
@@ -495,11 +499,13 @@ const makeValidations = (variant, submissionType) => {
             }
           })
 
-          return moment(
+          inValid = moment(
             results.join('-'),
             datePattern.join('-'),
             true,
           ).isValid()
+
+          return results.length > 0 ? inValid : !inValid
         },
       )
       .test(
