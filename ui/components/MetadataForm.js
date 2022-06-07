@@ -389,40 +389,27 @@ const makeValidations = (variant, submissionType) => {
         function validateDateOfPublication(val, { parent }) {
           const { month, year, day } = val
 
-          if (day && month && year) {
-            return (
-              moment(month, 'MM', true).isValid() &&
-              moment(day, 'DD', true).isValid() &&
-              moment(year, 'YYYY', true).isValid()
-            )
-          }
+          const date = [
+            { value: month, pattern: 'MM' },
+            { value: day, pattern: 'DD' },
+            { value: year, pattern: 'YYYY' },
+          ]
 
-          if (day && month) {
-            return (
-              moment(month, 'MM', true).isValid() &&
-              moment(day, 'DD', true).isValid()
-            )
-          }
+          const results = []
+          const datePattern = []
 
-          if (day && year) {
-            return (
-              moment(year, 'YYYY', true).isValid() &&
-              moment(day, 'DD', true).isValid()
-            )
-          }
+          date.forEach(element => {
+            if (element.value !== null) {
+              results.push(element.value)
+              datePattern.push(element.pattern)
+            }
+          })
 
-          if (month && year) {
-            return (
-              moment(month, 'MM', true).isValid() &&
-              moment(year, 'YYYY', true).isValid()
-            )
-          }
-
-          if (day) {
-            return moment(day, 'DD', true).isValid()
-          }
-
-          return true
+          return moment(
+            results.join('-'),
+            datePattern.join('-'),
+            true,
+          ).isValid()
         },
       )
       .test(
@@ -492,40 +479,27 @@ const makeValidations = (variant, submissionType) => {
         function validateDateOfPublication(val, { parent }) {
           const { month, year, day } = val
 
-          if (day && month && year) {
-            return (
-              moment(month, 'MM', true).isValid() &&
-              moment(day, 'DD', true).isValid() &&
-              moment(year, 'YYYY', true).isValid()
-            )
-          }
+          const date = [
+            { value: month, pattern: 'MM' },
+            { value: day, pattern: 'DD' },
+            { value: year, pattern: 'YYYY' },
+          ]
 
-          if (day && month) {
-            return (
-              moment(month, 'MM', true).isValid() &&
-              moment(day, 'DD', true).isValid()
-            )
-          }
+          const results = []
+          const datePattern = []
 
-          if (day && year) {
-            return (
-              moment(year, 'YYYY', true).isValid() &&
-              moment(day, 'DD', true).isValid()
-            )
-          }
+          date.forEach(element => {
+            if (element.value !== null) {
+              results.push(element.value)
+              datePattern.push(element.pattern)
+            }
+          })
 
-          if (month && year) {
-            return (
-              moment(month, 'MM', true).isValid() &&
-              moment(year, 'YYYY', true).isValid()
-            )
-          }
-
-          if (day) {
-            return moment(day, 'DD', true).isValid()
-          }
-
-          return true
+          return moment(
+            results.join('-'),
+            datePattern.join('-'),
+            true,
+          ).isValid()
         },
       )
       .test(
