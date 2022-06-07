@@ -516,6 +516,18 @@ class Book extends BaseModel {
     return BookComponent.query().where(whereClause)
   }
 
+  getVersion(fundedContentType, version) {
+    const parentId = this.parentId || this.id
+
+    const whereClause = {
+      parentId,
+      fundedContentType,
+      version,
+    }
+
+    return Book.query().findOne(whereClause)
+  }
+
   getCollection(trx) {
     return this.$query(trx).joinEager('collection')
   }
