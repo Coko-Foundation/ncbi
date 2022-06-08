@@ -84,9 +84,9 @@ const FeedBackItem = (item, users, onClickFileDownload) => {
   switch (type) {
     case 'comment':
       return (
-        <FeedBack>
+        <FeedBack data-test-id="feedback-container">
           <Container>
-            <Author>
+            <Author data-test-id="author-name">
               {author} {userRole ? `(${userRole})` : null}
             </Author>
             <Date>{formatedDate}</Date>
@@ -95,6 +95,7 @@ const FeedBackItem = (item, users, onClickFileDownload) => {
             dangerouslySetInnerHTML={{
               __html: formatedComment,
             }}
+            data-test-id="message-content"
           />
           {fileComp}
         </FeedBack>
