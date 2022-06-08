@@ -299,6 +299,20 @@ describe('Testing PDF workflow', () => {
     // No contributors added yet
   })
 
+  // it('nested part', () => {
+  //   cy.contains('TestOrganisation512').click()
+  //   cy.contains('chapterProcessedBook512').click()
+  //   const dataTransfer = new DataTransfer()
+
+  //   cy.get('[data-test-id="part44-dnd"]').trigger('dragstart', {
+  //     dataTransfer,
+  //   })
+
+  //   cy.get('[data-test-id="Part45-wrapper"]').trigger('drop', {
+  //     dataTransfer,
+  //   })
+  // })
+
   it('updating parts', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
@@ -460,6 +474,74 @@ describe('Testing PDF workflow', () => {
     cy.checkFileSection('Supplementary', 'ack.docx', 3)
     cy.checkFileSection('Images', 'img12.png', 4)
   })
+
+  it('Errors tab and help pannel', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('eh0072_3dprinting.xml').click()
+    cy.get('[data-test-id="errors-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type('query 1')
+    cy.get('[data-test-id="send-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+    )
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      'query 1',
+    )
+  })
+
+  // it.only('Checking download and download all', () => {
+  //   var bcmsId = 'bcmsId'
+
+  //   cy.contains('TestOrganisation164').click()
+  //   cy.contains('chapterProcessedBook164').click()
+  //   cy.contains('frontmatterpart.xml').click()
+  //   cy.get('[data-test-id="metadata-tab"]').click()
+
+  //   cy.get('[name="bcmsId"]').then($input => {
+  //     console.log($input.val())
+  //     bcmsId = $input.val()
+  //     bcmsId = bcmsId.substr(0, 4) + '-' + bcmsId.substr(4, 7)
+  //     // localStorage.setItem("bcmdIdnew",bcmsId)
+  //   })
+
+  //   const curDate = new Date(new Date().toUTCString()).toISOString()
+  //   const tempArr = curDate.split('T')
+  //   cy.get('[data-test-id="files-tab"]').click()
+  //   cy.get('[data-test-id="files-tab-downloader"]').click()
+
+  //   cy.contains('Download all')
+  //     .click()
+  //     .then(() => {
+  //       const downloadsFolder = Cypress.config('downloadsFolder')
+  //       let rd =
+  //         bcmsId +
+  //         '-version-1-' +
+  //         tempArr[0].split('-').join('_') +
+  //         '-' +
+  //         tempArr[1].split(':').join('_').substr(0, 8) +
+  //         '.zip'
+  //         console.log(rd)
+  //         console.log(downloadsFolder)
+  //       const downloadedFilename = path.join(downloadsFolder,rd)
+
+  //       cy.readFile(downloadedFilename,{timeout:60000}).should("exist")
+
+  //       cy.verifyDownload(
+  //         bcmsId +
+  //           '-version-1-' +
+  //           tempArr[0].split('-').join('_') +
+  //           '-' +
+  //           tempArr[1].split(':').join('_').substr(0, 8) +
+  //           '.zip',
+  //       )
+  //     })
+  // })
 })
 
 describe('User tests', () => {
