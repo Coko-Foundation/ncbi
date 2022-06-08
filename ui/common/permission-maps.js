@@ -125,6 +125,7 @@ export const SCOPES = {
   canViewBookComponentDownload: 'view-download-files',
   canViewBookComponentSupport: 'view-support-files',
   canUploadBookComponentSupport: 'upload-support-files',
+  canDeleteBookComponentSupport: 'delete-support-files',
   canViewBookComponentReview: 'view-review-files',
   canViewBookComponentReviewDownload: 'view-review-download',
   canViewBookComponentMetadataTab: 'view-book-component-metadata-tab',
@@ -219,7 +220,6 @@ export const PERMISSIONS = {
     SCOPES.canBookComponentXmlDisplayPdfUploadFiles,
     SCOPES.canBookComponentPdfDeleteFiles,
     SCOPES.canViewBookComponentImage,
-    SCOPES.canDeleteImageFiles,
     SCOPES.canViewBookComponentDownload,
     SCOPES.canViewBookComponentSupport,
     SCOPES.canEditBookComponentMetadata,
@@ -234,7 +234,6 @@ export const PERMISSIONS = {
     SCOPES.canViewBookComponentCloseIssue,
     SCOPES.canViewBookComponentCommentOnIssue,
     SCOPES.canUploadSupplementaryFiles,
-    SCOPES.canDeleteSupplementaryFiles,
     SCOPES.canUploadBookComponentImage,
     SCOPES.canUploadBookComponentSupport,
     SCOPES.canViewVendorTab,
@@ -317,7 +316,6 @@ export const PERMISSIONS = {
 
     SCOPES.canCommentOnIssue,
     SCOPES.canUploadSupplementaryFiles,
-    SCOPES.canDeleteSupplementaryFiles,
     SCOPES.canViewVendorTab,
     SCOPES.canOpenIssue,
     SCOPES.canCloseIssue,
@@ -375,7 +373,6 @@ export const PERMISSIONS = {
 
     SCOPES.canCommentOnIssue,
     SCOPES.canUploadSupplementaryFiles,
-    SCOPES.canDeleteSupplementaryFiles,
     SCOPES.canViewVendorTab,
     SCOPES.canOpenIssue,
     SCOPES.canCloseIssue,
@@ -459,7 +456,6 @@ export const PERMISSIONS = {
     SCOPES.canViewBookComponentReview,
     SCOPES.canViewBookComponentDownloadFileVersion, // only current Version
     SCOPES.canUploadSupplementaryFiles,
-    SCOPES.canDeleteSupplementaryFiles,
     SCOPES.canViewBookComponentRevise,
     SCOPES.canViewBookComponentApprove,
     SCOPES.canViewBookToc, // View only
@@ -476,7 +472,6 @@ export const PERMISSIONS = {
     SCOPES.canViewBookComponentReview,
     SCOPES.canViewBookComponentDownloadFileVersion, // only current Version
     SCOPES.canUploadSupplementaryFiles,
-    SCOPES.canDeleteSupplementaryFiles,
     SCOPES.canViewBookComponentRevise,
     SCOPES.canViewBookComponentApprove,
     SCOPES.canViewBookToc, // View only
@@ -493,7 +488,6 @@ export const PERMISSIONS = {
     SCOPES.canViewBookComponentReview,
     SCOPES.canViewBookComponentDownloadFileVersion, // only current Version
     SCOPES.canUploadSupplementaryFiles,
-    SCOPES.canDeleteSupplementaryFiles,
     SCOPES.canViewBookComponentRevise,
     SCOPES.canViewBookComponentApprove,
     SCOPES.canViewBookToc, // View only
