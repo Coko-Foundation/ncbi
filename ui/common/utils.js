@@ -513,9 +513,9 @@ export const validateWholeBookSourceFiles = (files, workflow) => {
       file.errors.push('File Extension should be a .docx or .doc')
     }
 
-    // if (workflow === 'word') {
-    //   file.errors.push('Filename should be toc.doc or toc.docx')
-    // }
+    if (workflow === 'word' && filename !== 'toc') {
+      file.errors.push('Filename should be toc.doc or toc.docx')
+    }
 
     if (workflow === 'pdf' && !validExtentions(namearr, file)) {
       file.errors.push(
