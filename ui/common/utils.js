@@ -469,11 +469,13 @@ export const validateFileNameConverted = (files, fileNameCompare) => {
   files.map(file => {
     const filename = file.name.toLowerCase()
 
-    if (!fileNameCompare.includes(filename)) {
+    const fileCompare = fileNameCompare.map(element => {
+      return element.toLowerCase()
+    })
+
+    if (!fileCompare.includes(filename)) {
       file.errors.push(
-        `Filename should be ${fileNameCompare[0]} ` +
-          ' OR ' +
-          `${fileNameCompare[1]}`,
+        `Filename should be ${fileCompare[0]} OR ${fileCompare[1]}`,
       )
     }
 
