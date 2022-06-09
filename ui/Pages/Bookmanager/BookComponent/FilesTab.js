@@ -502,7 +502,6 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                       Reload Preview
                     </Button>
                   </PermissionsGate>
-                  ,
                   <PermissionsGate
                     key="submit"
                     scopes={['view-book-component-submit']}
@@ -520,7 +519,6 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                       Submit
                     </Button>
                   </PermissionsGate>
-                  ,
                 </>,
               ]}
               rightComponent={[
