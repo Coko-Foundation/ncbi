@@ -42,8 +42,6 @@ import {
 } from '../../../common/statusActions'
 import PermissionsGate from '../../../common/PermissionsGate'
 
-import PermissionsGate from '../../../common/PermissionsGate'
-
 const Root = styled.div`
   display: flex;
   flex-direction: column;
@@ -487,49 +485,43 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
             {deletingFile && <FixedLoader title=" Deleting file ..." />}
             <ActionBar
               leftComponent={[
-                <PermissionsGate
-                  key="book"
-                  scopes={['view-book-component-reload-preview']}
-                >
-<<<<<<< HEAD
-                  <Button
-                    disabled={
-                      isLoadingSubmit ||
-                      reconvertingBc ||
-                      disableReloadPreview(statusActionObject)
-                    }
-                    onClick={handleReloadPreview}
-                    primary
+                <>
+                  <PermissionsGate
+                    key="book"
+                    scopes={['view-book-component-reload-preview']}
                   >
-                    Reload Preview
-                  </Button>
-                </PermissionsGate>,
-                <PermissionsGate
-                  key="sumbit"
-                  scopes={['view-book-component-submit']}
-                >
-=======
-                  Reload Preview
-                </Button>,
-                <PermissionsGate key="submit" scopes={['submit-book']}>
->>>>>>> cde56c2e (refactor(ui): add permissions for XML2PDF user)
-                  <Button
-                    disabled={
-                      !isTagged ||
-                      isLoadingSubmit ||
-                      reconvertingBc ||
-                      disabledSubmit(statusActionObject)
-                    }
-<<<<<<< HEAD
-=======
+                    <Button
+                      disabled={
+                        isLoadingSubmit ||
+                        reconvertingBc ||
+                        disableReloadPreview(statusActionObject)
+                      }
+                      onClick={handleReloadPreview}
+                      primary
+                    >
+                      Reload Preview
+                    </Button>
+                  </PermissionsGate>
+                  ,
+                  <PermissionsGate
                     key="submit"
->>>>>>> cde56c2e (refactor(ui): add permissions for XML2PDF user)
-                    onClick={submitComponents}
-                    primary
+                    scopes={['view-book-component-submit']}
                   >
-                    Submit
-                  </Button>
-                </PermissionsGate>,
+                    <Button
+                      disabled={
+                        !isTagged ||
+                        isLoadingSubmit ||
+                        reconvertingBc ||
+                        disabledSubmit(statusActionObject)
+                      }
+                      onClick={submitComponents}
+                      primary
+                    >
+                      Submit
+                    </Button>
+                  </PermissionsGate>
+                  ,
+                </>,
               ]}
               rightComponent={[
                 <Dropdown
