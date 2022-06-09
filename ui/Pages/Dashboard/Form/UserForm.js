@@ -12,6 +12,7 @@ import {
   TextFieldComponent as UITextField,
   ToggleComponent as UIToggle,
 } from '../../../components/FormElements/FormikElements'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region styled
 const Wrapper = styled.div`
@@ -59,13 +60,13 @@ const Basic = props => {
     isEditor,
     isEnabled,
     isOrgAdmin,
-    isStatusDisabled,
     isVerified,
     surname,
     username,
+    isReadonly,
   } = props
 
-  const readOnly = !isVerified || isStatusDisabled
+  const readOnly = isReadonly
 
   const initialValues = {
     givenName: givenName || '',
@@ -76,6 +77,16 @@ const Basic = props => {
     editor: isEditor || false,
     enabled: isEnabled || false,
   }
+
+  const enableEditRole = PermissionsGate({
+    scopes: ['edit-role-orgAdmin'],
+    getPermission: true,
+  })
+
+  const enableUser = PermissionsGate({
+    scopes: ['enable-disable-user'],
+    getPermission: true,
+  })
 
   return (
     <Wrapper>
@@ -146,14 +157,13 @@ const Basic = props => {
 
                 <div>
                   <Toggle
-                    disabled={readOnly}
+                    disabled={!enableEditRole}
                     field={{ name: 'orgAdmin', value: values.orgAdmin }}
                     form={formProps}
                     label="Org admin"
                   />
-
                   <Toggle
-                    disabled={readOnly}
+                    disabled={!enableEditRole}
                     field={{ name: 'editor', value: values.editor }}
                     form={formProps}
                     label="Editor"
@@ -167,6 +177,7 @@ const Basic = props => {
 
                   <div>
                     <Toggle
+                      disabled={!enableUser}
                       field={{ name: 'enabled', value: values.enabled }}
                       form={formProps}
                       label="Enabled"

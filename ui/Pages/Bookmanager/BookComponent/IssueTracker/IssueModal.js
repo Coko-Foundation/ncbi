@@ -181,23 +181,6 @@ const IssueModal = ({
                         title: 'Error',
                       })
                     })
-
-                    await createComment({
-                      refetchQueries: [getOperationName(query.GET_COMMENTS)],
-                      variables: {
-                        type: 'bot',
-                        issueId: issue.id,
-                        content: 'Issue closed',
-                      },
-                    }).catch(res => {
-                      console.error(res)
-
-                      Notification({
-                        message: 'Could not create bot comment',
-                        type: 'danger',
-                        title: 'Error',
-                      })
-                    })
                   }
                 }}
                 status="primary"

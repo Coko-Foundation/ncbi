@@ -18,6 +18,7 @@ import {
   SelectList,
   Icon,
 } from '../../../components'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const Organization = styled.div`
   border-left: 3px solid transparent;
@@ -269,52 +270,54 @@ const Basic = ({
         <ColumnWrapper>
           <Column>
             <RolesHeader>BCMS role</RolesHeader>
+            <PermissionsGate scopes={['edit-role-sysadmin']}>
+              <Checkbox
+                checked={values.admin}
+                label={s('form.sysAdmin')}
+                name="admin"
+                onChange={element => {
+                  const newAdminValue = !values.admin
 
-            <Checkbox
-              checked={values.admin}
-              label={s('form.sysAdmin')}
-              name="admin"
-              onChange={element => {
-                const newAdminValue = !values.admin
+                  if (newAdminValue === true)
+                    setFieldValue('pdf2xmlVendor', false)
 
-                if (newAdminValue === true)
-                  setFieldValue('pdf2xmlVendor', false)
+                  setFieldValue('admin', newAdminValue)
 
-                setFieldValue('admin', newAdminValue)
+                  if (!newAdminValue) removeAdminRoleInOrganizations()
+                }}
+              />
+            </PermissionsGate>
+            <PermissionsGate scopes={['edit-role-PDF2XML']}>
+              <Checkbox
+                checked={values.pdf2xmlVendor}
+                label={s('form.pdf2xmlVendor')}
+                name="pdf2xmlVendor"
+                onChange={() => {
+                  const newVendorValue = !values.pdf2xmlVendor
 
-                if (!newAdminValue) removeAdminRoleInOrganizations()
-              }}
-            />
+                  if (newVendorValue === true) {
+                    setFieldValue('admin', false)
+                    removeAdminRoleInOrganizations()
+                  }
 
-            <Checkbox
-              checked={values.pdf2xmlVendor}
-              label={s('form.pdf2xmlVendor')}
-              name="pdf2xmlVendor"
-              onChange={() => {
-                const newVendorValue = !values.pdf2xmlVendor
+                  setFieldValue('pdf2xmlVendor', newVendorValue)
 
-                if (newVendorValue === true) {
-                  setFieldValue('admin', false)
-                  removeAdminRoleInOrganizations()
-                }
+                  const teams = []
 
-                setFieldValue('pdf2xmlVendor', newVendorValue)
+                  values.teams.forEach(team => {
+                    const tmCloned = cloneDeep(team)
 
-                const teams = []
+                    tmCloned.members = tmCloned.members.filter(
+                      mb => mb.user.id !== values.id,
+                    )
 
-                values.teams.forEach(team => {
-                  const tmCloned = cloneDeep(team)
+                    teams.push(tmCloned)
+                  })
 
-                  tmCloned.members = tmCloned.members.filter(
-                    mb => mb.user.id !== values.id,
-                  )
-
-                  teams.push(tmCloned)
-                })
-
-                setFieldValue('teams', teams)
-              }}
-            />
+                  setFieldValue('teams', teams)
+                }}
+              />
+            </PermissionsGate>
           </Column>
 
           <Column grow={0}>
