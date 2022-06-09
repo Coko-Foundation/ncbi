@@ -15,6 +15,8 @@ import {
 import DisplayInlineEditor from './wax/DisplayInlneEditor'
 
 import Logo from '../../public/bcms-logo.png'
+// import PermissionsGate from '../common/PermissionsGate'
+import PermissionsGate from '../common/PermissionsGate'
 
 // #region styled
 const Root = styled.nav`
@@ -92,9 +94,9 @@ const AppBar = ({
   showBackToCollection,
   collectionUrl,
   collectionName,
+  organizationId,
 }) => {
   const userExists = !!displayName
-
   return (
     <Root>
       <Side>
@@ -129,9 +131,11 @@ const AppBar = ({
 
       <Side>
         {canViewOrganizationAccess && (
-          <Button onClick={onClickOrganizationAccess} outlined>
-            Organization Access
-          </Button>
+          <PermissionsGate scopes={['view-organization-access-tab']}>
+            <Button onClick={onClickOrganizationAccess} outlined>
+              Organization Access
+            </Button>
+          </PermissionsGate>
         )}
 
         {userExists && (
@@ -174,6 +178,7 @@ AppBar.propTypes = {
   showBackToCollection: PropTypes.bool,
   collectionUrl: PropTypes.string,
   collectionName: PropTypes.string,
+  organizationId: PropTypes.string,
 }
 
 AppBar.defaultProps = {
@@ -188,6 +193,7 @@ AppBar.defaultProps = {
   showBackToCollection: false,
   collectionUrl: false,
   collectionName: null,
+  organizationId: null,
 }
 
 export default AppBar

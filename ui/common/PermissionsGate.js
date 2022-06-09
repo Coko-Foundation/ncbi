@@ -19,8 +19,10 @@ export default function PermissionsGate({
   errorProps = null,
   scopes = [],
   showPermissionInfo,
+  getPermission = false,
 }) {
   if (scopes.length === 0) return <>{children}</>
+
   const { bookId, bookComponentId, organizationId } = useParams()
 
   const renderPermissionMessage = (
@@ -34,7 +36,12 @@ export default function PermissionsGate({
   })
 
   const permissions = []
-  if (roles.includes('sysAdmin')) return <>{children}</>
+
+  if (roles.includes('sysAdmin')) {
+    return getPermission ? true : <>{children}</>
+  }
+
+  roles.length === 0 && roles.push('no-role')
 
   roles.forEach(
     role => PERMISSIONS[role] && permissions.push(...PERMISSIONS[role]),
@@ -42,7 +49,9 @@ export default function PermissionsGate({
 
   const permissionGranted = hasPermission({ permissions, scopes })
   // eslint-disable-next-line no-console
-  console.info(scopes, roles, { permissionGranted })
+  console.info(scopes, roles, permissionGranted)
+
+  if (getPermission) return permissionGranted
 
   if (!permissionGranted && showPermissionInfo) return renderPermissionMessage
 
@@ -50,6 +59,5 @@ export default function PermissionsGate({
     return cloneElement(children, { ...errorProps })
 
   if (!permissionGranted) return null
-
   return <>{children}</>
 }

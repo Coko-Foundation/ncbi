@@ -190,6 +190,7 @@ const Navigation = () => {
         loginLink="/login"
         onClickOrganizationAccess={() => setModalIsOpen(true)}
         onLogoutClick={() => logoutUser(client)}
+        organizationId={organizationId}
         organizationName={organizationName}
         organizationUrl={organizationUrl}
         showBackToBook={showBackToBook}

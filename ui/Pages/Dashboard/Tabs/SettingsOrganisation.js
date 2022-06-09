@@ -28,7 +28,7 @@ const ContentWraper = styled.div`
   padding: 8px;
 `
 
-const SettingsOrganisation = ({ organization }) => {
+const SettingsOrganisation = ({ organization, readonly }) => {
   const modalRef = useRef(null)
 
   const [updateOrg, { loading }] = useMutation(query.UPDATE_ORGANISATION)
@@ -39,91 +39,93 @@ const SettingsOrganisation = ({ organization }) => {
     <Wrapper>
       <ContentWraper>
         <FormOrganisation
-          editMode
           formikFormRef={modalRef}
+          readonly={readonly}
           values={organization}
         />
       </ContentWraper>
 
-      <ActionBar
-        leftComponent={
-          <ButtonGroup>
-            <Button
-              data-test-id="save-edit-organisation"
-              disabled={loading}
-              onClick={async () => {
-                const createdData = await modalRef.current.triggerSave()
+      {!readonly && (
+        <ActionBar
+          leftComponent={
+            <ButtonGroup>
+              <Button
+                data-test-id="save-edit-organisation"
+                disabled={loading}
+                onClick={async () => {
+                  const createdData = await modalRef.current.triggerSave()
 
-                if (createdData) {
-                  const formData = {
-                    id: organization.id,
-                    ...omit(createdData, ['abbreviation', 'publisherId']),
+                  if (createdData) {
+                    const formData = {
+                      id: organization.id,
+                      ...omit(createdData, ['abbreviation', 'publisherId']),
+                    }
+
+                    updateOrg({
+                      update: (store, { data: { updateOrganisation } }) => {
+                        const data = store.readQuery({
+                          // NOTE: get organisation has been moved to app
+                          query: query.GET_ORGANISATION,
+                          variables: {
+                            id: organization.id,
+                          },
+                        })
+
+                        const newData = cloneDeep(data)
+
+                        newData.getOrganisation = {
+                          ...data.getOrganisation,
+                          updateOrganisation,
+                        }
+
+                        // // Write our data back to the cache.
+                        store.writeQuery({
+                          data: newData,
+                          // NOTE: get organisation has been moved to app
+                          query: query.GET_ORGANISATION,
+                          variables: {
+                            id: organization.id,
+                          },
+                        })
+                      },
+                      variables: {
+                        input: [formData],
+                      },
+                    })
+                      .then(() => {
+                        Notification({
+                          message: s('notifications.successUpdateOrg'),
+                          type: 'success',
+                        })
+                      })
+                      .catch(() => {
+                        Notification({
+                          message: s('notifications.errorUpdateOrg'),
+                          type: 'danger',
+                        })
+                      })
                   }
+                }}
+                status="primary"
+              >
+                {s('form.save')}
+              </Button>
 
-                  updateOrg({
-                    update: (store, { data: { updateOrganisation } }) => {
-                      const data = store.readQuery({
-                        // NOTE: get organisation has been moved to app
-                        query: query.GET_ORGANISATION,
-                        variables: {
-                          id: organization.id,
-                        },
-                      })
-
-                      const newData = cloneDeep(data)
-
-                      newData.getOrganisation = {
-                        ...data.getOrganisation,
-                        updateOrganisation,
-                      }
-
-                      // // Write our data back to the cache.
-                      store.writeQuery({
-                        data: newData,
-                        // NOTE: get organisation has been moved to app
-                        query: query.GET_ORGANISATION,
-                        variables: {
-                          id: organization.id,
-                        },
-                      })
-                    },
-                    variables: {
-                      input: [formData],
-                    },
-                  })
-                    .then(() => {
-                      Notification({
-                        message: s('notifications.successUpdateOrg'),
-                        type: 'success',
-                      })
-                    })
-                    .catch(() => {
-                      Notification({
-                        message: s('notifications.errorUpdateOrg'),
-                        type: 'danger',
-                      })
-                    })
-                }
-              }}
-              status="primary"
-            >
-              {s('form.save')}
-            </Button>
-
-            <Button
-              data-test-id="cancel-edit-organisation"
-              disabled={loading}
-              onClick={() => {
-                // refetch()
-              }}
-              outlined
-              status="primary"
-            >
-              {s('form.cancel')}
-            </Button>
-          </ButtonGroup>
-        }
-      />
+              <Button
+                data-test-id="cancel-edit-organisation"
+                disabled={loading}
+                onClick={() => {
+                  // refetch()
+                }}
+                outlined
+                status="primary"
+              >
+                {s('form.cancel')}
+              </Button>
+            </ButtonGroup>
+          }
+        />
+      )}
       {loading && <FixedLoader title="Saving organization settings..." />}
       {!organization && <FixedLoader title="Loading organization data..." />}
     </Wrapper>

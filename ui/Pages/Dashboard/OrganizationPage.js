@@ -4,7 +4,7 @@ import styled from 'styled-components'
 
 import BookSettingsTemplateChooser from './BookSettingsTemplateChooser'
 import { Spinner, Tabs } from '../../components'
-
+import PermissionsGate from '../../common/PermissionsGate'
 import {
   BooksCollectionsPage,
   SettingsOrganization,
@@ -109,7 +109,14 @@ const Organization = props => {
   const settingsTab = {
     key: 'settings',
     label: 'Settings',
-    content: <SettingsOrganization organization={organization} props={props} />,
+    content: (
+      <PermissionsGate
+        errorProps={{ readonly: true }}
+        scopes={['edit-organization']}
+      >
+        <SettingsOrganization organization={organization} props={props} />
+      </PermissionsGate>
+    ),
   }
 
   const metadataTab = {
@@ -122,19 +129,21 @@ const Organization = props => {
     key: 'bookSettingsTemplates',
     label: 'Book Templates',
     content: (
-      <BookSettingsTemplateChooser
-        chapterProcessedTemplate={templates?.chapterProcessed}
-        chosenTemplate={chosenBookSettingsTemplate}
-        createTemplate={createTemplate}
-        isEditor={isEditor}
-        isOrgAdmin={isOrgAdmin}
-        isSaving={isSavingBookSettings}
-        isSysAdmin={isSysAdmin}
-        loading={loadingTemplates}
-        onChooseTemplate={handleChooseBookSettingsTemplate}
-        updateTemplate={updateTemplate}
-        wholeBookTemplate={templates?.wholeBook}
-      />
+      <PermissionsGate scopes={['view-book-template']}>
+        <BookSettingsTemplateChooser
+          chapterProcessedTemplate={templates?.chapterProcessed}
+          chosenTemplate={chosenBookSettingsTemplate}
+          createTemplate={createTemplate}
+          isEditor={isEditor}
+          isOrgAdmin={isOrgAdmin}
+          isSaving={isSavingBookSettings}
+          isSysAdmin={isSysAdmin}
+          loading={loadingTemplates}
+          onChooseTemplate={handleChooseBookSettingsTemplate}
+          updateTemplate={updateTemplate}
+          wholeBookTemplate={templates?.wholeBook}
+        />
+      </PermissionsGate>
     ),
   }
 

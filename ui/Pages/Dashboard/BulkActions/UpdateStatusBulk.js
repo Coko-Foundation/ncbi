@@ -10,6 +10,7 @@ import {
   Icon,
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const SuccessText = styled.div`
   align-content: center;
@@ -93,15 +94,17 @@ export default ({
 
   return (
     <>
-      <Dropdown
-        dataTestId="bulk-update-accept"
-        direction="up"
-        disabled={selectedRows.length > 0 ? disabled : true}
-        itemsList={options}
-        primary
-      >
-        {s('pages.button.acceptUser')}
-      </Dropdown>
+      <PermissionsGate scopes={['accept-reject-user']}>
+        <Dropdown
+          dataTestId="bulk-update-accept"
+          direction="up"
+          disabled={selectedRows.length > 0 ? disabled : true}
+          itemsList={options}
+          primary
+        >
+          {s('pages.button.acceptUser')}
+        </Dropdown>
+      </PermissionsGate>
 
       {!!selectedRows.length && (
         <UpdateConfirmation
