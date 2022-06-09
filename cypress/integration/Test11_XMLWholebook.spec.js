@@ -23,7 +23,7 @@ describe('Testing XML workflow', () => {
     cy.contains(organisation.name).click()
 
     cy.addBook(
-      'CompleteBook459',
+      completeBook.title,
       workflows[2].name,
       'Complete books and documents',
     )
@@ -215,5 +215,65 @@ describe('Files Tab Upload', () => {
     ])
 
     cy.contains('Save').click()
+  })
+
+  it('Checking Metadata', () => {
+    cy.contains(organisation.name).click()
+
+    cy.contains(
+      'Non-benzodiazepine hypnotic use for sleep disturbance in people aged over 55 years living with dementia: a series of cohort studies',
+    ).click()
+
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="bookMetadata"]').click()
+
+    cy.get('[name="title"]').should(
+      'have.value',
+      'Non-benzodiazepine hypnotic use for sleep disturbance in people aged over 55 years living with dementia: a series of cohort studies',
+    )
+
+    cy.get('[name="subtitle"]').should('have.value', 'Systematic Review')
+
+    cy.get('[name="alternativeTitle"]').should(
+      'have.value',
+      'Non-benzodiazepine hypnotic use for sleep disturbance',
+    )
+
+    cy.get('[name="edition"]').should('have.value', '2nd')
+    cy.get('[name="volume"]').should('have.value', '25.1')
+    cy.get('[name="doi"]').should('have.value', '10.3310/hta25010')
+    cy.get('[name="bookSubmitId"]').should('be.empty')
+
+    cy.get('[name="publisherName"]').should(
+      'have.value',
+      'NIHR Journals Library',
+    )
+
+    cy.get('[name="publisherLocation"]').should(
+      'have.value',
+      'Southampton (UK)',
+    )
+
+    cy.contains(
+      '[data-test-id="publication-date-type-select"]',
+      'Print publication',
+    )
+
+    cy.get('[data-test-id="publication-date"] input[placeholder="MM"]').should(
+      'have.value',
+      '1',
+    )
+
+    cy.get(
+      '[data-test-id="publication-date"] input[placeholder="YYYY"]',
+    ).should('have.value', '2021')
+
+    cy.get('[data-test-id="cancel-book-metadata"]').click()
+    cy.get('[data-test-id="back-link"]').click()
+
+    cy.contains(
+      'div',
+      'Non-benzodiazepine hypnotic use for sleep disturbance in people aged over 55 years living with dementia: a series of cohort studies',
+    )
   })
 })
