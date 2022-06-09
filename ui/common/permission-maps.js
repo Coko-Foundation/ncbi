@@ -89,7 +89,6 @@ export const SCOPES = {
   // canAddPartBook: 'add-part', its same as can edit book
   canManualOrderBook: 'order-by-drag-drop',
   canViewBookFileTab: 'view-book-file-tab',
-  canPublishBookComponent: 'publish-book-component',
   canAddPartBook: 'add-part',
   canRepeatBookTo: 'repeat-book-to',
 
@@ -108,6 +107,7 @@ export const SCOPES = {
   canViewBookComponentApprove: 'view-book-component-approve',
 
   canViewReviewCommentPanel: 'view-review-comment-panel',
+  canPublishBookComponent: 'publish-book-component',
   canViewBookComponentTeamTab: 'view-book-component-team-tab',
   canViewBookComponentAddMember: 'view-book-component-add-member',
   canViewBookComponentRemoveFromTeam: 'remove-from-team-book-component',
@@ -144,6 +144,11 @@ export const SCOPES = {
 }
 
 export const PERMISSIONS = {
+  [ROLES.editorForBook]: [
+    // Collection Manager
+    SCOPES.canGranthubMetadatamodal,
+  ],
+
   [ROLES.orgAdminForOrganisation]: [
     SCOPES.canArchiveBook,
     SCOPES.canArchiveCollection,
@@ -196,6 +201,7 @@ export const PERMISSIONS = {
     SCOPES.canDownloadBook,
     SCOPES.canArchiveBook,
     SCOPES.canBookMoveTo,
+    SCOPES.canBookAddPart,
     SCOPES.canManualOrderBook,
     SCOPES.canPublishBookComponent,
     SCOPES.canAddPartBook,
@@ -399,6 +405,7 @@ export const PERMISSIONS = {
     SCOPES.canCommentOnIssue,
     // Book Manager
 
+    SCOPES.canBulkUploadChapters,
     SCOPES.canViewBookComponentSubmit,
   ],
 
