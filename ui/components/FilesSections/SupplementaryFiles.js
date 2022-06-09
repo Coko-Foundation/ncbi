@@ -26,6 +26,7 @@ import {
   validateFileName,
 } from '../../common/utils'
 import { getDownloadLink } from '../../common/utilsConfig'
+import PermissionsGate from '../../common/PermissionsGate'
 
 const ACCEPTED_TYPES_SUPPLEMENTARY =
   '.doc,.docx,application/mswor.pdf,.ppt,.txt,.xml,.csv,.xls ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip'
@@ -50,6 +51,7 @@ const SupplementaryFiles = ({
   versionName = 1,
   updateTagFile,
   showTags = false,
+  deleteScope = [],
 }) => {
   const [supplementary, setSupplementaryFiles] = useState({
     files,
@@ -165,16 +167,18 @@ const SupplementaryFiles = ({
 
         return (
           <FlexSpace>
-            <ConfirmDeleteSupplementaryFile
-              deleteFileMutation={deleteFileMutation}
-              deletingFile={deletingFile}
-              disabled={disableUploadButton}
-              fileDetails={rowData}
-              filesList={supplementary}
-              hasMultipleVersions={hasMultipleVersions}
-              setSupplementaryFiles={setSupplementaryFiles}
-              versionName={rowData.versionName}
-            />
+            <PermissionsGate scopes={deleteScope}>
+              <ConfirmDeleteSupplementaryFile
+                deleteFileMutation={deleteFileMutation}
+                deletingFile={deletingFile}
+                disabled={disableUploadButton}
+                fileDetails={rowData}
+                filesList={supplementary}
+                hasMultipleVersions={hasMultipleVersions}
+                setSupplementaryFiles={setSupplementaryFiles}
+                versionName={rowData.versionName}
+              />
+            </PermissionsGate>
           </FlexSpace>
         )
       },

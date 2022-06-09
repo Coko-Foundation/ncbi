@@ -170,9 +170,9 @@ export default ({
                     variables: merge(variable, {
                       input: {
                         skip:
-                          variable.input.take * currentPage -
-                          variable.input.take,
-                        take: variable.input.take,
+                          variable?.input?.take * currentPage -
+                          variable?.input?.take,
+                        take: variable?.input?.take,
                       },
                     }),
                   })

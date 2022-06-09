@@ -11,7 +11,7 @@ import {
   FixedLoader,
 } from '../../../components'
 import FormBookComponentTeam from './teams/FormBookComponentTeam'
-
+import PermissionsGate from '../../../common/PermissionsGate'
 import query from '../graphql'
 
 const FormWrapper = styled.div`
@@ -111,37 +111,46 @@ const ManageTeams = ({ values, book, organizationId }) => {
     <TableWithToolbar>
       {tableProps => (
         <FormWrapper>
-          <FormBookComponentTeam
-            formikFormRef={modalRef}
-            tableProps={tableProps}
-            values={formValues}
-          />
+          <PermissionsGate
+            errorProps={{ readonly: true }}
+            scopes={['edit-team-book-component']}
+          >
+            <FormBookComponentTeam
+              formikFormRef={modalRef}
+              tableProps={tableProps}
+              values={formValues}
+            />
+          </PermissionsGate>
           {updateingTeam && <FixedLoader title="Updating team ..." />}
 
           <ActionBar
             leftComponent={
-              <Button
-                disabled={updateingTeam}
-                key="save"
-                onClick={handleClickSave}
-                status="primary"
-              >
-                {updateingTeam ? 'Saving...' : 'Save'}
-              </Button>
+              <PermissionsGate scopes={['edit-team-book-component']}>
+                <Button
+                  disabled={updateingTeam}
+                  key="save"
+                  onClick={handleClickSave}
+                  status="primary"
+                >
+                  {updateingTeam ? 'Saving...' : 'Save'}
+                </Button>
+              </PermissionsGate>
             }
             rightComponent={
-              <Button
-                disabled={updateingTeam}
-                icon="trash-2"
-                iconPosition="end"
-                key="trash"
-                onClick={() => handleClickRemove(tableProps)}
-                outlined
-                size="small"
-                status="primary"
-              >
-                Remove from team
-              </Button>
+              <PermissionsGate scopes={['remove-from-team-book-component']}>
+                <Button
+                  disabled={updateingTeam}
+                  icon="trash-2"
+                  iconPosition="end"
+                  key="trash"
+                  onClick={() => handleClickRemove(tableProps)}
+                  outlined
+                  size="small"
+                  status="primary"
+                >
+                  Remove from team
+                </Button>
+              </PermissionsGate>
             }
           />
         </FormWrapper>

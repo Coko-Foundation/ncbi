@@ -15,6 +15,7 @@ import { TableWithToolbar } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 import InviteUser from '../Modals/InviteUser'
 import { getDisplayName } from '../../../common/utils'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region styled
 const Root = styled.div`
@@ -201,7 +202,9 @@ const UsersTab = props => {
   return (
     <Root>
       <Top>
-        <InviteUser key={1} organization={organizationId} />
+        <PermissionsGate scopes={['invite-orgAdmin']}>
+          <InviteUser key={1} organization={organizationId} />
+        </PermissionsGate>
 
         <TextField
           data-test-id="search"

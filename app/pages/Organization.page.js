@@ -3,7 +3,6 @@ import { useHistory, useParams, Redirect } from 'react-router-dom'
 import { useQuery, useLazyQuery, useMutation } from '@apollo/client'
 import { cloneDeep, findIndex } from 'lodash'
 
-import CurrentUserContext from '../userContext'
 import {
   CHECKALL_ORGANIZATION_USERS,
   GET_ORGANIZATION,
@@ -26,13 +25,14 @@ import {
 } from './_helpers'
 import ConstantsContext from '../constantsContext'
 import { getDisplayName } from '../../ui/common/utils'
+import PermissionsGate from '../../ui/common/PermissionsGate'
+import useGetCurrentUser from '../../ui/common/useGetCurrentUser'
 
 const Organization = () => {
   const history = useHistory()
   const { organizationId } = useParams()
-  const { currentUser } = useContext(CurrentUserContext)
   const { s } = useContext(ConstantsContext)
-
+  const currentUser = useGetCurrentUser()
   const accesedOrgs = getAccessedOrganizations(currentUser)
 
   // redirect if is not System admin or PDF2XMLVendor AND has not access specifically on that organization
@@ -451,7 +451,13 @@ const Organization = () => {
     ],
   })
 
-  const updateMemberTeams = (teamId, members, role, onlyEnabled) => {
+  const updateMemberTeams = (
+    teamId,
+    members,
+    role,
+    onlyEnabled,
+    userName = 'Selected users',
+  ) => {
     return updateMemberTeamsFn({
       variables: {
         id: teamId,
@@ -471,7 +477,7 @@ const Organization = () => {
         console.error(res)
 
         Notification({
-          message: 'Could not update',
+          message: `${userName} already has the role assigned`,
           type: 'danger',
           title: 'Error',
         })
@@ -492,12 +498,37 @@ const Organization = () => {
   const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
   const isEditor = editorForOrganisation.includes(organizationId)
 
-  const canCreateBookCollection = isSysAdmin || isOrgAdmin || isEditor
-  const canViewSettingsTab = isSysAdmin || isOrgAdmin
-  const canViewMetadataTab = isSysAdmin || isOrgAdmin
-  const canViewUsersTab = isSysAdmin || isOrgAdmin || isEditor
+  const canCreateBookCollection = PermissionsGate({
+    scopes: ['create-book'],
+    getPermission: true,
+  })
+
+  const canCreateCollection = PermissionsGate({
+    scopes: ['create-collection'],
+    getPermission: true,
+  })
+
+  const canViewSettingsTab = PermissionsGate({
+    scopes: ['view-organization-tab'],
+    getPermission: true,
+  })
+
+  const canViewMetadataTab = PermissionsGate({
+    scopes: ['view-metadata-content-tab'],
+    getPermission: true,
+  })
+
+  const canViewUsersTab = PermissionsGate({
+    scopes: ['view-user-tab'],
+    getPermission: true,
+  })
+
   const canViewBooksCollectionsTab = true
-  const canViewBookSettingsTemplatesTab = isSysAdmin
+
+  const canViewBookSettingsTemplatesTab = PermissionsGate({
+    scopes: ['view-book-settings-template-tab'],
+    getPermission: true,
+  })
 
   // #endregion AUTH
 
@@ -537,11 +568,10 @@ const Organization = () => {
 
     isPublisherOrganization = organization.settings.type.publisher
 
-    showCreateNewBook =
-      (pdf || word || xml) && (isSysAdmin || isOrgAdmin || isEditor)
+    showCreateNewBook = (pdf || word || xml) && canCreateBookCollection
 
     showCreateNewCollection =
-      (collections.funded || collections.bookSeries) && isSysAdmin
+      (collections.funded || collections.bookSeries) && canCreateCollection
   }
 
   if (!templatesLoading && templatesData) {

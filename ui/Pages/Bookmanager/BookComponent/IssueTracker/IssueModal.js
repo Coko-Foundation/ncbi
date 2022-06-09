@@ -15,6 +15,7 @@ import {
   Notification,
 } from '../../../../components'
 import { FormIssue, FormComment } from './Form'
+import PermissionsGate from '../../../../common/PermissionsGate'
 
 const IssueTitle = styled.span`
   color: ${darken('colorpPrimary', 0.5)};
@@ -120,6 +121,7 @@ const IssueModal = ({
             usersData={[...roles, ...usersList]}
             values={issue}
           />
+
           <FormComment
             createComment={createComment}
             creatingComment={creatingComment}
@@ -130,60 +132,62 @@ const IssueModal = ({
         </ModalBody>
         <StyledFooter>
           {issue.id && issue.status === 'open' && (
-            <Button
-              data-test-id="open-issue"
-              disabled={createingIssue || updateingIssue || creatingComment}
-              onClick={async () => {
-                const formData = await modalRef.current.triggerSave()
+            <PermissionsGate scopes={['close-issue']}>
+              <Button
+                data-test-id="open-issue"
+                disabled={createingIssue || updateingIssue || creatingComment}
+                onClick={async () => {
+                  const formData = await modalRef.current.triggerSave()
 
-                if (formData) {
-                  await updateIssue({
-                    refetchQueries: [
-                      getOperationName(query.GET_VENDOR_ISSUESDT),
-                    ],
+                  if (formData) {
+                    await updateIssue({
+                      refetchQueries: [
+                        getOperationName(query.GET_VENDOR_ISSUESDT),
+                      ],
 
-                    variables: {
-                      id: [issue.id],
-                      status: 'closed',
-                    },
-                  })
-                    .then(res => {
-                      Notification({
-                        type: 'success',
-                        message: 'Issue closed',
+                      variables: {
+                        id: [issue.id],
+                        status: 'closed',
+                      },
+                    })
+                      .then(res => {
+                        Notification({
+                          type: 'success',
+                          message: 'Issue closed',
+                        })
+
+                        setIsOpen(false)
+                      })
+                      .catch(res => {
+                        Notification({
+                          type: 'danger',
+                          message: 'Issue could not be updated ',
+                        })
                       })
 
-                      setIsOpen(false)
-                    })
-                    .catch(res => {
+                    await createComment({
+                      refetchQueries: [getOperationName(query.GET_COMMENTS)],
+                      variables: {
+                        type: 'bot',
+                        issueId: issue.id,
+                        content: 'Issue closed',
+                      },
+                    }).catch(res => {
+                      console.error(res)
+
                       Notification({
+                        message: 'Could not create bot comment',
                         type: 'danger',
-                        message: 'Issue could not be updated ',
+                        title: 'Error',
                       })
                     })
-
-                  await createComment({
-                    refetchQueries: [getOperationName(query.GET_COMMENTS)],
-                    variables: {
-                      type: 'bot',
-                      issueId: issue.id,
-                      content: 'Issue closed',
-                    },
-                  }).catch(res => {
-                    console.error(res)
-
-                    Notification({
-                      message: 'Could not create bot comment',
-                      type: 'danger',
-                      title: 'Error',
-                    })
-                  })
-                }
-              }}
-              status="primary"
-            >
-              Close Issue
-            </Button>
+                  }
+                }}
+                status="primary"
+              >
+                Close Issue
+              </Button>
+            </PermissionsGate>
           )}
           {!issue.id && (
             <Button

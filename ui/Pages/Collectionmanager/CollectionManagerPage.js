@@ -26,6 +26,7 @@ import {
   CollectionSettings,
   AddGroup,
 } from './index'
+import PermissionsGate from '../../common/PermissionsGate'
 
 // #region styled
 const Root = styled.div`
@@ -272,20 +273,22 @@ const CollectionManagerPage = props => {
               updateTemplate={updateTemplate}
             />
             {/* <CollectionTeam key="collection_team" book={data} values={data} /> */}
-            <Button
-              data-test-id="book-toc"
-              icon={<Status hideText status={tocComponent?.status} />}
-              iconPosition="end"
-              onClick={() => {
-                const bookUrl = `/organizations/${collection.organisation.id}/collectionmanager/${collection?.id}/toc/${tocComponent?.id}`
-                history.push(bookUrl)
-              }}
-              outlined
-              separator
-              status="primary"
-            >
-              TOC
-            </Button>
+            <PermissionsGate scopes={['view-collection-toc']}>
+              <Button
+                data-test-id="book-toc"
+                icon={<Status hideText status={tocComponent?.status} />}
+                iconPosition="end"
+                onClick={() => {
+                  const bookUrl = `/organizations/${collection.organisation.id}/collectionmanager/${collection?.id}/toc/${tocComponent?.id}`
+                  history.push(bookUrl)
+                }}
+                outlined
+                separator
+                status="primary"
+              >
+                TOC
+              </Button>
+            </PermissionsGate>
             <FilterButton key="nav_2" />
           </ButtonGroup>
         }
@@ -337,86 +340,92 @@ const CollectionManagerPage = props => {
         </CollectionBar>
 
         {treeList.length === 0 && <center>No books added yet</center>}
-
-        <DivisionContainer
-          allComponents={merge}
-          canDrag={false}
-          collapsed={collapsed}
-          divisionId={collection.id}
-          dragComponent={() => {}}
-          id={collection.id}
-          key={`division${collection.id}`}
-          onRowClick={handleClickRow}
-          orderSetting={collectionSettings.orderBooksBy}
-          rootComponents={treeList || []}
-          rowComponent={CollectionRow}
-          selectedRows={selectedRows}
-          setCollapsedPart={setCollapsedGroup}
-          setSelectedRows={setSelectedRows}
-          showTOCLabel={showTOCLabel}
-          testId={collection.title}
-          updateOrder={updateOrder}
-        />
+        <PermissionsGate scopes={['order-by-drag-drop-collection']}>
+          <DivisionContainer
+            allComponents={merge}
+            canDrag={false}
+            collapsed={collapsed}
+            divisionId={collection.id}
+            dragComponent={() => {}}
+            id={collection.id}
+            key={`division${collection.id}`}
+            onRowClick={handleClickRow}
+            orderSetting={collectionSettings.orderBooksBy}
+            rootComponents={treeList || []}
+            rowComponent={CollectionRow}
+            selectedRows={selectedRows}
+            setCollapsedPart={setCollapsedGroup}
+            setSelectedRows={setSelectedRows}
+            showTOCLabel={showTOCLabel}
+            testId={collection.title}
+            updateOrder={updateOrder}
+          />
+        </PermissionsGate>
       </Root>
 
       <ActionBar
         leftComponent={
           <ButtonGroup>
-            <Button
-              dataTestId="book-comp-publish"
-              disabled={
-                areChapterProcessedBooks() ||
-                disablePublish(getWholeBookComponent) ||
-                !canPublish(selectedRows)
-              }
-              loading={actionsLoader.isPublishing}
-              onClick={() => {
-                publishBooks(getWholeBookComponent)
-                setSelectedRows([])
+            <PermissionsGate scopes={['publish-whole-books']}>
+              <Button
+                dataTestId="book-comp-publish"
+                disabled={
+                  areChapterProcessedBooks() ||
+                  disablePublish(getWholeBookComponent) ||
+                  !canPublish(selectedRows)
+                }
+                loading={actionsLoader.isPublishing}
+                onClick={() => {
+                  publishBooks(getWholeBookComponent)
+                  setSelectedRows([])
 
-                // oneOfBooks.settings.approvalPreviewer
-                //   ? setReviewConfirmIsOpen(true)
-                //   : setConfimIsOpen(true)
-              }}
-              publishBooks
-              status="primary"
-            >
-              Publish
-            </Button>
-
-            <Button
-              data-test-id="reload-preview-books"
-              disabled={
-                areChapterProcessedBooks() ||
-                disableReloadPreview(getWholeBookComponent)
-              }
-              key="reload-preview-books"
-              loading={actionsLoader.isReconverting}
-              onClick={() => {
-                reloadPreviewBooks(selectedRows.map(x => x.bookComponents[0]))
-                setSelectedRows([])
-              }}
-              primary
-            >
-              Reload preview
-            </Button>
-            <Button
-              data-test-id="submit-books"
-              disabled={
-                areChapterProcessedBooks() ||
-                disableSubmit(getWholeBookComponent)
-              }
-              key="submit-book-component"
-              loading={actionsLoader.isSubmitting}
-              onClick={() => {
-                submitBooks(getWholeBookComponent)
-                setSelectedRows([])
-              }}
-              primary
-            >
-              Submit
-            </Button>
-            {hasCustomGroups && (
+                  // oneOfBooks.settings.approvalPreviewer
+                  //   ? setReviewConfirmIsOpen(true)
+                  //   : setConfimIsOpen(true)
+                }}
+                publishBooks
+                status="primary"
+              >
+                Publish
+              </Button>
+            </PermissionsGate>
+            <PermissionsGate scopes={['reload-preview-whole-books']}>
+              <Button
+                data-test-id="reload-preview-books"
+                disabled={
+                  areChapterProcessedBooks() ||
+                  disableReloadPreview(getWholeBookComponent)
+                }
+                key="reload-preview-books"
+                loading={actionsLoader.isReconverting}
+                onClick={() => {
+                  reloadPreviewBooks(selectedRows.map(x => x.bookComponents[0]))
+                  setSelectedRows([])
+                }}
+                primary
+              >
+                Reload preview
+              </Button>
+            </PermissionsGate>
+            <PermissionsGate scopes={['submit-whole-books']}>
+              <Button
+                data-test-id="submit-books"
+                disabled={
+                  areChapterProcessedBooks() ||
+                  disableSubmit(getWholeBookComponent)
+                }
+                key="submit-book-component"
+                loading={actionsLoader.isSubmitting}
+                onClick={() => {
+                  submitBooks(getWholeBookComponent)
+                  setSelectedRows([])
+                }}
+                primary
+              >
+                Submit
+              </Button>
+            </PermissionsGate>
+            <PermissionsGate scopes={['move-books-to-groups']}>
               <MoveBookToGroup
                 books={selectedRows}
                 collectionId={collection.id}
@@ -429,7 +438,7 @@ const CollectionManagerPage = props => {
                 setSelectAll={setSelectAll}
                 setSelectedRows={setSelectedRows}
               />
-            )}
+            </PermissionsGate>
           </ButtonGroup>
         }
       />

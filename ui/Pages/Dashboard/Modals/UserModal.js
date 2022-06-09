@@ -14,6 +14,7 @@ import {
 import { getDisplayName } from '../../../common/utils'
 import { UserForm } from '../Form'
 import ConstantsContext from '../../../../app/constantsContext'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const Modal = styled(UIModal)`
   max-height: 770px;
@@ -78,18 +79,23 @@ export default props => {
       />
 
       <ModalBody>
-        <UserForm
-          email={email}
-          givenName={givenName}
-          innerRef={formRef}
-          isEditor={isEditor}
-          isEnabled={isEnabled}
-          isOrgAdmin={isOrgAdmin}
-          isStatusDisabled={isStatusDisabled}
-          isVerified={isVerified}
-          surname={surname}
-          username={username}
-        />
+        <PermissionsGate
+          errorProps={{ isReadonly: true }}
+          scopes={['edit-user-modal']}
+        >
+          <UserForm
+            email={email}
+            givenName={givenName}
+            innerRef={formRef}
+            isEditor={isEditor}
+            isEnabled={isEnabled}
+            isOrgAdmin={isOrgAdmin}
+            isStatusDisabled={isStatusDisabled}
+            isVerified={isVerified}
+            surname={surname}
+            username={username}
+          />
+        </PermissionsGate>
       </ModalBody>
 
       <ModalFooter>
@@ -99,25 +105,27 @@ export default props => {
           </Button>
 
           {!isVerified && (
-            <>
-              <Button
-                data-test-id="accept-user-modal"
-                icon="check"
-                onClick={handleAccept}
-                status="primary"
-              >
-                Accept user
-              </Button>
+            <PermissionsGate scopes={['accept-reject-user']}>
+              <>
+                <Button
+                  data-test-id="accept-user-modal"
+                  icon="check"
+                  onClick={handleAccept}
+                  status="primary"
+                >
+                  Accept user
+                </Button>
 
-              <Button
-                data-test-id="reject-user-modal"
-                icon="x"
-                onClick={handleReject}
-                status="danger"
-              >
-                Reject user
-              </Button>
-            </>
+                <Button
+                  data-test-id="reject-user-modal"
+                  icon="x"
+                  onClick={handleReject}
+                  status="danger"
+                >
+                  Reject user
+                </Button>
+              </>
+            </PermissionsGate>
           )}
 
           {isVerified && (

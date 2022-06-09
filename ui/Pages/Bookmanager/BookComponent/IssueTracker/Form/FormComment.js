@@ -10,7 +10,7 @@ import { v4 as uuid } from 'uuid'
 import { Button } from '../../../../../components'
 import useUploadFile from '../../../../../common/useUploadFile'
 import IssueComments from './IssueComments'
-
+import PermissionsGate from '../../../../../common/PermissionsGate'
 import { EditorMentions } from '../../../../../components/wax'
 
 const AlignStart = styled.div`
@@ -136,71 +136,73 @@ const Basic = ({
         <CommentsBlock canComment={issue?.id}>
           <Label>Comments</Label>
           <IssueComments issue={issue} />
-          <EditorMentions
-            field={{
-              setFieldValue,
-              name: 'comment',
-              value: values.comment,
-            }}
-            id="comment-editor"
-            key={key}
-            mentionsList={usersData}
-          />
+          <PermissionsGate scopes={['comment-on-issue']}>
+            <EditorMentions
+              field={{
+                setFieldValue,
+                name: 'comment',
+                value: values.comment,
+              }}
+              id="comment-editor"
+              key={key}
+              mentionsList={usersData}
+            />
 
-          <Inline>
-            <AlignStart>
-              <div>
-                {fileList?.length > 0 &&
-                  fileList.map(fileVersion => (
-                    <FileWrapper key={fileVersion.name}>
-                      {fileVersion.name}
-                      {!creatingComment && (
-                        <Icon
-                          color="red"
-                          onClick={() => {
-                            dispatch({
-                              payload: {
-                                name: fileVersion.name,
-                              },
-                              type: 'remove',
-                            })
-                          }}
-                          style={{ cursor: 'pointer' }}
-                        >
-                          x
-                        </Icon>
-                      )}
-                    </FileWrapper>
-                  ))}
-              </div>
-            </AlignStart>
-            <AlignEnd>
-              <span
-                {...getRootProps({
-                  className: 'dropzone',
-                  accept:
-                    '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                  multiple: true,
-                })}
-              >
-                <input {...getInputProps({ multiple: true })} type="file" />
-                <Button
-                  disabled={creatingComment}
-                  icon="paperclip"
-                  outline
-                  title="Attach Files"
-                />
-              </span>
-            </AlignEnd>
-          </Inline>
-          <Button
-            disabled={loading}
-            loading={creatingComment}
-            onClick={saveComment}
-            status="primary"
-          >
-            Comment
-          </Button>
+            <Inline>
+              <AlignStart>
+                <div>
+                  {fileList?.length > 0 &&
+                    fileList.map(fileVersion => (
+                      <FileWrapper key={fileVersion.name}>
+                        {fileVersion.name}
+                        {!creatingComment && (
+                          <Icon
+                            color="red"
+                            onClick={() => {
+                              dispatch({
+                                payload: {
+                                  name: fileVersion.name,
+                                },
+                                type: 'remove',
+                              })
+                            }}
+                            style={{ cursor: 'pointer' }}
+                          >
+                            x
+                          </Icon>
+                        )}
+                      </FileWrapper>
+                    ))}
+                </div>
+              </AlignStart>
+              <AlignEnd>
+                <span
+                  {...getRootProps({
+                    className: 'dropzone',
+                    accept:
+                      '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    multiple: true,
+                  })}
+                >
+                  <input {...getInputProps({ multiple: true })} type="file" />
+                  <Button
+                    disabled={creatingComment}
+                    icon="paperclip"
+                    outline
+                    title="Attach Files"
+                  />
+                </span>
+              </AlignEnd>
+            </Inline>
+            <Button
+              disabled={loading}
+              loading={creatingComment}
+              onClick={saveComment}
+              status="primary"
+            >
+              Comment
+            </Button>
+          </PermissionsGate>
         </CommentsBlock>
       )}
     </Form>

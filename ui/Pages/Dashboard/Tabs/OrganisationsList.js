@@ -12,6 +12,7 @@ import { Button, TableWithToolbar } from '../../../components'
 import DeleteBulkOrg from '../BulkActions/DeleteBulkOrg'
 import CreateOrganisationModal from '../Modals/CreateOrganisation'
 import ConstantsContext from '../../../../app/constantsContext'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region styled-components
 const Root = styled.div`
@@ -83,15 +84,16 @@ const OrganisationsList = ({ props }) => {
     <>
       <Root>
         <Top>
-          <Button
-            data-test-id="create-organisation"
-            onClick={() => setOrganizationModalOpen(true)}
-            outlined
-            status="primary"
-          >
-            {s('pages.button.newOrg')}
-          </Button>
-
+          <PermissionsGate scopes={['create-organization']}>
+            <Button
+              data-test-id="create-organisation"
+              onClick={() => setOrganizationModalOpen(true)}
+              outlined
+              status="primary"
+            >
+              {s('pages.button.newOrg')}
+            </Button>
+          </PermissionsGate>
           <Search
             triggerSearch={debounce(v => {
               setSearchValue(v)

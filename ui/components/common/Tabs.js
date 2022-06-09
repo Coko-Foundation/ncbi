@@ -63,7 +63,7 @@ const Tabs = ({
   }
 
   useEffect(() => {
-    setAllTabs(tabItems)
+    setAllTabs(tabItems.filter(z => z !== null))
   }, [tabItems])
 
   const activeTabItem = allTabs.find(t => t.key === activeTab)

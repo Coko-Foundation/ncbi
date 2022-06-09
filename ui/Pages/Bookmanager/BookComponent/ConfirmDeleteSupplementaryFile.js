@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react'
 import { SelectDropdown } from '@pubsweet/ui'
 import styled from 'styled-components'
 import { Button, Modal, ModalFooter } from '../../../components'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const ModalBody = styled.div`
   align-items: center;
@@ -24,6 +25,7 @@ const ConfirmDeleteSupplementaryFile = ({
   disabled,
   deleteFileMutation,
   deletingFile,
+  deleteScope = [],
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
@@ -48,7 +50,7 @@ const ConfirmDeleteSupplementaryFile = ({
   }, [modalIsOpen])
 
   return (
-    <>
+    <PermissionsGate scopes={deleteScope}>
       <Button
         data-test-id="book-comp-delete"
         disabled={disabled || deletingFile}
@@ -141,7 +143,7 @@ const ConfirmDeleteSupplementaryFile = ({
           </Button>
         </ModalFooter>
       </Modal>
-    </>
+    </PermissionsGate>
   )
 }
 

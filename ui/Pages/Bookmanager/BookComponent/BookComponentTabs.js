@@ -1,6 +1,4 @@
-/* eslint-disable prefer-destructuring */
 /* eslint-disable react/prop-types */
-
 import React, { useContext, useRef } from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
@@ -9,12 +7,9 @@ import { Tabs, ActionBar, Button } from '../../../components'
 import { Files, Preview, ManageTeams, Errors, Metadata } from '.'
 import IssuesTracker from './IssueTracker/IssueTracker'
 import CurrentUserContext from '../../../../app/userContext'
-import {
-  isOnlyPreviewer,
-  canPublish,
-  hasOneModifierRole,
-} from '../../../common/userRights'
+import { isOnlyPreviewer, hasOneModifierRole } from '../../../common/userRights'
 import { OpenIssuesIcon } from '../../../components/Icons'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;
@@ -81,20 +76,18 @@ const BookComponentTabs = props => {
     bookComponentId: bookComponent.id,
   })
 
-  const canPublishBc =
-    canPublish({
-      currentUser,
-      organizationId,
-      bookId: book.id,
-      bookComponentId: bookComponent.id,
-    }) && book.settings.approvalOrgAdminEditor
+  const isMultiChapterBook = book?.settings.chapterIndependently
 
   const previewTab = {
     label: 'Preview',
     key: '#preview',
     content: (
       <TabContainer>
-        <Preview book={book} canPublish={canPublishBc} values={bookComponent} />
+        <Preview
+          book={book}
+          canPublish={book.settings.approvalOrgAdminEditor}
+          values={bookComponent}
+        />
       </TabContainer>
     ),
   }
@@ -104,32 +97,58 @@ const BookComponentTabs = props => {
     key: '#files',
     content: (
       <TabContainer>
-        <Files
-          canUpload={
-            book.workflow !== 'pdf'
-              ? hasOneModifierRoles
-              : hasOneModifierRoles || currentUser.auth.isPDF2XMLVendor
-          }
-          values={{
-            workflow: book.workflow,
-            chapterIndependently: book.settings.chapterIndependently,
-            bookStatus: book.status,
-            ...bookComponent,
-          }}
-        />
+        <PermissionsGate
+          scopes={[
+            isMultiChapterBook
+              ? 'view-book-component-file-tab'
+              : 'view-book-file-tab',
+          ]}
+          showPermissionInfo
+        >
+          <Files
+            canUpload={
+              book.workflow !== 'pdf'
+                ? hasOneModifierRoles
+                : hasOneModifierRoles || currentUser.auth.isPDF2XMLVendor
+            }
+            values={{
+              workflow: book.workflow,
+              chapterIndependently: book.settings.chapterIndependently,
+              bookStatus: book.status,
+              ...bookComponent,
+            }}
+          />
+        </PermissionsGate>
       </TabContainer>
     ),
   }
+
+  const canViewFilesTab = PermissionsGate({
+    scopes: [
+      isMultiChapterBook
+        ? 'view-book-component-file-tab'
+        : 'view-book-file-tab',
+    ],
+  })
 
   const errorsTab = {
     label: 'Errors',
     key: '#errors',
     content: (
       <TabContainer>
-        <Errors book={book} values={bookComponent} />
+        <PermissionsGate
+          scopes={['view-book-component-errors-tab']}
+          showPermissionInfo
+        >
+          <Errors book={book} values={bookComponent} />
+        </PermissionsGate>
       </TabContainer>
     ),
   }
+
+  const canViewErrorsTab = PermissionsGate({
+    scopes: ['view-book-component-errors-tab'],
+  })
 
   const openIssues = book.bookComponents[0].issues.filter(
     issues => issues.status === 'open',
@@ -153,120 +172,186 @@ const BookComponentTabs = props => {
     key: '#vendorissues',
     content: (
       <TabContainer>
-        <IssuesTracker
-          bookComponentId={bookComponent?.id}
-          closedIssues={closedIssues}
-          openIssues={openIssues}
-          organizationId={organizationId}
-        />
+        <PermissionsGate scopes={['view-vendor-tab']} showPermissionInfo>
+          <IssuesTracker
+            bookComponentId={bookComponent?.id}
+            closedIssues={closedIssues}
+            openIssues={openIssues}
+            organizationId={organizationId}
+          />
+        </PermissionsGate>
       </TabContainer>
     ),
   }
+
+  const canViewVendorTab = PermissionsGate({ scopes: ['view-vendor-tab'] })
+
+  const canViewTeamTab = PermissionsGate({
+    scopes: ['view-book-component-team-tab'],
+  })
 
   const manageTeamTab = {
     label: 'Manage Team',
     key: '#teams',
     content: (
-      <ManageTeams
-        book={book}
-        organizationId={organizationId}
-        values={bookComponent}
-      />
+      <PermissionsGate
+        scopes={['view-book-component-team-tab']}
+        showPermissionInfo
+      >
+        <ManageTeams
+          book={book}
+          organizationId={organizationId}
+          values={bookComponent}
+        />
+      </PermissionsGate>
     ),
   }
+
+  const canViewMetadataTab = PermissionsGate({
+    scopes: [
+      isMultiChapterBook
+        ? 'view-book-component-metadata-tab'
+        : 'view-book-metadata',
+    ],
+  })
 
   const metadataTab = {
     label: 'Metadata',
     key: '#metadata',
     content: (
       <TabContainer>
-        <MetadataWrapper>
-          <div>
-            <Metadata
-              initialFormValues={bookComponentMetadata}
-              innerRef={metadataFormRef}
-              isSaving={isSaving}
-              onSubmit={handleSaveMetadata}
-              searchGranthub={searchGranthub}
-            />
-          </div>
-
-          <ActionBar
-            leftComponent={
-              <Button
-                disabled={isSaving}
-                loading={isSaving}
-                onClick={triggerMetadataSubmit}
-                status="primary"
+        <PermissionsGate
+          scopes={[
+            isMultiChapterBook
+              ? 'view-book-component-metadata-tab'
+              : 'view-book-metadata',
+          ]}
+          showPermissionInfo
+        >
+          <MetadataWrapper>
+            <div>
+              <PermissionsGate
+                errorProps={{ readonly: true }}
+                scopes={[
+                  isMultiChapterBook
+                    ? 'edit-book-component-metadata'
+                    : 'edit-book-metadata',
+                ]}
               >
-                Save
-              </Button>
-            }
-          />
-        </MetadataWrapper>
+                <Metadata
+                  initialFormValues={bookComponentMetadata}
+                  innerRef={metadataFormRef}
+                  isSaving={isSaving}
+                  onSubmit={handleSaveMetadata}
+                  searchGranthub={searchGranthub}
+                />
+              </PermissionsGate>
+            </div>
+
+            <ActionBar
+              leftComponent={
+                <PermissionsGate scopes={['edit-book-component-metadata']}>
+                  <Button
+                    disabled={isSaving}
+                    loading={isSaving}
+                    onClick={triggerMetadataSubmit}
+                    status="primary"
+                  >
+                    Save
+                  </Button>
+                </PermissionsGate>
+              }
+            />
+          </MetadataWrapper>
+        </PermissionsGate>
       </TabContainer>
     ),
   }
 
   let sections = null
 
-  const isMultiChapterBook = book?.settings.chapterIndependently
-
   switch (book.workflow) {
     case 'word':
       if (isOldVersion) {
         sections = isMultiChapterBook
-          ? [previewTab, filesTab, metadataTab, errorsTab]
-          : [previewTab, filesTab, errorsTab]
+          ? [
+              previewTab,
+              canViewFilesTab && filesTab,
+              canViewMetadataTab && metadataTab,
+              canViewErrorsTab && errorsTab,
+            ]
+          : [
+              previewTab,
+              canViewFilesTab && filesTab,
+              canViewErrorsTab && errorsTab,
+            ]
       } else {
         sections = isMultiChapterBook
-          ? [previewTab, manageTeamTab, filesTab, metadataTab, errorsTab]
-          : [previewTab, filesTab, errorsTab]
+          ? [
+              previewTab,
+              canViewTeamTab && manageTeamTab,
+              canViewFilesTab && filesTab,
+              canViewMetadataTab && metadataTab,
+              canViewErrorsTab && errorsTab,
+            ]
+          : [
+              previewTab,
+              canViewFilesTab && filesTab,
+              canViewErrorsTab && errorsTab,
+            ]
       }
 
       break
     case 'xml':
       sections = isMultiChapterBook
-        ? [previewTab, manageTeamTab, filesTab, metadataTab, errorsTab]
-        : [previewTab, filesTab, errorsTab]
+        ? [
+            previewTab,
+            manageTeamTab,
+            canViewFilesTab && filesTab,
+            canViewMetadataTab && metadataTab,
+            canViewErrorsTab && errorsTab,
+          ]
+        : [
+            previewTab,
+            canViewFilesTab && filesTab,
+            canViewErrorsTab && errorsTab,
+          ]
 
       break
     case 'pdf':
       sections = isMultiChapterBook
         ? [
             previewTab,
-            manageTeamTab,
-            filesTab,
-            metadataTab,
-            errorsTab,
-            vendorIssuesTab,
+            canViewTeamTab && manageTeamTab,
+            canViewFilesTab && filesTab,
+            canViewMetadataTab && metadataTab,
+            canViewErrorsTab && errorsTab,
+            canViewVendorTab && vendorIssuesTab,
           ]
-        : [previewTab, filesTab, errorsTab, vendorIssuesTab]
+        : [
+            previewTab,
+            canViewFilesTab && filesTab,
+            canViewErrorsTab && errorsTab,
+            canViewVendorTab && vendorIssuesTab,
+          ]
 
       break
     default:
       sections = [previewTab]
   }
 
-  const canViewTabs =
-    isOnlyPreviewerRole ||
-    hasOneModifierRoles ||
-    currentUser?.auth.isPDF2XMLVendor
-
   /* Handle saving last tab in localstorage */
   const savedTab = localStorage.getItem(`bookComponentTabKey`)
 
   const activeKey =
-    savedTab ||
-    (isOnlyPreviewerRole && previewTab.key) ||
-    (sections.length && sections[0].key)
+    sections.findIndex(x => x?.key === savedTab) > -1 ? savedTab : '#preview'
 
   const handleChangeTab = key =>
     localStorage.setItem(`bookComponentTabKey`, key)
 
   return (
     <Wrapper>
-      {canViewTabs ? (
+      <PermissionsGate scopes={['view-book-component']}>
         <Tabs
           activeKey={activeKey}
           book={book}
@@ -274,12 +359,7 @@ const BookComponentTabs = props => {
           rightComponent={tabsRightComponent}
           tabItems={isOnlyPreviewerRole ? [previewTab] : sections}
         />
-      ) : (
-        <center>
-          <br />
-          You are not assigned any role yet
-        </center>
-      )}
+      </PermissionsGate>
     </Wrapper>
   )
 }

@@ -54,6 +54,7 @@ const SelectList = ({
   field,
   onChange,
   defaultSelection,
+  disabled,
   ...props
 }) => {
   const [selectedOpt, setSelectedOpt] = useState(defaultSelection || [])
@@ -81,6 +82,7 @@ const SelectList = ({
     <Wrapper>
       <Select
         description={description}
+        disabled={disabled}
         label={label}
         onChange={handleChange}
         options={selectOptions}
@@ -98,17 +100,19 @@ const SelectList = ({
       {selectedOpt.map((x, index) => (
         <Row key={x.value}>
           {x.label}
-          <Icon
-            color="colorError"
-            onClick={() => {
-              const selectedOptCopy = cloneDeep(selectedOpt)
-              selectedOptCopy.splice(index, 1)
-              setSelectedOpt([...selectedOptCopy])
-              onChange(selectedOptCopy)
-            }}
-          >
-            x
-          </Icon>
+          {!disabled && (
+            <Icon
+              color="colorError"
+              onClick={() => {
+                const selectedOptCopy = cloneDeep(selectedOpt)
+                selectedOptCopy.splice(index, 1)
+                setSelectedOpt([...selectedOptCopy])
+                onChange(selectedOptCopy)
+              }}
+            >
+              x
+            </Icon>
+          )}
         </Row>
       ))}
     </Wrapper>

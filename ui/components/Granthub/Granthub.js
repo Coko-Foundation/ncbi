@@ -88,7 +88,12 @@ const Granthub = props => {
         return (
           <Wrapper className={className}>
             <ButtonWrapper>
-              <Button icon="plus" onClick={handleAdd} status="primary">
+              <Button
+                disabled={disabled}
+                icon="plus"
+                onClick={handleAdd}
+                status="primary"
+              >
                 Add grant
               </Button>
             </ButtonWrapper>

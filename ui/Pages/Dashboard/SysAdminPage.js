@@ -4,6 +4,7 @@ import { Redirect } from 'react-router-dom'
 import { BooksCollectionsPage, OrganisationsList, AllUsersTab } from './Tabs'
 import { Tabs } from '../../components'
 import CurrentUserContext from '../../../app/userContext'
+import PermissionsGate from '../../common/PermissionsGate'
 
 const Root = styled.div`
   display: flex;
@@ -36,17 +37,23 @@ const SysAdminPage = props => {
     ),
   }
 
+  const OrganizationTab = {
+    key: '#organizations',
+    label: 'Organizations',
+    content: <OrganisationsList props={props} />,
+  }
+
   const sections = [
     BooksCollectionsTab,
-    {
-      key: '#organizations',
-      label: 'Organizations',
-      content: <OrganisationsList props={props} />,
-    },
+    OrganizationTab,
     {
       key: '#users',
       label: 'Users',
-      content: <AllUsersTab props={props} />,
+      content: (
+        <PermissionsGate scopes={['view-user-tab']}>
+          <AllUsersTab props={props} />
+        </PermissionsGate>
+      ),
     },
     // {
     //   key: '#error_managment',
@@ -64,7 +71,9 @@ const SysAdminPage = props => {
       <Tabs
         activeKey={activeKey}
         onChangeTab={handleChangeTab}
-        tabItems={isPDF2XMLVendor ? [BooksCollectionsTab] : sections}
+        tabItems={
+          isPDF2XMLVendor ? [BooksCollectionsTab, OrganizationTab] : sections
+        }
       />
     </Root>
   )

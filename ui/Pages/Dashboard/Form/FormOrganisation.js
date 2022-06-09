@@ -19,7 +19,7 @@ import {
 const Basic = ({
   submitForm,
   handleSubmit,
-  editMode,
+  readonly,
   values,
   validateForm,
   formikFormRef,
@@ -77,15 +77,16 @@ const Basic = ({
         <Column grow={0}>
           <Field
             component={TextFieldComponent}
+            disabled={readonly}
             label={`${s('form.label.orgName')} *`}
             name="name"
           />
           {values.publisherId && (
             <Field
               component={TextFieldComponent}
+              disabled={readonly}
               label={s('form.publisherID')}
               name="publisherId"
-              readonly={editMode}
             />
           )}
         </Column>
@@ -93,9 +94,9 @@ const Basic = ({
         <Column grow={0}>
           <Field
             component={TextFieldComponent}
+            disabled={readonly}
             label={`${s('form.abbreviatedName')} *`}
             name="abbreviation"
-            readonly={editMode}
           />
         </Column>
 
@@ -107,12 +108,14 @@ const Basic = ({
           <div>Bookshelf participant type</div>
           <Field
             component={ToggleComponent}
+            disabled={readonly}
             label={s('form.label.publisher')}
             labelPosition="left"
             name="settings.type.publisher"
           />
           <Field
             component={ToggleComponent}
+            disabled={readonly}
             label={s('form.label.funder')}
             labelPosition="left"
             name="settings.type.funder"
@@ -125,12 +128,14 @@ const Basic = ({
           Create collection type
           <Field
             component={ToggleComponent}
+            disabled={readonly}
             label={s('form.label.fundedCollection')}
             labelPosition="left"
             name="settings.collections.funded"
           />
           <Field
             component={ToggleComponent}
+            disabled={readonly}
             label={s('form.label.bookSeriesCollection')}
             labelPosition="left"
             name="settings.collections.bookSeries"
@@ -145,26 +150,26 @@ const Basic = ({
 
           <Field
             component={ToggleComponent}
+            disabled={readonly}
             label={s('form.wordBook')}
             labelPosition="left"
             name="settings.word"
-            readonly={editMode}
           />
 
           <Field
             component={ToggleComponent}
+            disabled={readonly}
             label={s('form.pdfBook')}
             labelPosition="left"
             name="settings.pdf"
-            readonly={editMode}
           />
 
           <Field
             component={ToggleComponent}
+            disabled={readonly}
             label={s('form.xmlBook')}
             labelPosition="left"
             name="settings.xml"
-            readonly={editMode}
           />
         </Column>
 
@@ -175,6 +180,7 @@ const Basic = ({
               label: member.user.username,
             }))}
             description={s('form.NCBISystemAdminsDescription')}
+            disabled={readonly}
             label={s('form.NCBISystemAdmins')}
             onChange={value => {
               if (values.teams.length > 0) {

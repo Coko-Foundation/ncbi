@@ -27,7 +27,7 @@ const Preview = ({
   noPreviewMessage,
   disablePublishToc,
   disableDownloadToc,
-  canPublishToc,
+  hideTocButton,
   isCollection,
   isUpdatingToc,
   handleRepublishToc,
@@ -59,7 +59,7 @@ const Preview = ({
       <ActionBar
         leftComponent={
           <ButtonGroup>
-            {canPublishToc && (
+            {!hideTocButton && (
               <Button
                 dataTestId="book-comp-publish"
                 disabled={disablePublishToc || isUpdatingToc}
@@ -94,7 +94,7 @@ Preview.propTypes = {
   noPreviewMessage: PropTypes.string,
   disablePublishToc: PropTypes.bool.isRequired,
   disableDownloadToc: PropTypes.bool.isRequired,
-  canPublishToc: PropTypes.bool.isRequired,
+  hideTocButton: PropTypes.bool,
   isCollection: PropTypes.bool,
   isUpdatingToc: PropTypes.bool.isRequired,
   tocStatus: PropTypes.string.isRequired,
@@ -106,6 +106,7 @@ Preview.defaultProps = {
   isCollection: false,
   previewLink: null,
   noPreviewMessage: null,
+  hideTocButton: false,
 }
 
 export default Preview

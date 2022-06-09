@@ -15,6 +15,7 @@ import {
 import { getDisplayName, getFromNowDate } from '../../../../common/utils'
 import { Table } from '../../../../components/Datatable'
 import IssueModal from './IssueModal'
+import PermissionsGate from '../../../../common/PermissionsGate'
 
 const Page = styled.div`
   display: flex;
@@ -163,15 +164,19 @@ const IssueTracker = ({ bookComponentId, organizationId }) => {
     const IssueStatuses = getCheckedItems(checkedValues)
 
     return (
-      <Button
-        disabled={!(IssueStatuses[0] === 'open' && IssueStatuses.length === 1)}
-        key="1"
-        onClick={() => updateStatus('closed')}
-        outlined
-        status="primary"
-      >
-        Close Issue
-      </Button>
+      <PermissionsGate scopes={['close-issue']}>
+        <Button
+          disabled={
+            !(IssueStatuses[0] === 'open' && IssueStatuses.length === 1)
+          }
+          key="1"
+          onClick={() => updateStatus('closed')}
+          outlined
+          status="primary"
+        >
+          Close Issue
+        </Button>
+      </PermissionsGate>
     )
   }
 
@@ -179,17 +184,19 @@ const IssueTracker = ({ bookComponentId, organizationId }) => {
     const IssueStatuses = getCheckedItems(checkedValues)
 
     return (
-      <Button
-        disabled={
-          !(IssueStatuses[0] === 'closed' && IssueStatuses.length === 1)
-        }
-        key="1"
-        onClick={() => updateStatus('open')}
-        outlined
-        status="primary"
-      >
-        Reopen Issue
-      </Button>
+      <PermissionsGate scopes={['create-issue']}>
+        <Button
+          disabled={
+            !(IssueStatuses[0] === 'closed' && IssueStatuses.length === 1)
+          }
+          key="1"
+          onClick={() => updateStatus('open')}
+          outlined
+          status="primary"
+        >
+          Reopen Issue
+        </Button>
+      </PermissionsGate>
     )
   }
 
@@ -235,19 +242,19 @@ const IssueTracker = ({ bookComponentId, organizationId }) => {
     <Page>
       <br />
       <TopButtons pushRightAfter={1}>
-        <Button
-          disabled={updateingIssue}
-          icon="plus"
-          onClick={e => {
-            setIssue({})
-            setIsOpen(true)
-          }}
-          outlined
-          status="primary"
-        >
-          New Issue
-        </Button>
-
+        <PermissionsGate scopes={['create-issue']}>
+          <Button
+            disabled={updateingIssue}
+            onClick={e => {
+              setIssue({})
+              setIsOpen(true)
+            }}
+            outlined
+            status="primary"
+          >
+            New Issue
+          </Button>
+        </PermissionsGate>
         <Button
           disabled={updateingIssue}
           onClick={() => {

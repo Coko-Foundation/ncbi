@@ -24,6 +24,7 @@ import { getBookComponentReviewResponse } from '../../../common/utils'
 import MoveComponents from '../../../components/MoveComponents'
 
 import { bodyPartsList, selectedParentParts } from '../bookManagerFunctions'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;
@@ -313,21 +314,23 @@ const Preview = ({ book, values, canPublish }) => {
         leftComponent={
           <ButtonGroup>
             {canPublish && (
-              <Button
-                dataTestId="book-comp-publish"
-                disabled={publishing || disablePublish()}
-                onClick={() => {
-                  values.status === 'in-review'
-                    ? setReviewConfirmIsOpen(true)
-                    : setConfimIsOpen(true)
-                }}
-                status="primary"
-              >
-                {publishing ? 'Publishing...' : 'Publish'}
-              </Button>
+              <PermissionsGate scopes={['publish-book-component']}>
+                <Button
+                  dataTestId="book-comp-publish"
+                  disabled={publishing || disablePublish()}
+                  onClick={() => {
+                    values.status === 'in-review'
+                      ? setReviewConfirmIsOpen(true)
+                      : setConfimIsOpen(true)
+                  }}
+                  status="primary"
+                >
+                  {publishing ? 'Publishing...' : 'Publish'}
+                </Button>
+              </PermissionsGate>
             )}
             {book?.settings.toc.group_chapters_in_parts && (
-              <>
+              <PermissionsGate scopes={['order-by-drag-drop', 'move-book-to']}>
                 <MoveComponents
                   bodyId={bodyDivisionId}
                   idDisabled={!isAllowedToMove}
@@ -347,19 +350,21 @@ const Preview = ({ book, values, canPublish }) => {
                   selectedBookComponents={[component]}
                   updatePlacement={repeatChapters}
                 />
-              </>
+              </PermissionsGate>
             )}
           </ButtonGroup>
         }
         rightComponent={
-          <FeedBack
-            book={book}
-            bookComponent={values}
-            data-test-id="book-component-feedback"
-            disableOptions={disabledOptions}
-            key="3"
-            primary
-          />
+          <PermissionsGate scopes={['view-review-comment-panel']}>
+            <FeedBack
+              book={book}
+              bookComponent={values}
+              data-test-id="book-component-feedback"
+              disableOptions={disabledOptions}
+              key="3"
+              primary
+            />
+          </PermissionsGate>
         }
       />
       <ConfirmReviewPublishModal
