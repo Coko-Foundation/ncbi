@@ -467,7 +467,7 @@ export const validateFileName = (files, fileNameCompare) => {
 
 export const validateFileNameConverted = (files, fileNameCompare) => {
   files.map(file => {
-    const filename = file.name
+    const filename = file.name.toLowerCase()
 
     if (!fileNameCompare.includes(filename)) {
       file.errors.push(
