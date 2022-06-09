@@ -456,7 +456,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                   canUpload={conversionWorkflow === 'pdf'}
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteFile}
-                  deleteScope={['upload-support-files']}
+                  deleteScope={['delete-support-files']}
                   deletingFile={deletingFile}
                   disableUploadButton={disableUploadSupport(statusActionObject)}
                   files={supportFiles || []}
