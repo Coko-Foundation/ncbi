@@ -691,8 +691,8 @@ const BookManagerPage = () => {
             <Accordion
               headerRightComponent={
                 showHeaderRightComponent(section) && (
-                  <PermissionsGate scopes={['book-add-part']}>
-                    <ButtonGroup>
+                  <ButtonGroup>
+                    <PermissionsGate scopes={['add-part']}>
                       <Button
                         data-test-id="addBookPart"
                         icon="plus"
@@ -702,17 +702,16 @@ const BookManagerPage = () => {
                       >
                         Add Part
                       </Button>
-
-                      <Button
-                        color="colorPrimaryDarker"
-                        onClick={handleCollapseAll}
-                        outline
-                        size="small"
-                      >
-                        {collapseAll ? 'Expand all' : 'Collapse all'}
-                      </Button>
-                    </ButtonGroup>
-                  </PermissionsGate>
+                    </PermissionsGate>
+                    <Button
+                      color="colorPrimaryDarker"
+                      onClick={handleCollapseAll}
+                      outline
+                      size="small"
+                    >
+                      {collapseAll ? 'Expand all' : 'Collapse all'}
+                    </Button>
+                  </ButtonGroup>
                 )
               }
               key="acc_1"
@@ -730,7 +729,6 @@ const BookManagerPage = () => {
                   />
                 </SelectAll>
               )}
-
               <DivisionContainer
                 allowedStatusesToMove={allowedStatusesToMove}
                 book={data && data.getBook}
@@ -766,9 +764,9 @@ const BookManagerPage = () => {
       </PermissionsGate>
       <ActionBar
         leftComponent={
-          <PermissionsGate scopes={['edit-book']}>
-            <ButtonGroup>
-              {canPublishBc && (
+          <ButtonGroup>
+            {canPublishBc && (
+              <PermissionsGate scopes={['publish-book-component']}>
                 <Button
                   dataTestId="book-comp-publish"
                   disabled={
@@ -784,7 +782,9 @@ const BookManagerPage = () => {
                 >
                   {publishing ? 'Publishing...' : 'Publish'}
                 </Button>
-              )}
+              </PermissionsGate>
+            )}
+            <PermissionsGate scopes={['book-reload-preview']}>
               <Button
                 data-test-id="reload-preview-book-components"
                 disabled={disableReloadPreviewBtn || publishing}
@@ -795,6 +795,9 @@ const BookManagerPage = () => {
               >
                 Reload preview
               </Button>
+            </PermissionsGate>
+
+            <PermissionsGate scopes={['view-book-component-submit']}>
               <Button
                 data-test-id="submit-book-component"
                 disabled={isDisabledSubmit}
@@ -808,8 +811,10 @@ const BookManagerPage = () => {
               >
                 Submit
               </Button>
+            </PermissionsGate>
 
-              {data?.getBook?.settings.toc.group_chapters_in_parts && (
+            {data?.getBook?.settings.toc.group_chapters_in_parts && (
+              <PermissionsGate scopes={['move-book-to']}>
                 <MoveComponents
                   bodyId={bodyDivisionId}
                   idDisabled={!isAllowedToMoveChapters}
@@ -819,8 +824,10 @@ const BookManagerPage = () => {
                   selectedBookComponents={selectedRows}
                   updatePlacement={updatePlacement}
                 />
-              )}
-              {data?.getBook?.settings.toc.group_chapters_in_parts && (
+              </PermissionsGate>
+            )}
+            {data?.getBook?.settings.toc.group_chapters_in_parts && (
+              <PermissionsGate scopes={['repeat-book-to']}>
                 <MoveComponents
                   idDisabled={!isAllowedToRepeatChapters}
                   isLoading={loadingRepeat}
@@ -830,9 +837,9 @@ const BookManagerPage = () => {
                   selectedBookComponents={selectedRows}
                   updatePlacement={repeatChapters}
                 />
-              )}
-            </ButtonGroup>
-          </PermissionsGate>
+              </PermissionsGate>
+            )}
+          </ButtonGroup>
         }
       />
 

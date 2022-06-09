@@ -40,7 +40,6 @@ import {
   disableUploadSupport,
   disableUploadPDFs,
 } from '../../../common/statusActions'
-
 import PermissionsGate from '../../../common/PermissionsGate'
 
 const Root = styled.div`
@@ -486,39 +485,41 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
             {deletingFile && <FixedLoader title=" Deleting file ..." />}
             <ActionBar
               leftComponent={[
-                <PermissionsGate
-                  key="book"
-                  scopes={['view-book-component-reload-preview']}
-                >
-                  <Button
-                    disabled={
-                      isLoadingSubmit ||
-                      reconvertingBc ||
-                      disableReloadPreview(statusActionObject)
-                    }
-                    onClick={handleReloadPreview}
-                    primary
+                <>
+                  <PermissionsGate
+                    key="book"
+                    scopes={['view-book-component-reload-preview']}
                   >
-                    Reload Preview
-                  </Button>
-                </PermissionsGate>,
-                <PermissionsGate
-                  key="sumbit"
-                  scopes={['view-book-component-submit']}
-                >
-                  <Button
-                    disabled={
-                      !isTagged ||
-                      isLoadingSubmit ||
-                      reconvertingBc ||
-                      disabledSubmit(statusActionObject)
-                    }
-                    onClick={submitComponents}
-                    primary
+                    <Button
+                      disabled={
+                        isLoadingSubmit ||
+                        reconvertingBc ||
+                        disableReloadPreview(statusActionObject)
+                      }
+                      onClick={handleReloadPreview}
+                      primary
+                    >
+                      Reload Preview
+                    </Button>
+                  </PermissionsGate>
+                  <PermissionsGate
+                    key="submit"
+                    scopes={['view-book-component-submit']}
                   >
-                    Submit
-                  </Button>
-                </PermissionsGate>,
+                    <Button
+                      disabled={
+                        !isTagged ||
+                        isLoadingSubmit ||
+                        reconvertingBc ||
+                        disabledSubmit(statusActionObject)
+                      }
+                      onClick={submitComponents}
+                      primary
+                    >
+                      Submit
+                    </Button>
+                  </PermissionsGate>
+                </>,
               ]}
               rightComponent={[
                 <Dropdown
