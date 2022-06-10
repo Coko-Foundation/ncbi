@@ -4,9 +4,19 @@ import styled from 'styled-components'
 import merge from 'lodash/merge'
 import { Formik, Form, FieldArray } from 'formik'
 import * as yup from 'yup'
-import moment from 'moment'
-
 import { grid, th } from '@pubsweet/ui-toolkit'
+import {
+  ValidDateCheck,
+  DayValidation,
+  MonthValidation,
+  DayYearValidation,
+  DateOfPublication,
+  PublicationMonthYearValidation,
+  PublicationStartRangeValidation,
+  PublicationYearValidation,
+  YearRequiredValidation,
+  publicationDateRequiredValidation,
+} from '../common/metadataDateValidation'
 
 import {
   EditorComponent as Editor,
@@ -383,91 +393,21 @@ const makeValidations = (variant, submissionType) => {
         month: yup.string().nullable(true),
         year: yup.string().nullable(true),
       })
-      .test(
-        'date-valid',
-        'Please enter valid date',
-        function validateDateOfPublication(val, { parent }) {
-          const { month, year, day } = val
-
-          const date = [
-            { value: month, pattern: 'MM' },
-            { value: day, pattern: 'DD' },
-            { value: year, pattern: 'YYYY' },
-          ]
-
-          const results = []
-          const datePattern = []
-          let inValid = false
-
-          date.forEach(element => {
-            if (element.value !== null) {
-              results.push(element.value)
-              datePattern.push(element.pattern)
-            }
-          })
-
-          inValid = moment(
-            results.join('-'),
-            datePattern.join('-'),
-            true,
-          ).isValid()
-
-          return results.length > 0 ? inValid : !inValid
-        },
-      )
+      .test('date-valid', 'Please enter valid date', val => ValidDateCheck(val))
       .test(
         'date-day-validation',
         'If day is provided, month and year must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { year, month, day } = val
-          let isValid = false
-
-          if (!year && !month && day) {
-            isValid = moment(year, 'YYYY', true).isValid()
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        val => DayValidation(val),
       )
       .test(
         'date-day-year-validation',
         'If day is provided, month must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { month, year, day } = val
-          let isValid = false
-
-          if (day && year && !month) {
-            isValid =
-              moment(month, 'MM', true).isValid() &&
-              moment(year, 'YYYY', true).isValid()
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        val => DayYearValidation(val),
       )
       .test(
         'date-month-year-validation',
         'If month is provided, year must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { month, year, day } = val
-          let isValid = false
-
-          if (!day && !year && month) {
-            isValid =
-              moment(month, 'MM', true).isValid() &&
-              moment(year, 'YYYY', true).isValid()
-          } else if (day && month) {
-            isValid = moment(year, 'YYYY', true).isValid()
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        val => MonthValidation(val),
       ),
     dateUpdated: yup
       .object()
@@ -476,91 +416,21 @@ const makeValidations = (variant, submissionType) => {
         month: yup.string().nullable(true),
         year: yup.string().nullable(true),
       })
-      .test(
-        'date-valid',
-        'Please enter valid date',
-        function validateDateOfPublication(val, { parent }) {
-          const { month, year, day } = val
-
-          const date = [
-            { value: month, pattern: 'MM' },
-            { value: day, pattern: 'DD' },
-            { value: year, pattern: 'YYYY' },
-          ]
-
-          const results = []
-          const datePattern = []
-          let inValid = false
-
-          date.forEach(element => {
-            if (element.value !== null) {
-              results.push(element.value)
-              datePattern.push(element.pattern)
-            }
-          })
-
-          inValid = moment(
-            results.join('-'),
-            datePattern.join('-'),
-            true,
-          ).isValid()
-
-          return results.length > 0 ? inValid : !inValid
-        },
-      )
+      .test('date-valid', 'Please enter valid date', val => ValidDateCheck(val))
       .test(
         'date-day-validation',
         'If day is provided, month and year must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { year, month, day } = val
-          let isValid = false
-
-          if (!year && !month && day) {
-            isValid = moment(year, 'YYYY', true).isValid()
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        val => DayValidation(val),
       )
       .test(
         'date-day-year-validation',
         'If day is provided, month must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { month, year, day } = val
-          let isValid = false
-
-          if (day && year && !month) {
-            isValid =
-              moment(month, 'MM', true).isValid() &&
-              moment(year, 'YYYY', true).isValid()
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        val => DayYearValidation(val),
       )
       .test(
         'date-month-year-validation',
         'If month is provided, year must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { month, year, day } = val
-          let isValid = false
-
-          if (!day && !year && month) {
-            isValid =
-              moment(month, 'MM', true).isValid() &&
-              moment(year, 'YYYY', true).isValid()
-          } else if (day && month) {
-            isValid = moment(year, 'YYYY', true).isValid()
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        val => MonthValidation(val),
       ),
     dateOfPublication: yup
       .object()
@@ -573,54 +443,11 @@ const makeValidations = (variant, submissionType) => {
       .test(
         'date-required',
         'Date of publication is required',
-        function validateDateOfPublication(val, { parent }) {
-          const { publicationDateType } = parent
-          if (!publicationDateType) return false
 
-          const type = publicationDateType.split('-')[0]
-          const isDate = type === 'pub'
-          const isDateRange = type === 'pubr'
-
-          let isValid = false
-
-          // validate rage is either first year only (can include month), years range, or month-year range
-          if (isDateRange) {
-            const { startMonth, startYear, endMonth, endYear } = val
-
-            if (endYear || endMonth || startMonth || startYear) {
-              isValid =
-                moment(startYear, 'YYYY', true).isValid() ||
-                moment(endMonth, 'MM', true).isValid() ||
-                moment(endYear, 'YYYY', true).isValid() ||
-                moment(startMonth, 'MM', true).isValid()
-            }
-          }
-
-          if (isDate) {
-            const { year, month, day } = val
-
-            isValid =
-              moment(year, 'YYYY', true).isValid() ||
-              moment(month, 'MM', true).isValid() ||
-              moment(day, 'DD', true).isValid()
-          }
-
-          return isValid
-        },
+        (val, { parent }) => DateOfPublication(val, parent),
       )
-      .test(
-        'date-valid',
-        'Enter a valid date',
-        function validateDateOfPublication(val, { parent }) {
-          const { publicationDateType } = parent
-          const isDateRange = publicationDateType?.split('-')[0] === 'pubr'
-          if (isDateRange) return true
-
-          const { day, month } = val
-          if (month) return moment(month, 'MM', true).isValid()
-          if (day) return moment(day, 'DD', true).isValid()
-          return true
-        },
+      .test('date-valid', 'Enter a valid date', (val, { parent }) =>
+        publicationDateRequiredValidation(val, parent),
       )
       .test(
         'date-day-validation',
@@ -629,17 +456,12 @@ const makeValidations = (variant, submissionType) => {
           const { publicationDateType } = parent
           if (!publicationDateType) return false
 
-          const { day, month, year } = val
           const type = publicationDateType.split('-')[0]
           const isDate = type === 'pub'
           let isValid = false
 
           if (isDate) {
-            if (!year && !month && day) {
-              isValid = moment(year, 'YYYY', true).isValid()
-            } else {
-              isValid = true
-            }
+            isValid = DayValidation(val)
           } else {
             isValid = true
           }
@@ -654,19 +476,12 @@ const makeValidations = (variant, submissionType) => {
           const { publicationDateType } = parent
           if (!publicationDateType) return false
 
-          const { day, month, year } = val
           const type = publicationDateType.split('-')[0]
           const isDate = type === 'pub'
           let isValid = false
 
           if (isDate) {
-            if (day && year && !month) {
-              isValid =
-                moment(month, 'MM', true).isValid() &&
-                moment(year, 'YYYY', true).isValid()
-            } else {
-              isValid = true
-            }
+            isValid = DayYearValidation(val)
           } else {
             isValid = true
           }
@@ -677,127 +492,22 @@ const makeValidations = (variant, submissionType) => {
       .test(
         'date-month-year-validation',
         'If month is provided, year must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { publicationDateType } = parent
-          if (!publicationDateType) return false
-
-          const { day, month, year } = val
-          const type = publicationDateType.split('-')[0]
-          const isDate = type === 'pub'
-          let isValid = false
-
-          if (isDate) {
-            if (!day && !year && month) {
-              isValid =
-                moment(month, 'MM', true).isValid() &&
-                moment(year, 'YYYY', true).isValid()
-            } else if (day && month) {
-              isValid = moment(year, 'YYYY', true).isValid()
-            } else {
-              isValid = true
-            }
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        (val, { parent }) => PublicationMonthYearValidation(val, parent),
       )
       .test(
         'start-year-validation',
         'The year the publication range starts is required.',
-        function validateDayOfPublication(val, { parent }) {
-          const { publicationDateType } = parent
-          if (!publicationDateType) return false
-
-          const { startMonth, startYear, endMonth, endYear } = val
-
-          const type = publicationDateType.split('-')[0]
-          const isDateRange = type === 'pubr'
-          let isValid = false
-
-          if (isDateRange) {
-            if (!startMonth && !startYear && !endMonth && endYear) {
-              isValid =
-                moment(endYear, 'YYYY', true).isValid() &&
-                moment(startYear, 'YYYY', true).isValid()
-            } else if (!startMonth && !startYear && endMonth && endYear) {
-              isValid =
-                moment(startYear, 'YYYY', true).isValid() &&
-                moment(startMonth, 'MM', true).isValid()
-            } else {
-              isValid = true
-            }
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        (val, { parent }) => PublicationStartRangeValidation(val, parent),
       )
       .test(
         'start-end-month-validation',
         'Year of publication is required.',
-        function validateDayOfPublication(val, { parent }) {
-          const { publicationDateType } = parent
-          if (!publicationDateType) return false
-
-          const { startMonth, startYear, endMonth, endYear } = val
-
-          const type = publicationDateType.split('-')[0]
-          const isDateRange = type === 'pubr'
-          let isValid = false
-
-          if (isDateRange) {
-            if ((startMonth || endMonth) && !startYear && !endYear) {
-              isValid =
-                moment(endYear, 'YYYY', true).isValid() &&
-                moment(startYear, 'YYYY', true).isValid()
-            } else {
-              isValid = true
-            }
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        (val, { parent }) => PublicationYearValidation(val, parent),
       )
       .test(
         'start-month-end-month-validation',
         'If month is provided, year must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { publicationDateType } = parent
-          if (!publicationDateType) return false
-
-          const { startMonth, startYear, endMonth, endYear } = val
-
-          const type = publicationDateType.split('-')[0]
-          const isDateRange = type === 'pubr'
-          let isValid = false
-
-          if (isDateRange) {
-            if (endMonth && startYear && !startMonth && !endYear) {
-              isValid =
-                moment(startMonth, 'MM', true).isValid() &&
-                moment(endYear, 'YYYY', true).isValid()
-            } else if (!endMonth && !startYear && startMonth && endYear) {
-              isValid =
-                moment(endMonth, 'MM', true).isValid() &&
-                moment(startYear, 'YYYY', true).isValid()
-            } else if (endMonth && !startYear && startMonth && endYear) {
-              isValid = moment(startYear, 'YYYY', true).isValid()
-            } else if (endMonth && startYear && startMonth && !endYear) {
-              isValid = moment(endYear, 'YYYY', true).isValid()
-            } else {
-              isValid = true
-            }
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        (val, { parent }) => YearRequiredValidation(val, parent),
       ),
 
     bookSourceType:
