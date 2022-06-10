@@ -125,14 +125,17 @@ describe('Parts - Create Parts and add/remove editors', () => {
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
+    /* cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click() */
+    cy.contains('TestOrganisation544').click()
+    cy.contains('chapterProcessedBook544').click()
   })
 
   it('Adding part', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookSettings"]').click()
     cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
-    // cy.get('[name="groupChaptersInParts"]').click({ force: true })
+    cy.get('[name="groupChaptersInParts"]').click({ force: true })
+    cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
 
     cy.intercept({
       method: 'POST',
@@ -159,8 +162,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('checking if values are retained part data', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
     cy.contains('div', 'Part32').click()
     cy.contains('[data-test-id="title-editor"] div.ProseMirror', 'Part32')
 
@@ -174,8 +175,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('updating parts', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
     cy.contains('div', 'Part32').click()
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
@@ -189,8 +188,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('checking updated file and deleting contributors', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
     cy.contains('div', 'Part45').click()
 
     cy.get('[name="metadata.editor[0].surname"]').should(
@@ -209,6 +206,29 @@ describe('Parts - Create Parts and add/remove editors', () => {
 
     cy.contains('No contributors added yet')
     cy.get('[data-test-id="save-book-metadata"]').click()
+  })
+
+  it('Checking parts styling', () => {
+    cy.contains('div', 'Part45').click()
+
+    cy.get('button[title="Toggle strong"]').click()
+    cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Bold')
+    cy.get('button[title="Toggle emphasis"]').click()
+    cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Italic')
+    cy.get('button[title="Toggle subscript"]').click()
+    cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Subscripted')
+    cy.get('button[title="Toggle superscript"]').click()
+
+    cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
+      'Superscripted',
+    )
+
+    cy.get('[data-test-id="save-book-metadata"]').click()
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForParts Update')
   })
 })
 
