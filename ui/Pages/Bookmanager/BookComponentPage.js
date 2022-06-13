@@ -109,6 +109,7 @@ const BookComponentPage = props => {
     bookComponentMetadata,
     bookComponentVersionsCount,
     createNewBookcomponentVersion,
+    collectionOptions,
     filename,
     handleSaveMetadata,
     iconName,
@@ -155,7 +156,10 @@ const BookComponentPage = props => {
                   <BookMetadata book={book} />
                 </PermissionsGate>
                 <PermissionsGate scopes={['view-book-settings']}>
-                  <BookSettings book={book} />
+                  <BookSettings
+                    book={book}
+                    collectionOptions={collectionOptions}
+                  />
                 </PermissionsGate>
                 <PermissionsGate scopes={['view-book-team']}>
                   <BookTeams book={book} />

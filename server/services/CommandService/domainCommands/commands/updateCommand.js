@@ -104,12 +104,12 @@ class UpdateCommand {
       // handle book belonging to collection
       const originalData = book
       const existingCollectionId = originalData.collectionId
+      const submittedCollectionId = this.data.collectionId
 
       // if changing or removing collection, remove from old collection
       if (
-        this.data.collectionId === null &&
-        existingCollectionId &&
-        this.data.collectionId !== existingCollectionId
+        (existingCollectionId && submittedCollectionId === null) ||
+        (existingCollectionId && submittedCollectionId !== existingCollectionId)
       ) {
         await Collection.removeBookFromCollection(
           {

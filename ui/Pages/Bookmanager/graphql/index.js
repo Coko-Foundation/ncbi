@@ -233,6 +233,13 @@ const GET_BOOK_USERS = gql`
       }
       organisation {
         id
+        settings
+        {
+          type{
+            publisher
+            funder
+          }
+        }
         users {
           results {
             id
@@ -1420,6 +1427,28 @@ const GET_ORGANIZATION = gql`
     getOrganisation(id: $id) {
       id
       name
+
+      collections {
+        id
+        title
+      }
+      publisherOptions {
+        id
+        name
+      }
+      settings {
+        pdf
+        word
+        xml
+        collections {
+          funded
+        }
+
+        type {
+          publisher
+          funder
+        }
+      }
       teams {
         id
         role
@@ -1464,6 +1493,12 @@ const GET_ALL_USERS = gql`
         organisations {
           id
           name
+          settings {
+            type {
+              publisher
+              funder
+            }
+          }
           teams {
             id
             role
@@ -1477,6 +1512,20 @@ const GET_ALL_USERS = gql`
             }
           }
         }
+      }
+    }
+  }
+`
+
+const GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS = gql`
+  query GetFundedCollectionsOfOtherOrganizations($organisationId: ID!) {
+    getFundedCollectionsOfOtherOrganisations(organisationId: $organisationId) {
+      id
+      collectionType
+      title
+      organisation {
+        id
+        name
       }
     }
   }
@@ -1522,4 +1571,5 @@ export default {
   RETRY,
   GET_ALL_USERS,
   GET_GLOBAL_TEAMS,
+  GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS,
 }

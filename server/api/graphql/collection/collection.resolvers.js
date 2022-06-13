@@ -268,7 +268,6 @@ const getFundedCollectionsOfOtherOrganisations = (_, { organisationId }) => {
       'organisations.id',
       'collections.organisation_id',
     )
-    .where({ collectionType: 'funded' })
     .whereJsonSupersetOf('organisations.settings:type', { funder: true })
     .whereNot('organisationId', organisationId)
     .orderBy('organisations.name')

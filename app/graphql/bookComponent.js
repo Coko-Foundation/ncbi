@@ -236,6 +236,12 @@ const GET_BOOK_USERS = gql`
       }
       organisation {
         id
+        settings {
+          type {
+            publisher
+            funder
+          }
+        }
         users {
           results {
             id
