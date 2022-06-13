@@ -40,9 +40,7 @@ const ConvertedFiles = ({
     open,
   } = useUploadFile({
     validationFn: uploadedfiles =>
-      validateFile
-        ? validateFileNameConverted(uploadedfiles, sourceFile)
-        : uploadedfiles,
+      validateFileNameConverted(uploadedfiles, sourceFile),
   })
 
   const [displayFiles, setDisplayFiles] = useState({
