@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useFormikContext } from 'formik'
+import PropTypes from 'prop-types'
 
 const ScrollToFieldError = props => {
   const { errors, scrollBehavior } = props
@@ -42,6 +43,18 @@ const ScrollToFieldError = props => {
   }, [submitCount])
 
   return null
+}
+
+ScrollToFieldError.propTypes = {
+  /* eslint-disable-next-line react/forbid-prop-types */
+  errors: PropTypes.object,
+  /* eslint-disable-next-line react/forbid-prop-types */
+  scrollBehavior: PropTypes.object,
+}
+
+ScrollToFieldError.defaultProps = {
+  errors: [],
+  scrollBehavior: null,
 }
 
 export default ScrollToFieldError
