@@ -23,13 +23,7 @@ class NewVersion {
     // eslint-disable-next-line global-require
     const Domain = require('../domain')
 
-    logger.info(`running: ${this.title()}`)
-
     const { bookId, workflow, fundedContentType } = this.data
-
-    logger.info(`bookId: ${bookId}`)
-    logger.info(`workflow: ${workflow}`)
-    logger.info(`fundedContentType: ${fundedContentType}`)
 
     const bookCurrVer = await Book.query(this.transaction).findOne({
       id: bookId,
