@@ -4,9 +4,10 @@ FROM cypress/browsers:node16.14.0-slim-chrome99-ff97
 RUN apt-get update && apt-get install -y \
     make \
     g++ \
+    git \
     python3 \
-    p7zip-full \
-    git
+    p7zip-full
+
 
 WORKDIR /home/node/app
 
