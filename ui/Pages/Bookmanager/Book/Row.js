@@ -352,7 +352,7 @@ const RowElement = React.forwardRef(
 
               {canDrag && (
                 <PermissionsGate scopes={['order-by-drag-drop']}>
-                  <MoveIcon ref={dragHandlerRef} />
+                  <MoveIcon ref={dragHandlerRef} testId={`${row?.title}-dnd`} />
                 </PermissionsGate>
               )}
 

@@ -54,7 +54,7 @@ Cypress.Commands.add(
     bookShelfType = 'name="settings.type.funder"',
     collectionType = 'name="settings.collections.funded"',
   ) => {
-    cy.get('button[data-test-id="create-new-organisation"]').click()
+    cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     //
 

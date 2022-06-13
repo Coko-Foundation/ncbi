@@ -42,16 +42,6 @@ describe('Ncbi Sign in  ', () => {
     cy.contains(admin.username)
   })
 
-  it('Succesful Login redirects to correct page ', () => {
-    cy.visit('/login?next=/myPage')
-
-    cy.get('input[name="username"]').type(admin.username)
-    cy.get('input[name="password"]').type(admin.password)
-    cy.get('button[type="submit"]').click()
-
-    cy.url().should('contain', `/myPage`)
-  })
-
   it('Doesn`t logs in the user with wrong credentials', () => {
     cy.visit('/login')
 
