@@ -53,6 +53,13 @@ const createBook = async (_, { input }, ctx) =>
     return book
   })
 
+const createBookVersion = async (_, { input }, ctx) =>
+  useTransaction(async transaction => {
+    const domain = new Domain({ ...input, user: ctx.user, transaction })
+    const book = await domain.executeCommand('newVersion')
+    return book
+  })
+
 const getBook = async (_, args, ctx) => {
   const { id, limit = 50, before } = args
 
@@ -265,6 +272,7 @@ module.exports = {
     deleteBook,
     updateBook,
     updateBookTeamMembers,
+    createBookVersion,
   },
   Query: {
     getBook,

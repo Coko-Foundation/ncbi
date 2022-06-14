@@ -485,6 +485,7 @@ class Book extends BaseModel {
           default: '1',
           ...string,
         },
+        parentId: idNullable,
       },
     }
   }
@@ -513,6 +514,18 @@ class Book extends BaseModel {
       : { bookId, parentId: null }
 
     return BookComponent.query().where(whereClause)
+  }
+
+  getVersion(fundedContentType, version) {
+    const parentId = this.parentId || this.id
+
+    const whereClause = {
+      parentId,
+      fundedContentType,
+      version,
+    }
+
+    return Book.query().findOne(whereClause)
   }
 
   getCollection(trx) {
