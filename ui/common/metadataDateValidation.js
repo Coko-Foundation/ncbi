@@ -256,14 +256,34 @@ export function publicationDateRequiredValidation(val, parent) {
       }
     })
 
-    inValid =
-      moment(startResults.join('-'), startPattern.join('-'), true).isValid() &&
-      moment(endResults.join('-'), endPattern.join('-'), true).isValid()
+    if (startResults.length > 0) {
+      if (endResults.length > 0) {
+        inValid =
+          moment(
+            startResults.join('-'),
+            startPattern.join('-'),
+            true,
+          ).isValid() &&
+          moment(endResults.join('-'), endPattern.join('-'), true).isValid()
+      } else {
+        inValid = moment(
+          startResults.join('-'),
+          startPattern.join('-'),
+          true,
+        ).isValid()
+      }
+    } else if (endResults.length > 0) {
+      inValid = moment(
+        endResults.join('-'),
+        endPattern.join('-'),
+        true,
+      ).isValid()
+    }
 
-    return startResults.length > 0 && endResults.length > 0 ? inValid : !inValid
+    return inValid
   }
 
-  const { month, year, day } = val
+  const { day, month, year } = val
 
   const date = [
     { value: month, pattern: 'MM' },
