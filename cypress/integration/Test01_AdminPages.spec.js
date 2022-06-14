@@ -230,8 +230,8 @@ describe('System Admin pages (Organisation)', () => {
     )
 
     cy.get('[name="groupBooksOnTOC"]').should('have.value', 'true')
-    cy.get('[name="groupBooksBy"]').should('have.value', 'customGroupTitles')
-    cy.get('[name="orderBooksBy"]').should('have.value', 'title')
+    cy.get('[data-test-id="group-books-by"]').contains('Custom Group Titles')
+    cy.get('[data-test-id="order-books-by"]').contains('Title — A–Z')
     cy.get('input[name="tocContributors"]').should('have.value', 'true')
     cy.get('[name="tocFullBookCitations"]').should('have.value', 'true')
     cy.contains('button', 'Save').click({ force: true })
