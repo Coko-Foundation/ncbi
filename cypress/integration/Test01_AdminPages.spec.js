@@ -385,7 +385,7 @@ describe('User test', () => {
     cy.get('[data-test-id="create-new-collection"]').should('not.exist')
     cy.get('[data-test-id="books-and collections-tab"]').should('exist')
     cy.contains('div', chapterProcessedBook.title).click()
-    cy.contains('div', 'You are not assigned any role yet')
+    cy.contains('div', "You don't have sufficent permissions")
     cy.get('[data-test-id="bookMetadata"]').should('not.exist')
     cy.get('[data-test-id="bookSettings"]').should('not.exist')
     cy.get('[data-test-id="bookTeams"]').should('not.exist')
@@ -409,7 +409,7 @@ describe('User test', () => {
     cy.get('[data-test-id="create-new-book"]').should('exist')
     cy.get('[data-test-id="books-and collections-tab"]').should('exist')
     cy.get('[data-test-id="create-new-collection"]').should('not.exist')
-    cy.get('[data-test-id="settings-tab"]').should('not.exist')
+    cy.get('[data-test-id="settings-tab"]').should('exist')
     cy.get('[data-test-id="book-templates-tab"]').should('not.exist')
     cy.get('[data-test-id="metadata-content-tab"]').should('not.exist')
     cy.get('[data-test-id="users-tab"]').should('exist')
@@ -419,7 +419,7 @@ describe('User test', () => {
 
   it('making an editor a member of the book', () => {
     cy.login(admin)
-    cy.contains('div', organisation.name).click()
+    // cy.contains('div', organisation.name).click()
     cy.contains('div', chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookTeams"]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
@@ -438,7 +438,12 @@ describe('User test', () => {
   })
 
   it('creating a book component', () => {
+    cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
+      'waitForFetch',
+    )
+
     cy.login(admin)
+    cy.wait('@waitForFetch')
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.contains('div', organisation.name).click()
     cy.contains('div', chapterProcessedBook.title).click()
@@ -496,7 +501,7 @@ describe('User test', () => {
     cy.visit(componentUrl)
     cy.get('input[name="username"]').type(generalUser.username)
     cy.get('input[name="password"]').type(generalUser.password)
-    cy.get('button[type="button"]').click()
+    cy.get('button[type="submit"]').click()
     cy.get('[data-test-id="preview-tab"]').should('exist')
     cy.get('[data-test-id="manage-team-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').should('exist')
@@ -505,6 +510,12 @@ describe('User test', () => {
     cy.get('[data-test-id="metadata-tab"]').should('exist')
     cy.get('[data-test-id="errors-tab"]').should('exist')
     cy.get('[data-test-id="back-link"]').click()
-    cy.contains('You are not assigned any role yet')
+    cy.contains(chapterProcessedBook.title)
+    cy.contains('front Matter')
+    cy.contains('body')
+    cy.contains('back Matter')
+    cy.get('[data-test-id="bookMetadata"]').should('exist')
+    cy.get('[data-test-id="bookSettings"]').should('exist')
+    cy.get('[data-test-id="book-toc"]').should('exist')
   })
 })
