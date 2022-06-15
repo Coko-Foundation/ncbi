@@ -26,7 +26,9 @@ const Item = styled.div`
 const Tab = ({ isActive, label, onClick, outlined, ...props }) => {
   return (
     <Item
-      data-test-id={`${label.toLowerCase().replace(' ', '-')}-tab`}
+      data-test-id={`${
+        typeof label === 'string' ? label.toLowerCase().replace(' ', '-') : ''
+      }-tab`}
       isActive={isActive}
       onClick={onClick}
       outlined={outlined}
