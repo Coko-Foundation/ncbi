@@ -1,4 +1,6 @@
-const randomNumber = Math.floor(Math.random() * (1000 - 100 + 1)) + 100
+let randomNumber = Math.floor(Math.random() * (1000 - 100 + 1)) + 100
+
+randomNumber = ''
 
 const credentials = {
   admin: {
