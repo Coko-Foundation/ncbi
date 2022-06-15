@@ -495,7 +495,7 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  // it.only('Checking download and download all', () => {
+  // it('Checking download and download all', () => {
   //   var bcmsId = 'bcmsId'
 
   //   cy.contains('TestOrganisation164').click()
@@ -570,7 +570,12 @@ describe('User tests', () => {
 
     cy.get('[data-test-id="accept-user-modal"]').click()
     cy.wait('@waitForReq')
-    cy.get('input[name="editor"]').click({ force: true }).click({ force: true })
+    cy.get('[data-test-id="saveUserModal"]').click()
+    cy.wait('@waitForReq')
+    cy.contains('button', 'Cancel').click()
+    cy.contains('div', generalUser.username).click()
+
+    cy.get('input[name="editor"]').click({ force: true })
     cy.get('[data-test-id="saveUserModal"]').click()
     cy.wait('@waitForReq')
 
@@ -601,7 +606,7 @@ describe('User tests', () => {
     cy.visit(componentUrl)
     cy.get('input[name="username"]').type(generalUser.username)
     cy.get('input[name="password"]').type(generalUser.password)
-    cy.get('button[type="button"]').click()
+    cy.get('button[type="submit"]').click()
     cy.get('[data-test-id="preview-tab"]').should('exist')
     cy.get('[data-test-id="manage-team-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').should('exist')
@@ -610,7 +615,14 @@ describe('User tests', () => {
     cy.get('[data-test-id="metadata-tab"]').should('exist')
     cy.get('[data-test-id="errors-tab"]').should('exist')
     cy.get('[data-test-id="back-link"]').click()
-    cy.contains('You are not assigned any role yet')
+    // cy.contains('You are not assigned any role yet')
+    cy.contains(chapterProcessedBook.title)
+    cy.contains('front Matter')
+    cy.contains('body')
+    cy.contains('back Matter')
+    cy.get('[data-test-id="bookMetadata"]').should('exist')
+    cy.get('[data-test-id="bookSettings"]').should('exist')
+    cy.get('[data-test-id="book-toc"]').should('exist')
   })
 
   it('adding user to the book team', () => {
