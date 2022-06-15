@@ -444,10 +444,10 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
 
-    cy.contains('[data-test-id="frontMatter-section"]', 'frontmatterpart.xml')
+    cy.contains('[data-test-id="frontMatter"]', 'frontmatterpart.xml')
 
-    cy.contains('[data-test-id="body-section"]', 'bgd-biotin.xml')
-    cy.contains('[data-test-id="backMatter-section"]', 'glossary.xml')
+    cy.contains('[data-test-id="body"]', 'bgd-biotin.xml')
+    cy.contains('[data-test-id="backMatter"]', 'glossary.xml')
   })
 
   it('checking versions in supplementary files', () => {
@@ -511,10 +511,14 @@ describe('User tests', () => {
 
     cy.get('[data-test-id="accept-user-modal"]').click()
     cy.wait('@waitForReq')
-    cy.get('input[name="editor"]').click({ force: true }).click({ force: true })
     cy.get('[data-test-id="saveUserModal"]').click()
     cy.wait('@waitForReq')
+    cy.contains('button', 'Cancel').click()
 
+    cy.contains('div', generalUser.username).click()
+    cy.get('input[name="editor"]').click({ force: true })
+    cy.get('[data-test-id="saveUserModal"]').click()
+    cy.wait('@waitForReq')
     cy.contains('div', `User ${generalUser.givenName} modified succesfully`)
     cy.contains('button', 'Cancel').click()
     cy.get('[data-test-id="books-and collections-tab"]').click()
@@ -522,7 +526,7 @@ describe('User tests', () => {
     cy.contains('span', 'bgd-biotin.xml').click()
     cy.get('[data-test-id="manage-team-tab" ]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
-    cy.contains('button', 'Add Member').click()
+    cy.contains('button', 'Add Member').click({ force: true })
 
     cy.intercept({
       method: 'POST',
@@ -542,7 +546,7 @@ describe('User tests', () => {
     cy.visit(componentUrl)
     cy.get('input[name="username"]').type(generalUser.username)
     cy.get('input[name="password"]').type(generalUser.password)
-    cy.get('button[type="button"]').click()
+    cy.get('button[type="submit"]').click()
     cy.get('[data-test-id="preview-tab"]').should('exist')
     cy.get('[data-test-id="manage-team-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').should('exist')
@@ -551,7 +555,14 @@ describe('User tests', () => {
     cy.get('[data-test-id="metadata-tab"]').should('exist')
     cy.get('[data-test-id="errors-tab"]').should('exist')
     cy.get('[data-test-id="back-link"]').click()
-    cy.contains('You are not assigned any role yet')
+    // cy.contains('You are not assigned any role yet')
+    cy.contains(chapterProcessedBook.title)
+    cy.contains('front Matter')
+    cy.contains('body')
+    cy.contains('back Matter')
+    cy.get('[data-test-id="bookMetadata"]').should('exist')
+    cy.get('[data-test-id="bookSettings"]').should('exist')
+    cy.get('[data-test-id="book-toc"]').should('exist')
   })
 
   it('adding user to the book team', () => {
