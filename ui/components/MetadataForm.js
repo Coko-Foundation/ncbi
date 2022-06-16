@@ -386,52 +386,60 @@ const makeValidations = (variant, submissionType) => {
       .string()
       .nullable()
       .required('Publication date type is required'),
-    dateCreated: yup
-      .object()
-      .shape({
-        day: yup.string().nullable(true),
-        month: yup.string().nullable(true),
-        year: yup.string().nullable(true),
-      })
-      .test('date-valid', 'Please enter valid date', val => ValidDateCheck(val))
-      .test(
-        'date-day-validation',
-        'If day is provided, month and year must be provided too.',
-        val => DayValidation(val),
-      )
-      .test(
-        'date-day-year-validation',
-        'If day is provided, month must be provided too.',
-        val => DayYearValidation(val),
-      )
-      .test(
-        'date-month-year-validation',
-        'If month is provided, year must be provided too.',
-        val => MonthValidation(val),
-      ),
-    dateUpdated: yup
-      .object()
-      .shape({
-        day: yup.string().nullable(true),
-        month: yup.string().nullable(true),
-        year: yup.string().nullable(true),
-      })
-      .test('date-valid', 'Please enter valid date', val => ValidDateCheck(val))
-      .test(
-        'date-day-validation',
-        'If day is provided, month and year must be provided too.',
-        val => DayValidation(val),
-      )
-      .test(
-        'date-day-year-validation',
-        'If day is provided, month must be provided too.',
-        val => DayYearValidation(val),
-      )
-      .test(
-        'date-month-year-validation',
-        'If month is provided, year must be provided too.',
-        val => MonthValidation(val),
-      ),
+    dateCreated:
+      isChapterProcessed &&
+      yup
+        .object()
+        .shape({
+          day: yup.string().nullable(true),
+          month: yup.string().nullable(true),
+          year: yup.string().nullable(true),
+        })
+        .test('date-valid', 'Please enter valid date', val =>
+          ValidDateCheck(val),
+        )
+        .test(
+          'date-day-validation',
+          'If day is provided, month and year must be provided too.',
+          val => DayValidation(val),
+        )
+        .test(
+          'date-day-year-validation',
+          'If day is provided, month must be provided too.',
+          val => DayYearValidation(val),
+        )
+        .test(
+          'date-month-year-validation',
+          'If month is provided, year must be provided too.',
+          val => MonthValidation(val),
+        ),
+    dateUpdated:
+      isChapterProcessed &&
+      yup
+        .object()
+        .shape({
+          day: yup.string().nullable(true),
+          month: yup.string().nullable(true),
+          year: yup.string().nullable(true),
+        })
+        .test('date-valid', 'Please enter valid date', val =>
+          ValidDateCheck(val),
+        )
+        .test(
+          'date-day-validation',
+          'If day is provided, month and year must be provided too.',
+          val => DayValidation(val),
+        )
+        .test(
+          'date-day-year-validation',
+          'If day is provided, month must be provided too.',
+          val => DayYearValidation(val),
+        )
+        .test(
+          'date-month-year-validation',
+          'If month is provided, year must be provided too.',
+          val => MonthValidation(val),
+        ),
     dateOfPublication: yup
       .object()
       .shape({
