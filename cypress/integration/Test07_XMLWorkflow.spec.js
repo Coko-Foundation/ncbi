@@ -125,10 +125,8 @@ describe('Parts - Create Parts and add/remove editors', () => {
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
-    /* cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click() */
-    cy.contains('TestOrganisation544').click()
-    cy.contains('chapterProcessedBook544').click()
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
   })
 
   it('Adding part', () => {
