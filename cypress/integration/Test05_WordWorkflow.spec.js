@@ -567,7 +567,7 @@ describe('User tests', () => {
 
   it('adding user to the book team', () => {
     cy.login(admin)
-    cy.contains(organisation.name).click()
+    // cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookTeams"]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
