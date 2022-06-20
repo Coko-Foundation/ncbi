@@ -1,0 +1,139 @@
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const { flatten } = require('lodash')
+const { Events, Book, File } = require('@pubsweet/models')
+
+const ExtractFactory = require('../ExtractFiles/ExtractFactory')
+
+const FileService = require('../file/fileService')
+
+const logger = getRawLogger()
+
+const ConversionError = require('./error/ConversionError')
+
+class Conversion {
+  constructor(contentProcessing, notification) {
+    this.contentProcessing = contentProcessing
+    this.notification = notification
+    this.object = null
+  }
+
+  get remoteFolderPath() {
+    if (this.contentProcessing.workflow.remoteFolderPath)
+      return this.contentProcessing.workflow.remoteFolderPath
+    return `/convert/${this.contentProcessing.workflow.type}/${this.contentProcessing.type}/out`
+  }
+
+  async extractDatafromConvertedFile(files) {
+    let parsedData = null
+
+    const ContentProcessing = this.contentProcessing.parser
+    const { id } = files.find(f => f.category === 'converted')
+
+    try {
+      const content = await FileService.getSourceToBuffer(id)
+
+      parsedData = new ContentProcessing(content.toString())
+
+      logger.info(`kafka Parsed File successfully - file id: ${id}`)
+    } catch (e) {
+      logger.error(`HandleNcbiMessage: ${e} , on file id: ${id}`)
+      parsedData = null
+    }
+
+    return parsedData
+  }
+
+  calculateStatus() {
+    const status =
+      this.contentProcessing.workflow.type === 'pdf' ? 'tagging' : 'converting'
+
+    return this.contentProcessing.notification.hasErrors()
+      ? 'conversion-errors'
+      : status
+  }
+
+  async applyCover(files, transaction) {
+    const id = this.object.type === 'book' ? this.object.id : this.object.bookId
+    logger.info(`Saving Cover for Book ${id}`)
+    const cover = files.find(f => f.category === 'cover')
+
+    if (cover) {
+      const book = await Book.query(transaction)
+        .patch({ fileCover: cover.id })
+        .findOne({ id })
+        .returning('*')
+
+      const fileCover = await File.query(transaction).findOne({
+        id: cover.id,
+      })
+
+      return {
+        domains: [book.alias],
+        cover: fileCover,
+        bcmsDomains: [book.domain],
+      }
+    }
+
+    return {}
+  }
+
+  async handleMessage(transaction) {
+    const extractFiles = await ExtractFactory.create(this, transaction)
+
+    const files = await extractFiles.transformFiles(
+      this.contentProcessing.notification.data.id,
+    )
+
+    const parsedData = await this.extractDatafromConvertedFile(files)
+
+    if (parsedData) parsedData.files = files
+
+    if (parsedData) parsedData.status = this.calculateStatus()
+
+    if (parsedData && parsedData.metadata.contributors) {
+      // We need to combine authors, editors and collaborativeAuthors from across
+      // possible multiple contrib-groups into one flat set
+      //
+      parsedData.metadata.author =
+        flatten(parsedData.metadata.contributors.map(cg => cg.author)) || null
+
+      parsedData.metadata.editor =
+        flatten(parsedData.metadata.contributors.map(cg => cg.editor)) || null
+
+      parsedData.metadata.collaborativeAuthors =
+        flatten(
+          parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
+        ) || null
+    }
+
+    this.object = await this.contentProcessing.update(parsedData, transaction)
+
+    const appError = new ConversionError(this.contentProcessing.notification)
+
+    await appError.handleError(this.object, transaction)
+
+    this.eventData = {
+      object: this.object,
+      notification: this.contentProcessing.notification,
+    }
+
+    if (this.contentProcessing.workflow.type === 'pdf') {
+      this.eventData = {
+        ...this.eventData,
+        ...(await this.applyCover(files, transaction)),
+      }
+    }
+  }
+
+  async triggerEvent() {
+    Events.notify(
+      `${this.contentProcessing.workflow.type}ConversionEnd`,
+      this.eventData,
+    )
+  }
+}
+
+module.exports = Conversion

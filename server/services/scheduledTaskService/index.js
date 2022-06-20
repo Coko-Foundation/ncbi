@@ -102,7 +102,7 @@ class ScheduledTaskService {
             if (notProcessed.length > 0 && notifications.length === 0) {
               const chapterUpdate = new Chapter({
                 status: status === 'publishing' ? 'publish-failed' : 'failed',
-                bookComponent: stuckBc[i],
+                object: stuckBc[i],
                 transaction: trx,
               })
 

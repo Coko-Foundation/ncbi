@@ -43,7 +43,7 @@ const Toc = () => {
     variables: { id },
   })
 
-  const objectId = Number(data?.getToc?.alias?.replace('bcms', '') || 0)
+  const objectId = data?.getToc?.id
 
   const {
     loading: loadingErrors,

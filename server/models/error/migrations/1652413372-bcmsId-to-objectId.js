@@ -15,8 +15,12 @@ exports.up = async knex => {
 }
 
 const addObjectIdColumn = knex =>
-  knex.schema.table('errors', table => {
-    table.uuid('object_id').nullable()
+  knex.schema.hasColumn('errors', 'object_id').then(exists => {
+    if (!exists) {
+      knex.schema.table('errors', table => {
+        table.uuid('object_id').nullable()
+      })
+    }
   })
 
 const populateObjectIdsFromBcmsId = async knex => {

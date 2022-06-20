@@ -63,12 +63,7 @@ class CreateCommand {
     })
 
     if (book.workflow === 'pdf')
-      await this.createVendorMetaFile(
-        book.settings.chapterIndependently,
-        book.settings.chapterIndependently
-          ? createdBookComponent.alias
-          : book.alias,
-      )
+      await this.createVendorMetaFile(createdBookComponent.alias)
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {
@@ -94,9 +89,9 @@ class CreateCommand {
     return createdBookComponent
   }
 
-  async createVendorMetaFile(chapterIndependently, alias) {
+  async createVendorMetaFile(alias) {
     const vendorMeta = new VendorMeta({
-      submissionType: chapterIndependently ? 'chapter' : 'book',
+      submissionType: 'chapter',
       bcmsId: `bcms${alias}`,
     })
 
