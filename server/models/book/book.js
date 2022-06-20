@@ -541,7 +541,7 @@ class Book extends BaseModel {
     const { model: BookComponent } = require('../bookComponent')
 
     const whereClause = versionName
-      ? { bookId, version: versionName }
+      ? { bookId, versionName }
       : { bookId, parentId: null }
 
     return BookComponent.query().where(whereClause)
