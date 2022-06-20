@@ -1,6 +1,8 @@
-let randomNumber = Math.floor(Math.random() * (1000 - 100 + 1)) + 100
+const pipeline = false
 
-randomNumber = ''
+const randomNumber = pipeline
+  ? ''
+  : Math.floor(Math.random() * (1000 - 100 + 1)) + 100
 
 const credentials = {
   admin: {
