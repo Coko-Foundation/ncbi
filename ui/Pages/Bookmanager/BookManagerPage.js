@@ -4,7 +4,7 @@ import { useQuery } from '@apollo/client'
 import query from './graphql'
 import { Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
-import BookComponentPage from './BookComponentPage'
+import BookComponentPage from './BookComponent/asWholeBook/BookComponent.page'
 
 // const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 

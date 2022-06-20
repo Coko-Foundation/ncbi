@@ -100,7 +100,7 @@ class PublishComponent {
 
     const chapterUpdate = new Chapter({
       status: 'publishing',
-      bookComponent,
+      object: bookComponent,
       transaction: this.transaction,
       currentUser: this.userId,
     })
@@ -136,7 +136,7 @@ class PublishComponent {
     }
 
     const domainChapter = new Chapter({
-      bookComponent,
+      object: bookComponent,
       publishType: 'publish',
       transaction: this.transaction,
       currentUser: this.userId,
@@ -152,7 +152,7 @@ class PublishComponent {
 
     const chapterUpdate = new Chapter({
       status: 'publish-failed',
-      bookComponent,
+      object: bookComponent,
       transaction: this.transaction,
       currentUser: this.userId,
     })

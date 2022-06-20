@@ -5,32 +5,31 @@
 // const pubsweetServer = require('pubsweet-server')
 const { UserInputError } = require('apollo-server-express')
 
-const {
-  BookComponent,
-  User,
-  FileVersion,
-  SourceConvertedFile,
-} = require('@pubsweet/models')
+const { User, FileVersion, SourceConvertedFile } = require('@pubsweet/models')
 
 const { useTransaction } = require('@coko/server')
-const { Chapter } = require('../../../services')
+
+const ContentProccess = require('../../../services/ContentProccess')
 
 const reconvertBookComponent = async (_, { ids }, ctx) => {
-  const bookComponents = await BookComponent.query().whereIn('id', ids)
-
-  for (let i = 0; i < bookComponents.length; i += 1) {
-    const bc = bookComponents[i]
+  for (let i = 0; i < ids.length; i += 1) {
+    const {
+      model: Model,
+      object,
+      command: Command,
+      // eslint-disable-next-line no-await-in-loop
+    } = await ContentProccess.findBestContent(ids[i])
 
     // eslint-disable-next-line no-await-in-loop
     await useTransaction(async trx => {
-      const [sourceFile] = await BookComponent.latestComponentFiles(
-        bc,
+      const [sourceFile] = await Model.latestComponentFiles(
+        object,
         'source',
         trx,
       )
 
-      const [convertedFile] = await BookComponent.latestComponentFiles(
-        bc,
+      const [convertedFile] = await Model.latestComponentFiles(
+        object,
         'converted',
         trx,
       )
@@ -45,37 +44,34 @@ const reconvertBookComponent = async (_, { ids }, ctx) => {
         (sourceFile &&
           (sourceFile.status === 'loading-preview' ||
             sourceFile.status === 'converting') &&
-          bc.status === 'in-review') ||
+          object.status === 'in-review') ||
         (convertedFile &&
           (convertedFile.status === 'loading-preview' ||
             convertedFile.status === 'converting') &&
-          bc.status === 'in-review')
+          object.status === 'in-review')
       ) {
         throw new UserInputError(
           'You cannot load preview of the file and status of bookComponent in Review.',
         )
       }
 
-      const publishedVersions = await BookComponent.hasPublishedVersions(
-        bc,
-        trx,
-      )
+      const publishedVersions = await Model.hasPublishedVersions(object, trx)
 
-      const chapter = new Chapter({
-        bookComponent: bc,
+      const content = new Command({
+        object,
         transaction: trx,
         publishType:
           publishedVersions.length > 0 ? 'preview-published' : 'preview',
         currentUser: ctx.user,
       })
 
-      await chapter.executeCommand('ingestToPMC')
+      await content.executeCommand('ingestToPMC')
 
-      return bc
+      return object
     })
   }
 
-  return bookComponents
+  return []
 }
 
 const updateTagFile = async (_, { id, tag }, ctx) => {

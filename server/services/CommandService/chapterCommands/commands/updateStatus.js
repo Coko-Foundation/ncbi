@@ -16,7 +16,7 @@ const logger = getRawLogger()
 
 class UpdateStatus {
   constructor(data) {
-    this.bookComponent = data.bookComponent
+    this.object = data.object
     this.status = data.status
     this.transaction = data.transaction
     this.currentUser = data.currentUser
@@ -29,7 +29,7 @@ class UpdateStatus {
 
   async run() {
     const [convertedFile] = await BookComponent.latestComponentFiles(
-      this.bookComponent,
+      this.object,
       'converted',
       this.transaction,
     )
@@ -45,7 +45,7 @@ class UpdateStatus {
       filesUpdate = (sourceFiles || []).map(f => f.sourceId)
     } else {
       sourceFiles = await BookComponent.latestComponentFiles(
-        this.bookComponent,
+        this.object,
         'source',
         this.transaction,
       )
@@ -62,18 +62,18 @@ class UpdateStatus {
     if (this.status === 'published') {
       await BookComponent.query(this.transaction)
         .patch({ publishedDate: new Date().toISOString() })
-        .findOne({ id: this.bookComponent.id })
+        .findOne({ id: this.object.id })
 
       await Book.query(this.transaction)
         .patch({
           publishedDate: update.publishedDate,
         })
-        .findOne({ id: this.bookComponent.bookId })
+        .findOne({ id: this.object.bookId })
     }
 
     // Update BookComponent
     const bookComponent = await StatusService.update({
-      entity: this.bookComponent,
+      entity: this.object,
       status: this.status,
       userId: this.currentUser,
       transaction: this.transaction,
@@ -85,13 +85,13 @@ class UpdateStatus {
       .whereIn('id', filesUpdate)
 
     const book = await Book.query(this.transaction).findOne({
-      id: this.bookComponent.bookId,
+      id: this.object.bookId,
     })
 
     await book.updateStatus(this.transaction)
 
     logger.info(
-      `BookComponent ${this.bookComponent.id} has been updated successfully with status: ${this.status}`,
+      `BookComponent ${this.object.id} has been updated successfully with status: ${this.status}`,
     )
 
     return bookComponent

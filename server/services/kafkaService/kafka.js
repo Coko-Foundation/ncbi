@@ -4,36 +4,6 @@ const {
 
 const KafkaRest = require('kafka-rest')
 const StreamConsumer = require('./StreamConsumer')
-const BookComponentConversion = require('../handleNcbiMessage/bookComponentConversion')
-const ChapterXmlConversion = require('../handleNcbiMessage/chapterXmlConversion')
-const PdfConversion = require('../handleNcbiMessage/PdfConversion')
-const CoverPreview = require('../handleNcbiMessage/coverPreview')
-const BookXmlConversion = require('../handleNcbiMessage/bookXmlConversion')
-const BookComponentPreview = require('../handleNcbiMessage/bookComponentPreview')
-const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
-const ConversionError = require('../handleNcbiMessage/error/ConversionError')
-const PreviewError = require('../handleNcbiMessage/error/PreviewError')
-const SubmissionError = require('../handleNcbiMessage/error/SubmissionError')
-const TocError = require('../handleNcbiMessage/error/TocError')
-const TocPreview = require('../handleNcbiMessage/tocPreview')
-
-const entity = {
-  ChapterXmlConversion,
-  BookXmlConversion,
-  BookComponentConversion,
-  BookComponentPreview,
-  FtpSubmitPackage,
-  PdfConversion,
-  CoverPreview,
-  TocPreview,
-}
-
-const errors = {
-  ConversionError,
-  PreviewError,
-  SubmissionError,
-  TocError,
-}
 
 const REST_PROXY_KAFKA_URL = process.env.KAFKA_URL
 const RESTART_MILLISECONDS = 80000
@@ -51,11 +21,11 @@ const make = async args => {
     )}`,
   )
 
-  let streamConsumerWord = null
+  let streamConsumer = null
 
   try {
     const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
-    streamConsumerWord = new StreamConsumer(kafka, { topics: args })
+    streamConsumer = new StreamConsumer(kafka)
   } catch (e) {
     // eslint-disable-next-line promise/param-names
     await new Promise(r => setTimeout(r, RESTART_MILLISECONDS))
@@ -76,7 +46,7 @@ const make = async args => {
       // eslint-disable-next-line promise/param-names
       await new Promise(r => setTimeout(r, RESTART_MILLISECONDS))
 
-      const returnStream = await streamConsumerWord.clear(args)
+      const returnStream = await streamConsumer.clear(args)
 
       logger.info(`returned from Clearing stream ${returnStream}`)
       logger.info(`kafka Start retrying to connect after waiting time`)
@@ -89,31 +59,19 @@ const make = async args => {
   try {
     // eslint-disable-next-line no-plusplus
     for (let i = 0; i < args.length; i++) {
-      logger.info(`kafka Subscribe topic ${args[i].topic}`)
+      logger.info(`kafka Subscribe topic ${args[i]}`)
 
-      if (!streamConsumerWord.stream[args[i].topic]) {
+      if (!streamConsumer.stream[args[i]]) {
         // eslint-disable-next-line no-await-in-loop
         try {
           // eslint-disable-next-line no-await-in-loop
-          await streamConsumerWord.subscribeConsumer(args[i].topic)
+          await streamConsumer.subscribeConsumer(args[i])
 
           logger.info(
-            `kafka setup entity to topic ${args[i].topic}-${streamConsumerWord.options.consumerGroup}`,
+            `kafka setup entity to topic ${args[i]}-${streamConsumer.consumerGroup}`,
           )
 
-          logger.debug(
-            `Class Instantiation ${args[i].route} - ${entity[args[i].route]}`,
-          )
-
-          streamConsumerWord.setupStreamToEntity(
-            args[i].route ? entity[args[i].route] : null,
-            args[i].conditionalRoute ? args[i].conditionalRoute : null,
-            args[i].topic,
-            args[i].error ? errors[args[i].error] : null,
-            args[i].conditionalError ? args[i].conditionalError : null,
-            args[i].route,
-            restart,
-          )
+          streamConsumer.setupStreamToEntity(args[i], restart)
         } catch (error) {
           logger.error(`kafka Please wait more time an error occurred ${error}`)
           // eslint-disable-next-line no-await-in-loop
@@ -133,62 +91,14 @@ const make = async args => {
 }
 
 const makeOptions = [
-  {
-    topic: 'convert_word_book_chapter_receipt',
-    route: 'BookComponentConversion',
-    error: 'ConversionError',
-  },
-  {
-    topic: 'ingest_book_chapter_receipt',
-    route: null,
-    conditionalRoute: data =>
-      data.packageType === 'tocPreview'
-        ? new TocPreview()
-        : new BookComponentPreview(),
-    error: null,
-    conditionalError: (data, ent) =>
-      data.packageType === 'tocPreview'
-        ? new TocError(ent)
-        : new PreviewError(ent),
-  },
-  {
-    topic: 'ingest_book_wholebook_receipt',
-    route: null,
-    conditionalRoute: data =>
-      data.packageType === 'tocPreview'
-        ? new TocPreview()
-        : new BookComponentPreview(),
-    error: null,
-    conditionalError: (data, ent) =>
-      data.packageType === 'tocPreview'
-        ? new TocError(ent)
-        : new PreviewError(ent),
-  },
-  {
-    topic: 'submit_package_receipt',
-    route: 'FtpSubmitPackage',
-    error: 'SubmissionError',
-  },
-  {
-    topic: 'convert_xml_book_chapter_receipt',
-    route: 'ChapterXmlConversion',
-    error: 'ConversionError',
-  },
-  {
-    topic: 'convert_xml_book_receipt',
-    route: 'BookXmlConversion',
-    error: 'ConversionError',
-  },
-  {
-    topic: 'submit_apex_package_receipt',
-    route: 'PdfConversion',
-    error: 'ConversionError',
-  },
-  {
-    topic: 'cover_receipt',
-    route: 'CoverPreview',
-    error: 'PreviewError',
-  },
+  'convert_word_book_chapter_receipt',
+  'ingest_book_chapter_receipt',
+  'ingest_book_wholebook_receipt',
+  'submit_package_receipt',
+  'convert_xml_book_chapter_receipt',
+  'convert_xml_book_receipt',
+  'submit_apex_package_receipt',
+  'cover_receipt',
 ]
 
 const connect = async () => {

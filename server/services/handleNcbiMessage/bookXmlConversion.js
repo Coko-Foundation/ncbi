@@ -22,7 +22,7 @@ class BookXmlConversion extends BookComponentConversion {
     })
 
     const { bookId } = await BookComponent.query().findOne({
-      alias: notificationData.objectId,
+      id: notificationData.objectId,
     })
 
     if (parsedData) {
