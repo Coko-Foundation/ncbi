@@ -29,6 +29,7 @@ const {
   Issue,
 } = require('@pubsweet/models')
 
+const { objectId } = require('pubsweet-server/src/routes/util')
 const util = require('../util')
 const { getNewAlias } = require('../../../_helpers')
 
