@@ -350,12 +350,12 @@ Cypress.Commands.add(
     })
 
     cy.get('[name="indexChaptersInPubmed"]').click({ force: true })
-    cy.get('[name="publisherUrl"]').type('https://www.google.com')
-    cy.get('[name="citationSelfUrl"]').type('https://www.yahoo.com')
-    cy.get('[name="specialPublisherLinkUrl"]').type('https://www.reddit.com')
+    cy.get('[name="publisherUrl"]').type('https://google.com')
+    cy.get('[name="citationSelfUrl"]').type('https://yahoo.com')
+    cy.get('[name="specialPublisherLinkUrl"]').type('https://reddit.com')
     cy.get('[name="specialPublisherLinkText"]').type('special link text')
     cy.get('[name="bookLevelLinks"]').click({ force: true })
-    cy.get('[name="bookLevelLinksMarkdown"]').type('amazon.com')
+    cy.get('[name="bookLevelLinksMarkdown"]').type('https://amazon.com')
 
     if (word) {
       cy.get('[data-test-id="create-book-level-pdf-for-download-lock"]').click({
@@ -434,19 +434,13 @@ Cypress.Commands.add(
     cy.get('[name="indexInPubmed"]').should('have.value', 'true')
     cy.get('[name="indexChaptersInPubmed"]').should('have.value', 'true')
 
-    cy.get('[name="publisherUrl"]').should(
-      'have.value',
-      'https://www.google.com',
-    )
+    cy.get('[name="publisherUrl"]').should('have.value', 'https://google.com')
 
-    cy.get('[name="citationSelfUrl"]').should(
-      'have.value',
-      'https://www.yahoo.com',
-    )
+    cy.get('[name="citationSelfUrl"]').should('have.value', 'https://yahoo.com')
 
     cy.get('[name="specialPublisherLinkUrl"]').should(
       'have.value',
-      'https://www.reddit.com',
+      'https://reddit.com',
     )
 
     cy.get('[name="specialPublisherLinkText"]').should(
@@ -456,7 +450,10 @@ Cypress.Commands.add(
 
     cy.get('[name="bookLevelLinks"]').should('have.value', 'true')
 
-    cy.get('[name="bookLevelLinksMarkdown"]').should('have.value', 'amazon.com')
+    cy.get('[name="bookLevelLinksMarkdown"]').should(
+      'have.value',
+      'https://amazon.com',
+    )
 
     if (word) {
       cy.get('[name="createBookLevelPdf"]').should('have.value', 'true')
@@ -534,15 +531,20 @@ Cypress.Commands.add(
     cy.get('[data-test-id="ukpmc-lock"]').click({ force: true })
     cy.get('[data-test-id="ukpmc-lock"]').scrollIntoView({ force: true })
     cy.get('[name="UKPMC"]').click({ force: true })
-
+    cy.get('[data-test-id="index-book-in-pubmed-lock"]').click({ force: true })
     cy.get('[name="indexInPubmed"]').click({ force: true })
+
+    cy.get('[data-test-id="index-chapters-in-pubmed-lock"]').click({
+      force: true,
+    })
+
     cy.get('[name="indexChaptersInPubmed"]').click({ force: true })
-    cy.get('[name="publisherUrl"]').type('google.com')
-    cy.get('[name="citationSelfUrl"]').type('yahoo.com')
-    cy.get('[name="specialPublisherLinkUrl"]').type('reddit.com')
+    cy.get('[name="publisherUrl"]').type('https://google.com')
+    cy.get('[name="citationSelfUrl"]').type('https://yahoo.com')
+    cy.get('[name="specialPublisherLinkUrl"]').type('https://reddit.com')
     cy.get('[name="specialPublisherLinkText"]').type('special link text')
     cy.get('[name="bookLevelLinks"]').click({ force: true })
-    cy.get('[name="bookLevelLinksMarkdown"]').type('amazon.com')
+    cy.get('[name="bookLevelLinksMarkdown"]').type('https://amazon.com')
 
     if (word) {
       cy.get('[data-test-id="create-book-level-pdf-for-download-lock"]').click({
@@ -616,13 +618,13 @@ Cypress.Commands.add(
     cy.get('[name="indexInPubmed"]').should('have.value', 'true')
     cy.get('[name="indexChaptersInPubmed"]').should('have.value', 'true')
 
-    cy.get('[name="publisherUrl"]').should('have.value', 'google.com')
+    cy.get('[name="publisherUrl"]').should('have.value', 'https://google.com')
 
-    cy.get('[name="citationSelfUrl"]').should('have.value', 'yahoo.com')
+    cy.get('[name="citationSelfUrl"]').should('have.value', 'https://yahoo.com')
 
     cy.get('[name="specialPublisherLinkUrl"]').should(
       'have.value',
-      'reddit.com',
+      'https://reddit.com',
     )
 
     cy.get('[name="specialPublisherLinkText"]').should(
@@ -632,7 +634,10 @@ Cypress.Commands.add(
 
     cy.get('[name="bookLevelLinks"]').should('have.value', 'true')
 
-    cy.get('[name="bookLevelLinksMarkdown"]').should('have.value', 'amazon.com')
+    cy.get('[name="bookLevelLinksMarkdown"]').should(
+      'have.value',
+      'https://amazon.com',
+    )
 
     if (word) {
       cy.get('[name="createBookLevelPdf"]').should('have.value', 'true')
