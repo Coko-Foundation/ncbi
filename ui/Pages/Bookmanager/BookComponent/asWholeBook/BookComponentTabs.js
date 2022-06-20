@@ -1,0 +1,283 @@
+/* eslint-disable prefer-destructuring */
+/* eslint-disable react/prop-types */
+
+import React, { useContext } from 'react'
+import styled from 'styled-components'
+import 'react-datepicker/dist/react-datepicker.css'
+
+import { Tabs } from '../../../../components'
+import { Files, Preview, Errors } from '..'
+import IssuesTracker from '../IssueTracker/IssueTracker'
+import PermissionsGate from '../../../../common/PermissionsGate'
+import CurrentUserContext from '../../../../../app/userContext'
+import {
+  isOnlyPreviewer,
+  canPublish,
+  hasOneModifierRole,
+} from '../../../../common/userRights'
+import { OpenIssuesIcon } from '../../../../components/Icons'
+import FeedBack from '../FeedBack'
+import ErrorsHelp from '../ErrorsHelp'
+import { getBookComponentReviewResponse } from '../../../../common/utils'
+
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  > div:last-child {
+    flex-grow: 1;
+  }
+`
+
+const TabContainer = styled.div`
+  height: 100%;
+  width: 100%;
+`
+
+const BookComponentTabs = props => {
+  const { book, bookComponent, organizationId, tabsRightComponent } = props
+
+  const { currentUser } = useContext(CurrentUserContext)
+
+  const isOnlyPreviewerRole = isOnlyPreviewer({
+    currentUser,
+    organizationId,
+    bookId: book.id,
+  })
+
+  const hasOneModifierRoles = hasOneModifierRole({
+    currentUser,
+    organizationId,
+    bookId: book.id,
+  })
+
+  const canPublishBc =
+    canPublish({
+      currentUser,
+      organizationId,
+      bookId: book.id,
+    }) && book.settings.approvalOrgAdminEditor
+
+  const componentReviewResponse = getBookComponentReviewResponse({
+    component: book,
+    bookTeams: book.teams,
+  })
+
+  const inReviewConverting = () => {
+    if (book.status === 'in-review') {
+      return (
+        [('converting', 'loading-preview')].includes(
+          book.sourceFiles[0].status || null,
+        ) ||
+        [('converting', 'loading-preview')].includes(
+          book.convertedFile[0].status || null,
+        )
+      )
+    }
+
+    return false
+  }
+
+  const disabledOptions = {
+    requestReview: !['preview', 'approve'].includes(book.status),
+    revise:
+      !['in-review', 'preview'].includes(book.status) || inReviewConverting(),
+    approve:
+      !['in-review', 'preview'].includes(book.status) || inReviewConverting(),
+  }
+
+  const FeedBackUI = (
+    <PermissionsGate scopes={['view-review-comment-panel']}>
+      <FeedBack
+        book={book}
+        bookComponent={bookComponent}
+        data-test-id="book-component-feedback"
+        disableOptions={disabledOptions}
+        key="3"
+        primary
+      />
+    </PermissionsGate>
+  )
+
+  const previewTab = {
+    label: 'Preview',
+    key: '#preview',
+    content: (
+      <TabContainer>
+        <Preview
+          bookBodyDivision={{}}
+          bookId={book.id}
+          canPublish={canPublishBc}
+          componentDivisionId={null}
+          componentErrors={book.errors}
+          componentId={book.id}
+          componentReviewResponse={componentReviewResponse}
+          componentStatus={book.status}
+          componentTitle={book.title}
+          convertedFile={book.convertedFile}
+          FeedBack={FeedBackUI}
+          groupChaptersInParts={false}
+          listOfPartsOfBook={[]}
+          parentPartsOfComponent={[]}
+          sourceFiles={book.sourceFiles}
+          url={book.metadata.url}
+          versionName={null}
+          workflow={book.workflow}
+        />
+      </TabContainer>
+    ),
+  }
+
+  const filesTab = {
+    label: 'Files',
+    key: '#files',
+    content: (
+      <TabContainer>
+        <PermissionsGate scopes={['view-book-file-tab']} showPermissionInfo>
+          <Files
+            canUpload={
+              book.workflow !== 'pdf'
+                ? hasOneModifierRoles
+                : hasOneModifierRoles || currentUser.auth.isPDF2XMLVendor
+            }
+            values={{
+              workflow: book.workflow,
+              chapterIndependently: book.settings.chapterIndependently,
+              bookStatus: book.status,
+              ...book,
+            }}
+          />
+        </PermissionsGate>
+      </TabContainer>
+    ),
+  }
+
+  const canViewFilesTab = PermissionsGate({ scopes: ['view-book-file-tab'] })
+
+  const ErrorsHelpUi = (
+    <PermissionsGate scopes={['view-book-component-errors-comment']}>
+      <ErrorsHelp
+        book={book}
+        bookComponent={bookComponent}
+        data-test-id="book-component-feedback"
+        key="error-help"
+        primary
+      />
+    </PermissionsGate>
+  )
+
+  const errorsTab = {
+    label: 'Errors',
+    key: '#errors',
+    content: (
+      <TabContainer>
+        <PermissionsGate
+          scopes={['view-book-component-errors-tab']}
+          showPermissionInfo
+        >
+          <Errors ErrorsHelpUi={ErrorsHelpUi} id={book.id} />
+        </PermissionsGate>
+      </TabContainer>
+    ),
+  }
+
+  const canViewErrorsTab = PermissionsGate({
+    scopes: ['view-book-component-errors-tab'],
+  })
+
+  const openIssues = book.issues.filter(issues => issues.status === 'open')
+    .length
+
+  const totalIssues = book.issues.length
+
+  const closedIssues = book.issues.filter(issues => issues.status === 'closed')
+    .length
+
+  const vendorIssuesTab = {
+    label: (
+      <>
+        {openIssues > 0 && (
+          <OpenIssuesIcon denominator={totalIssues} numerator={openIssues} />
+        )}
+        Vendor Issues
+      </>
+    ),
+    key: '#vendorissues',
+    content: (
+      <TabContainer>
+        <PermissionsGate scopes={['view-vendor-tab']} showPermissionInfo>
+          <IssuesTracker
+            bookComponentId={book.id}
+            closedIssues={closedIssues}
+            openIssues={openIssues}
+            organizationId={organizationId}
+          />
+        </PermissionsGate>
+      </TabContainer>
+    ),
+  }
+
+  const canViewVendorTab = PermissionsGate({ scopes: ['view-vendor-tab'] })
+
+  let sections = null
+
+  switch (book.workflow) {
+    case 'xml':
+      sections = [
+        previewTab,
+        canViewFilesTab && filesTab,
+        canViewErrorsTab && errorsTab,
+      ]
+
+      break
+    case 'pdf':
+      sections = [
+        previewTab,
+        canViewFilesTab && filesTab,
+        canViewErrorsTab && errorsTab,
+        canViewVendorTab && vendorIssuesTab,
+      ]
+
+      break
+    default:
+      sections = [previewTab]
+  }
+
+  const canViewTabs =
+    isOnlyPreviewerRole ||
+    hasOneModifierRoles ||
+    currentUser?.auth.isPDF2XMLVendor
+
+  /* Handle saving last tab in localstorage */
+  const savedTab = localStorage.getItem(`bookComponentTabKey`)
+
+  const activeKey =
+    savedTab ||
+    (isOnlyPreviewerRole && previewTab.key) ||
+    (sections.length && sections[0].key)
+
+  const handleChangeTab = key =>
+    localStorage.setItem(`bookComponentTabKey`, key)
+
+  return (
+    <Wrapper>
+      {canViewTabs ? (
+        <Tabs
+          activeKey={activeKey}
+          book={book}
+          onChangeTab={handleChangeTab}
+          rightComponent={tabsRightComponent}
+          tabItems={isOnlyPreviewerRole ? [previewTab] : sections}
+        />
+      ) : (
+        <center>
+          <br />
+          You are not assigned any role yet
+        </center>
+      )}
+    </Wrapper>
+  )
+}
+
+export default BookComponentTabs

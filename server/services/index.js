@@ -15,6 +15,7 @@ const Domain = require('./CommandService/domainCommands/domain')
 const Publisher = require('./CommandService/publisherCommands/publisher')
 const Notify = require('./notify')
 const StatusService = require('./statusService/statusService')
+const ContentProccess = require('./ContentProccess')
 
 module.exports = {
   StatusService,
@@ -22,6 +23,7 @@ module.exports = {
   BookPartWrapper,
   Book,
   Chapter,
+  ContentProccess,
   TocService,
   DivisionService,
   Domain,

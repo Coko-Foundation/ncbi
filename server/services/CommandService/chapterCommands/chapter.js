@@ -38,13 +38,11 @@ class Chapter extends BaseCommand {
       data.versionName,
     )
 
-    const bookComponent = data.isWholeBook
-      ? bookComponents[0]
-      : (bookComponents || []).find(
-          bc =>
-            bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
-            data.filename.replace(/\.[^/.]+$/, ''),
-        )
+    const bookComponent = (bookComponents || []).find(
+      bc =>
+        bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
+        data.filename.replace(/\.[^/.]+$/, ''),
+    )
 
     const createdBookComponent = { data: {}, action: '' }
 
@@ -95,7 +93,6 @@ class Chapter extends BaseCommand {
             filename: data.filename,
           },
           files: data.files || null,
-          isWholeBook: data.isWholeBook,
           transaction: data.transaction,
           category: data.category || 'source',
         })

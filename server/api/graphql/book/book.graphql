@@ -27,6 +27,16 @@ type Book {
   workflow: String
   fundedContentType: FundedContentType
   version: String
+  issues: [Issue]
+  sourceFiles: [FileVersion]
+  convertedFile: [FileVersion]
+  reviewsFiles: [FileVersion]
+  reviewsResponse: [ReviewResponse]
+  supplementaryFiles: [FileVersion]
+  supportFiles: [FileVersion]
+  images: [FileVersion]
+  pdf: [FileVersion]
+  channels: [Channel!]
 }
 
 type BookTeam {
@@ -73,6 +83,7 @@ type MetadataBook {
   pubDate: PubDate
   sourceType: String
   volume: String
+  url: String
 }
 
 type PubDate {

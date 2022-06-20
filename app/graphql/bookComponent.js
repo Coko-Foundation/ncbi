@@ -174,6 +174,7 @@ const BOOK_COMPONENT_FIELDS = gql`
 const GET_BOOK_USERS = gql`
   ${CONTRIBUTOR_FIELDS}
   ${PUBLISHED_VERSION_FIELDS}
+  ${COMPONENT_FILE}
 
   query getBook($id: ID!, $limit: Int, $before: ID) {
     getBook(id: $id, limit: $limit, before: $before) {
@@ -191,6 +192,52 @@ const GET_BOOK_USERS = gql`
       title
       workflow
       fundedContentType
+      supplementaryFiles {
+        ...bookComponentFile
+      }
+      convertedFile {
+        ...bookComponentFile
+      }
+      supportFiles {
+        ...bookComponentFile
+      }
+      images {
+        ...bookComponentFile
+      }
+      pdf {
+        ...bookComponentFile
+      }
+      sourceFiles {
+        ...bookComponentFile
+        relatedBookComponentFile
+      }
+      channels {
+        id
+        topic
+      }
+      reviewsFiles {
+        id
+        name
+        created
+        owner {
+          id
+          username
+          givenName
+          surname
+        }
+      }
+      reviewsResponse {
+        id
+        messageId
+        bookComponentVersionId
+        userId
+        decision
+      }
+      errors {
+        id
+        severity
+        assignee
+      }
       collection {
         id
         collectionType
@@ -514,6 +561,12 @@ const GET_BOOK_USERS = gql`
         pub_name
         sourceType
         volume
+        url
+      }
+      issues {
+        id
+        status
+        title
       }
     }
   }
