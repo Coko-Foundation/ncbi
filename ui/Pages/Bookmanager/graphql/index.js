@@ -171,7 +171,31 @@ const bookComponent = `
   }
 `
 
+const COMPONENT_FILE = gql`
+  fragment bookComponentFile on FileVersion {
+    id
+    created
+    updated
+    name
+    source
+    mimeType
+    versionName
+    status
+    bcfId
+    parentId
+    copied
+    tag
+    owner {
+      id
+      username
+      givenName
+      surname
+    }
+  }
+`
+
 const GET_BOOK_USERS = gql`
+  ${COMPONENT_FILE}
   query getBook($id: ID!, $limit: Int, $before: ID) {
     getBook(id: $id, limit: $limit, before: $before) {
       id
@@ -189,6 +213,47 @@ const GET_BOOK_USERS = gql`
       workflow
       fundedContentType
       version
+      supplementaryFiles {
+        ...bookComponentFile
+      }
+      convertedFile {
+        ...bookComponentFile
+      }
+      supportFiles {
+        ...bookComponentFile
+      }
+      images {
+        ...bookComponentFile
+      }
+      pdf {
+        ...bookComponentFile
+      }
+      sourceFiles {
+        ...bookComponentFile
+        relatedBookComponentFile
+      }
+      channels {
+        id
+        topic
+      }
+      reviewsFiles {
+        id
+        name
+        created
+        owner {
+          id
+          username
+          givenName
+          surname
+        }
+      }
+      reviewsResponse {
+        id
+        messageId
+        bookComponentVersionId
+        userId
+        decision
+      }
       collection {
         id
         collectionType
@@ -368,8 +433,7 @@ const GET_BOOK_USERS = gql`
           username
         }
       }
-
- toc{
+      toc {
         id
         updated
         versionName
@@ -382,14 +446,14 @@ const GET_BOOK_USERS = gql`
           created
           updated
         }
-       alias
-      errors {
-        id
-        noticeTypeName
-        severity
-        assignee
-        message
-      }
+        alias
+        errors {
+          id
+          noticeTypeName
+          severity
+          assignee
+          message
+        }
       }
       parts {
         id
@@ -540,6 +604,12 @@ const GET_BOOK_USERS = gql`
         pub_name
         sourceType
         volume
+        url
+      }
+      issues {
+        id
+        status
+        title
       }
     }
   }

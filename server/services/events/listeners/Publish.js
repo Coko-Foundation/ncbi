@@ -1,32 +1,36 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
-const { Book } = require('@pubsweet/models')
-
 const {
   logger: { getRawLogger },
   useTransaction,
 } = require('@coko/server')
 
-const { Chapter } = require('../..')
+const ContentProccess = require('../../ContentProccess')
 
 const logger = getRawLogger()
 class Publish {
-  async handle({ bookComponent }) {
+  async handle({ object }) {
+    const contentProccess = await ContentProccess.findBestContent(object)
+
     const {
       settings: { approvalOrgAdminEditor, approvalPreviewer },
-    } = await Book.query().findOne({ id: bookComponent.bookId })
+    } = await contentProccess.getBook()
+
+    if (object.type === 'toc') return
 
     if (
       !(approvalOrgAdminEditor || approvalPreviewer) &&
-      bookComponent.status !== 'published'
+      object.status !== 'published'
     ) {
       useTransaction(async transaction => {
         logger.info(`kafka Start Publishing Automatically`)
 
-        const chapter = new Chapter({
-          id: bookComponent.id,
-          userId: bookComponent.ownerId,
+        const Command = contentProccess.command
+
+        const chapter = new Command({
+          id: object.id,
+          userId: object.ownerId,
           transaction,
           manual: false,
         })

@@ -29,6 +29,7 @@ const {
   Issue,
 } = require('@pubsweet/models')
 
+const { objectId } = require('pubsweet-server/src/routes/util')
 const util = require('../util')
 
 const {
@@ -36,6 +37,8 @@ const {
   PackageCollection,
   SearchService,
   FileService,
+  Domain,
+  ContentProccess,
 } = require('../../../services')
 
 const BookMeta = require('../../../services/xmlBaseModel/builder/bookMeta')
@@ -127,12 +130,12 @@ const deleteFile = async (_, { versionName, parentId }) => {
 }
 
 const uploadFile = async (_, { files, id, category }, context) => {
-  const bookComponent = await BookComponent.query().findOne({ id })
+  const contentProccess = await ContentProccess.findBestContent(id)
 
   let dbModels = []
 
   try {
-    await util.validateUpload(bookComponent)
+    await util.validateUpload(contentProccess)
     dbModels = await util.uploadStreamFile(files, category, context)
   } catch (e) {
     // eslint-disable-next-line no-console
@@ -143,7 +146,7 @@ const uploadFile = async (_, { files, id, category }, context) => {
   const uploaded = await Promise.all(
     dbModels.map(
       async data =>
-        await bookComponent.addFile(
+        await contentProccess.object.addFile(
           { ...data, ownerId: context.user },
           category,
           'new-upload',
@@ -206,18 +209,33 @@ const uploadConvertFiles = async (
 
     // eslint-disable-next-line no-plusplus
     for (let i = 0; i < dbFileModels.length; i++) {
-      const { data: createdBookComponent } = await Chapter.createVersion({
-        bookId,
-        versionName,
-        componentType: 'chapter',
-        filename: dbFileModels[i].name,
-        fileId: dbFileModels[i].id,
-        ownerId: context.user,
-        category,
-        isWholeBook:
-          book.settings && book.settings.chapterIndependently === false,
-        transaction: trx,
-      })
+      let createdBookComponent = null
+
+      if (book.settings && book.settings.chapterIndependently === false) {
+        const { data } = await Domain.createVersion({
+          bookId,
+          filename: dbFileModels[i].name,
+          fileId: dbFileModels[i].id,
+          ownerId: context.user,
+          category,
+          transaction: trx,
+        })
+
+        createdBookComponent = data
+      } else {
+        const { data } = await Chapter.createVersion({
+          bookId,
+          versionName,
+          componentType: 'chapter',
+          filename: dbFileModels[i].name,
+          fileId: dbFileModels[i].id,
+          ownerId: context.user,
+          category,
+          transaction: trx,
+        })
+
+        createdBookComponent = data
+      }
 
       context.connectors.Events.model.notify('FileUpload', {
         data: {
@@ -240,6 +258,8 @@ const uploadConvertFiles = async (
   })
 }
 
+// This part needs refactoring to add a submitComponent command for Books and Chapters
+// independently
 const submitBookComponents = async (_, { bookComponents }, context) => {
   const user = await User.query().findById(context.user)
   const isSysAdmin = user.hasGlobalRole('sysAdmin')
@@ -247,19 +267,15 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
   return await useTransaction(async trx => {
     const pubsub = await getPubsub()
 
-    const component = await BookComponent.query(trx)
-      .whereIn('id', bookComponents)
-      .throwIfNotFound()
-
-    const { bookId } = component[0]
-
-    let book = await Book.query(trx).findOne({ id: bookId })
-
     const bcFileMapper = {}
 
     const dbFileModels = await Promise.all(
-      component.map(async bc => {
-        let bcf = await BookComponent.latestComponentFiles(bc, 'source', trx)
+      bookComponents.map(async bc => {
+        const contentProccess = await ContentProccess.findBestContent(bc)
+        const book = contentProccess.getBook(trx)
+        const { model: Model, object } = contentProccess
+
+        let bcf = await Model.latestComponentFiles(object, 'source', trx)
 
         if (
           bcf &&
@@ -272,23 +288,23 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
         if (book.workflow === 'pdf') {
           bcf = bcf.concat(
-            await BookComponent.latestComponentFiles(bc, 'support', trx),
+            await Model.latestComponentFiles(object, 'support', trx),
           )
 
           bcf = bcf.concat(
-            await BookComponent.latestComponentFiles(bc, 'supplement', trx),
+            await Model.latestComponentFiles(object, 'supplement', trx),
           )
 
           bcf = bcf.concat(
-            await BookComponent.latestComponentFiles(bc, 'image', trx),
+            await Model.latestComponentFiles(object, 'image', trx),
           )
 
           bcf = bcf.concat(
-            await BookComponent.latestComponentFiles(bc, 'converted', trx),
+            await Model.latestComponentFiles(object, 'converted', trx),
           )
 
-          const [metadataFile] = await BookComponent.latestComponentFiles(
-            bc,
+          const [metadataFile] = await Model.latestComponentFiles(
+            object,
             'metadata',
             trx,
           )
@@ -330,20 +346,22 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
               category: 'metadata',
             })
 
-            await bc.addFile(
-              { ...file, bookComponentId: bc.id },
-              'metadata',
-              'new-upload',
-            )
+            file.bookComponentId =
+              contentProccess.type === 'wholeBook' ? object.id : null
+
+            file.bookId =
+              contentProccess.type === 'chapterProccessed' ? objectId : null
+
+            await object.addFile(file, 'metadata', 'new-upload')
           }
 
           bcf = bcf.concat(
-            await BookComponent.latestComponentFiles(bc, 'metadata', trx),
+            await Model.latestComponentFiles(object, 'metadata', trx),
           )
         }
 
         const fileIds = bcf.map(bcVer => {
-          bcFileMapper[bcVer.fileId] = bc.id
+          bcFileMapper[bcVer.fileId] = object.id
           return bcVer.fileId
         })
 
@@ -355,6 +373,12 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
     if (flatten(dbFileModels).filter(f => !!f).length === 0) {
       throw new UserInputError('There are no files to sent for Conversion')
     }
+
+    const contentProccess = await ContentProccess.findBestContent(
+      bookComponents[0],
+    )
+
+    let book = await contentProccess.getBook()
 
     let action = ''
     let options = {}
@@ -409,19 +433,20 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
           file: data.files[0].name,
           percentage: 100,
           status: 'uploaded',
-          total: component.length,
+          total: bookComponents.length,
         },
       })
 
       data.objectId = bcFileMapper[data.files[0].id]
+      const Command = contentProccess.command
 
-      const chapter = new Chapter({
+      const content = new Command({
         id: bcFileMapper[data.files[0].id],
         transaction: trx,
         currentUser: context.user,
       })
 
-      await chapter.executeCommand('submitComponent')
+      await content.executeCommand('submitComponent')
 
       msg = await iteration.next()
     }
@@ -664,15 +689,19 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
   // eslint-disable-next-line no-plusplus
   for (let i = 0, len = bookComponent.length; i < len; i++) {
+    const { command: Command } = await ContentProccess.findBestContent(
+      bookComponent[i],
+    )
+
     await useTransaction(async transaction => {
-      const chapter = new Chapter({
+      const command = new Command({
         id: bookComponent[i],
         userId: ctx.user,
         transaction,
       })
 
       publishedBookComponents.push(
-        await chapter.executeCommand('publishComponent'),
+        await command.executeCommand('publishComponent'),
       )
     })
   }

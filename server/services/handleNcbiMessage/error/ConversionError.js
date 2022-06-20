@@ -4,15 +4,15 @@ const Error = require('./error')
 
 class ConversionError extends Error {
   errorCategory = 'conversion-errors'
-  async handleError() {
-    await this.saveErrors()
+  async handleError(result, trx) {
+    await this.saveErrors(result, trx)
 
-    if (this.entity.bookComponent) {
+    if (result) {
       notify('errors', {
-        bookComponentId: this.entity.bookComponent.id,
-        bookComponentTitle: this.entity.bookComponent.title,
-        errors: this.entity.notification.data.notices,
-        ownerId: this.entity.bookComponent.ownerId,
+        bookComponentId: result.id,
+        bookComponentTitle: result.title,
+        errors: this.notification.data.notices,
+        ownerId: result.ownerId,
         type: 'conversion',
       })
     }

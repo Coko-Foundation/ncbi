@@ -8,25 +8,30 @@ const {
 } = require('@coko/server')
 
 const { pubsubManager } = require('pubsweet-server')
-const { Chapter } = require('../..')
+const ContentProccess = require('../../ContentProccess')
 
 const { getPubsub } = pubsubManager
 
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 const logger = getRawLogger()
 class CreatePreview {
-  async handle({ bookComponent, notification, error }) {
-    if (!error) {
+  async handle({ object, notification }) {
+    if (!notification.hasErrors()) {
       useTransaction(async transaction => {
         logger.info(`kafka Start Preview job id: ${notification.data.id}`)
 
-        const chapter = new Chapter({
-          bookComponent,
+        const { command: Command } = await ContentProccess.findBestContent(
+          object,
+        )
+
+        const content = new Command({
+          object,
           transaction,
           publishType: 'preview',
         })
 
-        const updateBookComponent = await chapter.executeCommand('ingestToPMC')
+        const updateBookComponent = await content.executeCommand('ingestToPMC')
+
         const pubsub = await getPubsub()
 
         pubsub.publish(

@@ -4,6 +4,7 @@ const { useTransaction } = require('@coko/server')
 
 const {
   Book,
+  Channel,
   TeamMember,
   BookComponent,
   Errors,
@@ -11,9 +12,11 @@ const {
   Organisation,
   Collection,
   Toc,
+  Issue,
+  Review,
 } = require('@pubsweet/models')
 
-const { SearchService, Domain, Notify, Chapter } = require('../../../services')
+const { SearchService, Domain, Notify } = require('../../../services')
 
 const getBooks = async (_, args, ctx) => {
   const searchedBooks = new SearchService(Book, {
@@ -33,22 +36,6 @@ const createBook = async (_, { input }, ctx) =>
   useTransaction(async transaction => {
     const domain = new Domain({ ...input, user: ctx.user, transaction })
     const book = await domain.executeCommand('create')
-
-    // create bookComponent only for the case of wholebook scenario
-    // with empty filename
-    if (input.settings && input.settings.chapterIndependently === false) {
-      await Chapter.createVersion({
-        bookId: book.id,
-        versionName: '1',
-        componentType: 'chapter',
-        filename: null,
-        fileId: null,
-        ownerId: ctx.user,
-        files: [],
-        isWholeBook: true,
-        transaction,
-      })
-    }
 
     return book
   })
@@ -183,6 +170,70 @@ const getBookCollection = async book =>
 
 module.exports = {
   Book: {
+    async issues(book, _, ctx) {
+      const issuesList = await Issue.query()
+        .where({ bookComponentId: book.id })
+        .orderBy('created')
+
+      return issuesList || []
+    },
+    async channels(book, _, ctx) {
+      return Channel.query().where({
+        bookComponentId: book.id,
+      })
+    },
+    async metadata(book) {
+      // add this temporarily until we have a migration for whole books
+      return { ...book.metadata, url: '' }
+    },
+    async reviewsFiles(book, _, ctx) {
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'review' })
+        .for([book.id])
+    },
+    async reviewsResponse(book) {
+      return (
+        (await Review.query().where({
+          bookComponentVersionId: book.id,
+        })) || []
+      )
+    },
+    async supplementaryFiles(book) {
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'supplement' })
+        .for(book.id)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
+    async pdf(book) {
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'pdf' })
+        .for(book.id)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
+    async images(book) {
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'image' })
+        .for(book.id)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
+    async supportFiles(book) {
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'support' })
+        .for(book.id)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
+    async convertedFile(book) {
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'converted' })
+        .for(book.id)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
+    async sourceFiles(book, _, ctx) {
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'source' })
+        .for(book)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
     async fileCover(book) {
       const { bookCover } = await new Book(book).getFile()
       return bookCover
@@ -203,18 +254,27 @@ module.exports = {
       return bookComponents
     },
     async errors(book) {
-      const bookComponents = await BookComponent.query().where({
-        bookId: book.id,
-        parentId: null,
-      })
+      const isMultiChapterBook = book?.settings.chapterIndependently
+      let errorslist = []
 
-      const errorslist = await Errors.query()
-        .whereIn(
-          'objectId',
-          bookComponents.map(x => x.id),
-        )
-        .where({ history: false })
-        .orderBy('created')
+      if (isMultiChapterBook) {
+        const bookComponents = await BookComponent.query().where({
+          bookId: book.id,
+          parentId: null,
+        })
+
+        errorslist = await Errors.query()
+          .whereIn(
+            'objectId',
+            bookComponents.map(x => x.id),
+          )
+          .where({ history: false })
+          .orderBy('created')
+      } else {
+        errorslist = await Errors.query()
+          .where({ objectId: book.id, history: false })
+          .orderBy('created')
+      }
 
       return errorslist
     },

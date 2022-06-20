@@ -108,7 +108,7 @@ class PublishComponent {
 
     const chapterUpdate = new TocService({
       status: 'publishing',
-      toc,
+      object: toc,
       transaction: this.transaction,
       currentUser: this.userId,
     })
@@ -170,7 +170,7 @@ class PublishComponent {
 
     const chapterUpdate = new TocService({
       status: 'publish-failed',
-      toc,
+      object: toc,
       transaction: this.transaction,
       currentUser: this.userId,
     })
