@@ -272,7 +272,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
     const dbFileModels = await Promise.all(
       bookComponents.map(async bc => {
         const contentProccess = await ContentProccess.findBestContent(bc)
-        const book = contentProccess.getBook(trx)
+        const book = await contentProccess.getBook(trx)
         const { model: Model, object } = contentProccess
 
         let bcf = await Model.latestComponentFiles(object, 'source', trx)
