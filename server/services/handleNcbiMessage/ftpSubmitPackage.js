@@ -115,6 +115,8 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       opt.publisher_name = bookWithAppliedValues.metadata.pub_name
       opt.publisher_loc = bookWithAppliedValues.metadata.pub_loc
       opt.source_type = bookWithAppliedValues.metadata.sourceType
+      opt.version_name = bookWithAppliedValues.fundedContentType
+      opt.version_number = bookWithAppliedValues.version
     } else if (submitMeta.submissionType === 'chapter') {
       type = 'xmlConversion'
       opt.chapter = submitMeta.chapterId
