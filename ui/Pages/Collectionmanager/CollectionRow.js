@@ -100,8 +100,22 @@ const ColumnTitle = styled.div`
 `
 
 const Organiation = styled.div`
-  color: #5c5a5a;
+  align-items: center;
+  color: #000000;
+  display: flex;
   font-size: 12px;
+  margin-right: 10px;
+`
+
+const Version = styled.div`
+  align-items: center;
+  background-color: #f2f2f2;
+  border-radius: 3px;
+  color: #000000;
+  display: table;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 `
 
 const MoveIconContainer = styled.span`
@@ -331,10 +345,10 @@ const RowElement = React.forwardRef(
 
                 <Title>
                   <DisplayInlineEditor content={row.title} />
-                  <Organiation> {row.organisation?.name}</Organiation>
+                  <Version> {row.organisation?.name}</Version>
                 </Title>
               </ColumnTitle>
-
+              <Organiation> {row.organisation?.name}</Organiation>
               {orderSetting === 'date' && (
                 <ColumnDates onClick={() => onRowClick(row)}>
                   <Label>

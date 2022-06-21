@@ -91,6 +91,17 @@ const TitleWrap = styled.div`
   }
 `
 
+const divStyle = {
+  color: '#000000',
+  letterSpacing: '0.5px',
+  fontweight: '600',
+  backgroundColor: '#F2F2F2',
+  borderRadius: '3px',
+  justifyContent: 'center',
+  paddingLeft: '10px',
+  paddingRight: '20px',
+}
+
 // #endregion styled
 
 // const Search = ({ triggerSearch }) => {
@@ -204,15 +215,29 @@ const BooksCollectionsPage = ({
         <TitleWrap>
           {/* <DisplayInlineEditor content={cellData} /> breaking responsivity */}
           <div dangerouslySetInnerHTML={{ __html: cellData }} />
-          <span data-test-id={rowData.organisation?.name}>
-            {rowData.organisation?.name}
-          </span>
+          <div>
+            <span style={divStyle}>{rowData.organisation?.name}</span>
+          </div>
         </TitleWrap>
       ),
       dynamicHeight: true,
       dataKey: 'title',
       disableSort: true,
       label: 'Title',
+    },
+
+    {
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <TitleWrap>
+          <span data-test-id={rowData.organisation?.name}>
+            {rowData.organisation?.name}
+          </span>
+        </TitleWrap>
+      ),
+      dynamicHeight: true,
+      dataKey: 'organisation',
+      disableSort: true,
+      width: 500,
     },
     {
       cellRenderer: () => ({ cellData }) => (
