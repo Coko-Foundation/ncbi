@@ -22,6 +22,8 @@ class WholeBookPreview extends Package {
       thumb: null,
       main_xml: null,
       grants: grantsFiltered || [],
+      version_name: this.book?.fundedContentType,
+      version_number: this.book?.version,
     }
   }
 
