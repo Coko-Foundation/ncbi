@@ -103,8 +103,6 @@ const BookVersionForm = props => {
                   }}
                   form={formProps}
                   label="Version number"
-                  max={4}
-                  min={1}
                   required
                 />
               </div>
