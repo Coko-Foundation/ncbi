@@ -29,7 +29,7 @@ class NewVersion {
       id: bookId,
     })
 
-    const newBookVersion = await this.getNewBookVersion()
+    const newBookVersion = await this.getNewBookVersion(bookCurrVer)
 
     const bookNewVerData = {
       ...pick(bookCurrVer, [
@@ -40,6 +40,7 @@ class NewVersion {
         'collectionId',
         'metadata',
         'settings',
+        'alias',
       ]),
       workflow,
       fundedContentType,
@@ -62,22 +63,21 @@ class NewVersion {
     return bookNewVer
   }
 
-  async getNewBookVersion() {
-    const FIRST_VERSION = '2'
+  async getNewBookVersion(bookCurrVer) {
+    const { parentId } = bookCurrVer
+    const baseVersion = 1
 
-    const { bookId } = this.data
+    if (parentId) {
+      const [{ count: existingVersionsCount }] = await Book.query(
+        this.transaction,
+      )
+        .where({ parentId })
+        .count()
 
-    const [{ count: existingVersionsCount }] = await Book.query(
-      this.transaction,
-    )
-      .where('parentId', bookId)
-      .count()
-
-    if (existingVersionsCount > 0) {
-      return (parseInt(existingVersionsCount, 10) + 1).toString()
+      return (parseInt(existingVersionsCount, 10) + baseVersion + 1).toString()
     }
 
-    return FIRST_VERSION
+    return (baseVersion + 1).toString()
   }
 
   // Remove the old book version from the collection it was part of.

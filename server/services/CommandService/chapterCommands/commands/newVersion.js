@@ -12,6 +12,8 @@ const {
   Issue,
 } = require('@pubsweet/models')
 
+const { getNewAlias } = require('../../../../_helpers')
+
 class NewVersionCommand {
   constructor({ bookComponent, ownerId }) {
     this.data = bookComponent
@@ -44,6 +46,7 @@ class NewVersionCommand {
         url: null,
       },
       bookComponentVersionId: uuid.v4(),
+      alias: await getNewAlias({ from: this.data.alias }),
     })
 
     const newVersion = await bookComponent.save(trx)
