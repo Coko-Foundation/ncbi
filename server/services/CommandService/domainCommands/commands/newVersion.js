@@ -27,7 +27,7 @@ class NewVersion {
       id: bookId,
     })
 
-    const newBookVersion = await this.getNewBookVersion()
+    const newBookVersion = await this.getNewBookVersion(bookCurrVer)
 
     const bookNewVerData = {
       ...pick(bookCurrVer, [
