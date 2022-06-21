@@ -29,8 +29,8 @@ const Container = styled.div`
 `
 
 const formStyle = {
-  paddingRight: '25px',
-  paddingLeft: '25px',
+  paddingInline: '25px',
+  paddingBlock: '30px',
 }
 
 export default ({ book }) => {
