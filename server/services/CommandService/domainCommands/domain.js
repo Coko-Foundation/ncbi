@@ -145,7 +145,7 @@ class Domain extends BaseCommand {
         data.files.push({
           bookComponentId: null,
           category: 'support',
-          ownerId: this.data.ownerId,
+          ownerId: data.ownerId,
           id,
           name,
         })
