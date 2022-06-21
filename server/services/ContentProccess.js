@@ -26,7 +26,7 @@ class ContentProccess {
     let book = null
 
     if (this.object.type === 'bookComponent') {
-      book = await Book.query(trx).findOne({ id: this.object.id })
+      book = await Book.query(trx).findOne({ id: this.object.bookId })
     } else {
       book = this.object
     }
