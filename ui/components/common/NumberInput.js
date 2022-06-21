@@ -49,7 +49,7 @@ const Label = styled.span`
   margin-right: ${grid(1)};
 
   &:after {
-    content: ':';
+    content: ${props => (props.display ? '' : ':')};
   }
 `
 // #endregion styled
