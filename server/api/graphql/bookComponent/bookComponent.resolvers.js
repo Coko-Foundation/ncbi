@@ -31,6 +31,7 @@ const {
 
 const { objectId } = require('pubsweet-server/src/routes/util')
 const util = require('../util')
+const { getNewAlias } = require('../../../_helpers')
 
 const {
   Chapter,
@@ -741,6 +742,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
     },
     ownerId: context.user,
     title: input.title,
+    alias: await getNewAlias({}),
   })
 
   const divisionService = await DivisionService.getDivision({
