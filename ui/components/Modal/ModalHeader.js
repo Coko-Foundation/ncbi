@@ -6,8 +6,7 @@ import { Icon as UIIcon } from '../common'
 
 const ModalHeaderStyled = styled.div`
   align-items: center;
-  border-bottom: 1px solid
-    ${props => (props.border ? props.border : th('colorFurniture'))};
+  border-bottom: 1px solid ${th('colorFurniture')};
   color: ${th('colorText')};
   display: flex;
   font-family: ${th('fontInterface')};
@@ -35,27 +34,15 @@ const Icon = styled(UIIcon)`
   width: 30px;
 
   > svg {
-    stroke-width: ${props => (props.icon ? '3px' : ' 1px')};
+    stroke-width: 1px;
   }
 `
 
-const ModalHeader = ({
-  children,
-  hideModal,
-  minimize,
-  disableClose,
-  icon,
-  border,
-}) => (
-  <ModalHeaderStyled border={border}>
+const ModalHeader = ({ children, hideModal, minimize, disableClose }) => (
+  <ModalHeaderStyled>
     <Title> {children}</Title>
     <CloseModal>
-      {icon && (
-        <Icon color="#686868" data-test-id="close-modal" onClick={hideModal}>
-          {icon}
-        </Icon>
-      )}
-      {!disableClose && !icon && (
+      {!disableClose && (
         <Icon color="#686868" data-test-id="close-modal" onClick={hideModal}>
           x-circle
         </Icon>
@@ -76,9 +63,6 @@ ModalHeader.propTypes = {
   /** The function to close the modal  */
   hideModal: PropTypes.func.isRequired,
 
-  icon: PropTypes.string,
-  border: PropTypes.string,
-
   /* Minimize Icon Boolean */
   minimize: PropTypes.bool,
   disableClose: PropTypes.bool,
@@ -88,8 +72,6 @@ ModalHeader.defaultProps = {
   children: null,
   minimize: false,
   disableClose: false,
-  icon: null,
-  border: null,
 }
 
 export default ModalHeader

@@ -28,10 +28,10 @@ const Container = styled.div`
   width: 100%;
 `
 
-const formStyle = {
-  paddingInline: '25px',
-  paddingBlock: '30px',
-}
+// const formStyle = {
+//   paddingInline: '25px',
+//   paddingBlock: '30px',
+// }
 
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -62,39 +62,37 @@ export default ({ book }) => {
       </Button>
 
       <Modal isOpen={modalIsOpen} onClose={closeModal} width="45vw">
-        <div style={formStyle}>
-          <ModalHeader border="transparent" hideModal={closeModal} icon="x">
-            New Versions
-          </ModalHeader>
-          <ModalBody>
-            <Title>Sub-heading if necessary</Title>
-            <span>Some text about creating new versions. NCBI to provide </span>
+        {/* <div style={formStyle}> */}
+        <ModalHeader hideModal={closeModal}>New Versions</ModalHeader>
+        <ModalBody>
+          <Title>Sub-heading if necessary</Title>
+          <span>Some text about creating new versions. NCBI to provide </span>
 
-            <BookVersionForm
-              innerRef={formRef}
-              versionName="pdf"
-              versionNumber={2}
-              workflow="xml"
-            />
-          </ModalBody>
-          <ModalFooter border="transparent">
-            <Container>
-              <Button onClick={handleSubmit} status="primary">
-                Create new Version
-              </Button>
+          <BookVersionForm
+            innerRef={formRef}
+            versionName="pdf"
+            versionNumber={2}
+            workflow="xml"
+          />
+        </ModalBody>
+        <ModalFooter>
+          <Container>
+            <Button onClick={handleSubmit} status="primary">
+              Create new Version
+            </Button>
 
-              <Button
-                data-test-id="close-error-modal"
-                iconPosition="end"
-                onClick={() => setIsOpen(false)}
-                outlined
-                status="primary"
-              >
-                Close
-              </Button>
-            </Container>
-          </ModalFooter>
-        </div>
+            <Button
+              data-test-id="close-error-modal"
+              iconPosition="end"
+              onClick={() => setIsOpen(false)}
+              outlined
+              status="primary"
+            >
+              Close
+            </Button>
+          </Container>
+        </ModalFooter>
+        {/* </div> */}
       </Modal>
     </>
   )
