@@ -74,6 +74,29 @@ const BookVersionForm = props => {
             },
           ]
 
+          const VersionOptions = [
+            {
+              label: 'Author manuscript',
+              value: 'author-manuscript',
+              isDisabled: false,
+            },
+            {
+              label: 'Prepublication draft',
+              value: 'prepublication-draft',
+              isDisabled: false,
+            },
+            {
+              label: 'Published PDF',
+              value: 'published-pdf',
+              isDisabled: false,
+            },
+            {
+              label: 'Final full text',
+              value: 'final-full-text',
+              isDisabled: false,
+            },
+          ]
+
           return (
             <Form>
               <div style={divStyle}>
@@ -90,7 +113,7 @@ const BookVersionForm = props => {
                   field={{ name: 'versionName', value: versionName }}
                   form={formProps}
                   label="Version name"
-                  options={workFlowsOptions}
+                  options={VersionOptions}
                   required
                 />
               </div>
