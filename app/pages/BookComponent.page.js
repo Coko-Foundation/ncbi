@@ -193,7 +193,7 @@ const BookComponentManager = () => {
     ]
 
     history.push(
-      `/organizations/${organizationId}/bookmanager/${bookId}}/part/${partId}/${bookComponentVersionId}`,
+      `/organizations/${organizationId}/bookmanager/${bookId}/part/${partId}/${bookComponentVersionId}`,
     )
   }
 
