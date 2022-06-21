@@ -78,7 +78,7 @@ export default ({ book }) => {
         <ModalFooter>
           <Container>
             <Button onClick={handleSubmit} status="primary">
-              Create new Version
+              Create new version
             </Button>
 
             <Button
@@ -88,7 +88,7 @@ export default ({ book }) => {
               outlined
               status="primary"
             >
-              Close
+              Cancel
             </Button>
           </Container>
         </ModalFooter>
