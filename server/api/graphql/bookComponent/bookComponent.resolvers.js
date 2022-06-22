@@ -409,6 +409,14 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         : 'pdfConversion'
     }
 
+    if (['wholeBookPdfConversion', 'wholeBookXmlConversion'].includes(action)) {
+      options = {
+        ...options,
+        version_name: book.fundedContentType,
+        version_number: book.version,
+      }
+    }
+
     const citationTypeId = config.get('bookSettings.citationTypeIds')[
       book.settings.citationType
     ]
