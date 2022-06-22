@@ -700,13 +700,18 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
         transaction,
       })
 
-      publishedBookComponents.push(
-        await command.executeCommand('publishComponent'),
-      )
+      const published = await command.executeCommand('publishComponent')
+
+      if (published) {
+        publishedBookComponents.push({
+          id: published.id,
+          status: published.status,
+        })
+      }
     })
   }
 
-  return publishedBookComponents.filter(d => !!d)
+  return publishedBookComponents
 }
 
 const retry = async (_, { bcmsid }, ctx) => {
