@@ -483,7 +483,7 @@ const GET_BOOK_USERS = gql`
         displayObjectsLocation
         footnotesDecimal
         formatChapterDate
-        formatPublicationDate 
+        formatPublicationDate
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions
@@ -1553,6 +1553,16 @@ const GET_ALL_USERS = gql`
   }
 `
 
+const CREATE_NEW_BOOK_VERSION = gql`
+  mutation CreateBookVersion($input: CreateBookVersionInput!) {
+    createBookVersion(input: $input) {
+      id
+      fundedContentType
+      workflow
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -1593,4 +1603,5 @@ export default {
   RETRY,
   GET_ALL_USERS,
   GET_GLOBAL_TEAMS,
+  CREATE_NEW_BOOK_VERSION,
 }

@@ -1,8 +1,9 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
+import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-
 import { th } from '@pubsweet/ui-toolkit'
+import query from '../../graphql'
 
 import {
   Modal,
@@ -28,14 +29,13 @@ const Container = styled.div`
   width: 100%;
 `
 
-// const formStyle = {
-//   paddingInline: '25px',
-//   paddingBlock: '30px',
-// }
-
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const formRef = useRef(null)
+
+  const [createNewBookVersion, { loading: isSaving }] = useMutation(
+    query.CREATE_NEW_BOOK_VERSION,
+  )
 
   const handleClickButton = () => {
     setIsOpen(true)
@@ -43,8 +43,28 @@ export default ({ book }) => {
 
   const handleSubmit = () => {
     const formData = formRef.current.values
-    // eslint-disable-next-line no-console
-    console.log(formData)
+
+    const transformed = {
+      bookId: book.id,
+      fundedContentType: formData.fundedContentType,
+      workflow: formData.workflow,
+    }
+
+    createNewBookVersion({
+      variables: { input: transformed },
+    })
+      .then(() => {
+        setIsOpen(false)
+      })
+      .catch(res => {
+        console.error(res)
+
+        Notification({
+          message: `Could not create new book Version - ${res.message}`,
+          type: 'danger',
+          title: 'Error',
+        })
+      })
   }
 
   const closeModal = () => {
@@ -62,7 +82,6 @@ export default ({ book }) => {
       </Button>
 
       <Modal isOpen={modalIsOpen} onClose={closeModal} width="45vw">
-        {/* <div style={formStyle}> */}
         <ModalHeader hideModal={closeModal}>New Versions</ModalHeader>
         <ModalBody>
           <Title>Sub-heading if necessary</Title>
@@ -70,9 +89,10 @@ export default ({ book }) => {
 
           <BookVersionForm
             innerRef={formRef}
-            versionName="pdf"
-            versionNumber={2}
-            workflow="xml"
+            // fundedContentTypeOptions="pdf"
+            isSaving={isSaving}
+            // workflow="xml"
+            versionNumber={book.version}
           />
         </ModalBody>
         <ModalFooter>
@@ -92,7 +112,6 @@ export default ({ book }) => {
             </Button>
           </Container>
         </ModalFooter>
-        {/* </div> */}
       </Modal>
     </>
   )
