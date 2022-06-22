@@ -106,11 +106,10 @@ const GET_BOOK_COMPONENT_STATUSES = gql`
 `
 
 const BOOK_COMPONENT_PUBLISH = gql`
-mutation publishBookComponents(
-    $bookComponent: [ID!]
-  ) {
+  mutation publishBookComponents($bookComponent: [ID!]) {
     publishBookComponents(bookComponent: $bookComponent) {
-      ${tocBookComponent} 
+      id
+      status
     }
   }
 `
