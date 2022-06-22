@@ -126,6 +126,7 @@ const BookComponentPage = props => {
     workflow,
   } = props
 
+  const isWord = workflow === 'word'
   const { bookId, organizationId } = useParams()
 
   if (loadingBook || loadingBookComponent)
@@ -152,17 +153,42 @@ const BookComponentPage = props => {
           childrenRight={
             hasEditRight && (
               <ButtonGroup>
-                <PermissionsGate scopes={['view-book-metadata']}>
-                  <BookMetadata book={book} />
-                </PermissionsGate>
-                <PermissionsGate scopes={['view-book-settings']}>
-                  <BookSettings
-                    book={book}
-                    collectionOptions={collectionOptions}
-                  />
-                </PermissionsGate>
-                <PermissionsGate scopes={['view-book-team']}>
-                  <BookTeams book={book} />
+                {isWord && (
+                  <>
+                    <PermissionsGate scopes={['view-book-metadata']}>
+                      <BookMetadata book={book} />
+                    </PermissionsGate>
+                    <PermissionsGate scopes={['view-book-settings']}>
+                      <BookSettings
+                        book={book}
+                        collectionOptions={collectionOptions}
+                      />
+                    </PermissionsGate>
+                    <PermissionsGate scopes={['view-book-team']}>
+                      <BookTeams book={book} />
+                    </PermissionsGate>
+                  </>
+                )}
+                <PermissionsGate
+                  scopes={[
+                    book.settings.chapterIndependently
+                      ? 'view-book-component-new-version'
+                      : 'view-book-new-version',
+                  ]}
+                >
+                  <Button
+                    disabled={
+                      loadingNewVersion ||
+                      activeBookComponentVersion !==
+                        bookComponentVersionsCount ||
+                      (bookComponent && bookComponent.status !== 'published')
+                    }
+                    onClick={createNewBookcomponentVersion}
+                    outlined
+                    status="primary"
+                  >
+                    New Version
+                  </Button>
                 </PermissionsGate>
               </ButtonGroup>
             )
@@ -267,6 +293,7 @@ const BookComponentPage = props => {
               book={book}
               bookComponent={bookComponent}
               bookComponentMetadata={bookComponentMetadata}
+              collectionOptions={collectionOptions}
               handleSaveMetadata={handleSaveMetadata}
               isSaving={isSaving}
               organizationId={organizationId}
@@ -280,28 +307,7 @@ const BookComponentPage = props => {
                   {book?.settings?.multiplePublishedVersions && (
                     <>
                       <Separator />
-                      <PermissionsGate
-                        scopes={[
-                          book.settings.chapterIndependently
-                            ? 'view-book-component-new-version'
-                            : 'view-book-new-version',
-                        ]}
-                      >
-                        <Button
-                          disabled={
-                            loadingNewVersion ||
-                            activeBookComponentVersion !==
-                              bookComponentVersionsCount ||
-                            (bookComponent &&
-                              bookComponent.status !== 'published')
-                          }
-                          onClick={createNewBookcomponentVersion}
-                          outlined
-                          status="primary"
-                        >
-                          New Published Version
-                        </Button>
-                      </PermissionsGate>
+
                       <PermissionsGate
                         scopes={[
                           book.settings.chapterIndependently

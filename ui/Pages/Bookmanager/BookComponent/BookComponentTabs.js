@@ -11,6 +11,10 @@ import { isOnlyPreviewer, hasOneModifierRole } from '../../../common/userRights'
 import { OpenIssuesIcon } from '../../../components/Icons'
 import PermissionsGate from '../../../common/PermissionsGate'
 
+import BookSettingsTab from '../Tabs/BookSettingsTab'
+import BookMetadataTab from '../Tabs/BookMetadataTab'
+import BookTeamsTab from '../Tabs/BookTeamsTab'
+
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
@@ -46,6 +50,7 @@ const BookComponentTabs = props => {
     organizationId,
     searchGranthub,
     tabsRightComponent,
+    collectionOptions,
   } = props
 
   const metadataFormRef = useRef(null)
@@ -191,7 +196,7 @@ const BookComponentTabs = props => {
   })
 
   const manageTeamTab = {
-    label: 'Manage Team',
+    label: 'Team',
     key: '#teams',
     content: (
       <PermissionsGate
@@ -215,7 +220,35 @@ const BookComponentTabs = props => {
     ],
   })
 
-  const metadataTab = {
+  const canViewBookSettingsTab = PermissionsGate({
+    scopes: [
+      isMultiChapterBook
+        ? 'view-book-component-settings-tab'
+        : 'view-book-settings',
+    ],
+  })
+
+  const bookSettingsTab = {
+    label: 'Settings',
+    key: '#settings',
+    content: (
+      <BookSettingsTab book={book} collectionOptions={collectionOptions} />
+    ),
+  }
+
+  const bookMetadataTab = {
+    label: 'Metadata',
+    key: '#metadata',
+    content: <BookMetadataTab book={book} />,
+  }
+
+  const bookTeamsTab = {
+    label: 'Team',
+    key: '#teams',
+    content: <BookTeamsTab book={book} />,
+  }
+
+  const componentMetadataTab = {
     label: 'Metadata',
     key: '#metadata',
     content: (
@@ -277,7 +310,7 @@ const BookComponentTabs = props => {
           ? [
               previewTab,
               canViewFilesTab && filesTab,
-              canViewMetadataTab && metadataTab,
+              canViewMetadataTab && componentMetadataTab,
               canViewErrorsTab && errorsTab,
             ]
           : [
@@ -291,7 +324,7 @@ const BookComponentTabs = props => {
               previewTab,
               canViewTeamTab && manageTeamTab,
               canViewFilesTab && filesTab,
-              canViewMetadataTab && metadataTab,
+              canViewMetadataTab && componentMetadataTab,
               canViewErrorsTab && errorsTab,
             ]
           : [
@@ -306,15 +339,18 @@ const BookComponentTabs = props => {
       sections = isMultiChapterBook
         ? [
             previewTab,
-            manageTeamTab,
+            canViewTeamTab && manageTeamTab,
             canViewFilesTab && filesTab,
-            canViewMetadataTab && metadataTab,
+            canViewMetadataTab && componentMetadataTab,
             canViewErrorsTab && errorsTab,
           ]
         : [
             previewTab,
             canViewFilesTab && filesTab,
             canViewErrorsTab && errorsTab,
+            canViewMetadataTab && bookMetadataTab,
+            canViewBookSettingsTab && bookSettingsTab,
+            canViewTeamTab && bookTeamsTab,
           ]
 
       break
@@ -324,7 +360,7 @@ const BookComponentTabs = props => {
             previewTab,
             canViewTeamTab && manageTeamTab,
             canViewFilesTab && filesTab,
-            canViewMetadataTab && metadataTab,
+            canViewMetadataTab && componentMetadataTab,
             canViewErrorsTab && errorsTab,
             canViewVendorTab && vendorIssuesTab,
           ]
@@ -333,6 +369,9 @@ const BookComponentTabs = props => {
             canViewFilesTab && filesTab,
             canViewErrorsTab && errorsTab,
             canViewVendorTab && vendorIssuesTab,
+            canViewMetadataTab && bookMetadataTab,
+            canViewBookSettingsTab && bookSettingsTab,
+            canViewTeamTab && bookTeamsTab,
           ]
 
       break
