@@ -10,7 +10,7 @@ import { grid } from '@pubsweet/ui-toolkit'
 
 import {
   SelectComponent as Select,
-  NumberInputComponent as NumberInput,
+  // NumberInputComponent as NumberInput,
 } from '../../../../../components/FormElements/FormikElements'
 
 // #region styled
@@ -35,16 +35,16 @@ const divStyle = {
 const validations = yup.object().shape({
   workflow: yup.string().required('Workflow is required'),
   versionNumber: yup.string().required('Version is required'),
-  versionName: yup.string().required('Version Name is required'),
+  fundedContentType: yup.string().required('Version Name is required'),
 })
 
 const BookVersionForm = props => {
-  const { versionName, workflow, versionNumber, innerRef } = props
+  const { fundedContentType, workflow, innerRef } = props
 
   const initialValues = {
     workflow: workflow || '',
-    versionName: versionName || '',
-    versionNumber: versionNumber || '',
+    fundedContentType: fundedContentType || '',
+    // versionNumber: versionNumber || '',
   }
 
   return (
@@ -58,7 +58,7 @@ const BookVersionForm = props => {
           // eslint-disable-next-line no-unused-vars
           const { setFieldValue, values } = formProps
           // eslint-disable-next-line no-shadow
-          const { workflow, versionName, versionNumber } = values
+          const { workflow, fundedContentType } = values
 
           // #region options
           const workFlowsOptions = [
@@ -74,25 +74,25 @@ const BookVersionForm = props => {
             },
           ]
 
-          const VersionOptions = [
+          const fundedContentTypeOptions = [
             {
               label: 'Author manuscript',
-              value: 'author-manuscript',
+              value: 'authorManuscript',
               isDisabled: false,
             },
             {
               label: 'Prepublication draft',
-              value: 'prepublication-draft',
+              value: 'prepublicationDraft',
               isDisabled: false,
             },
             {
               label: 'Published PDF',
-              value: 'published-pdf',
+              value: 'publishedPdf',
               isDisabled: false,
             },
             {
               label: 'Final full text',
-              value: 'final-full-text',
+              value: 'finalFullText',
               isDisabled: false,
             },
           ]
@@ -110,14 +110,17 @@ const BookVersionForm = props => {
               </div>
               <div style={divStyle}>
                 <Select
-                  field={{ name: 'versionName', value: versionName }}
+                  field={{
+                    name: 'fundedContentType',
+                    value: fundedContentType,
+                  }}
                   form={formProps}
                   label="Version name"
-                  options={VersionOptions}
+                  options={fundedContentTypeOptions}
                   required
                 />
               </div>
-              <div style={divStyle}>
+              {/* <div style={divStyle}>
                 <NumberInput
                   display="inline-grid"
                   field={{
@@ -126,9 +129,8 @@ const BookVersionForm = props => {
                   }}
                   form={formProps}
                   label="Version number"
-                  required
                 />
-              </div>
+              </div> */}
             </Form>
           )
         }}

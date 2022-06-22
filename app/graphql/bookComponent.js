@@ -196,6 +196,7 @@ const GET_BOOK_USERS = gql`
       subTitle
       title
       workflow
+      version
       fundedContentType
       supplementaryFiles {
         ...bookComponentFile

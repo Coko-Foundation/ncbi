@@ -153,7 +153,7 @@ const BookComponentPage = props => {
           childrenRight={
             hasEditRight && (
               <ButtonGroup>
-                <BookVersion />
+                <BookVersion book={book} />
                 <PermissionsGate scopes={['view-book-metadata']}>
                   <BookMetadata book={book} />
                 </PermissionsGate>
