@@ -123,7 +123,7 @@ const NewBookVersionForm = props => {
                   required
                 />
               </div>
-              <div style={divStyle}>
+              {/* <div style={divStyle}>
                 <NumberInput
                   display="inline-grid"
                   field={{
@@ -133,7 +133,7 @@ const NewBookVersionForm = props => {
                   form={formProps}
                   label="Version number"
                 />
-              </div>
+              </div> */}
             </Form>
           )
         }}
