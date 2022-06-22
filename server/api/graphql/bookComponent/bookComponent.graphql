@@ -142,6 +142,11 @@ type ResultProgress {
   status: String
 }
 
+type PublishModel {
+  id: ID!
+  status: String
+}
+
 enum PublishType {
   replacement
   new
@@ -179,7 +184,7 @@ extend type Mutation {
     bookId: ID
   ): Book!
   repeatBookComponent(componentId: ID, partIds: [ID], bookId: ID): Book!
-  publishBookComponents(bookComponent: [ID!]): [BookComponent]
+  publishBookComponents(bookComponent: [ID!]): [PublishModel]
   retry(bcmsid: [Int!]): [BookComponent]
   createNewPublishedVersion(id: ID!): BookComponent!
   addBookComponent(id: ID!, input: BookPart): BookComponent!
