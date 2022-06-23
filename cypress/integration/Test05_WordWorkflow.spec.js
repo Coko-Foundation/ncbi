@@ -7,6 +7,11 @@ import {
 } from '../support/credentials'
 
 describe('Testing word workflow', () => {
+  before(() => {
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1  node ./scripts/seeds/index.js')
+  })
+
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()

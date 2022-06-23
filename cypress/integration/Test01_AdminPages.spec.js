@@ -11,10 +11,11 @@ const {
 } = require('../support/credentials')
 
 describe('System Admin pages (Organisation)', () => {
-  //   before(() => {
-  //     cy.exec('node ./scripts/truncateDB.js')
-  //     cy.exec('node ./scripts/seeds/index.js')
-  //   })
+  before(() => {
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1  node ./scripts/seeds/index.js')
+  })
+
   const wfIndex1 = Math.floor(Math.random() * (2 - 0 + 1)) + 0
   let wfIndex2 = wfIndex1
 
@@ -36,6 +37,22 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.wait('@getOrganisations')
+  })
+
+  it('validating create organisation', () => {
+    cy.get('button[data-test-id="create-organisation"]').click()
+    cy.get('input[name="name"]').focus().blur()
+    cy.get('input[name="abbreviation"]').focus().blur()
+    cy.get('input[name="settings.type.funder"]').should('have.value', 'false')
+
+    cy.get('input[name="settings.type.publisher"]').should(
+      'have.value',
+      'false',
+    )
+
+    cy.get('button[data-test-id="save-new-organisation"]').click()
+    cy.contains('Name is required')
+    cy.contains('Abbreviated name is required')
   })
 
   it('Creating a new organisation ', () => {
@@ -103,6 +120,45 @@ describe('System Admin pages (Organisation)', () => {
   //   cy.contains(".notification-container-top-right","Organizations were deleted");
   // });
 
+  it('validating create book form', () => {
+    cy.contains(organisation.name).click()
+    cy.get('[data-test-id="create-new-book"]').click()
+
+    cy.get('[name="title"]').focus().blur()
+    cy.contains('div', 'Title is required')
+
+    if (
+      workflows[wfIndex1].name !== 'Word' &&
+      workflows[wfIndex2].name !== 'Word'
+    ) {
+      cy.contains('span', 'Word').should('have.attr', 'disabled')
+    } else {
+      cy.contains('span', 'Word').should('not.have.attr', 'disabled')
+    }
+
+    if (
+      workflows[wfIndex1].name !== 'PDF' &&
+      workflows[wfIndex2].name !== 'PDF'
+    ) {
+      cy.contains('span', 'PDF').should('have.attr', 'disabled')
+    } else {
+      cy.contains('span', 'PDF').should('not.have.attr', 'disabled')
+    }
+
+    if (
+      workflows[wfIndex1].name !== 'XML' &&
+      workflows[wfIndex2].name !== 'XML'
+    ) {
+      cy.contains('span', 'XML').should('have.attr', 'disabled')
+    } else {
+      cy.contains('span', 'XML').should('not.have.attr', 'disabled')
+    }
+
+    cy.contains('button', 'Next').click()
+    cy.contains('div', 'Conversion workflow is required')
+    cy.contains('div', 'Submission type is required')
+  })
+
   it('creating a complete book', () => {
     cy.contains(organisation.name).click()
 
@@ -127,20 +183,31 @@ describe('System Admin pages (Organisation)', () => {
     )
   })
 
-  it('search and filtering books', () => {
+  it('validating custom collection', () => {
     cy.contains(organisation.name).click()
-    cy.contains('div', 'Books and collections').click()
-    cy.get('[placeholder="Search"]').type(completeBook.title)
-    cy.get('[data-test-id="show-filter-checkbox"]').click()
+    cy.get('button[data-test-id="create-new-collection"]').click()
+    cy.get('[data-test-id="collection-type"]').click()
+    cy.get('.ProseMirror').click()
+    cy.contains('div', 'Collection type is required')
+    cy.get('[name="publisherName"]').focus().blur()
+    cy.contains('div', 'Publisher name is required')
+    cy.get('[name="publisherLocation"]').focus().blur()
+    cy.get('[data-test-id="pubdate-type-select"]').click()
+    cy.get('[data-test-id="wholeBookSourceType-select"]').click()
 
-    cy.get('[data-test-id="source-select"]').type(
-      `${workflows[wfIndex1].name}{enter}`,
-    )
+    cy.get(
+      '[data-test-id="chapterProcessedSourceType-select"]',
+    ).scrollIntoView()
 
-    cy.get('[data-test-id="type-select"]').type('Book{enter}')
-    cy.get('[data-test-id="status-select"]').type('New Book{enter}')
-    cy.get(`${workflows[wfIndex2].name.toLowerCase()}`).should('not.exist')
-    cy.get('[data-test-id="collection"]').should('not.exist')
+    cy.get('input[data-test-id="start-month"]').focus().blur()
+    cy.contains('div', 'Date of publication is required')
+    cy.get('[data-test-id="chapterProcessedSourceType-select"]').click()
+    cy.contains('button', 'Next').click({ force: true })
+    cy.contains('div', 'Publication date type is required')
+    cy.contains('div', 'Whole book source type is required')
+    cy.contains('div', 'Chapter processed source type is required')
+    cy.get('[data-test-id="collection-type"]').scrollIntoView()
+    cy.contains('div', 'Title is required')
   })
 
   it('create a collection', () => {
@@ -170,6 +237,51 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.get('[data-test-id="save-book-settings"]').click()
     cy.wait('@updateSettings')
+  })
+
+  it('search and filtering books', () => {
+    cy.contains(organisation.name).click()
+    cy.contains('div', 'Books and collections').click()
+    cy.get('[placeholder="Search"]').type(completeBook.title)
+    cy.get('[data-test-id="show-filter-checkbox"]').click()
+
+    cy.get('[data-test-id="source-select"]').type(
+      `${workflows[wfIndex1].name}{enter}`,
+    )
+
+    cy.get('[data-test-id="type-select"]').type('Book{enter}')
+    cy.get('[data-test-id="status-select"]').type('New Book{enter}')
+    cy.get(`${workflows[wfIndex2].name.toLowerCase()}`).should('not.exist')
+    cy.get('[data-test-id="collection"]').should('not.exist')
+    // cy.contains(completeBook.title)
+
+    cy.get(
+      `div[aria-rowindex="1"] div[aria-colindex="2"] div[data-test-id="${workflows[
+        wfIndex1
+      ].name.toLowerCase()}"]`,
+    ).should('exist')
+
+    cy.contains(
+      `div[aria-rowindex="1"] div[aria-colindex="4"]`,
+      completeBook.title,
+    )
+
+    cy.get(
+      `div[aria-rowindex="1"] div[aria-colindex="4"] span[data-test-id="${organisation.name}"]`,
+    ).should('exist')
+
+    cy.contains('div[aria-rowindex="1"] div[aria-colindex="7"]', 'New Book')
+
+    cy.get('[data-test-id="show-filter-checkbox"]').click()
+    cy.get('[data-test-id="show-filter-checkbox"]').click()
+    cy.get('[placeholder="Search"]').clear().type('{enter}')
+
+    cy.get('[data-test-id="type-select"]').type('Collection{enter}')
+
+    cy.contains(
+      `div[aria-rowindex="1"] div[aria-colindex="4"]`,
+      collection.title,
+    )
   })
 
   it('checking if the book is added to the collection', () => {

@@ -99,33 +99,6 @@ Cypress.Commands.add(
   'addBook',
   (bookTitle, wfName1, bookType, collectionName = '', wfName2 = '') => {
     cy.get('[data-test-id="create-new-book"]').click()
-    //
-    cy.get('[name="title"]').focus().blur()
-    cy.contains('div', 'Title is required')
-
-    if (wfName1 !== 'Word' && wfName2 !== 'Word') {
-      cy.contains('span', 'Word').should('have.attr', 'disabled')
-    } else {
-      cy.contains('span', 'Word').should('not.have.attr', 'disabled')
-    }
-
-    if (wfName1 !== 'PDF' && wfName2 !== 'PDF') {
-      cy.contains('span', 'PDF').should('have.attr', 'disabled')
-    } else {
-      cy.contains('span', 'PDF').should('not.have.attr', 'disabled')
-    }
-
-    if (wfName1 !== 'XML' && wfName2 !== 'XML') {
-      cy.contains('span', 'XML').should('have.attr', 'disabled')
-    } else {
-      cy.contains('span', 'XML').should('not.have.attr', 'disabled')
-    }
-
-    cy.contains('button', 'Next').click()
-    cy.contains('div', 'Conversion workflow is required')
-    cy.contains('div', 'Submission type is required')
-
-    //
     cy.get('[name="title"]').type(bookTitle)
     cy.contains('span', wfName1).click({ force: true })
     cy.contains('span', bookType).click()
@@ -157,26 +130,6 @@ Cypress.Commands.add(
 Cypress.Commands.add('addCollection', (title, publisher, location) => {
   cy.get('button[data-test-id="create-new-collection"]').click()
   cy.get('[data-test-id="collection-type"]').click()
-  cy.get('.ProseMirror').click()
-  cy.contains('div', 'Collection type is required')
-  cy.get('[name="publisherName"]').focus().blur()
-  cy.contains('div', 'Publisher name is required')
-  cy.get('[name="publisherLocation"]').focus().blur()
-  cy.get('[data-test-id="pubdate-type-select"]').click()
-  cy.get('[data-test-id="wholeBookSourceType-select"]').click()
-
-  cy.get('[data-test-id="chapterProcessedSourceType-select"]').scrollIntoView()
-
-  cy.get('input[data-test-id="start-month"]').focus().blur()
-  cy.contains('div', 'Date of publication is required')
-  cy.get('[data-test-id="chapterProcessedSourceType-select"]').click()
-  cy.contains('button', 'Next').click({ force: true })
-  cy.contains('div', 'Publication date type is required')
-  cy.contains('div', 'Whole book source type is required')
-  cy.contains('div', 'Chapter processed source type is required')
-  cy.get('[data-test-id="collection-type"]').scrollIntoView()
-  cy.contains('div', 'Title is required')
-  cy.get('[data-test-id="collection-type"]').click()
   cy.contains('div', 'Book Series Collection').click()
   cy.get('.ProseMirror').type(title)
   cy.get('[name="publisherName"]').type(publisher)
@@ -189,13 +142,10 @@ Cypress.Commands.add('addCollection', (title, publisher, location) => {
 
   cy.get('[color="#8a8383"]').click()
   cy.get('[data-test-id="wholeBookSourceType-select"]').type(`Book {enter}`)
-  cy.contains('div', 'Book').click()
 
   cy.get('[data-test-id="chapterProcessedSourceType-select"]').type(
     `Book {enter}`,
   )
-
-  cy.contains('div', 'Book').click()
 
   cy.intercept({
     method: 'POST',
