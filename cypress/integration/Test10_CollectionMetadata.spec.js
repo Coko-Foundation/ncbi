@@ -21,7 +21,6 @@ describe('Creating a new chapter-processed Word book', () => {
 
   it('Create an collection', () => {
     cy.contains(organisation.name).click()
-    // cy.contains('TestOrganisation').click()
 
     cy.get('button[data-test-id="create-new-collection"]').click()
     cy.get('[data-test-id="collection-type"]').click()
@@ -109,7 +108,7 @@ describe('Creating a new chapter-processed Word book', () => {
 
   it('Checking Metadata of the Collection for the default values', () => {
     cy.contains(organisation.name).click()
-    // cy.contains('TestOrganisation').click()
+
     cy.contains('testCollection').click()
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.contains('.ProseMirror', 'testCollection')
@@ -157,7 +156,7 @@ describe('Creating a new chapter-processed Word book', () => {
 
   it('Updating Metadata of the Collection', () => {
     cy.contains(organisation.name).click()
-    // cy.contains('TestOrganisation').click()
+
     cy.contains('testCollection').click()
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.contains('.ProseMirror', 'testCollection')
@@ -224,7 +223,7 @@ describe('Creating a new chapter-processed Word book', () => {
 
   it('Checking Metadata of the Collection for the updated values', () => {
     cy.contains(organisation.name).click()
-    // cy.contains('TestOrganisation').click()
+
     cy.contains('testCollection').click()
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.contains('.ProseMirror', 'testCollection')
