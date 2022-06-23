@@ -256,6 +256,10 @@ export function publicationDateRequiredValidation(val, parent) {
       }
     })
 
+    if ((!startMonth && startYear) || (!endMonth && endYear)) {
+      return (inValid = false)
+    }
+
     if (startResults.length > 0) {
       if (endResults.length > 0) {
         inValid =
