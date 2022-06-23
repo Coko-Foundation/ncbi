@@ -494,15 +494,9 @@ const BooksCollectionsPage = ({
                   ? 'bookmanager'
                   : 'collectionmanager'
 
-              const bcId =
-                pageType === 'bookmanager' &&
-                !rowData.settings.chapterIndependently
-                  ? rowData.bookComponents[0]?.bookComponentVersionId
-                  : ''
-
               if (rowData.organisation?.id) {
                 history.push(
-                  `/organizations/${rowData.organisation?.id}/${pageType}/${rowData.id}/${bcId}`,
+                  `/organizations/${rowData.organisation?.id}/${pageType}/${rowData.id}`,
                 )
               }
             }}

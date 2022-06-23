@@ -203,10 +203,6 @@ const CollectionManagerPage = props => {
       setPartIsOpen(true)
       setModalValues(item)
     } else {
-      const bcId = !item.settings.chapterIndependently
-        ? item.bookComponents[0]?.bookComponentVersionId
-        : ''
-
       history.push(
         `/organizations/${item.organisation.id}/bookmanager/${id}/${bcId}`,
       )
