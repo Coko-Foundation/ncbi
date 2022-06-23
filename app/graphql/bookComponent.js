@@ -851,7 +851,8 @@ const BOOK_COMPONENT_PUBLISH = gql`
   ${BOOK_COMPONENT_FIELDS}
   mutation publishBookComponents($bookComponent: [ID!]) {
     publishBookComponents(bookComponent: $bookComponent) {
-      ...bookComponent
+      id
+      status
     }
   }
 `

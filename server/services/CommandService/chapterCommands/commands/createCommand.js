@@ -13,6 +13,7 @@ const FileService = require('../../../file/fileService')
 
 const VendorMeta = require('../../../xmlBaseModel/builder/vendorMeta')
 const DivisionService = require('../../../division/divisionService')
+const { getNewAlias } = require('../../../../_helpers')
 
 class CreateCommand {
   constructor(data) {
@@ -54,6 +55,7 @@ class CreateCommand {
       ...this.data,
       divisionId: division.id,
       publishedDate: null,
+      alias: await getNewAlias({ from: this.data.alias }),
     })
 
     await this.updateDivision(createdBookComponent)

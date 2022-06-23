@@ -31,6 +31,7 @@ const {
 
 const { objectId } = require('pubsweet-server/src/routes/util')
 const util = require('../util')
+const { getNewAlias } = require('../../../_helpers')
 
 const {
   Chapter,
@@ -272,7 +273,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
     const dbFileModels = await Promise.all(
       bookComponents.map(async bc => {
         const contentProccess = await ContentProccess.findBestContent(bc)
-        const book = contentProccess.getBook(trx)
+        const book = await contentProccess.getBook(trx)
         const { model: Model, object } = contentProccess
 
         let bcf = await Model.latestComponentFiles(object, 'source', trx)
@@ -406,6 +407,14 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       action = !book.settings.chapterIndependently
         ? 'wholeBookPdfConversion'
         : 'pdfConversion'
+    }
+
+    if (['wholeBookPdfConversion', 'wholeBookXmlConversion'].includes(action)) {
+      options = {
+        ...options,
+        version_name: book.fundedContentType,
+        version_number: book.version,
+      }
     }
 
     const citationTypeId = config.get('bookSettings.citationTypeIds')[
@@ -700,13 +709,18 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
         transaction,
       })
 
-      publishedBookComponents.push(
-        await command.executeCommand('publishComponent'),
-      )
+      const published = await command.executeCommand('publishComponent')
+
+      if (published) {
+        publishedBookComponents.push({
+          id: published.id,
+          status: published.status,
+        })
+      }
     })
   }
 
-  return publishedBookComponents.filter(d => !!d)
+  return publishedBookComponents
 }
 
 const retry = async (_, { bcmsid }, ctx) => {
@@ -741,6 +755,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
     },
     ownerId: context.user,
     title: input.title,
+    alias: await getNewAlias({}),
   })
 
   const divisionService = await DivisionService.getDivision({

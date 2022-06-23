@@ -20,7 +20,6 @@ const {
   dateTime,
   id,
   idNullable,
-  integerNullable,
   string,
   stringNullable,
   stringNullableDefaultNull,
@@ -138,7 +137,7 @@ class Book extends BaseModel {
         abstract: stringNullable,
         abstractTitle: stringNullable,
         agreement: boolean,
-        alias: integerNullable,
+        alias: stringNullable,
         altTitle: stringNullable,
         bookSubmitId: stringNullable,
         collectionId: idNullable,
@@ -541,7 +540,7 @@ class Book extends BaseModel {
     const { model: BookComponent } = require('../bookComponent')
 
     const whereClause = versionName
-      ? { bookId, version: versionName }
+      ? { bookId, versionName }
       : { bookId, parentId: null }
 
     return BookComponent.query().where(whereClause)
