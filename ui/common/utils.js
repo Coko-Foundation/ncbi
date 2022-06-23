@@ -453,6 +453,16 @@ export const validateFileName = (
   files.map(file => {
     const fileExtention = file.name.toLowerCase()
     const filename = file.name.replace(/\.[^/.]+$/, '')
+    const fileExtention = file.name.toLowerCase()
+
+    if (
+      !(
+        fileExtention.split('.')[1] === '.doc' ||
+        fileExtention.split('.')[1] === '.docx'
+      )
+    ) {
+      file.errors.push(`File extension should be a .docx or .doc`)
+    }
 
     if (
       conversionWorkflow === 'word' &&
