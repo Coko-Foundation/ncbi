@@ -1,4 +1,4 @@
-const pipeline = false
+const pipeline = true
 
 const randomNumber = pipeline
   ? ''
