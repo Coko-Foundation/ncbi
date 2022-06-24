@@ -249,6 +249,7 @@ input CreateBookInput {
 
 input CreateBookVersionInput {
   bookId: ID!
+  version: String!
   fundedContentType: FundedContentType
   workflow: String!
 }
