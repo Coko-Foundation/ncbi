@@ -29,7 +29,6 @@ const {
   Issue,
 } = require('@pubsweet/models')
 
-const { objectId } = require('pubsweet-server/src/routes/util')
 const util = require('../util')
 const { getNewAlias } = require('../../../_helpers')
 
@@ -351,7 +350,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
               contentProccess.type === 'wholeBook' ? object.id : null
 
             file.bookId =
-              contentProccess.type === 'chapterProccessed' ? objectId : null
+              contentProccess.type === 'chapterProccessed' ? object.id : null
 
             await object.addFile(file, 'metadata', 'new-upload')
           }
