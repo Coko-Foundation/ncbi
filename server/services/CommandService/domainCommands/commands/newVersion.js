@@ -27,8 +27,6 @@ class NewVersion {
       id: bookId,
     })
 
-    const newBookVersion = await this.getNewBookVersion(bookCurrVer)
-
     const bookNewVerData = {
       ...pick(bookCurrVer, [
         'title',
@@ -155,6 +153,33 @@ class NewVersion {
     logger.info(
       `Moved ${teamsMoved} teams from book ${oldVersion.id} to ${newVersion.id}`,
     )
+  }
+
+  async validate() {
+    const {
+      bookId,
+      fundedContentType: requestedVerName,
+      version: requestedVerNumber,
+    } = this.data
+
+    const book = await Book.query(this.transaction).findOne({
+      id: bookId,
+    })
+
+    const requestedVersionExists = await book.getVersion(
+      requestedVerName,
+      requestedVerNumber,
+    )
+
+    if (requestedVersionExists) {
+      logger.info(
+        `A book with the requested version already exist: ${requestedVersionExists.id}`,
+      )
+
+      return false
+    }
+
+    return true
   }
 }
 
