@@ -49,7 +49,7 @@ class CreateCommand {
       id,
     } = await Book.create({
       ...this.data,
-      status: this.data.status === 'new-version' ? 'new-version' : 'new-book',
+      status: 'new-book',
       ownerId: this.userId,
       transaction: this.transaction,
       alias: await getNewAlias({ from: this.data.alias }),
