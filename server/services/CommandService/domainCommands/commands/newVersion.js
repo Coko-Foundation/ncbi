@@ -2,6 +2,7 @@ const { logger } = require('@coko/server')
 const { Book, Collection, Team } = require('@pubsweet/models')
 const pick = require('lodash/pick')
 const cloneDeep = require('lodash/cloneDeep')
+const { getNewAlias } = require('../../../../_helpers')
 
 class NewVersion {
   constructor({ transaction, user, ...data }) {
@@ -20,9 +21,6 @@ class NewVersion {
 
   // eslint-disable-next-line class-methods-use-this
   async run() {
-    // eslint-disable-next-line global-require
-    const Domain = require('../domain')
-
     const { bookId, workflow, fundedContentType, version } = this.data
 
     const bookCurrVer = await Book.query(this.transaction).findOne({
@@ -47,13 +45,13 @@ class NewVersion {
       parentId: bookCurrVer.parentId || bookCurrVer.id,
     }
 
-    const domain = new Domain({
+    const bookNewVer = await Book.create({
       ...bookNewVerData,
-      user: this.user,
+      status: 'new-version',
+      ownerId: this.user,
       transaction: this.transaction,
+      alias: await getNewAlias({ from: bookNewVerData.alias }),
     })
-
-    const bookNewVer = await domain.executeCommand('create')
 
     await this.removeOldVersionFromCollection(bookCurrVer)
     await this.moveTeamsFromOldVersion(bookCurrVer, bookNewVer)
