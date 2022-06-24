@@ -2,6 +2,7 @@ const { logger } = require('@coko/server')
 const { Book, Collection, Team } = require('@pubsweet/models')
 const pick = require('lodash/pick')
 const cloneDeep = require('lodash/cloneDeep')
+const { getNewAlias } = require('../../../../_helpers')
 
 class NewVersion {
   constructor({ transaction, user, ...data }) {
@@ -9,7 +10,7 @@ class NewVersion {
       ...data,
     }
 
-    this.user = data.user
+    this.user = user
     this.transaction = data.transaction
   }
 
@@ -20,16 +21,11 @@ class NewVersion {
 
   // eslint-disable-next-line class-methods-use-this
   async run() {
-    // eslint-disable-next-line global-require
-    const Domain = require('../domain')
-
-    const { bookId, workflow, fundedContentType } = this.data
+    const { bookId, workflow, fundedContentType, version } = this.data
 
     const bookCurrVer = await Book.query(this.transaction).findOne({
       id: bookId,
     })
-
-    const newBookVersion = await this.getNewBookVersion(bookCurrVer)
 
     const bookNewVerData = {
       ...pick(bookCurrVer, [
@@ -42,42 +38,25 @@ class NewVersion {
         'settings',
         'alias',
       ]),
+      version,
       workflow,
       fundedContentType,
       status: 'new-version',
       parentId: bookCurrVer.parentId || bookCurrVer.id,
-      version: newBookVersion,
     }
 
-    const domain = new Domain({
+    const bookNewVer = await Book.create({
       ...bookNewVerData,
-      user: this.user,
+      status: 'new-version',
+      ownerId: this.user,
       transaction: this.transaction,
+      alias: await getNewAlias({ from: bookNewVerData.alias }),
     })
-
-    const bookNewVer = await domain.executeCommand('create')
 
     await this.removeOldVersionFromCollection(bookCurrVer)
     await this.moveTeamsFromOldVersion(bookCurrVer, bookNewVer)
 
     return bookNewVer
-  }
-
-  async getNewBookVersion(bookCurrVer) {
-    const { parentId } = bookCurrVer
-    const baseVersion = 1
-
-    if (parentId) {
-      const [{ count: existingVersionsCount }] = await Book.query(
-        this.transaction,
-      )
-        .where({ parentId })
-        .count()
-
-      return (parseInt(existingVersionsCount, 10) + baseVersion + 1).toString()
-    }
-
-    return (baseVersion + 1).toString()
   }
 
   // Remove the old book version from the collection it was part of.
@@ -111,6 +90,33 @@ class NewVersion {
     logger.info(
       `Moved ${teamsMoved} teams from book ${oldVersion.id} to ${newVersion.id}`,
     )
+  }
+
+  async validate() {
+    const {
+      bookId,
+      fundedContentType: requestedVerName,
+      version: requestedVerNumber,
+    } = this.data
+
+    const book = await Book.query(this.transaction).findOne({
+      id: bookId,
+    })
+
+    const requestedVersionExists = await book.getVersion(
+      requestedVerName,
+      requestedVerNumber,
+    )
+
+    if (requestedVersionExists) {
+      logger.info(
+        `A book with the requested version already exist: ${requestedVersionExists.id}`,
+      )
+
+      return false
+    }
+
+    return true
   }
 }
 

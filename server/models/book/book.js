@@ -547,15 +547,19 @@ class Book extends BaseModel {
   }
 
   getVersion(fundedContentType, version) {
-    const parentId = this.parentId || this.id
-
     const whereClause = {
-      parentId,
       fundedContentType,
       version,
     }
 
-    return Book.query().findOne(whereClause)
+    const idToSearch = this.parentId || this.id
+
+    return Book.query()
+      .where(whereClause)
+      .where(builder =>
+        builder.where('parentId', idToSearch).orWhere('id', idToSearch),
+      )
+      .first()
   }
 
   getCollection(trx) {
