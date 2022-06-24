@@ -182,10 +182,6 @@ module.exports = {
         bookComponentId: book.id,
       })
     },
-    async metadata(book) {
-      // add this temporarily until we have a migration for whole books
-      return { ...book.metadata, url: '' }
-    },
     async reviewsFiles(book, _, ctx) {
       return await Book.getFiles()
         .where({ 'file_versions.category': 'review' })

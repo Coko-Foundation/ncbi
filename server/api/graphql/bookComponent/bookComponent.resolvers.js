@@ -408,6 +408,14 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         : 'pdfConversion'
     }
 
+    if (['wholeBookPdfConversion', 'wholeBookXmlConversion'].includes(action)) {
+      options = {
+        ...options,
+        version_name: book.fundedContentType,
+        version_number: book.version,
+      }
+    }
+
     const citationTypeId = config.get('bookSettings.citationTypeIds')[
       book.settings.citationType
     ]
@@ -700,13 +708,18 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
         transaction,
       })
 
-      publishedBookComponents.push(
-        await command.executeCommand('publishComponent'),
-      )
+      const published = await command.executeCommand('publishComponent')
+
+      if (published) {
+        publishedBookComponents.push({
+          id: published.id,
+          status: published.status,
+        })
+      }
     })
   }
 
-  return publishedBookComponents.filter(d => !!d)
+  return publishedBookComponents
 }
 
 const retry = async (_, { bcmsid }, ctx) => {
