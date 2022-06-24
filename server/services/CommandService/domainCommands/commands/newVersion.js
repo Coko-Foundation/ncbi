@@ -56,9 +56,6 @@ class NewVersion {
     await this.removeOldVersionFromCollection(bookCurrVer)
     await this.moveTeamsFromOldVersion(bookCurrVer, bookNewVer)
 
-    await this.removeOldVersionFromCollection(bookCurrVer)
-    await this.moveTeamsFromOldVersion(bookCurrVer, bookNewVer)
-
     return bookNewVer
   }
 
