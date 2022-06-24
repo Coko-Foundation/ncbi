@@ -67,21 +67,9 @@ class IngestToPMC {
       id: this.object.bookId,
     })
 
-    let processAsChapter = null
-
-    if (book.workflow === 'word') {
-      processAsChapter = true
-    } else if (book.settings.chapterIndependently) {
-      processAsChapter = true
-    } else {
-      processAsChapter = false
-    }
-
     const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
-    if (processAsChapter) {
-      await this.updateExtractConvertedFile(bookWithAppliedValues)
-    }
+    await this.updateExtractConvertedFile(bookWithAppliedValues)
 
     let packageFiles = files
       .filter(
@@ -110,30 +98,17 @@ class IngestToPMC {
 
     let iteration = {}
 
-    if (processAsChapter) {
-      iteration = await PackageCollection.sendForConversion(
-        'preview',
-        [packageFiles],
-        {
-          domain: book.domain,
-          book: bookWithAppliedValues,
-          versionName: this.object.versionName,
-          ...this.options,
-        },
-        this.transaction,
-      )
-    } else {
-      iteration = await PackageCollection.sendForConversion(
-        'wholeBookPreview',
-        [packageFiles],
-        {
-          domain: book.domain,
-          book: bookWithAppliedValues,
-          ...this.options,
-        },
-        this.transaction,
-      )
-    }
+    iteration = await PackageCollection.sendForConversion(
+      'preview',
+      [packageFiles],
+      {
+        domain: book.domain,
+        book: bookWithAppliedValues,
+        versionName: this.object.versionName,
+        ...this.options,
+      },
+      this.transaction,
+    )
 
     let msg = await iteration.next()
 
