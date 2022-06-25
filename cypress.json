@@ -1,7 +1,4 @@
 {
-  "e2e": {
-    "baseUrl": "http://localhost:3000",
-    "defaultCommandTimeout": 200000,
-    "supportFile": "cypress/support/e2e.js"
-  }
+  "baseUrl": "http://localhost:3000",
+  "defaultCommandTimeout": 200000
 }
