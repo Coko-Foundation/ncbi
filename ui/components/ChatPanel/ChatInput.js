@@ -343,7 +343,7 @@ export default ({
             </File>
             <PermissionsGate scopes={['view-review-comment-panel']}>
               <SendButton
-                dataTestId="send-feedback"
+                data-test-id="send-feedback"
                 onClick={() => sendMessage()}
                 status="primary"
               >

@@ -42,16 +42,6 @@ describe('Ncbi Sign in  ', () => {
     cy.contains(admin.username)
   })
 
-  it('Succesful Login redirects to correct page ', () => {
-    cy.visit('/login?next=/myPage')
-
-    cy.get('input[name="username"]').type(admin.username)
-    cy.get('input[name="password"]').type(admin.password)
-    cy.get('button[type="submit"]').click()
-
-    cy.url().should('contain', `/myPage`)
-  })
-
   it('Doesn`t logs in the user with wrong credentials', () => {
     cy.visit('/login')
 
@@ -61,22 +51,5 @@ describe('Ncbi Sign in  ', () => {
 
     cy.url().should('eq', `${Cypress.config().baseUrl}/login`)
     cy.contains('Something went wrong')
-  })
-
-  it('test org for pipeline', () => {
-    cy.login(admin)
-    cy.get('[data-test-id="organizations-tab"]').click()
-    cy.get('button[data-test-id="create-new-organisation"]').click()
-    cy.get('input[name="name"]').type('Test Org 1')
-    cy.get('input[name="abbreviation"]').type('testorg12')
-    cy.get(`input[name="settings.type.publisher"]`).click({ force: true })
-
-    cy.get(`input[name="settings.collections.bookSeries"]`).click({
-      force: true,
-    })
-
-    cy.get('button[data-test-id="save-new-organisation"]').click()
-    cy.reload()
-    cy.get('span:contains(Test Org 1)').should('have.length', 1)
   })
 })

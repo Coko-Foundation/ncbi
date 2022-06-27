@@ -197,7 +197,6 @@ export const SelectComponent = ({
         options={options}
         testId={testId}
         value={selectValue}
-        testId={testId}
         {...rest}
       />
 
@@ -389,7 +388,10 @@ export const EditorComponent = props => {
   )
 
   return (
-    <EditorWrapper disabled={disabled}>
+    <EditorWrapper
+      data-test-id={label.toLowerCase().split(' ').join('_')}
+      disabled={disabled}
+    >
       <Label name={name} required={required} value={label} />
       {Wax}
       <ErrorMessage component={Error} name={name} />

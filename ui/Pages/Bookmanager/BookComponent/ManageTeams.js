@@ -131,6 +131,7 @@ const ManageTeams = ({ values, book, organizationId }) => {
                   key="save"
                   onClick={handleClickSave}
                   status="primary"
+                  testId="save-component-team"
                 >
                   {updateingTeam ? 'Saving...' : 'Save'}
                 </Button>
