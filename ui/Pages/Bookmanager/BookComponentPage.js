@@ -15,7 +15,12 @@ import {
   Pagination,
 } from '../../components'
 import { TOCLabel } from '../../components/common'
-import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
+import {
+  BookMetadata,
+  BookSettings,
+  BookTeams,
+  NewBookVersion,
+} from './Book/Modals'
 import { BookComponentTabs } from './BookComponent'
 import BookComponentPart from './BookComponent/BookPartComponent'
 import {
@@ -26,7 +31,6 @@ import {
 } from './bookManagerFunctions'
 import { canModifyBook } from '../../common/userRights'
 import PermissionsGate from '../../common/PermissionsGate'
-import BookVersion from './Book/Modals/BookVersion'
 
 const Wrapper = styled.div`
   display: flex;
@@ -152,7 +156,7 @@ const BookComponentPage = props => {
           childrenRight={
             hasEditRight && (
               <ButtonGroup>
-                <BookVersion book={book} />
+                <NewBookVersion book={book} />
                 <PermissionsGate scopes={['view-book-metadata']}>
                   <BookMetadata book={book} />
                 </PermissionsGate>

@@ -13,7 +13,12 @@ import {
   FixedLoader,
   Pagination,
 } from '../../components'
-import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
+import {
+  BookMetadata,
+  BookSettings,
+  BookTeams,
+  NewBookVersion,
+} from './Book/Modals'
 import BookComponentTabs from './BookComponent/asWholeBook/BookComponentTabs'
 import {
   LastPublishedDate,
@@ -79,6 +84,7 @@ const BookComponentAsWholeBookPage = props => {
           childrenRight={
             hasEditRight && (
               <ButtonGroup>
+                <NewBookVersion book={book} />
                 <PermissionsGate scopes={['view-book-metadata']}>
                   <BookMetadata book={book} />
                 </PermissionsGate>

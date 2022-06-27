@@ -10,8 +10,9 @@ import { grid } from '@pubsweet/ui-toolkit'
 
 import {
   SelectComponent as Select,
-  // NumberInputComponent as NumberInput,
+  NumberInputComponent as NumberInput,
 } from '../../../../../components/FormElements/FormikElements'
+import { Spinner } from '../../../../../components/common'
 
 // #region styled
 
@@ -34,18 +35,20 @@ const divStyle = {
 
 const validations = yup.object().shape({
   workflow: yup.string().required('Workflow is required'),
-  versionNumber: yup.string().required('Version is required'),
+  version: yup.string().required('Version is required'),
   fundedContentType: yup.string().required('Version Name is required'),
 })
 
 const BookVersionForm = props => {
-  const { fundedContentType, workflow, innerRef } = props
+  const { version, innerRef, isSaving } = props
 
   const initialValues = {
-    workflow: workflow || '',
-    fundedContentType: fundedContentType || '',
-    // versionNumber: versionNumber || '',
+    workflow: '',
+    fundedContentType: '',
+    version: version || null,
   }
+
+  if (isSaving) return <Spinner pageLoader />
 
   return (
     <Wrapper>
@@ -58,7 +61,7 @@ const BookVersionForm = props => {
           // eslint-disable-next-line no-unused-vars
           const { setFieldValue, values } = formProps
           // eslint-disable-next-line no-shadow
-          const { workflow, fundedContentType } = values
+          const { workflow, fundedContentType, version } = values
 
           // #region options
           const workFlowsOptions = [
@@ -87,7 +90,7 @@ const BookVersionForm = props => {
             },
             {
               label: 'Published PDF',
-              value: 'publishedPdf',
+              value: 'publishedPDF',
               isDisabled: false,
             },
             {
@@ -120,17 +123,17 @@ const BookVersionForm = props => {
                   required
                 />
               </div>
-              {/* <div style={divStyle}>
+              <div style={divStyle}>
                 <NumberInput
                   display="inline-grid"
                   field={{
-                    name: 'versionNumber',
-                    value: versionNumber,
+                    name: 'version',
+                    value: version,
                   }}
                   form={formProps}
                   label="Version number"
                 />
-              </div> */}
+              </div>
             </Form>
           )
         }}

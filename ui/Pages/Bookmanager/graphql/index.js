@@ -1558,6 +1558,7 @@ const CREATE_NEW_BOOK_VERSION = gql`
       id
       fundedContentType
       workflow
+      version
     }
   }
 `
