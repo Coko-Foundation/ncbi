@@ -50,6 +50,10 @@ const validations = yup.object().shape({
     .nullable()
     .required('Submission type is required'),
   title: yup.string().required('Title is required'),
+  fundedContentType: yup
+    .string()
+    .nullable()
+    .required('Content type is required'),
 })
 // #endregion form-setup
 
@@ -116,6 +120,10 @@ const StepOne = props => {
               label: 'Prepublication draft',
               value: 'prepublicationDraft',
             },
+            {
+              label: 'Final full text',
+              value: 'finalFullText',
+            },
           ]
 
           const conversionWorkflowOptions = [
@@ -123,7 +131,8 @@ const StepOne = props => {
               label: 'Word',
               value: 'word',
               disabled:
-                !acceptedWorkflows.includes('word') || fundedContentType,
+                !acceptedWorkflows.includes('word') ||
+                (fundedContentType && fundedContentType !== 'finalFullText'),
             },
             {
               label: 'PDF',
@@ -202,6 +211,11 @@ const StepOne = props => {
               setFieldValue('conversionWorkflow', 'pdf')
               setWorkflowKey(uuid())
             }
+
+            if (option?.value === 'finalFullText') {
+              setFieldValue('conversionWorkflow', null)
+              setWorkflowKey(uuid())
+            }
           }
 
           const getDescription = key =>
@@ -255,9 +269,10 @@ const StepOne = props => {
                     form={formProps}
                     isClearable
                     isSearchable={false}
-                    label="Funded content type"
+                    label="Content type"
                     onChange={handleFundedContentTypeChange}
                     options={fundedContentTypeOptions}
+                    required
                   />
                 )}
 
