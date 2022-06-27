@@ -91,7 +91,7 @@ const handlePermissions = (
     citationSelfUrl: isEditorAndAbove,
     citationType: isEditorAndAbove,
     collection: isSysAdmin,
-    contentType: isSysAdmin,
+    contentType: false,
     conversionWorkflow: false,
     createBookLevelPdf: isSysAdmin,
     createChapterLevelPdf: isSysAdmin,
@@ -547,6 +547,33 @@ const BookSettings = props => {
                     />
                   )}
 
+                  <Select
+                    description={getDescription('contentType')}
+                    disabled={!allowed('contentType')}
+                    field={{ name: 'contentType', value: contentType }}
+                    form={formProps}
+                    isSearchable={false}
+                    label={s('book.contentType.name')}
+                    options={[
+                      {
+                        value: 'authorManuscript',
+                        label: s('book.contentType.authorManuscript'),
+                      },
+                      {
+                        value: 'publishedPDF',
+                        label: s('book.contentType.publishedPDF'),
+                      },
+                      {
+                        value: 'prepublicationDraft',
+                        label: s('book.contentType.prepublicationDraft'),
+                      },
+                      {
+                        value: 'finalFullText',
+                        label: s('book.contentType.finalFullText'),
+                      },
+                    ]}
+                  />
+
                   {show('conversionWorkflow') && (
                     <Select
                       description={getDescription('conversionWorkflow')}
@@ -591,31 +618,6 @@ const BookSettings = props => {
                         {
                           value: 'chapterProcessed',
                           label: s('book.submissionType.chapterProcessed'),
-                        },
-                      ]}
-                    />
-                  )}
-
-                  {show('contentType') && (
-                    <Select
-                      description={getDescription('contentType')}
-                      disabled={!allowed('contentType')}
-                      field={{ name: 'contentType', value: contentType }}
-                      form={formProps}
-                      isSearchable={false}
-                      label={s('book.contentType.name')}
-                      options={[
-                        {
-                          value: 'authorManuscript',
-                          label: s('book.contentType.authorManuscript'),
-                        },
-                        {
-                          value: 'publishedPDF',
-                          label: s('book.contentType.publishedPDF'),
-                        },
-                        {
-                          value: 'prepublicationDraft',
-                          label: s('book.contentType.prepublicationDraft'),
                         },
                       ]}
                     />

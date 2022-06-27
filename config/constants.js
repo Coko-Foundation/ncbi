@@ -32,7 +32,8 @@ module.exports = {
     contentSubmition: 'Content submission',
     contentType: {
       authorManuscript: 'Author manuscript',
-      name: 'Funded content type',
+      finalFullText: 'Final full text',
+      name: 'Content type',
       prepublicationDraft: 'Prepublication draft',
       publishedPDF: 'Published PDF',
     },
