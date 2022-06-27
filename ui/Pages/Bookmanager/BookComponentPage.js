@@ -15,12 +15,7 @@ import {
   Pagination,
 } from '../../components'
 import { TOCLabel } from '../../components/common'
-import {
-  BookMetadata,
-  BookSettings,
-  BookTeams,
-  NewBookVersion,
-} from './Book/Modals'
+import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 import { BookComponentTabs } from './BookComponent'
 import BookComponentPart from './BookComponent/BookPartComponent'
 import {
@@ -157,7 +152,6 @@ const BookComponentPage = props => {
           childrenRight={
             hasEditRight && (
               <ButtonGroup>
-                <NewBookVersion book={book} />
                 <PermissionsGate scopes={['view-book-metadata']}>
                   <BookMetadata book={book} />
                 </PermissionsGate>
