@@ -12,8 +12,8 @@ const {
 
 describe('System Admin pages (Organisation)', () => {
   before(() => {
-    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
-    cy.exec('docker exec ncbi_server_1  node ./scripts/seeds/index.js')
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
   })
 
   const wfIndex1 = Math.floor(Math.random() * (2 - 0 + 1)) + 0
@@ -27,8 +27,6 @@ describe('System Admin pages (Organisation)', () => {
 
   beforeEach(() => {
     cy.login(admin)
-    // cy.visit('/dashboard')
-    // cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
 
     cy.intercept({
       method: 'POST',
