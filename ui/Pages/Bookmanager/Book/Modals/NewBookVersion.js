@@ -11,6 +11,7 @@ import {
   ModalFooter,
   ModalHeader,
   Button,
+  Notification,
 } from '../../../../components'
 
 import BookVersionForm from '../Form/teams/BookVersionForm'
@@ -48,6 +49,7 @@ export default ({ book }) => {
       bookId: book.id,
       fundedContentType: formData.fundedContentType,
       workflow: formData.workflow,
+      version: formData.version.toString(),
     }
 
     createNewBookVersion({
@@ -55,6 +57,11 @@ export default ({ book }) => {
     })
       .then(() => {
         setIsOpen(false)
+
+        Notification({
+          type: 'success',
+          message: 'Book Version created successfully',
+        })
       })
       .catch(res => {
         console.error(res)
@@ -70,6 +77,8 @@ export default ({ book }) => {
   const closeModal = () => {
     setIsOpen(false)
   }
+
+  const bookVersion = book.version ? Number(book.version) : 1
 
   return (
     <>
@@ -89,10 +98,8 @@ export default ({ book }) => {
 
           <BookVersionForm
             innerRef={formRef}
-            // fundedContentTypeOptions="pdf"
             isSaving={isSaving}
-            // workflow="xml"
-            versionNumber={book.version}
+            version={bookVersion + 1}
           />
         </ModalBody>
         <ModalFooter>
