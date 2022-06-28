@@ -156,8 +156,7 @@ module.exports = {
         'Sets the citiation style. Only relevant to books in the Word workflow.',
       collection:
         'Stores the name of the main collection to which the current domain belongs',
-      contentType:
-        'Which supported content type is submitted to a funder to comply with their policy',
+      contentType: 'The content type released to Bookshelf',
       conversionWorkflow:
         'Whether conversion to the Bookshelf stylized XML is done from submitted source XML, PDF, or Word file(s)',
       createBookLevelPdf:
