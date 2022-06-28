@@ -11,8 +11,8 @@ import { grid } from '@pubsweet/ui-toolkit'
 import {
   SelectComponent as Select,
   NumberInputComponent as NumberInput,
-} from '../../../../../components/FormElements/FormikElements'
-import { Spinner } from '../../../../../components/common'
+} from '../../../../components/FormElements/FormikElements'
+import { Spinner } from '../../../../components/common'
 
 // #region styled
 
