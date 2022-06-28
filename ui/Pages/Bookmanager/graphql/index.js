@@ -490,11 +490,7 @@ const GET_BOOK_USERS = gql`
         displayObjectsLocation
         footnotesDecimal
         formatChapterDate
-<<<<<<< HEAD
         formatPublicationDate
-=======
-        formatPublicationDate
->>>>>>> 83c8b532db39651391f8f0782fff69281b11a818
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions

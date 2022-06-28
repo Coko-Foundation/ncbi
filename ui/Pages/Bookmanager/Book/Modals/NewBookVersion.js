@@ -14,7 +14,7 @@ import {
   Notification,
 } from '../../../../components'
 
-import NewBookVersionForm from '../Form/teams/NewBookVersionForm'
+import NewBookVersionForm from '../Form/NewBookVersionForm'
 
 const Title = styled.p`
   font-family: ${th('fontInerface')};
