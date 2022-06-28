@@ -203,6 +203,7 @@ const BooksCollectionsPage = ({
       cellRenderer: () => ({ cellData, rowData }) => (
         <TitleWrap>
           {/* <DisplayInlineEditor content={cellData} /> breaking responsivity */}
+          {/* eslint-disable-next-line react/no-danger */}
           <div dangerouslySetInnerHTML={{ __html: cellData }} />
           <span data-test-id={rowData.organisation?.name}>
             {rowData.organisation?.name}

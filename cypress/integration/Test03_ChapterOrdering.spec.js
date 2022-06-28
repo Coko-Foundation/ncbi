@@ -1,3 +1,4 @@
+/* eslint-disable jest/no-commented-out-tests */
 import { admin, organisation, workflows } from '../support/credentials'
 
 describe('Creating a new chapter-processed Word book', () => {

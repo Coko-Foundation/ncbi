@@ -48,10 +48,10 @@ const columns = [
     cellRenderer: () => ({ cellData }) => (
       <Content>
         <div
+          // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
             __html: `${cellData && cellData.substring(0, 120)} ...`,
           }}
-          // eslint-disable-next-line react/no-danger
           title="Click to see full content"
         />
       </Content>
