@@ -2443,14 +2443,14 @@
     "@pubsweet/models" "^0.3.26"
 
 "@pubsweet/model-user@^6.0.2":
-  version "6.0.18"
-  resolved "https://registry.yarnpkg.com/@pubsweet/model-user/-/model-user-6.0.18.tgz#3b0f2d06374a16550b5ec786a5e6bceff2e0d296"
-  integrity sha512-3H6O1UnOi0gtiEdVDt60CEDypLXwcS0q8e9KnIAHRILN3SoatqraBTtrjve9+K9WLbouZoxb6a5UVkSuCvGV8g==
+  version "6.0.12"
+  resolved "https://registry.yarnpkg.com/@pubsweet/model-user/-/model-user-6.0.12.tgz#77634fe4bc73091ee67a356a285e042b113fb9cd"
+  integrity sha512-NoH5ASVdLX3Vz9vl9PCAyDBqWACA3UeCwhJjlh6DyVdDZ22tcvT8AUL+oRxymTWX5L2JZd7TvPTMVAt7IAZYJA==
   dependencies:
-    "@pubsweet/base-model" "^4.0.15"
-    "@pubsweet/errors" "^2.0.51"
-    "@pubsweet/logger" "^0.2.61"
-    "@pubsweet/models" "^0.3.26"
+    "@pubsweet/base-model" "^4.0.9"
+    "@pubsweet/errors" "^2.0.45"
+    "@pubsweet/logger" "^0.2.55"
+    "@pubsweet/models" "^0.3.20"
     bcrypt "^3.0.6"
 
 "@pubsweet/models@0.3.7":
