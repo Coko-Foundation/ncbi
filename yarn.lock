@@ -1797,10 +1797,10 @@
   resolved "https://registry.yarnpkg.com/@graphql-typed-document-node/core/-/core-3.1.1.tgz#076d78ce99822258cf813ecc1e7fa460fa74d052"
   integrity sha512-NQ17ii0rK1b34VZonlmT2QMJFI70m0TRwbknO/ihlbatXyaktDhN/98vBiUU6kNBPljqGqyIrl2T4nY2RpFANg==
 
-"@guardian/prosemirror-invisibles@^1.2.0":
-  version "1.3.1"
-  resolved "https://registry.yarnpkg.com/@guardian/prosemirror-invisibles/-/prosemirror-invisibles-1.3.1.tgz#fc9230a44685ea0662a6079f8a7b1dfd82e1600d"
-  integrity sha512-ZoMUxVdmMTj8l3fTTjKsIMGIZagqFbH1FwIFqxSTGo4zOxks/nSnQWv9+6QZdIsIwDPDtoaJN98qG8vSfBwXaA==
+"@guardian/prosemirror-invisibles@1.2.0":
+  version "1.2.0"
+  resolved "https://registry.yarnpkg.com/@guardian/prosemirror-invisibles/-/prosemirror-invisibles-1.2.0.tgz#99e136c502804ffc998bfa4988a3af157fa77267"
+  integrity sha512-mDkwgC08xKMENLFAxwtHN83ErjBDd6vgtiViurGH9iVqRFPEoGD//Y6pP/JQnoson28z9ZRudflis2+iyLYtAA==
   dependencies:
     prosemirror-view "^1.5.1"
 
@@ -17495,7 +17495,7 @@ react-dock@^0.2.4:
     lodash.debounce "^3.1.1"
     prop-types "^15.5.8"
 
-react-dom@^16.14.0:
+react-dom@16.14.0, react-dom@^16.12.0, react-dom@^17.0.1, react-dom@^17.0.2:
   version "16.14.0"
   resolved "https://registry.yarnpkg.com/react-dom/-/react-dom-16.14.0.tgz#7ad838ec29a777fb3c75c3a190f661cf92ab8b89"
   integrity sha512-1gCeQXDLoIqMgqD3IO2Ah9bnf0w9kzhwN5q4FGnHZ67hBm9yePzB5JJAIQCc8x3pFnNlwFq4RidZggNAAkzWWw==
@@ -17504,15 +17504,6 @@ react-dom@^16.14.0:
     object-assign "^4.1.1"
     prop-types "^15.6.2"
     scheduler "^0.19.1"
-
-react-dom@^17.0.1, react-dom@^17.0.2:
-  version "17.0.2"
-  resolved "https://registry.yarnpkg.com/react-dom/-/react-dom-17.0.2.tgz#ecffb6845e3ad8dbfcdc498f0d0a939736502c23"
-  integrity sha512-s4h96KtLDUQlsENhMn1ar8t2bEa+q/YAtj8pPPdIjPDGBDIVNsrD9aXNWqspUe6AzKCIG0C1HZZLqLV7qpOBGA==
-  dependencies:
-    loose-envify "^1.1.0"
-    object-assign "^4.1.1"
-    scheduler "^0.20.2"
 
 react-draggable@^4.4.3:
   version "4.4.5"
