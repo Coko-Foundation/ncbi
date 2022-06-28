@@ -241,6 +241,12 @@ const RowElement = React.forwardRef(
       return str.replace(/\s/g, '')
     }
 
+    const hasOpenIssues =
+      row?.bookComponents?.length > 0 &&
+      row?.bookComponents[0]?.issues?.length > 0 &&
+      row?.bookComponents[0]?.issues.filter(issue => issue.status === 'open')
+        .length > 0
+
     return (
       <Wrapper
         data-type={groupType}
@@ -355,13 +361,7 @@ const RowElement = React.forwardRef(
                 <Status status={row.status} />
               </ColumnDates>
               <ColumnDates onClick={() => onRowClick(row)}>
-                {row?.bookComponents[0]?.issues.filter(
-                  issues => issues.status === 'open',
-                ).length > 0 ? (
-                  <Status status="vendor-issues" />
-                ) : (
-                  ''
-                )}
+                {hasOpenIssues ? <Status status="vendor-issues" /> : ''}
               </ColumnDates>
               <ColumnLabel>
                 <TOCLabel missing={showTOCLabel(row)} />

@@ -247,6 +247,8 @@ class PublishComponent {
       ) {
         throw new Error(ERROR_MESSAGE)
       }
+
+      return true
     }
 
     if (agreement.status === 401) {

@@ -231,13 +231,13 @@ const BookComponentTabs = props => {
     scopes: ['view-book-component-errors-tab'],
   })
 
-  const openIssues = book.bookComponents[0].issues.filter(
+  const openIssues = bookComponent.issues.filter(
     issues => issues.status === 'open',
   ).length
 
-  const totalIssues = book.bookComponents[0].issues.length
+  const totalIssues = bookComponent.issues.length
 
-  const closedIssues = book.bookComponents[0].issues.filter(
+  const closedIssues = bookComponent.issues.filter(
     issues => issues.status === 'closed',
   ).length
 

@@ -60,7 +60,7 @@ const SelectAll = styled.div`
 const CollectionManagerPage = props => {
   const {
     canPublish,
-    collection,
+    collection = {},
     collectionMetadata,
     collectionSettings,
     createTemplate,

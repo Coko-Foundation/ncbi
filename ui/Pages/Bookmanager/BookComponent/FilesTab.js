@@ -92,6 +92,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
   } = query
 
   const isWord = conversionWorkflow === 'word'
+  /* eslint-disable no-unused-vars */
   const isXml = conversionWorkflow === 'xml'
 
   const refetchQueriesFn = ({ both = false, force = null }) => {
@@ -283,7 +284,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
 
   const getSourceFileMatch = name => {
     const namearr = name.split('.')
-    return isXml ? `${namearr[0]}.bxml` : `${namearr[0]}.xml`
+    return [`${namearr[0]}.bxml`, `${namearr[0]}.xml`]
   }
 
   const validateSourceUpload = filesuploaded => {

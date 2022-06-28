@@ -19,5 +19,23 @@ const GET_BOOK = gql`
   }
 `
 
+const GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS = gql`
+  query GetFundedCollectionsOfOtherOrganizations($organisationId: ID!) {
+    getFundedCollectionsOfOtherOrganisations(organisationId: $organisationId) {
+      id
+      collectionType
+      title
+      organisation {
+        id
+        name
+      }
+    }
+  }
+`
+
 // eslint-disable-next-line import/prefer-default-export
-export { GET_BOOK, GET_BOOK_COMPONENT }
+export {
+  GET_BOOK,
+  GET_BOOK_COMPONENT,
+  GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS,
+}
