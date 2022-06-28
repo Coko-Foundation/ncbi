@@ -91,7 +91,7 @@ const handlePermissions = (
     citationSelfUrl: isEditorAndAbove,
     citationType: isEditorAndAbove,
     collection: isSysAdmin,
-    contentType: isSysAdmin,
+    contentType: false,
     conversionWorkflow: false,
     createBookLevelPdf: isSysAdmin,
     createChapterLevelPdf: isSysAdmin,
@@ -482,6 +482,8 @@ const BookSettings = props => {
             citationSelfUrl,
             citationType,
             collection,
+            // eslint-disable-next-line no-shadow
+            contentType,
             conversionWorkflow,
             createBookLevelPdf,
             createChapterLevelPdf,
@@ -546,7 +548,37 @@ const BookSettings = props => {
                       options={collectionOptions}
                     />
                   )}
-
+                  {
+                    <Select
+                      description={getDescription('contentType')}
+                      disabled={!allowed('contentType')}
+                      field={{
+                        name: 'contentType',
+                        value: contentType,
+                      }}
+                      form={formProps}
+                      isSearchable={false}
+                      label="Content type"
+                      options={[
+                        {
+                          label: 'Author manuscript',
+                          value: 'authorManuscript',
+                        },
+                        {
+                          label: 'Published PDF',
+                          value: 'publishedPDF',
+                        },
+                        {
+                          label: 'Prepublication draft',
+                          value: 'prepublicationDraft',
+                        },
+                        {
+                          label: 'Final full-text',
+                          value: 'finalFullText',
+                        },
+                      ]}
+                    />
+                  }
                   {show('conversionWorkflow') && (
                     <Select
                       description={getDescription('conversionWorkflow')}
