@@ -14,7 +14,7 @@ import {
   Notification,
 } from '../../../../components'
 
-import BookVersionForm from '../Form/teams/BookVersionForm'
+import NewBookVersionForm from '../Form/teams/NewBookVersionForm'
 
 const Title = styled.p`
   font-family: ${th('fontInerface')};
@@ -78,7 +78,7 @@ export default ({ book }) => {
     setIsOpen(false)
   }
 
-  const bookVersion = book.version ? Number(book.version) : 1
+  const newBookVersion = book.version ? Number(book.version) : 1
 
   return (
     <>
@@ -96,10 +96,10 @@ export default ({ book }) => {
           <Title>Sub-heading if necessary</Title>
           <span>Some text about creating new versions. NCBI to provide </span>
 
-          <BookVersionForm
+          <NewBookVersionForm
             innerRef={formRef}
             isSaving={isSaving}
-            version={bookVersion + 1}
+            version={newBookVersion + 1}
           />
         </ModalBody>
         <ModalFooter>

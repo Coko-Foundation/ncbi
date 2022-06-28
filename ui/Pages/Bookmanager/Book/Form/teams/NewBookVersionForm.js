@@ -39,7 +39,7 @@ const validations = yup.object().shape({
   fundedContentType: yup.string().required('Version Name is required'),
 })
 
-const BookVersionForm = props => {
+const NewBookVersionForm = props => {
   const { version, innerRef, isSaving } = props
 
   const initialValues = {
@@ -142,4 +142,4 @@ const BookVersionForm = props => {
   )
 }
 
-export default BookVersionForm
+export default NewBookVersionForm
