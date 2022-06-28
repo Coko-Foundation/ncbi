@@ -9,7 +9,7 @@ import FieldDescription from './FieldDescription'
 // #region styled
 const Wrapper = styled.div`
   align-items: center;
-  display: flex;
+  display: ${props => (props.display ? props.display : 'flex')};
 
   > div:last-child {
     margin-left: 4px;
@@ -49,7 +49,7 @@ const Label = styled.span`
   margin-right: ${grid(1)};
 
   &:after {
-    content: ':';
+    content: ${props => (props.display ? '' : ':')};
   }
 `
 // #endregion styled
@@ -72,6 +72,7 @@ const NumberInput = props => {
     onBlur,
     onChange,
     value,
+    display,
   } = props
 
   const handleChange = e => {
@@ -96,6 +97,7 @@ const NumberInput = props => {
     <Wrapper
       className={className}
       disabled={disabled}
+      display={display}
       max={max}
       min={min}
       value={value}
@@ -121,6 +123,7 @@ const NumberInput = props => {
 NumberInput.propTypes = {
   description: PropTypes.string,
   disabled: PropTypes.bool,
+  display: PropTypes.string,
   label: PropTypes.string,
   min: PropTypes.number,
   max: PropTypes.number,
@@ -133,6 +136,7 @@ NumberInput.propTypes = {
 NumberInput.defaultProps = {
   description: null,
   disabled: false,
+  display: null,
   label: null,
   min: null,
   max: null,
