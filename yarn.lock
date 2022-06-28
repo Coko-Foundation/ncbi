@@ -2537,37 +2537,37 @@
   dependencies:
     "@pubsweet/logger" "^0.2.61"
 
-"@pubsweet/ui-toolkit@^2.2.20", "@pubsweet/ui-toolkit@^2.3.1", "@pubsweet/ui-toolkit@^2.3.11", "@pubsweet/ui-toolkit@^2.3.17", "@pubsweet/ui-toolkit@^2.3.2":
-  version "2.3.17"
-  resolved "https://registry.yarnpkg.com/@pubsweet/ui-toolkit/-/ui-toolkit-2.3.17.tgz#9ae2325fb55d32f584eb246af274da662b749b8d"
-  integrity sha512-8rcEZcTkgl/zmTMsz90wdePN1Sfx6H+gA+Q7XXlWxr7WsXrVuQ9TfsXPtTlhGyWwUrAjdwtK7m5v3BPvBuY9Dw==
+"@pubsweet/ui-toolkit@^2.2.20", "@pubsweet/ui-toolkit@^2.3.1", "@pubsweet/ui-toolkit@^2.3.11", "@pubsweet/ui-toolkit@^2.3.2":
+  version "2.3.11"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui-toolkit/-/ui-toolkit-2.3.11.tgz#516886ee4467fdeff500298d0996422d2cbb787c"
+  integrity sha512-IaZ/Vr3ZLCBCqMTDMKCEjNX4ElUJneqLo/cpVIPJz4L0hEHyTwDDdOOyrAgMPuXjawJK1cGP5xM/kdZvqrDKFA==
   dependencies:
     color "^3.0.0"
     lodash "^4.17.4"
-    styled-components "^5.2.3"
+    styled-components "^4.1.1"
 
 "@pubsweet/ui@^12.6.0", "@pubsweet/ui@^12.6.9":
-  version "12.6.15"
-  resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.6.15.tgz#c2060087d1ed435c238fcd73c585b6116914b529"
-  integrity sha512-Vf2sU716JqOg+beckwyn6kuQ32UDEecX9lBE0S7nHtF7jVWx4L2nfM7hyNUK8lLAIo1qyliGQx1VldJkhj4Zgw==
+  version "12.6.9"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.6.9.tgz#11e45875b87de044d5d655f5a796261098e4fa96"
+  integrity sha512-MaYm8AqcMlVSbfHts/SlKWrhdBOx93z8ONyZRqxMhpOzQPSnZzxl3+tV2Wh8KnP1yqj1h+7t+6gYuCM2jAul3g==
   dependencies:
-    "@pubsweet/ui-toolkit" "^2.3.17"
-    "@wojtekmaj/enzyme-adapter-react-17" "0.6.0"
+    "@pubsweet/ui-toolkit" "^2.3.11"
     enzyme "^3.7.0"
+    enzyme-adapter-react-16 "^1.12.1"
     formik "^1.4.2"
     invariant "^2.2.3"
     lodash "^4.17.4"
     moment "^2.22.1"
     prop-types "^15.5.10"
-    react "^17.0.2"
-    react-dom "^17.0.2"
+    react "^16.9.0"
+    react-dom "^16.9.0"
     react-feather "^1.0.8"
     react-router-dom "^5.0.0"
     react-select "^3.0.8"
     react-tag-autocomplete "^5.5.0"
     react-uid "^2.2.0"
     recompose "^0.30.0"
-    styled-components "^5.2.3"
+    styled-components "^4.1.1"
 
 "@react-dnd/asap@^4.0.0":
   version "4.0.1"
