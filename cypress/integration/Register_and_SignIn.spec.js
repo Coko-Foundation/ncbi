@@ -14,7 +14,7 @@ describe('Ncbi Register  ', () => {
     cy.get('input[name="email"]').type(generalUser.email)
     cy.get('input[name="password"]').type(generalUser.password)
     cy.get('input[name="confirmpassword"]').type(generalUser.password)
-    cy.get('button[type="submit"]').click({ force: true })
+    cy.get('button[type="button"]').click({ force: true })
     cy.contains('User has been created successfully!')
   })
 
@@ -23,8 +23,8 @@ describe('Ncbi Register  ', () => {
     cy.get('input[name="username"]').focus().blur()
     cy.get('input[name="email"]').focus().blur()
     cy.get('input[name="password"]').focus().blur()
-    cy.get('button[type="submit"]').should('be.disabled')
-    cy.get('button[type="submit"]').click({ force: true })
+    cy.get('button[type="button"]').should('be.disabled')
+    cy.get('button[type="button"]').click({ force: true })
     cy.contains('Register')
   })
 })
@@ -35,7 +35,7 @@ describe('Ncbi Sign in  ', () => {
 
     cy.get('input[name="username"]').type(admin.username)
     cy.get('input[name="password"]').type(admin.password)
-    cy.get('button[type="submit"]').click()
+    cy.get('button[type="button"]').click()
 
     cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
 
@@ -47,7 +47,7 @@ describe('Ncbi Sign in  ', () => {
 
     cy.get('input[name="username"]').type(admin.username)
     cy.get('input[name="password"]').type(admin.password)
-    cy.get('button[type="submit"]').click()
+    cy.get('button[type="button"]').click()
 
     cy.url().should('contain', `/myPage`)
   })
@@ -57,7 +57,7 @@ describe('Ncbi Sign in  ', () => {
 
     cy.get('input[name="username"]').type(admin.username)
     cy.get('input[name="password"]').type(`-----`)
-    cy.get('button[type="submit"]').click()
+    cy.get('button[type="button"]').click()
 
     cy.url().should('eq', `${Cypress.config().baseUrl}/login`)
     cy.contains('Something went wrong')
