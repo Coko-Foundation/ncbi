@@ -94,7 +94,7 @@ const TitleWrap = styled.div`
 const divStyle = {
   color: '#000000',
   letterSpacing: '0.5px',
-  fontweight: '600',
+  fontWeight: 'bold',
   backgroundColor: '#F2F2F2',
   borderRadius: '3px',
   justifyContent: 'center',
@@ -216,7 +216,11 @@ const BooksCollectionsPage = ({
           {/* <DisplayInlineEditor content={cellData} /> breaking responsivity */}
           <div dangerouslySetInnerHTML={{ __html: cellData }} />
           <div>
-            <span style={divStyle}>{rowData.organisation?.name}</span>
+            {rowData.fundedContentType && (
+              <span style={divStyle}>
+                {rowData.fundedContentType} V{rowData.version}
+              </span>
+            )}
           </div>
         </TitleWrap>
       ),

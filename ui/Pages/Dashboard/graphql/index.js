@@ -52,6 +52,8 @@ const GET_DASHBOARD = gql`
           title
           status
           workflow
+          fundedContentType
+          version
           updated
           errors {
             id

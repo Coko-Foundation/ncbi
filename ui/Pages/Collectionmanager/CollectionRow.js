@@ -114,7 +114,7 @@ const Version = styled.div`
   color: #000000;
   display: table;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: bold;
   letter-spacing: 0.5px;
 `
 
@@ -345,7 +345,9 @@ const RowElement = React.forwardRef(
 
                 <Title>
                   <DisplayInlineEditor content={row.title} />
-                  <Version> {row.organisation?.name}</Version>
+                  <Version>
+                    {row.fundedContentType} V{row.version}
+                  </Version>
                 </Title>
               </ColumnTitle>
               <Organiation> {row.organisation?.name}</Organiation>
