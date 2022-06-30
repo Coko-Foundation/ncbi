@@ -1,5 +1,11 @@
 const { logger } = require('@coko/server')
-const { Book, Collection, Team } = require('@pubsweet/models')
+
+const {
+  Book,
+  Collection,
+  // Team
+} = require('@pubsweet/models')
+
 const pick = require('lodash/pick')
 const cloneDeep = require('lodash/cloneDeep')
 const { getNewAlias } = require('../../../../_helpers')
@@ -54,7 +60,7 @@ class NewVersion {
     })
 
     await this.removeOldVersionFromCollection(bookCurrVer)
-    await this.moveTeamsFromOldVersion(bookCurrVer, bookNewVer)
+    // await this.moveTeamsFromOldVersion(bookCurrVer, bookNewVer)
 
     return bookNewVer
   }
@@ -79,18 +85,18 @@ class NewVersion {
   }
 
   // Move the teams associated with the old book to the latest book version.
-  async moveTeamsFromOldVersion(oldVersion, newVersion) {
-    const teamsMoved = await Team.query(this.transaction)
-      .update({ objectId: newVersion.id, objectType: newVersion.type })
-      .where({
-        objectId: oldVersion.id,
-        objectType: oldVersion.type,
-      })
+  // async moveTeamsFromOldVersion(oldVersion, newVersion) {
+  //   const teamsMoved = await Team.query(this.transaction)
+  //     .update({ objectId: newVersion.id, objectType: newVersion.type })
+  //     .where({
+  //       objectId: oldVersion.id,
+  //       objectType: oldVersion.type,
+  //     })
 
-    logger.info(
-      `Moved ${teamsMoved} teams from book ${oldVersion.id} to ${newVersion.id}`,
-    )
-  }
+  //   logger.info(
+  //     `Moved ${teamsMoved} teams from book ${oldVersion.id} to ${newVersion.id}`,
+  //   )
+  // }
 
   async validate() {
     const {
