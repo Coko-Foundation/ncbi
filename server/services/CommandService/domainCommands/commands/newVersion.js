@@ -11,7 +11,7 @@ class NewVersion {
     }
 
     this.user = user
-    this.transaction = data.transaction
+    this.transaction = transaction
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -91,6 +91,7 @@ class NewVersion {
     const requestedVersionExists = await book.getVersion(
       requestedVerName,
       requestedVerNumber,
+      this.transaction,
     )
 
     if (requestedVersionExists) {

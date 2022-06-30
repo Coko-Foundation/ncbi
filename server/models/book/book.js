@@ -545,7 +545,7 @@ class Book extends BaseModel {
     return BookComponent.query().where(whereClause)
   }
 
-  getVersion(fundedContentType, version) {
+  getVersion(fundedContentType, version, transaction) {
     const whereClause = {
       fundedContentType,
       version,
@@ -553,7 +553,7 @@ class Book extends BaseModel {
 
     const idToSearch = this.parentId || this.id
 
-    return Book.query()
+    return Book.query(transaction)
       .where(whereClause)
       .where(builder =>
         builder.where('parentId', idToSearch).orWhere('id', idToSearch),
