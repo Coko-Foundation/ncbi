@@ -32,7 +32,6 @@ const ConvertedFiles = ({
   validateFile,
   sourceFile,
   conversionWorkflow,
-  status,
 }) => {
   const {
     dispatch,
