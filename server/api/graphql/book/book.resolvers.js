@@ -165,6 +165,12 @@ const updateBookTeamMembers = async (_, { input }, ctx) =>
 
 const getBookDivisions = async (_, { bookId }, ctx) => {}
 
+const getBookVersions = async (_, { bookId }, ctx) => {
+  const book = await Book.query().findOne({ id: bookId })
+
+  return book.getRelatedVersions()
+}
+
 const getBookCollection = async book =>
   Collection.query().findById(book.collectionId)
 
@@ -334,5 +340,6 @@ module.exports = {
     getBook,
     getBookDivisions,
     getBooks,
+    getBookVersions,
   },
 }

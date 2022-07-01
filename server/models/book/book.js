@@ -562,6 +562,21 @@ class Book extends BaseModel {
       .first()
   }
 
+  isInitialVersion() {
+    return !this.parentId
+  }
+
+  getRelatedVersions() {
+    if (this.isInitialVersion()) {
+      return Book.query().where('parentId', this.id).orderBy('created')
+    }
+
+    return Book.query()
+      .where('parentId', this.parentId)
+      .orWhere('id', this.parentId)
+      .orderBy('created')
+  }
+
   getCollection(trx) {
     return this.$query(trx).joinEager('collection')
   }
