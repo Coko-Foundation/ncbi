@@ -572,6 +572,7 @@ class Book extends BaseModel {
     }
 
     return Book.query()
+      .whereNot('id', this.id)
       .where('parentId', this.parentId)
       .orWhere('id', this.parentId)
       .orderBy('created')
