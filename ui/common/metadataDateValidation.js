@@ -256,8 +256,12 @@ export function publicationDateRequiredValidation(val, parent) {
       }
     })
 
-    if ((!startMonth && startYear) || (!endMonth && endYear)) {
-      return (inValid = false)
+    if (startMonth || endMonth) {
+      return (inValid =
+        moment(startYear, 'YYYY', true).isValid &&
+        moment(endYear, 'YYYY', true).isValid() &&
+        moment(endMonth, 'MM', true).isValid() &&
+        moment(startMonth, 'MM', true).isValid())
     }
 
     if (startResults.length > 0) {
