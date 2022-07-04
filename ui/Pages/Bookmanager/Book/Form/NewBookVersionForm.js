@@ -94,7 +94,7 @@ const NewBookVersionForm = props => {
               isDisabled: false,
             },
             {
-              label: 'Final full text',
+              label: 'Final full-text',
               value: 'finalFullText',
               isDisabled: false,
             },

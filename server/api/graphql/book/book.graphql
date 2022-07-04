@@ -141,6 +141,7 @@ enum FundedContentType {
   authorManuscript
   prepublicationDraft
   publishedPDF
+  finalFullText
 }
 
 type SettingsBook {
