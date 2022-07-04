@@ -21,7 +21,7 @@ const TocError = require('./error/TocError')
 
 const OrderService = require('../orderService/orderService')
 
-const { TocService, Chapter } = require('..')
+const { TocService, Chapter, Domain } = require('..')
 
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
@@ -165,13 +165,13 @@ class Publish {
 
     const book = await Book.query()
       .findOne({
-        objectId: notification.objectId,
+        id: notification.objectId,
       })
       .throwIfNotFound()
 
     const appError = new PreviewError(parsedNotification)
 
-    return new Publish(book, data, Chapter, parsedNotification, appError)
+    return new Publish(book, data, Domain, parsedNotification, appError)
   }
 
   static async createTocInstance(parsedNotification) {
