@@ -118,66 +118,6 @@ class NewVersion {
 
     return true
   }
-
-  // Remove the old book version from the collection it was part of.
-  async removeOldVersionFromCollection(oldVersion) {
-    if (oldVersion.collectionId) {
-      const collection = await Collection.query(this.transaction).findOne({
-        id: oldVersion.collectionId,
-      })
-
-      const newComponents = cloneDeep(collection.components) || []
-      const oldVerIndex = newComponents.findIndex(x => x === oldVersion.id)
-      newComponents.splice(oldVerIndex, 1)
-
-      await Collection.query(this.transaction)
-        .patch({
-          components: newComponents,
-        })
-        .where('id', collection.id)
-    }
-  }
-
-  // Move the teams associated with the old book to the latest book version.
-  async moveTeamsFromOldVersion(oldVersion, newVersion) {
-    const teamsMoved = await Team.query(this.transaction)
-      .update({ objectId: newVersion.id, objectType: newVersion.type })
-      .where({
-        objectId: oldVersion.id,
-        objectType: oldVersion.type,
-      })
-
-    logger.info(
-      `Moved ${teamsMoved} teams from book ${oldVersion.id} to ${newVersion.id}`,
-    )
-  }
-
-  async validate() {
-    const {
-      bookId,
-      fundedContentType: requestedVerName,
-      version: requestedVerNumber,
-    } = this.data
-
-    const book = await Book.query(this.transaction).findOne({
-      id: bookId,
-    })
-
-    const requestedVersionExists = await book.getVersion(
-      requestedVerName,
-      requestedVerNumber,
-    )
-
-    if (requestedVersionExists) {
-      logger.info(
-        `A book with the requested version already exist: ${requestedVersionExists.id}`,
-      )
-
-      return false
-    }
-
-    return true
-  }
 }
 
 module.exports = NewVersion
