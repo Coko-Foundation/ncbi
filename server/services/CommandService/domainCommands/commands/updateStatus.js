@@ -5,8 +5,6 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
-const StatusService = require('../../../statusService/statusService')
-
 const logger = getRawLogger()
 
 class UpdateStatus {
@@ -52,28 +50,22 @@ class UpdateStatus {
       filesUpdate = filesUpdate.concat([convertedFile.id])
     }
 
-    const update = { status: this.status }
-
     if (this.status === 'published') {
       await Book.query(this.transaction)
         .patch({
-          publishedDate: update.publishedDate,
+          status: this.status,
+          publishedDate: new Date().toISOString(),
         })
-        .findOne({ id: this.object.bookId })
+        .findOne({ id: this.object.id })
     }
-
-    // Update BookComponent
-    const book = await StatusService.update({
-      entity: this.object,
-      status: this.status,
-      userId: this.currentUser,
-      transaction: this.transaction,
-      force: true,
-    })
 
     await FileVersion.query(this.transaction)
       .patch({ status: this.status })
       .whereIn('id', filesUpdate)
+
+    const book = await Book.query(this.transaction).findOne({
+      id: this.object.id,
+    })
 
     logger.info(
       `Book ${this.object.id} has been updated successfully with status: ${this.status}`,

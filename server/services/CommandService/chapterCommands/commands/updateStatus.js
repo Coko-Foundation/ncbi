@@ -57,17 +57,18 @@ class UpdateStatus {
       filesUpdate = filesUpdate.concat([convertedFile.id])
     }
 
-    const update = { status: this.status }
-
     if (this.status === 'published') {
+      const update = {
+        status: this.status,
+        publishedDate: new Date().toISOString(),
+      }
+
       await BookComponent.query(this.transaction)
-        .patch({ publishedDate: new Date().toISOString() })
+        .patch(update)
         .findOne({ id: this.object.id })
 
       await Book.query(this.transaction)
-        .patch({
-          publishedDate: update.publishedDate,
-        })
+        .patch(update)
         .findOne({ id: this.object.bookId })
     }
 
