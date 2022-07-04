@@ -1,6 +1,11 @@
 const { admin, generalUser } = require('../support/credentials')
 
 describe('Ncbi Register  ', () => {
+  before(() => {
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
+  })
+
   it('Loads sign-up page', () => {
     cy.visit({ url: '/signup', options: { log: true, failOnStatusCode: true } })
     cy.contains('Register')
