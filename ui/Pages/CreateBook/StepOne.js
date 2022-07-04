@@ -121,7 +121,7 @@ const StepOne = props => {
               value: 'prepublicationDraft',
             },
             {
-              label: 'Final full-text',
+              label: 'Final full text',
               value: 'finalFullText',
             },
           ]
