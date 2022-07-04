@@ -50,6 +50,10 @@ const validations = yup.object().shape({
     .nullable()
     .required('Submission type is required'),
   title: yup.string().required('Title is required'),
+  fundedContentType: yup
+    .string()
+    .nullable()
+    .required('Content type is required'),
 })
 // #endregion form-setup
 
