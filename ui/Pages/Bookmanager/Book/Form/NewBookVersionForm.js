@@ -125,7 +125,7 @@ const NewBookVersionForm = props => {
                   required
                 />
               </div>
-              {/* <div style={divStyle}>
+              <div style={divStyle}>
                 <NumberInput
                   description={s(
                     'fieldDescriptions.bookSettingsForm.versionInput',
@@ -137,7 +137,7 @@ const NewBookVersionForm = props => {
                   form={formProps}
                   label="Version number"
                 />
-              </div> */}
+              </div>
             </Form>
           )
         }}
