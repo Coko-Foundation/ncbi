@@ -567,11 +567,13 @@ class Book extends BaseModel {
 
   getRelatedVersions() {
     if (this.isInitialVersion()) {
-      return Book.query().where('parentId', this.id).orderBy('created')
+      return Book.query()
+        .where('parentId', this.id)
+        .orWhere('id', this.id)
+        .orderBy('created')
     }
 
     return Book.query()
-      .whereNot('id', this.id)
       .where('parentId', this.parentId)
       .orWhere('id', this.parentId)
       .orderBy('created')
