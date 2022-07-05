@@ -9,8 +9,8 @@ describe('User permissions', () => {
   let componentUrl = ''
 
   before(() => {
-    cy.exec('docker exec  ncbi_server_1 node ./scripts/truncateDB.js')
-    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
 
     cy.exec(
       `docker run --env-file .env ncbi_server node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
