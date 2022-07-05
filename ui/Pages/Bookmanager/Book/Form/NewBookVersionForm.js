@@ -136,6 +136,7 @@ const NewBookVersionForm = props => {
                   }}
                   form={formProps}
                   label="Version number"
+                  min={version}
                 />
               </div>
             </Form>

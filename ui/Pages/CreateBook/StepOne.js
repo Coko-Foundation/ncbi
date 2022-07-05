@@ -288,6 +288,7 @@ const StepOne = props => {
                   }}
                   form={formProps}
                   label="Version number"
+                  min={1}
                 />
                 <Radio
                   description={s(
