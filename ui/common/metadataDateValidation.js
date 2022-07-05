@@ -14,7 +14,7 @@ export function ValidDateCheck(val) {
   let inValid = false
 
   date.forEach(element => {
-    if (element.value !== null) {
+    if (element.value !== null && element.value !== undefined) {
       results.push(element.value)
       datePattern.push(element.pattern)
     }
