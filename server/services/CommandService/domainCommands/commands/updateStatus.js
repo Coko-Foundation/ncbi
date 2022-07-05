@@ -74,6 +74,5 @@ class UpdateStatus {
     return book
   }
 }
-S
 
 module.exports = UpdateStatus
