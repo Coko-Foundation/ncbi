@@ -30,6 +30,11 @@ const Container = styled.div`
   width: 100%;
 `
 
+const Severities = styled.ul`
+  list-style: disc;
+  margin: 0;
+`
+
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const formRef = useRef(null)
@@ -93,8 +98,21 @@ export default ({ book }) => {
       <Modal isOpen={modalIsOpen} onClose={closeModal} width="45vw">
         <ModalHeader hideModal={closeModal}>New Versions</ModalHeader>
         <ModalBody>
-          <Title>Sub-heading if necessary</Title>
-          <span>Some text about creating new versions. NCBI to provide </span>
+          <Title>For changes to status and scientific content</Title>
+          <span>
+            You should create a new version under the following events:
+          </span>
+          <Severities>
+            <li>
+              The status or format of the content changes in the publisher’s
+              publishing workflow.
+            </li>
+            <li>
+              The publisher has reviewed and substantively updated the
+              scientific or scholarly content in a new published version under
+              the same persistent identifier.
+            </li>
+          </Severities>
 
           <NewBookVersionForm
             innerRef={formRef}

@@ -64,6 +64,7 @@ const CreateBook = props => {
       organisationId: organization.id,
       collectionId: values.collection,
       fundedContentType: values.fundedContentType,
+      version: values.version,
       settings: {
         chapterIndependently: values.submissionType === 'individualChapters',
         publisher: values.publisher,

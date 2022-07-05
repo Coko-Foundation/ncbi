@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 /* stylelint-disable no-descending-specificity */
 
-import React from 'react'
+import React, { useContext } from 'react'
 import styled from 'styled-components'
 import { Formik, Form } from 'formik'
 import * as yup from 'yup'
@@ -13,6 +13,7 @@ import {
   NumberInputComponent as NumberInput,
 } from '../../../../components/FormElements/FormikElements'
 import { Spinner } from '../../../../components/common'
+import ConstantsContext from '../../../../../app/constantsContext'
 
 // #region styled
 
@@ -41,6 +42,7 @@ const validations = yup.object().shape({
 
 const NewBookVersionForm = props => {
   const { version, innerRef, isSaving } = props
+  const { s } = useContext(ConstantsContext)
 
   const initialValues = {
     workflow: '',
@@ -118,14 +120,16 @@ const NewBookVersionForm = props => {
                     value: fundedContentType,
                   }}
                   form={formProps}
-                  label="Version name"
+                  label="Content type"
                   options={fundedContentTypeOptions}
                   required
                 />
               </div>
               {/* <div style={divStyle}>
                 <NumberInput
-                  display="inline-grid"
+                  description={s(
+                    'fieldDescriptions.bookSettingsForm.versionInput',
+                  )}
                   field={{
                     name: 'version',
                     value: version,

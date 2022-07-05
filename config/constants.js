@@ -156,7 +156,8 @@ module.exports = {
         'Sets the citiation style. Only relevant to books in the Word workflow.',
       collection:
         'Stores the name of the main collection to which the current domain belongs',
-      contentType: 'The content type released to Bookshelf',
+      contentType:
+        'The  format and publishing status of the submitted content in the publisher’s workflow',
       conversionWorkflow:
         'Whether conversion to the Bookshelf stylized XML is done from submitted source XML, PDF, or Word file(s)',
       createBookLevelPdf:
@@ -215,6 +216,8 @@ module.exports = {
       tocSubtitle:
         'Renders subtitles for each chapter on the table of contents',
       UKPMC: 'Indicates whether the book is to be included in UKPMC',
+      versionInput:
+        'The version number of the scientific update of the content in the publisher’s publishing workflow. Not the version number on the Bookshelf website.',
       versionLinkText: 'Provides the link-text of a version link',
       versionLinkUri:
         'Provides the domain of the newer version based on which the link is to be built',

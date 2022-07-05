@@ -14,6 +14,7 @@ import {
   SelectComponent as Select,
   RadioComponent as Radio,
   TextFieldComponent as UITextField,
+  NumberInputComponent as NumberInput,
 } from '../../components/FormElements/FormikElements'
 
 // #region styled
@@ -85,6 +86,7 @@ const StepOne = props => {
       null,
     submissionType: null,
     title: '',
+    version: 1,
   }
 
   return (
@@ -104,6 +106,7 @@ const StepOne = props => {
             fundedContentType,
             conversionWorkflow,
             submissionType,
+            version,
           } = values
 
           // #region options
@@ -275,6 +278,17 @@ const StepOne = props => {
                     required
                   />
                 )}
+                <NumberInput
+                  description={s(
+                    'fieldDescriptions.bookSettingsForm.versionInput',
+                  )}
+                  field={{
+                    name: 'version',
+                    value: version,
+                  }}
+                  form={formProps}
+                  label="Version number"
+                />
                 <Radio
                   description={s(
                     'fieldDescriptions.bookSettingsForm.conversionWorkflow',
