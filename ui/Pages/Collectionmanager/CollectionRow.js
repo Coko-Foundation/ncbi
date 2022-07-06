@@ -276,7 +276,7 @@ const RowElement = React.forwardRef(
       },
       {
         key: 'finalFullText',
-        value: 'FinalfullText',
+        value: 'Final full-Text',
       },
     ]
 

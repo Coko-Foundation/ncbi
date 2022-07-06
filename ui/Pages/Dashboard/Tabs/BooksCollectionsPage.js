@@ -195,7 +195,7 @@ const BooksCollectionsPage = ({
     },
     {
       key: 'finalFullText',
-      value: 'FinalfullText',
+      value: 'Final full-Text',
     },
   ]
 
