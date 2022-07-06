@@ -185,14 +185,24 @@ describe('Test for PDF compolete books', () => {
     cy.contains(completeBook.title).click()
     cy.get('[data-test-id="files-tab"]').click()
 
-    cy.get('[data-test-id="upload-converted-input"]').attachFile(
-      '/pdfwf/wholebook/rethinking.xml',
-    )
-
     cy.intercept({
       method: 'POST',
       url: 'http://localhost:3000/graphql',
     }).as('waitForUpload')
+
+    cy.get('[data-test-id="upload-source-input"]').attachFile(
+      '/pdfwf/wholebook/rethinking.pdf',
+    )
+
+    cy.get('[data-test-id="source-save-btn"]').click()
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile(
+      '/pdfwf/wholebook/rethinking.xml',
+    )
 
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.wait('@waitForUpload')
