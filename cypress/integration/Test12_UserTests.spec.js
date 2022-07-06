@@ -10,10 +10,11 @@ describe('User permissions', () => {
 
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
+
     cy.exec('node ./scripts/seeds/index.js')
 
     cy.exec(
-      `docker run --env-file .env ncbi_server node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
+      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
     )
   })
 
@@ -137,7 +138,7 @@ describe('User permissions', () => {
     // creating a component
     cy.log(' creating a component ')
     cy.get('[data-test-id="bookUpload"]').click()
-    cy.get('input[type="file"]').first().attachFile(['pdf-chap.pdf'])
+    cy.get('input[type="file"]').first().attachFile(['introduction.docx'])
     cy.get('[data-test-id="book-uplaod"]').click()
 
     cy.intercept({
@@ -178,7 +179,7 @@ describe('User permissions', () => {
     cy.get('[data-test-id="manage-team-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').click()
-    cy.contains('a', 'pdf-chap.pdf')
+    cy.contains('a', 'introduction.docx')
     cy.get('[data-test-id="metadata-tab"]').should('exist')
     cy.get('[data-test-id="errors-tab"]').should('exist')
     cy.get('[data-test-id="back-link"]').click()
