@@ -464,16 +464,6 @@ export const validateFileName = (
       file.errors.push(`File extension should be a .docx or .doc`)
     }
 
-    if (
-      conversionWorkflow === 'word' &&
-      !(
-        fileExtention.split('.')[1] === 'doc' ||
-        fileExtention.split('.')[1] === 'docx'
-      )
-    ) {
-      file.errors.push(`File extension should be a .docx or .doc`)
-    }
-
     if (checkFileNames(filename, fileNameCompare)) {
       file.errors.push(
         `Filename does not match previous version (${fileNameCompare})`,
@@ -486,6 +476,7 @@ export const validateFileName = (
 
     return file
   })
+
   return files
 }
 
