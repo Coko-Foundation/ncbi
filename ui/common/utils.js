@@ -338,7 +338,7 @@ export const validateFilesBulkupload = (
 
     if (
       workflow === 'word' &&
-      !(`${namearr[0]}.docx` === file.path || `${namearr[0]}.doc` === file.path)
+      !(`docx` === namearr[1] || `doc` === namearr[1])
     ) {
       file.errors.push('File Extension should be a .docx or .doc')
     }
@@ -445,9 +445,24 @@ export const validateXMLFilesBulkupload = (
   return files
 }
 
-export const validateFileName = (files, fileNameCompare) => {
+export const validateFileName = (
+  files,
+  fileNameCompare,
+  conversionWorkflow,
+) => {
   files.map(file => {
+    const fileExtention = file.name.toLowerCase()
     const filename = file.name.replace(/\.[^/.]+$/, '')
+
+    if (
+      conversionWorkflow === 'word' &&
+      !(
+        fileExtention.split('.')[1] === 'doc' ||
+        fileExtention.split('.')[1] === 'docx'
+      )
+    ) {
+      file.errors.push(`File extension should be a .docx or .doc`)
+    }
 
     if (checkFileNames(filename, fileNameCompare)) {
       file.errors.push(
@@ -465,18 +480,61 @@ export const validateFileName = (files, fileNameCompare) => {
   return files
 }
 
-export const validateFileNameConverted = (files, fileNameCompare) => {
-  files.map(file => {
-    const filename = file.name.toLowerCase()
+export const validateFileNameConverted = ({
+  uploadedFiles,
+  fileNameCompare,
+  conversionWorkflow,
+  chapterIndependently,
+}) => {
+  uploadedFiles.map(file => {
+    const filename = file.name || ''
+    const extension = filename.split('.')[1]
 
-    const fileCompare = fileNameCompare.map(element => {
-      return element.toLowerCase()
-    })
+    if (conversionWorkflow === 'xml' || conversionWorkflow === 'pdf') {
+      // no source file
+      if (
+        (fileNameCompare === null || fileNameCompare.length === 0) &&
+        !(extension === 'xml' || extension === 'bxml')
+      ) {
+        file.errors.push(`File extension should be .xml or .bxml`)
+        file.status = 'inValid'
+        return file
+      }
 
-    if (!fileCompare.includes(filename)) {
-      file.errors.push(
-        `Filename should be ${fileCompare[0]} OR ${fileCompare[1]}`,
-      )
+      if (
+        fileNameCompare !== null &&
+        !(extension === 'xml' || extension === 'bxml')
+      ) {
+        file.errors.push(`File extension should be .xml or .bxml`)
+        file.status = 'inValid'
+        return file
+      }
+
+      if (
+        fileNameCompare !== null &&
+        chapterIndependently &&
+        !fileNameCompare.includes(filename)
+      ) {
+        file.errors.push(
+          `Filename should be ${fileNameCompare[0]} or ${fileNameCompare[1]}`,
+        )
+      }
+    }
+
+    if (conversionWorkflow === 'word') {
+      // no source file
+      if (fileNameCompare === null || fileNameCompare.length === 0) {
+        !(
+          filename === 'toc.xml' ||
+          filename === 'toc.bxml' ||
+          filename === 'TOC.xml' ||
+          filename === 'TOC.bxml'
+        ) && file.errors.push(`File should be toc.xml or toc.bxml`)
+      } else if (!fileNameCompare.includes(filename.toLowerCase())) {
+        file.errors.push(
+          `Filename should be ${fileNameCompare[0]} or ${fileNameCompare[1]}`,
+        )
+      }
     }
 
     if (file.errors.length > 0) {
@@ -486,7 +544,7 @@ export const validateFileNameConverted = (files, fileNameCompare) => {
     return file
   })
 
-  return files
+  return uploadedFiles
 }
 
 export const validateWholeBookSourceFiles = (files, workflow) => {
@@ -512,7 +570,7 @@ export const validateWholeBookSourceFiles = (files, workflow) => {
       workflow === 'word' &&
       !(`${namearr[0]}.docx` === file.path || `${namearr[0]}.doc` === file.path)
     ) {
-      file.errors.push('File Extension should be a .docx or .doc')
+      file.errors.push('File extension should be a .docx or .doc')
     }
 
     if (workflow === 'word' && filename !== 'toc') {
@@ -521,13 +579,13 @@ export const validateWholeBookSourceFiles = (files, workflow) => {
 
     if (workflow === 'pdf' && !validExtentions(namearr, file)) {
       file.errors.push(
-        'File Extension should be a .docx, .doc, .pdf , .xlsx, .xml',
+        'File extension should be a .docx, .doc, .pdf , .xlsx, .xml',
       )
     }
 
     if (workflow === 'xml' && !validExtentions(namearr, file)) {
       file.errors.push(
-        'File Extension should be a .docx, .doc, .pdf , .xlsx, .xml',
+        'File extension should be a .docx, .doc, .pdf , .xlsx, .xml',
       )
     }
 
