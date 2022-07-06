@@ -92,7 +92,7 @@ export default ({ book }) => {
         onClick={handleClickButton}
         status="primary"
       >
-        New version
+        New versidfon
       </Button>
 
       <Modal isOpen={modalIsOpen} onClose={closeModal} width="45vw">
