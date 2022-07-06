@@ -56,7 +56,7 @@ class BookComponentRow extends Component {
       row,
       onRowClick,
       index,
-      book,
+      book = { bookComponents: [] },
       collapsedParts,
       setCollapsed,
       setPartIsOpen,
@@ -132,7 +132,7 @@ class BookComponentRow extends Component {
                 counter={countComponents({
                   type: rowL1.componentType,
                   id: rowL1.id,
-                  bookComponents: book.bookComponents,
+                  bookComponents: book?.bookComponents,
                 })}
                 disableCheck={disableCheck(rowL1)}
                 divisionName={divisionName}
@@ -174,7 +174,7 @@ class BookComponentRow extends Component {
                         counter={countComponents({
                           type: rowL2.componentType,
                           id: rowL2.id,
-                          bookComponents: book.bookComponents,
+                          bookComponents: book?.bookComponents,
                         })}
                         disableCheck={disableCheck(rowL2)}
                         divisionName={divisionName}

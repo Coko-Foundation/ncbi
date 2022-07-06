@@ -61,6 +61,11 @@ const BOOK_COMPONENT_FIELDS = gql`
   fragment bookComponent on BookComponent {
     abstract
     alias
+    issues {
+      id
+      status
+      title
+    }
     bookComponentVersionId
     bookId
     componentType
@@ -236,6 +241,12 @@ const GET_BOOK_USERS = gql`
       }
       organisation {
         id
+        settings {
+          type {
+            publisher
+            funder
+          }
+        }
         users {
           results {
             id

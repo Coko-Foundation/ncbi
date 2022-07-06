@@ -129,8 +129,8 @@ export default ({ book }) => {
   } = useUploadFile({
     validationFn: files =>
       workflow !== 'xml'
-        ? validateFilesBulkupload(files, convertingBookComp)
-        : validateXMLFilesBulkupload(files, convertingBookComp),
+        ? validateFilesBulkupload(files, convertingBookComp, workflow)
+        : validateXMLFilesBulkupload(files, convertingBookComp, workflow),
   })
 
   const [modalIsOpen, setIsOpen] = useState(false)

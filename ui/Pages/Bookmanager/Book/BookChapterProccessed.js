@@ -2,11 +2,11 @@
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
-import { cloneDeep } from 'lodash'
 import { useHistory, useParams } from 'react-router-dom'
+import cloneDeep from 'lodash/cloneDeep'
 import { th, grid } from '@pubsweet/ui-toolkit'
-import { canPublishMultiple } from '../../../common/userRights'
 
+import { canPublishMultiple } from '../../../common/userRights'
 import DivisionContainer from './DivisionContainer'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
@@ -50,6 +50,7 @@ import {
 
 import MoveComponents from '../../../components/MoveComponents'
 import PermissionsGate from '../../../common/PermissionsGate'
+import useGetCollections from '../../../common/useGetCollectionsList'
 
 const Root = styled.div`
   box-sizing: border-box;
@@ -124,8 +125,27 @@ const BookManagerPage = () => {
 
   const tocComponent = data?.getBook.toc
 
-  const { data: organizationData } = useQuery(GET_ORGANIZATION, {
-    variables: { id: organizationId },
+  const { data: organizationData, loading: organizationLoading } = useQuery(
+    GET_ORGANIZATION,
+    {
+      variables: { id: organizationId },
+    },
+  )
+
+  const differentOrganizations =
+    organizationId !== data?.getBook.organisation.id
+
+  const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
+    variables: { id: data?.getBook.organisation.id },
+    skip: !differentOrganizations,
+  })
+
+  const organization = organizationData?.getOrganisation
+
+  const collectionOptions = useGetCollections({
+    organization,
+    bookOrganization: bookOrganization?.getOrganisation,
+    differentOrganizations,
   })
 
   const workflow = data?.getBook.workflow
@@ -645,7 +665,11 @@ const BookManagerPage = () => {
             </PermissionsGate>
 
             <PermissionsGate scopes={['view-book-settings']}>
-              <BookSettings book={data && data.getBook} />
+              <BookSettings
+                book={data && data.getBook}
+                collectionOptions={collectionOptions}
+                loading={loading || organizationLoading}
+              />
             </PermissionsGate>
 
             <PermissionsGate scopes={['view-book-team']}>

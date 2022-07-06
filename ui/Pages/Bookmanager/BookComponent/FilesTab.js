@@ -92,6 +92,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
   } = query
 
   const isWord = conversionWorkflow === 'word'
+  /* eslint-disable no-unused-vars */
   const isXml = conversionWorkflow === 'xml'
 
   const [uploadBookComponent, { loading: isUploading }] = useMutation(
@@ -274,12 +275,16 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
 
   const getSourceFileMatch = name => {
     const namearr = name.split('.')
-    return isXml ? `${namearr[0]}.bxml` : `${namearr[0]}.xml`
+    return [`${namearr[0]}.bxml`, `${namearr[0]}.xml`]
   }
 
   const validateSourceUpload = filesuploaded => {
     if (chapterIndependently) {
-      return validateFileName(filesuploaded, values.metadata.filename)
+      return validateFileName(
+        filesuploaded,
+        values.metadata.filename,
+        conversionWorkflow,
+      )
     }
 
     return validateWholeBookSourceFiles(filesuploaded, conversionWorkflow)
@@ -356,6 +361,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                   <ConvertedFiles
                     canUpload
                     checkboxColumn={checkboxColumn}
+                    conversionWorkflow={conversionWorkflow}
                     disableUploadButton={disableUploadConverted(
                       statusActionObject,
                     )}
@@ -370,6 +376,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                       values.metadata.filename &&
                       getSourceFileMatch(values.metadata.filename)
                     }
+                    status={status}
                     validateFile={chapterIndependently}
                     versionName={versionName}
                   />

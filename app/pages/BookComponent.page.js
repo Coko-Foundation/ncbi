@@ -1,5 +1,4 @@
 /* eslint-disable react/prop-types */
-
 import React, { useEffect } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
@@ -14,11 +13,15 @@ import {
   CONVERT_SUBSCRIPTION,
   UPDATE_BOOK_COMPONENT,
 } from '../graphql/bookComponent'
+
+import { GET_ORGANIZATION } from '../graphql/createBook'
+
 import {
   componentAPIToComponentMetadata,
   componentMetadataToComponentAPI,
 } from './_helpers/componentSettingsToApiConverter'
 import Granthub from './_helpers/Granthub'
+import useGetCollections from '../../ui/common/useGetCollectionsList'
 
 const PAGE = 'bookComponent'
 
@@ -47,6 +50,32 @@ const BookComponentManager = () => {
       },
     },
   )
+
+  const differentOrganizations =
+    organizationId !== bookData?.getBook.organisation.id
+
+  const { data: organizationData, loading: loadingOrg1 } = useQuery(
+    GET_ORGANIZATION,
+    {
+      variables: { id: organizationId },
+    },
+  )
+
+  const { data: bookOrganization, loading: loadingOrg2 } = useQuery(
+    GET_ORGANIZATION,
+    {
+      variables: { id: bookData?.getBook.organisation.id },
+      skip: !differentOrganizations,
+    },
+  )
+
+  const organization = organizationData?.getOrganisation
+
+  const collectionOptions = useGetCollections({
+    organization,
+    bookOrganization: bookOrganization?.getOrganisation,
+    differentOrganizations,
+  })
 
   const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
     NEW_BOOK_COMPONENT_VERSION,
@@ -164,7 +193,7 @@ const BookComponentManager = () => {
     ]
 
     history.push(
-      `/organizations/${organizationId}/bookmanager/${bookId}}/part/${partId}/${bookComponentVersionId}`,
+      `/organizations/${organizationId}/bookmanager/${bookId}/part/${partId}/${bookComponentVersionId}`,
     )
   }
 
@@ -238,7 +267,8 @@ const BookComponentManager = () => {
 
   const searchGranthubFn = searchValue => Granthub.search(searchValue, PAGE)
 
-  if (loadingBook || loadingBookComponent) return <Spinner pageLoader />
+  if (loadingBook || loadingBookComponent || loadingOrg1 || loadingOrg2)
+    return <Spinner pageLoader />
 
   return (
     <BookComponentPage
@@ -248,6 +278,7 @@ const BookComponentManager = () => {
       bookComponent={bookComponent}
       bookComponentMetadata={bookComponentMetadata}
       bookComponentVersionsCount={bookComponentVersionsCount}
+      collectionOptions={collectionOptions}
       createNewBookcomponentVersion={createNewBookcomponentVersion}
       filename={filename}
       handleSaveMetadata={handleSaveMetadata}

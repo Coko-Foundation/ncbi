@@ -31,7 +31,7 @@ const BookTitle = styled.span`
   font-family: ${th('fontInterface')};
 `
 
-export default ({ book }) => {
+export default ({ book, collectionOptions }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const formRef = useRef(null)
   const { currentUser } = useContext(CurrentUserContext)
@@ -61,11 +61,6 @@ export default ({ book }) => {
       label: publisher.name,
     }),
   )
-
-  const collectionOptions = book.organisation.collections.map(collection => ({
-    value: collection.id,
-    label: collection.title,
-  }))
 
   const inCollection = !!book.collection
   const inFundedCollection = book.collection?.collectionType === 'funded'
