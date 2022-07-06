@@ -261,6 +261,29 @@ const RowElement = React.forwardRef(
       row?.bookComponents[0]?.issues.filter(issue => issue.status === 'open')
         .length > 0
 
+    const contentType = [
+      {
+        key: 'publishedPDF',
+        value: 'Published PDF',
+      },
+      {
+        key: 'authorManuscript',
+        value: 'Author Manuscript',
+      },
+      {
+        key: 'prepublicationDraft',
+        value: 'Prepublication Draft',
+      },
+      {
+        key: 'finalFullText',
+        value: 'FinalfullText',
+      },
+    ]
+
+    const getContentType = value => {
+      return contentType.find(props => props.key === value)
+    }
+
     return (
       <Wrapper
         data-type={groupType}
@@ -345,9 +368,12 @@ const RowElement = React.forwardRef(
 
                 <Title>
                   <DisplayInlineEditor content={row.title} />
-                  <Version>
-                    {row.fundedContentType} V{row.version}
-                  </Version>
+                  {row.fundedContentType && (
+                    <Version>
+                      {getContentType(row.fundedContentType).value} V
+                      {row.version}
+                    </Version>
+                  )}
                 </Title>
               </ColumnTitle>
               <Organiation> {row.organisation?.name}</Organiation>

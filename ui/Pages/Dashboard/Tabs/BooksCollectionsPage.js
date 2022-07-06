@@ -180,6 +180,29 @@ const BooksCollectionsPage = ({
     return ''
   }
 
+  const contentType = [
+    {
+      key: 'publishedPDF',
+      value: 'Published PDF',
+    },
+    {
+      key: 'authorManuscript',
+      value: 'Author Manuscript',
+    },
+    {
+      key: 'prepublicationDraft',
+      value: 'Prepublication Draft',
+    },
+    {
+      key: 'finalFullText',
+      value: 'FinalfullText',
+    },
+  ]
+
+  const getContentType = value => {
+    return contentType.find(props => props.key === value)
+  }
+
   const columns = [
     {
       cellRenderer: () => ({ cellData }) =>
@@ -218,7 +241,8 @@ const BooksCollectionsPage = ({
           <div>
             {rowData.fundedContentType && (
               <span style={divStyle}>
-                {rowData.fundedContentType} V{rowData.version}
+                {getContentType(rowData.fundedContentType).value} V
+                {rowData.version}
               </span>
             )}
           </div>
