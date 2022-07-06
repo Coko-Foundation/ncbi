@@ -361,7 +361,7 @@ export const validateFilesBulkupload = (
       )
     }
 
-    if (regexnumeral.test(filename)) {
+    if (!workflow === 'pdf' && regexnumeral.test(filename)) {
       // Return true
       file.errors.push('Filenames must not begin with a numeral')
     }
@@ -596,14 +596,6 @@ export const validateWholeBookSourceFiles = (files, workflow) => {
       file.errors.push(
         'File extension should be a .docx, .doc, .pdf , .xlsx, .xml',
       )
-    }
-
-    if (workflow === 'pdf') {
-      const regexNoNumbers = new RegExp('^[0-9]')
-
-      if (regexNoNumbers.test(filename)) {
-        file.errors.push('The filename can not start with number')
-      }
     }
 
     const size = file.size / (1024 * 1024 * 1024)
