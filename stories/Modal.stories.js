@@ -39,3 +39,34 @@
 // }
 
 // export default { component: Modal, title: 'Modal' }
+import React from 'react'
+import { Button } from '@pubsweet/ui'
+import ModalComponent from '../ui/components/Modal/Modal'
+import { ModalHeader, ModalBody, ModalFooter } from '../ui/components'
+
+export const Base = args => {
+  return (
+    <ModalComponent {...args}>
+      <ModalHeader {...args}>Modal Header</ModalHeader>
+      <ModalBody {...args}>Modal Body</ModalBody>
+      <ModalFooter {...args}>
+        <Button>Close</Button>
+      </ModalFooter>
+    </ModalComponent>
+  )
+}
+
+Base.args = {
+  children: <div>One</div>,
+  fullSize: true,
+  isOpen: true,
+  onClose: null,
+  style: {},
+  width: '90vw',
+  hideModal: null,
+  minimize: true,
+  disableClose: false,
+  type: 'modal',
+}
+
+export default { component: ModalComponent, title: 'Common/Modal Component' }

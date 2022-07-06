@@ -5,7 +5,7 @@ import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import { Link } from '.'
-import { getDownloadLink } from '../common/utilsConfig'
+// import { getDownloadLink } from '../common/utilsConfig'
 
 const Wrapper = styled.div`
   background: ${th('colorBackground')};
@@ -73,6 +73,7 @@ const Comment = ({
   type,
   content,
   children,
+  getDownloadLink,
 }) => {
   if (type === 'bot') {
     return (
@@ -92,7 +93,7 @@ const Comment = ({
       </Header>
       <Body>{children}</Body>
       <Files>
-        {files.map(fileVersion => (
+        {files?.map(fileVersion => (
           <File key={fileVersion.name}>
             <Link to={getDownloadLink(fileVersion.id)}>{fileVersion.name}</Link>
           </File>
@@ -108,6 +109,7 @@ Comment.propTypes = {
   username: PropTypes.string,
   date: PropTypes.string,
   children: PropTypes.node,
+  getDownloadLink: PropTypes.string,
 }
 
 Comment.defaultProps = {
@@ -116,6 +118,7 @@ Comment.defaultProps = {
   username: '',
   date: '',
   children: '',
+  getDownloadLink: '',
 }
 
 export default Comment

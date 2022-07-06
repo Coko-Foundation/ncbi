@@ -4,6 +4,7 @@ import { useQuery } from '@apollo/client'
 import query from '../../../graphql'
 import { Comment } from '../../../../../components'
 import { getDisplayName } from '../../../../../common/utils'
+import { getDownloadLink } from '../../../../../common/utilsConfig'
 
 const IssueComments = ({ issue }) => {
   let comments = []
@@ -53,6 +54,7 @@ const IssueComments = ({ issue }) => {
         name={getDisplayName(item.user)}
         username={item.user.username}
         {...item}
+        getDownloadLink={getDownloadLink}
       >
         <>
           {/* eslint-disable-next-line react/no-danger */}
