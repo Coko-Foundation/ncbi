@@ -1,20 +1,9 @@
-import React, { useState } from 'react'
+import React from 'react'
 
 import DateInput from '../../ui/components/common/DateInput'
 
 export const Base = args => {
-  const [isChecked, setIsChecked] = useState(false)
-
-  return (
-    <DateInput
-      checked={isChecked}
-      name="testName"
-      onClick={() => {
-        setIsChecked(!isChecked)
-      }}
-      {...args}
-    />
-  )
+  return <DateInput name="testName" {...args} />
 }
 
 Base.args = {
