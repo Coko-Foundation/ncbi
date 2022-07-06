@@ -8,8 +8,8 @@ import {
 
 describe('Testing word workflow', () => {
   before(() => {
-    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
-    cy.exec('docker exec ncbi_server_1  node ./scripts/seeds/index.js')
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
   })
 
   beforeEach(() => {
