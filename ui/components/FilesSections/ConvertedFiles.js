@@ -31,6 +31,7 @@ const ConvertedFiles = ({
   isUploading,
   validateFile,
   sourceFile,
+  conversionWorkflow,
 }) => {
   const {
     dispatch,
@@ -39,8 +40,13 @@ const ConvertedFiles = ({
     fileList,
     open,
   } = useUploadFile({
-    validationFn: uploadedfiles =>
-      validateFileNameConverted(uploadedfiles, sourceFile),
+    validationFn: uploadedFiles =>
+      validateFileNameConverted({
+        uploadedFiles,
+        fileNameCompare: sourceFile,
+        conversionWorkflow,
+        chapterIndependently: validateFile,
+      }),
   })
 
   const [displayFiles, setDisplayFiles] = useState({
