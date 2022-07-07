@@ -825,8 +825,6 @@ export const PDFBulkUploadText = () => (
         underscores
       </li>
 
-      <li>must not begin with a numeral </li>
-
       <li>must not contain spaces</li>
     </ul>
     Make sure each document has a unique filename. Duplicate filenames within
