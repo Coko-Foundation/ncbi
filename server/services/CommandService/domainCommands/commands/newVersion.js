@@ -45,12 +45,16 @@ class NewVersion {
       parentId: bookCurrVer.parentId || bookCurrVer.id,
     }
 
+    const latestBookVersion = await bookCurrVer.getLatestBookVersion(
+      this.transaction,
+    )
+
     const bookNewVer = await Book.create({
       ...bookNewVerData,
       status: 'new-version',
       ownerId: this.user,
       transaction: this.transaction,
-      alias: await getNewAlias({ from: bookNewVerData.alias }),
+      alias: await getNewAlias({ from: latestBookVersion.alias }),
     })
 
     await this.removeOldVersionFromCollection(bookCurrVer)

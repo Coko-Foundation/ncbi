@@ -565,18 +565,30 @@ class Book extends BaseModel {
     return !this.parentId
   }
 
-  getRelatedVersions() {
-    if (this.isInitialVersion()) {
-      return Book.query()
-        .where('parentId', this.id)
-        .orWhere('id', this.id)
-        .orderBy('created')
+  getRelatedVersions(args = {}, transaction = null) {
+    const idToSearch = this.isInitialVersion() ? this.id : this.parentId
+    const { limit = false, orderBy = ['created'] } = args
+
+    const query = Book.query(transaction)
+      .where('parentId', idToSearch)
+      .orWhere('id', idToSearch)
+      .orderBy(...orderBy)
+
+    if (limit) {
+      query.limit(limit)
     }
 
-    return Book.query()
-      .where('parentId', this.parentId)
-      .orWhere('id', this.parentId)
-      .orderBy('created')
+    return query
+  }
+
+  async getLatestBookVersion(transaction = null) {
+    return this.getRelatedVersions(
+      {
+        limit: 1,
+        orderBy: ['created', 'desc'],
+      },
+      transaction,
+    ).first()
   }
 
   getCollection(trx) {
