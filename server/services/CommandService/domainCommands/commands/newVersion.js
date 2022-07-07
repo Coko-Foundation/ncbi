@@ -38,7 +38,7 @@ class NewVersion {
         'settings',
         'alias',
       ]),
-      version,
+      version: version.toString(),
       workflow,
       fundedContentType,
       status: 'new-version',
