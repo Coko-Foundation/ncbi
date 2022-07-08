@@ -1,8 +1,9 @@
 const { logger } = require('@coko/server')
-const { Book, Collection } = require('@pubsweet/models')
+const { Book, Collection, TeamMember } = require('@pubsweet/models')
 const pick = require('lodash/pick')
 const cloneDeep = require('lodash/cloneDeep')
 const { getNewAlias } = require('../../../../_helpers')
+const notify = require('../../../notify')
 
 class NewVersion {
   constructor({ transaction, user, ...data }) {
@@ -58,6 +59,7 @@ class NewVersion {
     })
 
     await this.removeOldVersionFromCollection(bookCurrVer)
+    await this.assignCurrentUserAsEditor(bookNewVer)
 
     return bookNewVer
   }
@@ -107,6 +109,25 @@ class NewVersion {
     }
 
     return true
+  }
+
+  async assignCurrentUserAsEditor(book) {
+    const teamEditor = book.teams.find(team => team.role === 'editor')
+
+    if (this.user) {
+      await TeamMember.query(this.transaction).insert({
+        status: 'enabled',
+        teamId: teamEditor.id,
+        userId: this.user,
+      })
+
+      notify('bookCreated', {
+        bookTitle: book.title,
+        organisationId: book.organisationId,
+        userId: this.user,
+        alias: book.alias,
+      })
+    }
   }
 }
 
