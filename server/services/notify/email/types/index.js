@@ -1,4 +1,5 @@
 const bookCreated = require('./bookCreated')
+const bookVersionCreated = require('./bookVersionCreated')
 const bookTeamUpdated = require('./bookTeamUpdated')
 const bookComponentPublished = require('./bookComponentPublished')
 const bookMetadataUpdated = require('./bookMetadataUpdated')
@@ -17,6 +18,7 @@ const verifyUsers = require('./verifyUsers')
 
 module.exports = {
   bookCreated,
+  bookVersionCreated,
   bookTeamUpdated,
   bookComponentPublished,
   bookMetadataUpdated,

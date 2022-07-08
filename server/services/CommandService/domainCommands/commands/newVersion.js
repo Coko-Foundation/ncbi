@@ -121,11 +121,13 @@ class NewVersion {
         userId: this.user,
       })
 
-      notify('bookCreated', {
+      notify('bookVersionCreated', {
         bookTitle: book.title,
         organisationId: book.organisationId,
         userId: this.user,
         alias: book.alias,
+        versionNumber: book.version,
+        versionName: book.fundedContentType,
       })
     }
   }
