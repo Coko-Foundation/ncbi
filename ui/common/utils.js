@@ -361,7 +361,7 @@ export const validateFilesBulkupload = (
       )
     }
 
-    if (!workflow === 'pdf' && regexnumeral.test(filename)) {
+    if (workflow !== 'pdf' && regexnumeral.test(filename)) {
       // Return true
       file.errors.push('Filenames must not begin with a numeral')
     }
