@@ -6,6 +6,11 @@ import {
 } from '../support/credentials'
 
 describe('Testing XML workflow', () => {
+  before(() => {
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
+  })
+
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()

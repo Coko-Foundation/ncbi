@@ -32,20 +32,6 @@ describe('Ncbi Register  ', () => {
     cy.get('button[type="submit"]').click({ force: true })
     cy.contains('Register')
   })
-})
-
-describe('Ncbi Sign in  ', () => {
-  it('Logs in the user succesfully ', () => {
-    cy.visit('/login')
-
-    cy.get('input[name="username"]').type(admin.username)
-    cy.get('input[name="password"]').type(admin.password)
-    cy.get('button[type="submit"]').click()
-
-    cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
-
-    cy.contains(admin.username)
-  })
 
   it('Doesn`t logs in the user with wrong credentials', () => {
     cy.visit('/login')
