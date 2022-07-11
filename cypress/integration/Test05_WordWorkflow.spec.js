@@ -8,8 +8,8 @@ import {
 
 describe('Testing word workflow', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
   })
 
   beforeEach(() => {
@@ -155,7 +155,7 @@ describe('Testing word workflow', () => {
 
     cy.contains(
       '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
-      'Filename should be bgd-biotin.xml',
+      'Filename should be bgd-biotin.bxml OR bgd-biotin.xml',
     )
 
     cy.get('[data-test-id="converted-remove-btn"]').click()
@@ -559,7 +559,7 @@ describe('User tests', () => {
     cy.get('input[name="username"]').type(generalUser.username)
     cy.get('input[name="password"]').type(generalUser.password)
     cy.get('button[type="submit"]').click()
-    cy.get('[data-test-id="preview-tab"]').should('exist')
+    // cy.get('[data-test-id="preview-tab"]').should('exist')
     cy.get('[data-test-id="manage-team-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').click()
