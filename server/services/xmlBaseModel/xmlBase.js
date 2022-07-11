@@ -74,6 +74,16 @@ class XmlBase {
         value = this.xmlObject(node)
           .children()
           .filter((i, el) => el.name.includes(path.children))
+      } else if (node === 'pub-date') {
+        const attr = this.xmlObject(node).attr('date-type')
+
+        if (attr === 'pubr') {
+          value = []
+
+          this.xmlObject(node).each((i, elm) => {
+            value.push(this.xmlObject(elm).html())
+          })
+        }
       } else {
         value = this.xmlObject(node).html()
       }
