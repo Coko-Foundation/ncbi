@@ -61,6 +61,11 @@ class Metadata extends XmlBase {
         path: {
           location: `pub-date`,
         },
+        parser: {
+          multiValue: true,
+          attr: `date-type`,
+          value: `pubr`,
+        },
       },
       dateType: {
         path: {
