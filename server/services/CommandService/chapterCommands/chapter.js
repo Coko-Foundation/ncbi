@@ -69,9 +69,40 @@ class Chapter extends BaseCommand {
           '"file_versions"."parent_id" , "file_versions"."created" desc',
         )
 
+      const latestFile = await FileVersion.query(data.transaction)
+        .select(['*'])
+        .distinctOn('file_versions.parent_id')
+        .joinEager('file')
+        .where({
+          bookComponentId: bookComponent.id,
+          status: 'new-upload',
+          'file_versions.category': data.category,
+        })
+        .orderByRaw(
+          '"file_versions"."parent_id" , "file_versions"."created" desc',
+        )
+
       if (latestBookComponentFile.length > 0) {
         const chapter = new Chapter({
           latestBookComponentFile,
+          bookComponent,
+          fileId: data.fileId,
+          filename: data.filename,
+          ownerId: data.ownerId,
+          transaction: data.transaction,
+        })
+
+        createdBookComponent.data = await chapter.executeCommand(
+          'overwriteComponent',
+        )
+
+        createdBookComponent.action = 'overwriteComponent'
+      } else if (
+        bookComponent.status === 'new-upload' &&
+        latestFile.length > 0
+      ) {
+        const chapter = new Chapter({
+          latestFile,
           bookComponent,
           fileId: data.fileId,
           filename: data.filename,

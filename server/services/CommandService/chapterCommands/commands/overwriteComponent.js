@@ -9,6 +9,7 @@ class OverwriteCommand {
     ownerId,
     filename,
     latestBookComponentFile,
+    latestFile,
     transaction,
   }) {
     this.data = {
@@ -22,6 +23,7 @@ class OverwriteCommand {
     }
 
     this.latestBookComponentFile = latestBookComponentFile
+    this.latestFile = latestFile
 
     this.oldFileId = bookComponent.metadata.fileId
 
@@ -71,11 +73,19 @@ class OverwriteCommand {
         fileId: updatedBookComponent.metadata.fileId,
         ownerId: this.data.ownerId,
       })
-      .findOne({ id: this.latestBookComponentFile[0].id })
+      .findOne({
+        id: this.latestBookComponentFile
+          ? this.latestBookComponentFile[0].id
+          : this.latestFile[0].id,
+      })
 
     await File.query(this.transaction)
       .delete()
-      .findOne({ id: this.latestBookComponentFile[0].fileId })
+      .findOne({
+        id: this.latestBookComponentFile
+          ? this.latestBookComponentFile[0].fileId
+          : this.latestFile[0].fileId,
+      })
 
     return updatedBookComponent
   }

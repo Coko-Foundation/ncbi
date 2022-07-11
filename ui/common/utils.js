@@ -510,15 +510,15 @@ export const validateFileNameConverted = ({
         return file
       }
 
-      if (
-        fileNameCompare !== null &&
-        chapterIndependently &&
-        !fileNameCompare.includes(filename)
-      ) {
-        file.errors.push(
-          `Filename should be ${fileNameCompare[0]} or ${fileNameCompare[1]}`,
-        )
-      }
+      // if (
+      //   fileNameCompare !== null &&
+      //   chapterIndependently &&
+      //   !fileNameCompare.includes(filename)
+      // ) {
+      //   file.errors.push(
+      //     `Filename should be ${fileNameCompare[0]} or ${fileNameCompare[1]}`,
+      //   )
+      // }
     }
 
     if (conversionWorkflow === 'word') {
