@@ -246,7 +246,7 @@ input CreateBookInput {
   collectionId: ID
   metadata: MetadataBookInput
   settings: SettingsBookInput
-  version: String
+  version: Int
 }
 
 input CreateBookVersionInput {
