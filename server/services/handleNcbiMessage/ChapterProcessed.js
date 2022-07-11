@@ -1,15 +1,9 @@
 /* eslint-disable no-return-await */
-const { pubsubManager } = require('pubsweet-server')
-
 const { BookComponent } = require('@pubsweet/models')
-
-const { getPubsub } = pubsubManager
 
 const bookPartWrapper = require('../xmlBaseModel/bookPartWrapper')
 
 const { Chapter } = require('..')
-
-const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
 class ChapterProcessed {
   constructor(workflow, notification) {
@@ -96,40 +90,8 @@ class ChapterProcessed {
         })
 
     const bc = await chapter.executeCommand('update')
-    await this.sendEvent(bc)
+
     return bc
-  }
-
-  // eslint-disable-next-line class-methods-use-this
-  async sendEvent({
-    id,
-    title,
-    bookId,
-    status,
-    updated,
-    divisionId,
-    bookComponentVersionId,
-    componentType,
-    metadata,
-  }) {
-    const pubsub = await getPubsub()
-
-    pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
-      conversionCompleted: {
-        id,
-        title,
-        status,
-        updated,
-        bookId,
-        divisionId,
-        bookComponentVersionId,
-        componentType,
-        metadata: {
-          chapter_number: metadata.chapter_number,
-          filename: metadata.filename,
-        },
-      },
-    })
   }
 }
 

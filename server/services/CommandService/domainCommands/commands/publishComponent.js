@@ -118,7 +118,7 @@ class PublishComponent {
     })
 
     try {
-      await domain.executeCommand('update')
+      book = await domain.executeCommand('update')
     } catch (error) {
       // eslint-disable-next-line no-return-await
       return await this.publishFailed(book, {

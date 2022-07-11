@@ -57,6 +57,12 @@ class UpdateStatus {
           publishedDate: new Date().toISOString(),
         })
         .findOne({ id: this.object.id })
+    } else {
+      await Book.query(this.transaction)
+        .patch({
+          status: this.status,
+        })
+        .findOne({ id: this.object.id })
     }
 
     await FileVersion.query(this.transaction)

@@ -2,6 +2,8 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
+const { pubsubManager } = require('pubsweet-server')
+
 const { flatten } = require('lodash')
 const { Events, Book, File } = require('@pubsweet/models')
 
@@ -12,6 +14,10 @@ const FileService = require('../file/fileService')
 const logger = getRawLogger()
 
 const ConversionError = require('./error/ConversionError')
+
+const { getPubsub } = pubsubManager
+
+const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
 class Conversion {
   constructor(contentProcessing, notification) {
@@ -111,6 +117,8 @@ class Conversion {
 
     this.object = await this.contentProcessing.update(parsedData, transaction)
 
+    await this.sendEvent(this.object)
+
     const appError = new ConversionError(this.contentProcessing.notification)
 
     await appError.handleError(this.object, transaction)
@@ -133,6 +141,38 @@ class Conversion {
       `${this.contentProcessing.workflow.type}ConversionEnd`,
       this.eventData,
     )
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async sendEvent({
+    id,
+    title,
+    bookId,
+    status,
+    updated,
+    divisionId,
+    bookComponentVersionId,
+    componentType,
+    metadata,
+  }) {
+    const pubsub = await getPubsub()
+
+    pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
+      conversionCompleted: {
+        id,
+        title,
+        status,
+        updated,
+        bookId,
+        divisionId,
+        bookComponentVersionId,
+        componentType,
+        metadata: {
+          chapter_number: metadata.chapter_number,
+          filename: metadata.filename,
+        },
+      },
+    })
   }
 }
 
