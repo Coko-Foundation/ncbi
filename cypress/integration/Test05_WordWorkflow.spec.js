@@ -104,22 +104,6 @@ describe('Testing word workflow', () => {
     )
   })
 
-  it('Book settings modal update', () => {
-    cy.updateChapterProcessedSettings(
-      true,
-      organisation.name,
-      chapterProcessedBook.title,
-    )
-  })
-
-  it('Checking if settings values are retained', () => {
-    cy.checkChapterProcessedSettings(
-      true,
-      organisation.name,
-      chapterProcessedBook.title,
-    )
-  })
-
   it('Checking files tab in book components page', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
@@ -202,6 +186,22 @@ describe('Testing word workflow', () => {
     cy.contains('Supplementary').click()
     cy.contains('Review').click()
     cy.contains('div', 'ack.docx')
+  })
+
+  it('Book settings modal update', () => {
+    cy.updateChapterProcessedSettings(
+      true,
+      organisation.name,
+      chapterProcessedBook.title,
+    )
+  })
+
+  it('Checking if settings values are retained', () => {
+    cy.checkChapterProcessedSettings(
+      true,
+      organisation.name,
+      chapterProcessedBook.title,
+    )
   })
 
   it('Adding part', () => {
