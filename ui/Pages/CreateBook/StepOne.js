@@ -37,27 +37,6 @@ const ButtonWrapper = styled.div`
 `
 // #endregion styled
 
-// #region form-setup
-const validations = yup.object().shape({
-  // collection: null,
-  // contentType: null
-  conversionWorkflow: yup
-    .string()
-    .nullable()
-    .required('Conversion workflow is required'),
-  publisher: yup.string().nullable().required('Publisher is required'),
-  submissionType: yup
-    .string()
-    .nullable()
-    .required('Submission type is required'),
-  title: yup.string().required('Title is required'),
-  fundedContentType: yup
-    .string()
-    .nullable()
-    .required('Content type is required'),
-})
-// #endregion form-setup
-
 const StepOne = props => {
   const {
     className,
@@ -69,12 +48,13 @@ const StepOne = props => {
     onSubmit,
     organizationId,
     publisherOptions,
-    showFundedContentType,
   } = props
 
   const { s } = useContext(ConstantsContext)
   const [submissionTypeKey, setSubmissionTypeKey] = useState(uuid())
   const [workflowKey, setWorkflowKey] = useState(uuid())
+  const [wholeBookType, setWholeBookType] = useState(false)
+  const [wordBook, setWordBook] = useState(false)
 
   const initialFormValues = {
     collection: null,
@@ -88,6 +68,24 @@ const StepOne = props => {
     title: '',
     version: 1,
   }
+
+  const validations = yup.object().shape({
+    // collection: null,
+    conversionWorkflow: yup
+      .string()
+      .nullable()
+      .required('Conversion workflow is required'),
+    publisher: yup.string().nullable().required('Publisher is required'),
+    submissionType: yup
+      .string()
+      .nullable()
+      .required('Submission type is required'),
+    title: yup.string().required('Title is required'),
+    fundedContentType: yup
+      .string()
+      .nullable()
+      .required('Content type is required'),
+  })
 
   return (
     <Wrapper className={className}>
@@ -191,10 +189,11 @@ const StepOne = props => {
 
           const handleWorkflowChange = v => {
             if (v === 'word') {
-              setFieldValue('submissionType', 'individualChapters')
+              setWordBook(false)
+              // setFieldValue('submissionType', 'individualChapters')
               // HACK bypass pubsweet radio group not being a controlled component
               setSubmissionTypeKey(uuid())
-            }
+            } else setWordBook(true)
           }
 
           const handleFundedContentTypeChange = option => {
@@ -203,6 +202,7 @@ const StepOne = props => {
             ) {
               setFieldValue('submissionType', 'wholeBook')
               setSubmissionTypeKey(uuid())
+              setWholeBookType(true)
 
               if (conversionWorkflow === 'word') {
                 setFieldValue('conversionWorkflow', null)
@@ -213,6 +213,7 @@ const StepOne = props => {
             if (option?.value === 'authorManuscript') {
               setFieldValue('conversionWorkflow', 'pdf')
               setWorkflowKey(uuid())
+              setWordBook(true)
             }
 
             if (option?.value === 'finalFullText') {
@@ -233,7 +234,6 @@ const StepOne = props => {
                   label="Book title"
                   required
                 />
-
                 <Select
                   field={{ name: 'publisher', value: publisher }}
                   form={formProps}
@@ -260,36 +260,23 @@ const StepOne = props => {
                   options={finalCollectionOptions}
                 />
 
-                {showFundedContentType && (
-                  <Select
-                    description={s(
-                      'fieldDescriptions.bookSettingsForm.contentType',
-                    )}
-                    field={{
-                      name: 'fundedContentType',
-                      value: fundedContentType,
-                    }}
-                    form={formProps}
-                    isClearable
-                    isSearchable={false}
-                    label="Content type"
-                    onChange={handleFundedContentTypeChange}
-                    options={fundedContentTypeOptions}
-                    required
-                  />
-                )}
-                <NumberInput
+                <Select
                   description={s(
-                    'fieldDescriptions.bookSettingsForm.versionInput',
+                    'fieldDescriptions.bookSettingsForm.contentType',
                   )}
                   field={{
-                    name: 'version',
-                    value: version,
+                    name: 'fundedContentType',
+                    value: fundedContentType,
                   }}
                   form={formProps}
-                  label="Version number"
-                  min={1}
+                  isClearable
+                  isSearchable={false}
+                  label="Content type"
+                  onChange={handleFundedContentTypeChange}
+                  options={fundedContentTypeOptions}
+                  required
                 />
+
                 <Radio
                   description={s(
                     'fieldDescriptions.bookSettingsForm.conversionWorkflow',
@@ -310,13 +297,35 @@ const StepOne = props => {
                   description={s(
                     'fieldDescriptions.bookSettingsForm.submissionType',
                   )}
-                  field={{ name: 'submissionType', value: submissionType }}
+                  field={{
+                    name: 'submissionType',
+                    value: submissionType,
+                  }}
                   form={formProps}
                   key={submissionTypeKey}
                   label="Submission type"
+                  onChange={value => {
+                    value === 'wholeBook'
+                      ? setWholeBookType(true)
+                      : setWholeBookType(false)
+                  }}
                   options={submissionTypeOptions}
                   required
                 />
+                {wholeBookType && wordBook && (
+                  <NumberInput
+                    description={s(
+                      'fieldDescriptions.bookSettingsForm.versionInput',
+                    )}
+                    field={{
+                      name: 'version',
+                      value: version,
+                    }}
+                    form={formProps}
+                    label="Version number"
+                    min={1}
+                  />
+                )}
               </FormSection>
 
               <ButtonWrapper>
@@ -351,7 +360,6 @@ StepOne.propTypes = {
       value: PropTypes.string,
     }),
   ).isRequired,
-  showFundedContentType: PropTypes.bool.isRequired,
 }
 
 StepOne.defaultProps = {}
