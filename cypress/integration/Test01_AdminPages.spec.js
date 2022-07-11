@@ -11,8 +11,8 @@ const {
 
 describe('System Admin pages (Organisation)', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
+    cy.exec('ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('ncbi_server_1 node ./scripts/seeds/index.js')
   })
 
   const wfIndex1 = Math.floor(Math.random() * (2 - 0 + 1)) + 0
@@ -234,6 +234,7 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.get('[data-test-id="save-book-settings"]').click()
     cy.wait('@updateSettings')
+    cy.contains('div', chapterProcessedBook.title)
   })
 
   it('search and filtering books', () => {
@@ -279,19 +280,6 @@ describe('System Admin pages (Organisation)', () => {
       `div[aria-rowindex="1"] div[aria-colindex="4"]`,
       collection.title,
     )
-  })
-
-  it('checking if the book is added to the collection', () => {
-    cy.contains(organisation.name).click()
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForCollections')
-
-    cy.contains(collection.title).click()
-    cy.wait('@waitForCollections')
-    cy.contains('div', chapterProcessedBook.title)
   })
 
   it('collection settings', () => {
