@@ -14,10 +14,17 @@ describe('Testing word workflow', () => {
 
   beforeEach(() => {
     cy.login(admin)
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('getOrganisations')
+
     cy.get('[data-test-id="organizations-tab"]').click()
+    cy.wait('@getOrganisations')
   })
 
-  it('creating an organisation with word wokflow', () => {
+  it('Creating an organisation which supports books in Word wokflow', () => {
     cy.addOrganisation(
       organisation,
       workflows[1],
@@ -25,7 +32,7 @@ describe('Testing word workflow', () => {
     )
   })
 
-  it('creating a chapter processed book', () => {
+  it('Creating a Word chapter processed book', () => {
     cy.contains(organisation.name).click()
 
     cy.addBook(
@@ -35,7 +42,7 @@ describe('Testing word workflow', () => {
     )
   })
 
-  it('checking bulk uploads', () => {
+  it('Checking bulk uploads', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookUpload"]').click()
@@ -70,7 +77,7 @@ describe('Testing word workflow', () => {
     )
   })
 
-  it('metadata updates', () => {
+  it('Book metadata modal updates', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookMetadata"]').click()
@@ -89,7 +96,7 @@ describe('Testing word workflow', () => {
     )
   })
 
-  it('Checking updated metadata', () => {
+  it('Checking updated metadata of the book', () => {
     cy.checkChapterProcessedMetadata(
       true,
       organisation.name,
@@ -97,23 +104,7 @@ describe('Testing word workflow', () => {
     )
   })
 
-  it('book settings update', () => {
-    cy.updateChapterProcessedSettings(
-      true,
-      organisation.name,
-      chapterProcessedBook.title,
-    )
-  })
-
-  it('checking if the values are retained', () => {
-    cy.checkChapterProcessedSettings(
-      true,
-      organisation.name,
-      chapterProcessedBook.title,
-    )
-  })
-
-  it('Checking files tab in book manager', () => {
+  it('Checking files tab in book components page', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookUpload"]').click()
@@ -195,6 +186,22 @@ describe('Testing word workflow', () => {
     cy.contains('Supplementary').click()
     cy.contains('Review').click()
     cy.contains('div', 'ack.docx')
+  })
+
+  it('Book settings modal update', () => {
+    cy.updateChapterProcessedSettings(
+      true,
+      organisation.name,
+      chapterProcessedBook.title,
+    )
+  })
+
+  it('Checking if settings values are retained', () => {
+    cy.checkChapterProcessedSettings(
+      true,
+      organisation.name,
+      chapterProcessedBook.title,
+    )
   })
 
   it('Adding part', () => {

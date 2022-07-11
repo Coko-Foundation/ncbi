@@ -2,6 +2,11 @@
 import { admin, organisation, workflows } from '../support/credentials'
 
 describe('Creating a new chapter-processed Word book', () => {
+  before(() => {
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
+  })
+
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()

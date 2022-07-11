@@ -1,11 +1,11 @@
 /* eslint-disable jest/no-commented-out-tests */
-const {
+import {
   admin,
   chapterProcessedBook,
   generalUser,
   organisation,
   workflows,
-} = require('../support/credentials')
+} from '../support/credentials'
 
 describe('Testing PDF workflow', () => {
   before(() => {
@@ -26,7 +26,7 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  it('creating a chapter processed book', () => {
+  it('creating a chapter processed PDF book', () => {
     cy.contains(organisation.name).click()
 
     cy.addBook(
@@ -74,7 +74,7 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  it('metadata updates', () => {
+  it('Book metadata updates', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookMetadata"]').click()
@@ -93,7 +93,7 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  it('Checking updated metadata', () => {
+  it('Checking updated book metadata', () => {
     cy.checkChapterProcessedMetadata(
       false,
       organisation.name,

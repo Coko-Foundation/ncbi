@@ -1,9 +1,9 @@
-const {
+import {
   admin,
   chapterProcessedBook,
   organisation,
   generalUser,
-} = require('../support/credentials')
+} from '../support/credentials'
 
 describe('User permissions', () => {
   let componentUrl = ''
