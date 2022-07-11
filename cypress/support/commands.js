@@ -56,21 +56,7 @@ Cypress.Commands.add(
   ) => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
-    //
 
-    cy.get('input[name="name"]').focus().blur()
-    cy.get('input[name="abbreviation"]').focus().blur()
-    cy.get('input[name="settings.type.funder"]').should('have.value', 'false')
-
-    cy.get('input[name="settings.type.publisher"]').should(
-      'have.value',
-      'false',
-    )
-
-    cy.get('button[data-test-id="save-new-organisation"]').click()
-    cy.contains('Name is required')
-    cy.contains('Abbreviated name is required')
-    //
     cy.get('input[name="name"]').type(organisation.name)
     cy.get('input[name="abbreviation"]').type(organisation.abbreviatedName)
     cy.get(`input[${bookShelfType}]`).click({ force: true })
