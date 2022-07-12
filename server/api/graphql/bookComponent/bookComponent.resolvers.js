@@ -241,7 +241,7 @@ const uploadConvertFiles = async (
         data: {
           files: dbFileModels[i],
           category,
-          bookComponent: createdBookComponent,
+          object: createdBookComponent,
         },
       })
     }
