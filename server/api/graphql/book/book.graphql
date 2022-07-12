@@ -246,12 +246,12 @@ input CreateBookInput {
   collectionId: ID
   metadata: MetadataBookInput
   settings: SettingsBookInput
-  version: Int
+  version: String
 }
 
 input CreateBookVersionInput {
   bookId: ID!
-  version: Int!
+  version: String!
   fundedContentType: FundedContentType
   workflow: String!
 }
