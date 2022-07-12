@@ -67,6 +67,7 @@ type MetadataBook {
   dateUpdated: Date
   doi: String
   editor: [MetadataBookUser!]
+  filename: String
   grants: [Grant!]
   isbn: String
   issn: String
