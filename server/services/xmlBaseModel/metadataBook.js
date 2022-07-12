@@ -147,10 +147,10 @@ class Metadata extends XmlBase {
         month: null,
       },
       dateRange: {
-        startMonth: value.date.month[0] || null,
-        endMonth: value.date.month[1] || null,
-        startYear: value.date.year[0] || null,
-        endYear: value.date.year[1] || null,
+        startMonth: value.date.month?.[0] || null,
+        endMonth: value.date.month?.[1] || null,
+        startYear: value.date.year?.[0] || null,
+        endYear: value.date.year?.[1] || null,
       },
     })
 
@@ -158,7 +158,7 @@ class Metadata extends XmlBase {
       parseString(
         `<date>${xmlString}</date>`,
         {
-          explicitArray: false,
+          explicitArray: true,
           trim: true,
           mergeAttrs: true,
           ignoreAttrs: false,

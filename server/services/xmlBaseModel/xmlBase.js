@@ -87,6 +87,8 @@ class XmlBase {
           } else {
             value = this.xmlObject(node).html()
           }
+        } else {
+          value = this.xmlObject(node).html()
         }
       } else {
         value = this.xmlObject(node).html()
