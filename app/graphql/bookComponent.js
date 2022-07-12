@@ -524,6 +524,7 @@ const GET_BOOK_USERS = gql`
         }
         copyrightStatement
         doi
+        filename
         editor {
           ...editorAuthor
         }
