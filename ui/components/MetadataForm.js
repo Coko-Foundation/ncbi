@@ -1368,6 +1368,7 @@ const CollectionMetadataForm = props => {
                     icon="plus"
                     onClick={handleAddNote}
                     status="primary"
+                    testId="add-notes"
                   >
                     {values.notes?.length === 0
                       ? s('form.addNote')
