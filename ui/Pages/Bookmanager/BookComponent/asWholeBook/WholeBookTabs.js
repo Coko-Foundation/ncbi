@@ -16,6 +16,11 @@ import {
   hasOneModifierRole,
 } from '../../../../common/userRights'
 import { OpenIssuesIcon } from '../../../../components/Icons'
+
+import WholeBookSettingsTab from './SettingsTab'
+import WholeBookMetadataTab from './MetadataTab'
+import WholeBookTeamsTab from './TeamsTab'
+
 import FeedBack from '../FeedBack'
 import ErrorsHelp from '../ErrorsHelp'
 import { getBookComponentReviewResponse } from '../../../../common/utils'
@@ -35,9 +40,12 @@ const TabContainer = styled.div`
   width: 100%;
 `
 
-const BookComponentTabs = props => {
-  const { book, bookComponent, organizationId, tabsRightComponent } = props
-
+const WholeBookTabs = ({
+  book,
+  organizationId,
+  tabsRightComponent,
+  collectionOptions,
+}) => {
   const { currentUser } = useContext(CurrentUserContext)
 
   const isOnlyPreviewerRole = isOnlyPreviewer({
@@ -91,7 +99,7 @@ const BookComponentTabs = props => {
     <PermissionsGate scopes={['view-review-comment-panel']}>
       <FeedBack
         book={book}
-        bookComponent={bookComponent}
+        bookComponent={book}
         data-test-id="book-component-feedback"
         disableOptions={disabledOptions}
         key="3"
@@ -118,6 +126,7 @@ const BookComponentTabs = props => {
           convertedFile={book.convertedFile}
           FeedBack={FeedBackUI}
           groupChaptersInParts={false}
+          isWholeBook
           listOfPartsOfBook={[]}
           parentPartsOfComponent={[]}
           sourceFiles={book.sourceFiles}
@@ -156,15 +165,16 @@ const BookComponentTabs = props => {
   const canViewFilesTab = PermissionsGate({ scopes: ['view-book-file-tab'] })
 
   const ErrorsHelpUi = (
-    <PermissionsGate scopes={['view-book-component-errors-comment']}>
-      <ErrorsHelp
-        book={book}
-        bookComponent={bookComponent}
-        data-test-id="book-component-feedback"
-        key="error-help"
-        primary
-      />
-    </PermissionsGate>
+    // <PermissionsGate scopes={['view-book-errors-comment']}>
+    //   test
+    <ErrorsHelp
+      book={book}
+      bookComponent={book}
+      data-test-id="book-component-feedback"
+      key="error-help"
+      primary
+    />
+    // </PermissionsGate>
   )
 
   const errorsTab = {
@@ -176,7 +186,7 @@ const BookComponentTabs = props => {
           scopes={['view-book-component-errors-tab']}
           showPermissionInfo
         >
-          <Errors ErrorsHelpUi={ErrorsHelpUi} id={book.id} />
+          <Errors ErrorsHelp={ErrorsHelpUi} id={book.id} />
         </PermissionsGate>
       </TabContainer>
     ),
@@ -218,12 +228,44 @@ const BookComponentTabs = props => {
     ),
   }
 
+  const canViewBookSettingsTab = PermissionsGate({
+    scopes: ['view-book-settings'],
+  })
+
+  const bookSettingsTab = {
+    label: 'Settings',
+    key: '#settings',
+    content: (
+      <WholeBookSettingsTab book={book} collectionOptions={collectionOptions} />
+    ),
+  }
+
+  const bookMetadataTab = {
+    label: 'Metadata',
+    key: '#metadata',
+    content: <WholeBookMetadataTab book={book} />,
+  }
+
+  const bookTeamsTab = {
+    label: 'Team',
+    key: '#teams',
+    content: <WholeBookTeamsTab book={book} />,
+  }
+
   const canViewVendorTab = PermissionsGate({ scopes: ['view-vendor-tab'] })
+
+  const canViewMetadataTab = PermissionsGate({
+    scopes: ['view-book-metadata'],
+  })
+
+  const canViewTeamTab = PermissionsGate({
+    scopes: ['view-book-team-tab'],
+  })
 
   let sections = null
 
   switch (book.workflow) {
-    case 'xml':
+    case 'word':
       sections = [
         previewTab,
         canViewFilesTab && filesTab,
@@ -231,12 +273,26 @@ const BookComponentTabs = props => {
       ]
 
       break
+    case 'xml':
+      sections = [
+        previewTab,
+        canViewTeamTab && bookTeamsTab,
+        canViewFilesTab && filesTab,
+        canViewMetadataTab && bookMetadataTab,
+        canViewErrorsTab && errorsTab,
+        canViewBookSettingsTab && bookSettingsTab,
+      ]
+
+      break
     case 'pdf':
       sections = [
         previewTab,
+        canViewTeamTab && bookTeamsTab,
         canViewFilesTab && filesTab,
+        canViewMetadataTab && bookMetadataTab,
         canViewErrorsTab && errorsTab,
         canViewVendorTab && vendorIssuesTab,
+        canViewBookSettingsTab && bookSettingsTab,
       ]
 
       break
@@ -280,4 +336,4 @@ const BookComponentTabs = props => {
   )
 }
 
-export default BookComponentTabs
+export default WholeBookTabs

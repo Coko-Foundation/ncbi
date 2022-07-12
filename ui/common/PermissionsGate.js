@@ -20,13 +20,20 @@ export default function PermissionsGate({
   scopes = [],
   showPermissionInfo,
   getPermission = false,
+  externalBookId,
 }) {
   if (scopes.length === 0) return <>{children}</>
 
-  const { bookId, bookComponentId, organizationId } = useParams()
+  const {
+    bookId: parameterBookId,
+    bookComponentId,
+    organizationId,
+  } = useParams()
+
+  const bookId = externalBookId || parameterBookId
 
   const renderPermissionMessage = (
-    <div>You don&apos;t have sufficent permissions</div>
+    <div>You don&apos;t have sufficient permissions</div>
   )
 
   const { roles } = useGetRole({
@@ -48,8 +55,13 @@ export default function PermissionsGate({
   )
 
   const permissionGranted = hasPermission({ permissions, scopes })
+
   // eslint-disable-next-line no-console
-  console.info(scopes, roles, permissionGranted)
+  console.info(
+    scopes, // .filter(x => x === 'view-book-errors-comment'),
+    roles,
+    permissionGranted,
+  )
 
   if (getPermission) return permissionGranted
 

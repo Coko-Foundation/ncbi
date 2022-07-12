@@ -71,6 +71,7 @@ const Preview = ({
   workflow,
   parentPartsOfComponent,
   FeedBack, // component
+  isWholeBook = false,
 }) => {
   const [previewLink, setLink] = useState(null)
 
@@ -324,7 +325,11 @@ const Preview = ({
         leftComponent={
           <ButtonGroup>
             {canPublish && (
-              <PermissionsGate scopes={['publish-book-component']}>
+              <PermissionsGate
+                scopes={[
+                  isWholeBook ? 'publish-book' : 'publish-book-component',
+                ]}
+              >
                 <Button
                   dataTestId="book-comp-publish"
                   disabled={publishing || disablePublish()}

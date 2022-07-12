@@ -4,11 +4,12 @@ import React, { useEffect } from 'react'
 import { useQuery } from '@apollo/client'
 import { useParams } from 'react-router-dom'
 
-import BookComponentAsWholeBookPage from '../../BookComponentAsWholeBookPage'
+import WholeBookPage from '../../WholeBookPage'
 import { Spinner } from '../../../../components'
 import {
   GET_BOOK_USERS,
   CONVERT_SUBSCRIPTION,
+  GET_BOOK_VERSIONS,
 } from '../../../../../app/graphql/bookComponent'
 import Granthub from '../../../../../app/pages/_helpers/Granthub'
 
@@ -27,6 +28,15 @@ const BookComponentManager = () => {
           sort: { direction: 'asc', field: ['username'] },
           take: 10,
         },
+      },
+    },
+  )
+
+  const { loading: loadingBookVersion, data: bookVersions } = useQuery(
+    GET_BOOK_VERSIONS,
+    {
+      variables: {
+        bookId,
       },
     },
   )
@@ -55,8 +65,9 @@ const BookComponentManager = () => {
   if (loadingBook) return <Spinner pageLoader />
 
   return (
-    <BookComponentAsWholeBookPage
+    <WholeBookPage
       book={book}
+      bookVersions={!loadingBookVersion ? bookVersions?.getBookVersions : []}
       createNewBookcomponentVersion={createNewBookcomponentVersion}
       iconName="book"
       loadingBook={loadingBook}

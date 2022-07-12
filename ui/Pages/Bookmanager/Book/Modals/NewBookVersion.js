@@ -3,6 +3,7 @@ import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
+import { useParams, useHistory } from 'react-router-dom'
 import query from '../../graphql'
 
 import {
@@ -15,6 +16,11 @@ import {
 } from '../../../../components'
 
 import NewBookVersionForm from '../Form/NewBookVersionForm'
+import PermissionsGate from '../../../../common/PermissionsGate'
+import {
+  GET_BOOK_USERS,
+  GET_BOOK_VERSIONS,
+} from '../../../../../app/graphql/bookComponent'
 
 const Title = styled.p`
   font-family: ${th('fontInerface')};
@@ -38,6 +44,8 @@ const Severities = styled.ul`
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const formRef = useRef(null)
+  const { organizationId, bookId } = useParams()
+  const history = useHistory()
 
   const [createNewBookVersion, { loading: isSaving }] = useMutation(
     query.CREATE_NEW_BOOK_VERSION,
@@ -59,14 +67,22 @@ export default ({ book }) => {
 
     createNewBookVersion({
       variables: { input: transformed },
+      refetchQueries: [
+        { query: GET_BOOK_USERS, variables: { id: bookId } },
+        { query: GET_BOOK_VERSIONS, variables: { bookId } },
+      ],
     })
-      .then(() => {
+      .then(dt => {
         setIsOpen(false)
 
         Notification({
           type: 'success',
           message: 'Book Version created successfully',
         })
+
+        history.push(
+          `/organizations/${organizationId}/bookmanager/${dt?.data.createBookVersion.id}`,
+        )
       })
       .catch(res => {
         console.error(res)
@@ -86,9 +102,10 @@ export default ({ book }) => {
   const newBookVersion = book.version ? Number(book.version) : 1
 
   return (
-    <>
+    <PermissionsGate scopes={['view-book-new-version']}>
       <Button
         data-test-id="bookSettings"
+        disabled={book?.status !== 'published'}
         onClick={handleClickButton}
         status="primary"
       >
@@ -138,6 +155,6 @@ export default ({ book }) => {
           </Container>
         </ModalFooter>
       </Modal>
-    </>
+    </PermissionsGate>
   )
 }
