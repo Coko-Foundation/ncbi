@@ -128,6 +128,7 @@ const NotesContainer = props => {
               options={noteTypeOptions}
               placeholder={s('form.selectTypeNote')}
               required
+              testId="typeOfNote-select"
             />
 
             <TextField
