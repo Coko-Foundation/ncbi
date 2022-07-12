@@ -584,6 +584,48 @@ const GET_BOOK_USERS = gql`
   }
 `
 
+const GET_BOOK_VERSIONS = gql`
+  query getBookVersions($bookId: ID!) {
+    getBookVersions(bookId: $bookId) {
+      id
+      abstract
+      abstractTitle
+      alias
+      altTitle
+      bookSubmitId
+      domain
+      edition
+      publishedDate
+      status
+      subTitle
+      title
+      workflow
+      version
+      fundedContentType
+
+      teams {
+        id
+        role
+        members {
+          id
+          user {
+            username
+            givenName
+            surname
+            id
+          }
+          status
+        }
+        object {
+          objectId
+          objectType
+        }
+        name
+      }
+    }
+  }
+`
+
 const SUBMIT_BOOK_COMPONENTS = gql`
   ${CONTRIBUTOR_FIELDS}
   ${PUBLISHED_VERSION_FIELDS}
@@ -1279,4 +1321,5 @@ export {
   GET_COMMENTS,
   UPDATE_ISSUE,
   COMMENTS_SUBSCRIPTION,
+  GET_BOOK_VERSIONS,
 }

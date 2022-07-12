@@ -487,7 +487,7 @@ export const validateFileNameConverted = ({
   chapterIndependently,
 }) => {
   uploadedFiles.map(file => {
-    const filename = file.name || ''
+    const filename = file.name.toLowerCase() || ''
     const extension = filename.split('.')[1]
 
     if (conversionWorkflow === 'xml' || conversionWorkflow === 'pdf') {

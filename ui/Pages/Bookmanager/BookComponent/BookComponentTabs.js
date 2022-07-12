@@ -52,6 +52,8 @@ const BookComponentTabs = props => {
     tabsRightComponent,
   } = props
 
+  if (!bookComponent) return null
+
   const metadataFormRef = useRef(null)
 
   const triggerMetadataSubmit = () => {
@@ -272,7 +274,7 @@ const BookComponentTabs = props => {
   })
 
   const manageTeamTab = {
-    label: 'Manage Team',
+    label: 'Team',
     key: '#teams',
     content: (
       <PermissionsGate
@@ -393,11 +395,7 @@ const BookComponentTabs = props => {
             canViewMetadataTab && metadataTab,
             canViewErrorsTab && errorsTab,
           ]
-        : [
-            previewTab,
-            canViewFilesTab && filesTab,
-            canViewErrorsTab && errorsTab,
-          ]
+        : []
 
       break
     case 'pdf':
@@ -410,12 +408,7 @@ const BookComponentTabs = props => {
             canViewErrorsTab && errorsTab,
             canViewVendorTab && vendorIssuesTab,
           ]
-        : [
-            previewTab,
-            canViewFilesTab && filesTab,
-            canViewErrorsTab && errorsTab,
-            canViewVendorTab && vendorIssuesTab,
-          ]
+        : []
 
       break
     default:

@@ -91,37 +91,28 @@ const TitleWrap = styled.div`
   }
 `
 
-const divStyle = {
-  color: '#000000',
-  letterSpacing: '0.5px',
-  fontWeight: 'bold',
-  backgroundColor: '#F2F2F2',
-  borderRadius: '3px',
-  justifyContent: 'center',
-  paddingLeft: '10px',
-  paddingRight: '20px',
-}
+const Secondary = styled.div`
+  display: flex;
+  width: 100%;
+`
+
+const VersionWrapper = styled.div`
+  flex-basis: 40%;
+`
+
+const Version = styled.div`
+  background-color: #f2f2f2;
+  border-radius: 3px;
+  color: '#000000';
+  font-size: 14px;
+  font-weight: bold;
+  justify-content: center;
+  letter-spacing: 0.5px;
+  padding: 4px;
+  width: fit-content;
+`
 
 // #endregion styled
-
-// const Search = ({ triggerSearch }) => {
-//   const [textSearch, setTextSearch] = useState('')
-
-//   const handleChange = e => {
-//     const val = e.target.value
-//     setTextSearch(val)
-
-//     triggerSearch(val)
-//   }
-
-//   return (
-//     <StyledTextField
-//       onChange={handleChange}
-//       placeholder="Search"
-//       value={textSearch}
-//     />
-//   )
-// }
 
 const BooksCollectionsPage = ({
   canCreateBookCollection,
@@ -238,34 +229,25 @@ const BooksCollectionsPage = ({
         <TitleWrap>
           {/* <DisplayInlineEditor content={cellData} /> breaking responsivity */}
           <div dangerouslySetInnerHTML={{ __html: cellData }} />
-          <div>
-            {rowData.fundedContentType && (
-              <span style={divStyle}>
-                {getContentType(rowData.fundedContentType).value} V
-                {rowData.version}
-              </span>
-            )}
-          </div>
+          <Secondary>
+            <VersionWrapper>
+              {rowData.fundedContentType && (
+                <Version>
+                  {getContentType(rowData.fundedContentType).value} V
+                  {rowData.version}
+                </Version>
+              )}
+            </VersionWrapper>
+            <div data-test-id={rowData.organisation?.name}>
+              {rowData.organisation?.name}
+            </div>
+          </Secondary>
         </TitleWrap>
       ),
       dynamicHeight: true,
       dataKey: 'title',
       disableSort: true,
       label: 'Title',
-    },
-
-    {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <TitleWrap>
-          <span data-test-id={rowData.organisation?.name}>
-            {rowData.organisation?.name}
-          </span>
-        </TitleWrap>
-      ),
-      dynamicHeight: true,
-      dataKey: 'organisation',
-      disableSort: true,
-      width: 500,
     },
     {
       cellRenderer: () => ({ cellData }) => (

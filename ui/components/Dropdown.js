@@ -24,9 +24,33 @@ const StyledDropdown = styled.div`
 `
 
 const DropdownTitle = styled(UIButton)`
-  background: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('buttonBorderColor')};
-  color: ${props => props.color};
+  background: ${props => {
+    const { status, outlined } = props
+    if (outlined) return props.background || 'transparent'
+    if (status === 'secondary') return th('colorSecondary')
+    if (status === 'danger') return th('colorError')
+    return th('colorPrimary')
+  }};
+  border-color: ${props => {
+    const { status } = props
+    if (status === 'secondary') return th('colorSecondary')
+    if (status === 'danger') return th('colorError')
+    return th('colorPrimary')
+  }};
+
+  border-radius: ${th('borderRadius')};
+
+  color: ${props => {
+    const { outlined, status } = props
+
+    if (outlined) {
+      if (status === 'danger') return th('colorError')
+      if (status === 'secondary') return th('colorSecondary')
+      return th('colorPrimary')
+    }
+
+    return th('colorTextReverse')
+  }};
   cursor: pointer;
   display: inline-block;
   font-family: ${th('fontInterface')};
@@ -58,8 +82,8 @@ const DropdownMenu = styled.ul`
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   list-style-type: none;
-  margin: calc(${th('gridUnit')} / 2) 0 0 0;
-  padding: 4px 0 0 0;
+  margin: 0;
+  padding: 0;
   position: absolute;
   top: ${props => (props.direction === 'down' ? '100%' : '')};
   width: 100%;
@@ -73,8 +97,8 @@ const Item = styled.li`
   display: flex;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
-  padding: ${th('gridUnit')} calc(${th('gridUnit')} / 2);
   white-space: normal;
+  width: 100%;
   word-break: break-word;
 
   &:hover {
@@ -99,6 +123,8 @@ const Dropdown = ({
   variant,
   dataTestId,
   color,
+  outlined,
+  status,
 }) => {
   const [menuIsOpen, setMenuIsOpen] = useState(false)
 
@@ -121,13 +147,14 @@ const Dropdown = ({
   return (
     <StyledDropdown isDropdown size={size}>
       <DropdownTitle
-        color={color}
         data-test-id={dataTestId}
         disabled={disabled}
         onBlur={() => setMenuIsOpen(false)}
         onClick={() => setMenuIsOpen(!menuIsOpen)}
+        outlined={outlined}
         primary={primary}
         size={size}
+        status={status}
         variant={variant}
       >
         <span data-testid="iconButton">

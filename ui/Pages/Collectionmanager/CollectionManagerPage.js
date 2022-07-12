@@ -204,7 +204,7 @@ const CollectionManagerPage = props => {
       setModalValues(item)
     } else {
       history.push(
-        `/organizations/${item.organisation.id}/bookmanager/${id}/${bcId}`,
+        `/organizations/${item.organisation.id}/bookmanager/${id}/${id}`,
       )
     }
   }

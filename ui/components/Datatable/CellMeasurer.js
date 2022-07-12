@@ -16,6 +16,7 @@ export default (
       className="tableColumn"
       style={{
         whiteSpace: 'normal',
+        width: '100%',
       }}
     >
       {cellRenderer(params)}

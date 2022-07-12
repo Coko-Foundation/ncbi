@@ -64,7 +64,7 @@ const CreateBook = props => {
       organisationId: organization.id,
       collectionId: values.collection,
       fundedContentType: values.fundedContentType,
-      version: values.version,
+      version: values.version.toString(),
       settings: {
         chapterIndependently: values.submissionType === 'individualChapters',
         publisher: values.publisher,
@@ -225,7 +225,7 @@ const CreateBook = props => {
 
   const handleClickNext = values => {
     setShowConfirmationModal(true)
-    setCreateBookValues(values)
+    setCreateBookValues({ ...values, version: values.version.toString() })
   }
 
   const handleClickConfirm = () => {

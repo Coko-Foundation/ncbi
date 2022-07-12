@@ -8,8 +8,8 @@ import { getAllRoles, getAllUsers } from '../../../common/utils'
 
 import { onClickFileDownload } from '../../../common/utilsConfig'
 
-export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
-  if (!(book && bookComponent)) return null
+export default ({ book, bookComponent }) => {
+  if (!book) return null
   const bookComp = cloneDeep(bookComponent)
 
   const CHANNEL_ID =
@@ -19,7 +19,6 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
   const usersList = getAllUsers(book, bookComp) || []
   const rolesList = getAllRoles(book, bookComp) || []
   const userObj = { currentUser, usersList, rolesList }
-
   return (
     <ChatBox
       channelId={CHANNEL_ID}
@@ -30,8 +29,9 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
       onClickFileDownload={onClickFileDownload}
       refetchQueries={[query.GET_BOOK_COMPONENT]}
       reviewStatus={{
-        status: bookComponent.status,
-        reviewsResponse: bookComponent.reviewsResponse || [],
+        status: book.status || bookComponent.status,
+        reviewsResponse:
+          book.reviewsResponse || bookComponent.reviewsResponse || [],
       }}
       showChatOptions={false}
       title="Help"
