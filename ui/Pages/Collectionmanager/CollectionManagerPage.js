@@ -208,7 +208,7 @@ const CollectionManagerPage = props => {
         : ''
 
       history.push(
-        `/organizations/${collection.organisation.id}/collectionmanager/${collection?.id}/bookmanager/${id}/${bcId}`,
+        `/organizations/${item.organisation.id}/bookmanager/${id}/${bcId}`,
       )
     }
   }
