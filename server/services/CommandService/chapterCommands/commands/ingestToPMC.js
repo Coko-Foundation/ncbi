@@ -40,7 +40,7 @@ class IngestToPMC {
       }
     }
 
-    this.currentUser = data.currentUser || data.bookComponent.ownerId
+    this.currentUser = data.currentUser || data.object.ownerId
   }
 
   // eslint-disable-next-line class-methods-use-this
