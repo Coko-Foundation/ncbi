@@ -199,6 +199,53 @@ Cypress.Commands.add(
       url: 'http://localhost:3000/graphql',
     }).as('waitForSave')
 
+    cy.get('[data-test-id="add-collaborativeAuthors"]').click()
+
+    cy.get('[name="collaborativeAuthors[0].givenName"]').type(
+      'collaborative author1',
+    )
+
+    cy.get('[data-test-id="add-editors"]').click()
+    cy.get('[name="editors[0].surname"]').type('Editor surname')
+    cy.get('[name="editors[0].givenName"]').type('Editor givenName')
+    cy.get('[name="editors[0].suffix"]').type('Editor suffix')
+    cy.get('[name="editors[0].degrees"]').type('Editor degree')
+    cy.get('[name="editors[0].affiliation"]').type('Editor affiliation')
+    cy.get('[name="editors[0].role"]').type('Editor role')
+    cy.get('[name="editors[0].email"]').type('Editor email')
+
+    cy.get('[data-test-id="add-authors"]').click()
+    cy.get('[name="authors[0].surname"]').type('Author surname')
+    cy.get('[name="authors[0].givenName"]').type('Author givenName')
+    cy.get('[name="authors[0].suffix"]').type('Author suffix')
+    cy.get('[name="authors[0].degrees"]').type('Author degree')
+    cy.get('[name="authors[0].affiliation"]').type('Author affiliation')
+    cy.get('[name="authors[0].role"]').type('Author role')
+    cy.get('[name="authors[0].email"]').type('Author email')
+
+    cy.get('[data-test-id="add-notes"]').click()
+    cy.get('[data-test-id="typeOfNote-select"]').click()
+    cy.contains('Disclaimer').click()
+    cy.get('[name="notes[0].title"]').type('notes title')
+
+    cy.get('[data-test-id="description"] .ProseMirror').type(
+      'notes description',
+    )
+
+    // cy.get('[data-test-id="add-grant"]').click()
+
+    // cy.intercept({
+    //   method: 'GET',
+    //   url:
+    //     'https://api.ncbi.nlm.nih.gov/granthub/collapsed/?award.number=108580',
+    // }).as('waitForAwardId')
+
+    // cy.get('[name="funding[0].number"]', { force: true }).type('108580', {
+    //   force: true,
+    // })
+    // cy.wait('@waitForAwardId')
+    // cy.get('#react-select-6-option-0').click({ multiple: true, force: true })
+
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.wait('@waitForSave')
     cy.contains('div', 'Metadata were updated successfully')
@@ -257,6 +304,57 @@ Cypress.Commands.add(
     cy.contains(
       '[data-test-id="license_statement"] div.ProseMirror',
       'licenced',
+    )
+
+    cy.get('[name="collaborativeAuthors[0].givenName"]').should(
+      'have.value',
+      'collaborative author1',
+    )
+
+    cy.get('[data-test-id="add-editors"]').click()
+    cy.get('[name="editors[0].surname"]').should('have.value', 'Editor surname')
+
+    cy.get('[name="editors[0].givenName"]').should(
+      'have.value',
+      'Editor givenName',
+    )
+
+    cy.get('[name="editors[0].suffix"]').should('have.value', 'Editor suffix')
+    cy.get('[name="editors[0].degrees"]').should('have.value', 'Editor degree')
+
+    cy.get('[name="editors[0].affiliation"]').should(
+      'have.value',
+      'Editor affiliation',
+    )
+
+    cy.get('[name="editors[0].role"]').should('have.value', 'Editor role')
+    cy.get('[name="editors[0].email"]').should('have.value', 'Editor email')
+
+    cy.get('[name="authors[0].surname"]').should('have.value', 'Author surname')
+
+    cy.get('[name="authors[0].givenName"]').should(
+      'have.value',
+      'Author givenName',
+    )
+
+    cy.get('[name="authors[0].suffix"]').should('have.value', 'Author suffix')
+    cy.get('[name="authors[0].degrees"]').should('have.value', 'Author degree')
+
+    cy.get('[name="authors[0].affiliation"]').should(
+      'have.value',
+      'Author affiliation',
+    )
+
+    cy.get('[name="authors[0].role"]').should('have.value', 'Author role')
+    cy.get('[name="authors[0].email"]').should('have.value', 'Author email')
+
+    // cy.get('[data-test-id="typeOfNote-select"]').click()
+    cy.contains('[data-test-id="typeOfNote-select"]', 'Disclaimer')
+    cy.get('[name="notes[0].title"]').should('have.value', 'notes title')
+
+    cy.contains(
+      '[data-test-id="description"] .ProseMirror',
+      'notes description',
     )
   },
 )
