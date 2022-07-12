@@ -276,7 +276,7 @@ describe('Testing PDF workflow', () => {
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
-    cy.get('[data-test-id="add-editor"]').click()
+    cy.get('[data-test-id="add-metadata.editor"]').click()
     cy.get('[name="metadata.editor[0].surname"]').type('doe')
     cy.get('[name="metadata.editor[0].givenName"]').type('john')
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
@@ -294,7 +294,7 @@ describe('Testing PDF workflow', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.contains('div', 'Part32').click()
-    cy.contains('[data-test-id="title-editor"] div.ProseMirror', 'Part32')
+    cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
 
