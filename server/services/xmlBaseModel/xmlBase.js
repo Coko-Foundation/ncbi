@@ -78,16 +78,15 @@ class XmlBase {
       } else if (parser) {
         const attrVal = this.xmlObject(node).attr(parser.attr)
 
-        if (isEmpty(attrVal) || attrVal === parser.value) {
-          if (parser.multiValue) {
-            value = []
+        if (
+          (isEmpty(attrVal) || attrVal === parser.value) &&
+          parser.multiValue
+        ) {
+          value = []
 
-            this.xmlObject(node).each((i, elm) => {
-              value.push(this.xmlObject(elm).html())
-            })
-          } else {
-            value = this.xmlObject(node).html()
-          }
+          this.xmlObject(node).each((i, elm) => {
+            value.push(this.xmlObject(elm).html())
+          })
         } else {
           value = this.xmlObject(node).html()
         }
