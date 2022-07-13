@@ -45,6 +45,7 @@ const WholeBookTabs = ({
   organizationId,
   tabsRightComponent,
   collectionOptions,
+  isLatestVersion,
 }) => {
   const { currentUser } = useContext(CurrentUserContext)
 
@@ -236,20 +237,34 @@ const WholeBookTabs = ({
     label: 'Settings',
     key: '#settings',
     content: (
-      <WholeBookSettingsTab book={book} collectionOptions={collectionOptions} />
+      <TabContainer>
+        <WholeBookSettingsTab
+          book={book}
+          collectionOptions={collectionOptions}
+          readonly={!isLatestVersion}
+        />
+      </TabContainer>
     ),
   }
 
   const bookMetadataTab = {
     label: 'Metadata',
     key: '#metadata',
-    content: <WholeBookMetadataTab book={book} />,
+    content: (
+      <TabContainer>
+        <WholeBookMetadataTab book={book} />
+      </TabContainer>
+    ),
   }
 
   const bookTeamsTab = {
     label: 'Team',
     key: '#teams',
-    content: <WholeBookTeamsTab book={book} />,
+    content: (
+      <TabContainer>
+        <WholeBookTeamsTab book={book} />
+      </TabContainer>
+    ),
   }
 
   const canViewVendorTab = PermissionsGate({ scopes: ['view-vendor-tab'] })

@@ -549,7 +549,6 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                   icon="download"
                   itemsList={optionsDownload(selectedRows)}
                   key="book"
-                  outlined
                   primary
                   status="primary"
                 >

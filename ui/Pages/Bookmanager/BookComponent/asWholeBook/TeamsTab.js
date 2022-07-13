@@ -14,9 +14,14 @@ import { FormBookTeam } from '../../Book/Form'
 import PermissionsGate from '../../../../common/PermissionsGate'
 import query from '../../graphql'
 
-const TabContainer = styled.div`
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  width: 100%;
+
+  > div:first-child {
+    overflow-y: auto;
+  }
 `
 
 const FormWrapper = styled.div`
@@ -69,7 +74,7 @@ const BookTeamsTab = ({ book }) => {
   }
 
   return (
-    <TabContainer>
+    <Wrapper>
       <TableWithToolbar>
         {tableProps => (
           <FormWrapper>
@@ -120,7 +125,7 @@ const BookTeamsTab = ({ book }) => {
       </TableWithToolbar>
 
       {loading && <FixedLoader title="Saving book teams..." />}
-    </TabContainer>
+    </Wrapper>
   )
 }
 

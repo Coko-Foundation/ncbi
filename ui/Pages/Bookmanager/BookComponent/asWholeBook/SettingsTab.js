@@ -20,12 +20,17 @@ import CurrentUserContext from '../../../../../app/userContext'
 import query from '../../graphql'
 import PermissionsGate from '../../../../common/PermissionsGate'
 
-const TabContainer = styled.div`
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  width: 100%;
+
+  > div:first-child {
+    overflow-y: auto;
+  }
 `
 
-const SettingsTab = ({ book, collectionOptions }) => {
+const SettingsTab = ({ book, collectionOptions, readonly = false }) => {
   const formRef = useRef(null)
   const { currentUser } = useContext(CurrentUserContext)
 
@@ -84,7 +89,7 @@ const SettingsTab = ({ book, collectionOptions }) => {
   }
 
   return (
-    <TabContainer>
+    <Wrapper>
       <div>
         <PermissionsGate
           errorProps={{ readonly: true }}
@@ -101,6 +106,7 @@ const SettingsTab = ({ book, collectionOptions }) => {
             isSysAdmin={isSysAdmin}
             onSubmit={handleSubmit}
             publisherOptions={publisherOptions}
+            readonly={readonly}
             type={bookType}
             variant="bookSettings"
             workflow={workflow}
@@ -113,7 +119,7 @@ const SettingsTab = ({ book, collectionOptions }) => {
           <PermissionsGate scopes={['edit-book-settings']}>
             <Button
               data-test-id="save-book-settings"
-              disabled={loading}
+              disabled={loading || readonly}
               loading={loading}
               onClick={handleClickSave}
               status="primary"
@@ -124,7 +130,7 @@ const SettingsTab = ({ book, collectionOptions }) => {
         }
       />
       {loading && <FixedLoader title="Saving book settings..." />}
-    </TabContainer>
+    </Wrapper>
   )
 }
 
