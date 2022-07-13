@@ -20,7 +20,7 @@ class IncreaseFileVersionCommand {
 
     this.files = files || [
       {
-        bookComponentId: this.data.id,
+        bookId: this.data.id,
         category: category || 'source',
         ownerId: data.ownerId,
         id: data.metadata.fileId,

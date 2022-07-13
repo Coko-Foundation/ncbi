@@ -118,47 +118,49 @@ class Domain extends BaseCommand {
 
         createdBookComponent.action = 'increaseFileVersion'
       }
-    } else {
-      // eslint-disable-next-line no-param-reassign
-      data.files = [
-        {
-          bookId: data.bookId,
-          category: data.category || 'source',
-          ownerId: data.ownerId,
-          id: data.fileId,
-          name: data.filename,
-        },
-      ]
 
-      if (book.workflow === 'pdf') {
-        const vendorMeta = new VendorMeta({
-          submissionType: 'book',
-          bcmsId: `bcms${book.alias}`,
-        })
-
-        const { id, name } = await FileService.write({
-          filename: 'vendor-meta.xml',
-          category: 'support',
-          content: vendorMeta.build(),
-        })
-
-        data.files.push({
-          bookComponentId: null,
-          category: 'support',
-          ownerId: data.ownerId,
-          id,
-          name,
-        })
-      }
-
-      if (data.files.length > 0) {
-        data.files.forEach(async f => {
-          await book.addFile(f, f.category, 'new-upload', data.transaction)
-        })
-      }
-
-      await book.$query(this.transaction).patch({ status: 'new-upload' })
+      return createdBookComponent
     }
+
+    // eslint-disable-next-line no-param-reassign
+    data.files = [
+      {
+        bookId: data.bookId,
+        category: data.category || 'source',
+        ownerId: data.ownerId,
+        id: data.fileId,
+        name: data.filename,
+      },
+    ]
+
+    if (book.workflow === 'pdf') {
+      const vendorMeta = new VendorMeta({
+        submissionType: 'book',
+        bcmsId: `bcms${book.alias}`,
+      })
+
+      const { id, name } = await FileService.write({
+        filename: 'vendor-meta.xml',
+        category: 'support',
+        content: vendorMeta.build(),
+      })
+
+      data.files.push({
+        bookComponentId: null,
+        category: 'support',
+        ownerId: data.ownerId,
+        id,
+        name,
+      })
+    }
+
+    if (data.files.length > 0) {
+      data.files.forEach(async f => {
+        await book.addFile(f, f.category, 'new-upload', data.transaction)
+      })
+    }
+
+    await book.$query(this.transaction).patch({ status: 'new-upload' })
 
     createdBookComponent.data = book
     createdBookComponent.action = 'create'

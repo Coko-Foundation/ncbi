@@ -682,7 +682,7 @@ class Book extends BaseModel {
       .alias('bookComponentFile')
       .joinEager('file')
       .where({
-        bookComponentId: this.id,
+        bookId: this.id,
         'bookComponentFile.category': category,
       })
 
