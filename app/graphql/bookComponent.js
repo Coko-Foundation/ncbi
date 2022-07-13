@@ -192,6 +192,7 @@ const GET_BOOK_USERS = gql`
       domain
       edition
       publishedDate
+      updated
       status
       subTitle
       title
