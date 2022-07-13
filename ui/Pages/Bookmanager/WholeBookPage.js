@@ -25,6 +25,7 @@ import {
   StatusView,
   LastUpdatedDate,
 } from './bookManagerFunctions'
+import { getVersionTitle } from '../../common/utils'
 import PermissionsGate from '../../common/PermissionsGate'
 
 const Wrapper = styled.div`
@@ -40,7 +41,7 @@ const InlineWrapper = styled.div`
 const Root = styled.div`
   display: flex;
   flex-grow: 1;
-  height: calc(100% - 54px);
+  height: calc(100% - 58px);
 `
 
 const RightComponent = styled.div`
@@ -74,16 +75,6 @@ const VersionItem = styled.div`
     cursor: not-allowed;
   }
 `
-
-const bookContentTypes = {
-  authorManuscript: 'Author Manuscript',
-  publishedPDF: 'Published PDF',
-  prepublicationDraft: 'Prepublication Draft',
-  finalFullText: 'Final Full Text',
-}
-
-const getVersionTitle = ({ fundedContentType, version }) =>
-  `${bookContentTypes[fundedContentType] || ''}  V${version}`
 
 const WholeBookPage = props => {
   const {
@@ -121,7 +112,7 @@ const WholeBookPage = props => {
             !isWord ? (
               <InlineWrapper>
                 {isOldBookVersion && <Status status="old-book-version" />}
-                <NewBookVersion book={book} />
+                {!isOldBookVersion && <NewBookVersion book={book} />}
               </InlineWrapper>
             ) : (
               <ButtonGroup>
@@ -160,6 +151,7 @@ const WholeBookPage = props => {
             bookMetadata={book?.metadata}
             collectionOptions={collectionOptions}
             handleSaveMetadata={handleSaveMetadata}
+            isLatestVersion={!isOldBookVersion}
             isSaving={isSaving}
             organizationId={organizationId}
             searchGranthub={searchGranthub}

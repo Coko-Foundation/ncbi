@@ -23,7 +23,7 @@ import {
   SvgIcon,
   TableWithToolbar,
 } from '../../../components'
-import { getLongDate } from '../../../common/utils'
+import { getLongDate, getVersionTitle } from '../../../common/utils'
 
 import Select from '../../../components/common/Select'
 import Search from '../../../components/common/Search'
@@ -171,29 +171,6 @@ const BooksCollectionsPage = ({
     return ''
   }
 
-  const contentType = [
-    {
-      key: 'publishedPDF',
-      value: 'Published PDF',
-    },
-    {
-      key: 'authorManuscript',
-      value: 'Author Manuscript',
-    },
-    {
-      key: 'prepublicationDraft',
-      value: 'Prepublication Draft',
-    },
-    {
-      key: 'finalFullText',
-      value: 'Final full-Text',
-    },
-  ]
-
-  const getContentType = value => {
-    return contentType.find(props => props.key === value)
-  }
-
   const columns = [
     {
       cellRenderer: () => ({ cellData }) =>
@@ -232,10 +209,7 @@ const BooksCollectionsPage = ({
           <Secondary>
             <VersionWrapper>
               {rowData.fundedContentType && (
-                <Version>
-                  {getContentType(rowData.fundedContentType).value} V
-                  {rowData.version}
-                </Version>
+                <Version>{getVersionTitle(rowData)}</Version>
               )}
             </VersionWrapper>
             <div data-test-id={rowData.organisation?.name}>

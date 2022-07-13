@@ -404,6 +404,7 @@ const BookSettings = props => {
     type,
     variant,
     workflow,
+    readonly,
   } = props
 
   const isWordWorkflow = workflow === 'word'
@@ -428,6 +429,7 @@ const BookSettings = props => {
   const validations = makeValidations(initialFormValues, showHandler)
 
   const allowed = key => {
+    if (readonly) return false
     // disable all fields if form is being saved
     if (isSaving) return false
 
@@ -1445,7 +1447,9 @@ const BookSettings = props => {
               {showSubmitButton && (
                 <ButtonWrapper>
                   <Button
-                    disabled={(variant !== 'newBook' && !dirty) || isSaving}
+                    disabled={
+                      (variant !== 'newBook' && !dirty) || isSaving || readonly
+                    }
                     loading={isSaving}
                     status="primary"
                     type="submit"

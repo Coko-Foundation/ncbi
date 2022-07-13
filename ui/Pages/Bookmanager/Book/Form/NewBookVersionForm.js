@@ -41,13 +41,13 @@ const validations = yup.object().shape({
 })
 
 const NewBookVersionForm = props => {
-  const { version, innerRef, isSaving } = props
+  const { version: minVersion, innerRef, isSaving } = props
   const { s } = useContext(ConstantsContext)
 
   const initialValues = {
     workflow: '',
     fundedContentType: '',
-    version: version || null,
+    version: minVersion || null,
   }
 
   if (isSaving) return <Spinner pageLoader />
@@ -136,7 +136,7 @@ const NewBookVersionForm = props => {
                   }}
                   form={formProps}
                   label="Version number"
-                  min={version}
+                  min={minVersion}
                 />
               </div>
             </Form>

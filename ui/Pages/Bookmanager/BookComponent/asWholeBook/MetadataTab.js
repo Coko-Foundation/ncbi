@@ -21,9 +21,14 @@ import query from '../../graphql'
 
 const PAGE = 'bookManager'
 
-const TabContainer = styled.div`
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  width: 100%;
+
+  > div:first-child {
+    overflow-y: auto;
+  }
 `
 
 const BookMetadataTab = ({ book }) => {
@@ -98,7 +103,7 @@ const BookMetadataTab = ({ book }) => {
   const searchGranthubFn = searchValue => Granthub.search(searchValue, PAGE)
 
   return (
-    <TabContainer>
+    <Wrapper>
       <div>
         <PermissionsGate
           errorProps={{ readonly: true }}
@@ -121,8 +126,6 @@ const BookMetadataTab = ({ book }) => {
         </PermissionsGate>
       </div>
 
-      {loading && <FixedLoader title="Saving metadata..." />}
-
       <ActionBar
         leftComponent={
           <PermissionsGate scopes={['edit-book-metadata']}>
@@ -138,7 +141,8 @@ const BookMetadataTab = ({ book }) => {
           </PermissionsGate>
         }
       />
-    </TabContainer>
+      {loading && <FixedLoader title="Saving metadata..." />}
+    </Wrapper>
   )
 }
 
