@@ -77,7 +77,7 @@ class Conversion {
       })
 
       return {
-        domains: [book.alias],
+        domains: [book.id],
         cover: fileCover,
         bcmsDomains: [book.domain],
       }

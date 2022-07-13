@@ -499,11 +499,7 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
     const bookComponents = await bookComponent.hasPublishedChildren()
 
     if (bookComponents && bookComponents.length > 0) {
-      const { alias } = await Book.query().findOne({ id: bookComponent.bookId })
-
-      if (alias) {
-        domains.push(alias)
-      }
+      domains.push(bookComponent.bookId)
     }
   }
 
@@ -602,7 +598,7 @@ const updateBookComponentOrder = async (
   const book = await Book.query().findOne({ id: bookId })
 
   ctx.connectors.Events.model.notify('BookComponentOrderUpdated', {
-    domains: [book.alias],
+    domains: [book.id],
   })
 
   const division = await Division.query().findOne({ bookId, label: 'body' })
@@ -683,7 +679,7 @@ const repeatBookComponent = async (
     })
 
     ctx.connectors.Events.model.notify('RepeatBookComponent', {
-      domains: [book.alias],
+      domains: [book.id],
     })
 
     return book

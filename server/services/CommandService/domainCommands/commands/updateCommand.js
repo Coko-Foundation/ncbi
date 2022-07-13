@@ -164,7 +164,7 @@ class UpdateCommand {
         }
 
         Events.notify('BookUpdated', {
-          domains: [updatedBook.alias],
+          domains: [updatedBook.id],
           cover: this.data.fileCover
             ? await File.query(this.transaction).findOne({
                 id: this.data.fileCover,

@@ -87,13 +87,9 @@ class Publish {
   }
 
   async triggerEvent() {
-    const bookUpdated = await Book.query().findOne({
-      id: this.object.bookId || this.object.id,
-    })
-
     Events.notify(`${this.object.type}PublishEnd`, {
       data: [this.object],
-      domains: [bookUpdated.alias],
+      domains: [this.object.bookId || this.object.id],
       user: this.object.ownerId,
     })
   }

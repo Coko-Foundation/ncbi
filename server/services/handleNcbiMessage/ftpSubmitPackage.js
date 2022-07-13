@@ -185,7 +185,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
       // Send for FTP upload!
       Events.notify('BookUpdated', {
-        domains: [book.alias],
+        domains: [book.id],
         cover: fileCover,
         bcmsDomains: [book.domain],
       })

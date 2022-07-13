@@ -40,7 +40,7 @@ const updateCollection = async (_, { id, input }, ctx) => {
   })
 
   ctx.connectors.Events.model.notify('CollectionUpdated', {
-    domains: [collection.alias],
+    domains: [collection.id],
     cover,
     bcmsDomains: [collection.domain],
   })
@@ -81,7 +81,7 @@ const createCollection = async (_, { input }, ctx) => {
   })
 
   ctx.connectors.Events.model.notify('CollectionCreated', {
-    domains: [collection.alias],
+    domains: [collection.id],
   })
 
   return collection

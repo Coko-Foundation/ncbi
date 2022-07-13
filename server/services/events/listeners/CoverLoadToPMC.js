@@ -22,7 +22,7 @@ class CoverLoadToPMC {
 
       for (let i = 0, len = domains.length; i < len; i++) {
         logger.info(
-          `Cover Start loading to PMC with alias ${domains[i]} and objectId ${bcmsDomains[i]}`,
+          `Cover Start loading to PMC with id ${domains[i]} and objectId ${bcmsDomains[i]}`,
         )
 
         await useTransaction(async transaction => {
