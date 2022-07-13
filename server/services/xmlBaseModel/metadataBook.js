@@ -178,7 +178,7 @@ class Metadata extends XmlBase {
   sub_title(value) {
     const subtitle = []
 
-    value.map((v, index) => {
+    value.forEach((v, index) => {
       if (v !== undefined) {
         subtitle.push(v)
       }
