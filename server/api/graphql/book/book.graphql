@@ -269,7 +269,7 @@ input UpdateInput {
   fundedContentType: FundedContentType
   metadata: MetadataBookInput
   settings: SettingsBookInput
-  subTitle: String
+  subTitle: [String]
   title: String
 }
 
