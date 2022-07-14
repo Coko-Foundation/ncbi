@@ -211,7 +211,11 @@ const uploadConvertFiles = async (
     for (let i = 0; i < dbFileModels.length; i++) {
       let createdBookComponent = null
 
-      if (book.settings && book.settings.chapterIndependently === false) {
+      if (
+        book.settings &&
+        book.settings.chapterIndependently === false &&
+        book.workflow !== 'word'
+      ) {
         const { data } = await Domain.createVersion({
           bookId,
           filename: dbFileModels[i].name,

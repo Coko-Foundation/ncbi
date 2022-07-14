@@ -40,8 +40,8 @@ class Chapter extends BaseCommand {
 
     const bookComponent = (bookComponents || []).find(
       bc =>
-        bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
-        data.filename.replace(/\.[^/.]+$/, ''),
+        bc.metadata.filename.toLowerCase().replace(/\.[^/.]+$/, '') ===
+        data.filename.toLowerCase().replace(/\.[^/.]+$/, ''),
     )
 
     const createdBookComponent = { data: {}, action: '' }
@@ -60,7 +60,7 @@ class Chapter extends BaseCommand {
           builder.where(
             'name',
             'like',
-            `${data.filename.replace(/\.[^/.]+$/, '')}.%`,
+            `${data.filename.toLowerCase().replace(/\.[^/.]+$/, '')}.%`,
           )
         })
         .orderByRaw(

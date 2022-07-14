@@ -20,7 +20,7 @@ class ChapterProcessed {
     return `/convert/${this.workflow.type}/chapter/out`
   }
 
-  async update(parsedData, transaction) {
+  async update(parsedData, status, transaction) {
     const {
       id,
       metadata,
@@ -76,7 +76,7 @@ class ChapterProcessed {
             editor: metadata.editor,
             hideInTOC: parsedData.hideInTOC || metadata.hideInTOC,
           },
-          status: parsedData.status,
+          status,
           title: parsedData.metadata.title,
         })
       : new Chapter({
@@ -86,7 +86,7 @@ class ChapterProcessed {
           title,
           abstract,
           componentType,
-          status: parsedData.status,
+          status,
         })
 
     const bc = await chapter.executeCommand('update')

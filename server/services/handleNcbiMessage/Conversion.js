@@ -87,17 +87,22 @@ class Conversion {
   }
 
   async handleMessage(transaction) {
-    const extractFiles = await ExtractFactory.create(this, transaction)
+    let parsedData = null
+    let files = []
 
-    const files = await extractFiles.transformFiles(
-      this.contentProcessing.notification.data.id,
-    )
+    if (this.contentProcessing.notification.remoteFiles) {
+      const extractFiles = await ExtractFactory.create(this, transaction)
 
-    const parsedData = await this.extractDatafromConvertedFile(files)
+      files = await extractFiles.transformFiles(
+        this.contentProcessing.notification.data.id,
+      )
 
-    if (parsedData) parsedData.files = files
+      parsedData = await this.extractDatafromConvertedFile(files)
 
-    if (parsedData) parsedData.status = this.calculateStatus()
+      if (parsedData) parsedData.files = files
+    }
+
+    const status = this.calculateStatus()
 
     if (parsedData && parsedData.metadata.contributors) {
       // We need to combine authors, editors and collaborativeAuthors from across
@@ -115,7 +120,11 @@ class Conversion {
         ) || null
     }
 
-    this.object = await this.contentProcessing.update(parsedData, transaction)
+    this.object = await this.contentProcessing.update(
+      parsedData,
+      status,
+      transaction,
+    )
 
     await this.sendEvent(this.object)
 

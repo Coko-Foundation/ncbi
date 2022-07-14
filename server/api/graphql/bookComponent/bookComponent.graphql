@@ -9,7 +9,7 @@ type BookComponent {
   divisionId: ID!
   status: String!
   publishedDate: DateTime
-  componentType: String!
+  componentType: String
   metadata: MetadataBookComponent
   bookComponentVersionId: ID!
   bookComponents: [ID]

@@ -740,7 +740,7 @@ class Book extends BaseModel {
       parentId: null,
     })
 
-    if (this.settings.chapterIndependently) {
+    if (this.settings.chapterIndependently || this.workflow === 'word') {
       const noPartComponents = bookComponents.filter(
         x => x.componentType !== 'part',
       )

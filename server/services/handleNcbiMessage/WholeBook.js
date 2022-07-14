@@ -26,7 +26,7 @@ class WholeBook {
     return `/convert/${this.workflow.type}/book/out`
   }
 
-  async update(parsedData, transaction) {
+  async update(parsedData, status, transaction) {
     let book = null
 
     const bookModel = await BookModel.query(transaction).findById(this.id)
@@ -39,7 +39,7 @@ class WholeBook {
         edition: parsedData.metadata.edition,
         subTitle: parsedData.metadata.sub_title,
         title: parsedData.metadata.title,
-        status: parsedData.status,
+        status,
         metadata: {
           ...bookModel.metadata,
           ...pick(parsedData.metadata, [

@@ -201,36 +201,114 @@ module.exports = {
       )
     },
     async supplementaryFiles(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'supplement' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
       return await Book.getFiles()
         .where({ 'file_versions.category': 'supplement' })
         .for(book.id)
         .orderByRaw('file_versions.version_name::int desc')
     },
     async pdf(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'pdf' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
       return await Book.getFiles()
         .where({ 'file_versions.category': 'pdf' })
         .for(book.id)
         .orderByRaw('file_versions.version_name::int desc')
     },
     async images(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'image' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
       return await Book.getFiles()
         .where({ 'file_versions.category': 'image' })
         .for(book.id)
         .orderByRaw('file_versions.version_name::int desc')
     },
     async supportFiles(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'support' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
       return await Book.getFiles()
         .where({ 'file_versions.category': 'support' })
         .for(book.id)
         .orderByRaw('file_versions.version_name::int desc')
     },
     async convertedFile(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'converted' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
       return await Book.getFiles()
         .where({ 'file_versions.category': 'converted' })
         .for(book.id)
         .orderByRaw('file_versions.version_name::int desc')
     },
     async sourceFiles(book, _, ctx) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'source' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
       return await Book.getFiles()
         .where({ 'file_versions.category': 'source' })
         .for(book)
