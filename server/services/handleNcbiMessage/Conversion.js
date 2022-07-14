@@ -90,7 +90,7 @@ class Conversion {
     let parsedData = null
     let files = []
 
-    if (this.contentProcessing.notification.remoteFiles) {
+    if (this.contentProcessing.notification.data.remoteFiles) {
       const extractFiles = await ExtractFactory.create(this, transaction)
 
       files = await extractFiles.transformFiles(
