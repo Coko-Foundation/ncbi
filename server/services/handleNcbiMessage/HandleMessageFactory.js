@@ -98,7 +98,7 @@ class HandleMessageRouteFactory {
 
       if (!book) {
         const bookComponent = await BookComponent.query().findOne({
-          id: this.notification.bcmsId,
+          id: this.notification.objectId,
         })
 
         book = await Book.query().findOne({ id: bookComponent.bookId })
@@ -138,10 +138,8 @@ class HandleMessageRouteFactory {
     // } else if (this.notification.packageType === 'tocPreview') {
     //   appError = new TocError(this.parsedNotification)
     // }
-
     if (action.indexOf('::') > 0) {
       const [ActionClass, StaticMethod] = split(action, '::')
-
       return await Action[ActionClass][StaticMethod](this.parsedNotification)
     }
 
