@@ -66,7 +66,7 @@ class WholeBook {
           const bookFile = await bookModel.addFile(
             parsedData.files[i],
             parsedData.files[i].category,
-            parsedData.status,
+            status,
             transaction,
           )
 
@@ -84,7 +84,7 @@ class WholeBook {
       )
 
       await FileVersion.query(transaction)
-        .patch({ status: parsedData.status.status })
+        .patch({ status })
         .whereIn(
           'id',
           latestSource.map(ls => ls.id),
