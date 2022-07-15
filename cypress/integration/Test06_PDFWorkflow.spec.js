@@ -1,10 +1,11 @@
-const {
+/* eslint-disable jest/no-commented-out-tests */
+import {
   admin,
   chapterProcessedBook,
   generalUser,
   organisation,
   workflows,
-} = require('../support/credentials')
+} from '../support/credentials'
 
 describe('Testing PDF workflow', () => {
   before(() => {
@@ -25,7 +26,7 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  it('creating a chapter processed book', () => {
+  it('creating a chapter processed PDF book', () => {
     cy.contains(organisation.name).click()
 
     cy.addBook(
@@ -73,7 +74,7 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  it('metadata updates', () => {
+  it('Book metadata updates', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookMetadata"]').click()
@@ -92,7 +93,7 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  it('Checking updated metadata', () => {
+  it('Checking updated book metadata', () => {
     cy.checkChapterProcessedMetadata(
       false,
       organisation.name,
@@ -645,217 +646,5 @@ describe('User tests', () => {
     cy.get('[data-test-id="bookSettings"]').should('exist')
     cy.get('[data-test-id="bookTeams"]').should('exist')
     cy.get('[data-test-id="book-toc"]').should('exist')
-  })
-
-  it('uploading converted file and checking metadata', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.contains('div', 'New Upload').click()
-    cy.get('[data-test-id="files-tab"]').click()
-
-    cy.get('[data-test-id="upload-converted-input"]').attachFile(
-      '/pdfwf/chapterProcessed/eh0072_3dprinting.xml',
-    )
-
-    cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
-      'waitForSave',
-    )
-
-    cy.get('[data-test-id="converted-save-btn"]').click()
-    cy.wait('@waitForSave')
-
-    cy.get('[data-test-id="preview-tab"]').click()
-    cy.get('[data-test-id="metadata-tab"]').click()
-
-    cy.get('[name="title"]').should(
-      'have.value',
-      'An Overview of Clinical Applications of 3-D Printing and Bioprinting',
-    )
-
-    cy.get('[name="subTitle"]').should(
-      'have.value',
-      'clininal application subtitle',
-    )
-
-    cy.get('[name="altTitle"]').should(
-      'have.value',
-      'clinical application alternative',
-    )
-
-    cy.get('[name="label"]').should('have.value', '175')
-    cy.get('[name="language"]').should('have.value', 'en')
-
-    cy.get(
-      '[data-test-id="date-of-publication"] input[placeholder="MM"]',
-    ).should('have.value', '11')
-
-    cy.get(
-      '[data-test-id="date-of-publication"] input[placeholder="DD"]',
-    ).should('have.value', '09')
-
-    cy.get(
-      '[data-test-id="date-of-publication"] input[placeholder="YYYY"]',
-    ).should('have.value', '2020')
-
-    cy.get('[data-test-id="date-created"] input[placeholder="MM"]').should(
-      'have.value',
-      '11',
-    )
-
-    cy.get('[data-test-id="date-created"] input[placeholder="DD"]').should(
-      'have.value',
-      '21',
-    )
-
-    cy.get('[data-test-id="date-created"] input[placeholder="YYYY"]').should(
-      'have.value',
-      '2013',
-    )
-
-    cy.get('[data-test-id="date-updated"] input[placeholder="MM"]').should(
-      'have.value',
-      '4',
-    )
-
-    cy.get('[data-test-id="date-updated"] input[placeholder="DD"]').should(
-      'have.value',
-      '16',
-    )
-
-    cy.get('[data-test-id="date-updated"] input[placeholder="YYYY"]').should(
-      'have.value',
-      '2020',
-    )
-
-    cy.get('[data-test-id="date-revised"] input[placeholder="MM"]').should(
-      'have.value',
-      '8',
-    )
-
-    cy.get('[data-test-id="date-revised"] input[placeholder="DD"]').should(
-      'have.value',
-      '20',
-    )
-
-    cy.get('[data-test-id="date-revised"] input[placeholder="YYYY"]').should(
-      'have.value',
-      '2020',
-    )
-
-    cy.get('[name="authors[0].surname"]').should('have.value', 'Mason')
-    cy.get('[name="authors[0].givenName"]').should('have.value', 'Jeff')
-
-    cy.get('[name="authors[1].surname"]').should('have.value', 'Visintini')
-    cy.get('[name="authors[1].givenName"]').should('have.value', 'Sarah')
-
-    cy.get('[name="authors[2].surname"]').should('have.value', 'Quay')
-    cy.get('[name="authors[2].givenName"]').should('have.value', 'Teo')
-  })
-
-  it('uploading converted file and checking metadata', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.contains('div', 'New Upload').click()
-    cy.get('[data-test-id="files-tab"]').click()
-
-    cy.get('[data-test-id="upload-converted-input"]').attachFile(
-      '/pdfwf/chapterProcessed/eh0072_3dprinting.xml',
-    )
-
-    cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
-      'waitForSave',
-    )
-
-    cy.get('[data-test-id="converted-save-btn"]').click()
-    cy.wait('@waitForSave')
-
-    cy.get('[data-test-id="preview-tab"]').click()
-    cy.get('[data-test-id="metadata-tab"]').click()
-
-    cy.get('[name="title"]').should(
-      'have.value',
-      'An Overview of Clinical Applications of 3-D Printing and Bioprinting',
-    )
-
-    cy.get('[name="subTitle"]').should(
-      'have.value',
-      'clininal application subtitle',
-    )
-
-    cy.get('[name="altTitle"]').should(
-      'have.value',
-      'clinical application alternative',
-    )
-
-    cy.get('[name="label"]').should('have.value', '175')
-    cy.get('[name="language"]').should('have.value', 'en')
-
-    cy.get(
-      '[data-test-id="date-of-publication"] input[placeholder="MM"]',
-    ).should('have.value', '11')
-
-    cy.get(
-      '[data-test-id="date-of-publication"] input[placeholder="DD"]',
-    ).should('have.value', '09')
-
-    cy.get(
-      '[data-test-id="date-of-publication"] input[placeholder="YYYY"]',
-    ).should('have.value', '2020')
-
-    cy.get('[data-test-id="date-created"] input[placeholder="MM"]').should(
-      'have.value',
-      '11',
-    )
-
-    cy.get('[data-test-id="date-created"] input[placeholder="DD"]').should(
-      'have.value',
-      '21',
-    )
-
-    cy.get('[data-test-id="date-created"] input[placeholder="YYYY"]').should(
-      'have.value',
-      '2013',
-    )
-
-    cy.get('[data-test-id="date-updated"] input[placeholder="MM"]').should(
-      'have.value',
-      '4',
-    )
-
-    cy.get('[data-test-id="date-updated"] input[placeholder="DD"]').should(
-      'have.value',
-      '16',
-    )
-
-    cy.get('[data-test-id="date-updated"] input[placeholder="YYYY"]').should(
-      'have.value',
-      '2020',
-    )
-
-    cy.get('[data-test-id="date-revised"] input[placeholder="MM"]').should(
-      'have.value',
-      '8',
-    )
-
-    cy.get('[data-test-id="date-revised"] input[placeholder="DD"]').should(
-      'have.value',
-      '20',
-    )
-
-    cy.get('[data-test-id="date-revised"] input[placeholder="YYYY"]').should(
-      'have.value',
-      '2020',
-    )
-
-    cy.get('[name="authors[0].surname"]').should('have.value', 'Mason')
-    cy.get('[name="authors[0].givenName"]').should('have.value', 'Jeff')
-
-    cy.get('[name="authors[1].surname"]').should('have.value', 'Visintini')
-    cy.get('[name="authors[1].givenName"]').should('have.value', 'Sarah')
-
-    cy.get('[name="authors[2].surname"]').should('have.value', 'Quay')
-    cy.get('[name="authors[2].givenName"]').should('have.value', 'Teo')
   })
 })

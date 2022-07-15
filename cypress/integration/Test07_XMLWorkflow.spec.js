@@ -69,7 +69,7 @@ describe('Testing XML workflow', () => {
     )
   })
 
-  it('metadata form validation', () => {
+  it('Book metadata modal form validation', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookMetadata"]').click()
@@ -82,7 +82,7 @@ describe('Testing XML workflow', () => {
     cy.contains('div', 'Book source type is required')
   })
 
-  it('metadata updates', () => {
+  it('Book metadata updates', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookMetadata"]').click()
@@ -101,7 +101,7 @@ describe('Testing XML workflow', () => {
     )
   })
 
-  it('Checking updated metadata', () => {
+  it('Checking updated book metadata', () => {
     cy.checkChapterProcessedMetadata(
       false,
       organisation.name,
@@ -109,7 +109,7 @@ describe('Testing XML workflow', () => {
     )
   })
 
-  it('book settings update', () => {
+  it('Book settings update', () => {
     cy.updateChapterProcessedSettings(
       false,
       organisation.name,
@@ -117,7 +117,7 @@ describe('Testing XML workflow', () => {
     )
   })
 
-  it('checking if the values are retained', () => {
+  it('checking if the values for updated settings are retained', () => {
     cy.checkChapterProcessedSettings(
       false,
       organisation.name,
