@@ -102,7 +102,7 @@ class ReviewService {
     }
 
     const editorsUsers = flatten(
-      (bookComponentAuthors || [])
+      (bookComponentAuthors ? [bookComponentAuthors] : [])
         .concat([bookAuthors])
         .map(team => team.members.map(teamMember => teamMember.user)),
     )
@@ -143,7 +143,7 @@ class ReviewService {
     }
 
     const previewerUsers = flatten(
-      (bookComponentPreviewers || [])
+      (bookComponentPreviewers ? [bookComponentPreviewers] : [])
         .concat(bookPreviewers)
         .map(team => team.members.map(teamMember => teamMember.user)),
     )
