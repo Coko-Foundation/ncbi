@@ -335,13 +335,12 @@ describe('System Admin pages (Organisation)', () => {
   })
 
   it('Testing custom groups', () => {
-    cy.contains(organisation.name).click()
-
     cy.intercept({
       method: 'POST',
       url: 'http://localhost:3000/graphql',
     }).as('waitForCol')
 
+    cy.contains(organisation.name).click()
     cy.wait('@waitForCol')
     cy.contains(collection.title).click()
     cy.get('[data-test-id="addBookPart"]').click({ force: true })
