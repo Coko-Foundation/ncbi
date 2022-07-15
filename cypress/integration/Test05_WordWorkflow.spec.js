@@ -424,7 +424,7 @@ describe('Testing word workflow', () => {
     ])
 
     cy.get('[data-test-id="book-uplaod"]').click()
-    cy.get('[data-test-id="extended-icon-minimize"]').click()
+    cy.get('[data-test-id="close-modal"]').click()
 
     cy.contains('frontmatterpart.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
