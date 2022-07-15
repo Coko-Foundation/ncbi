@@ -14,7 +14,7 @@ describe('User permissions', () => {
     cy.exec('node ./scripts/seeds/index.js')
 
     cy.exec(
-      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
+      `docker exec ncbi_server_1  node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
     )
   })
 
@@ -133,6 +133,7 @@ describe('User permissions', () => {
 
     cy.get('[data-test-id="save-book-team"]').click()
     cy.wait('@waitForTeam')
+    cy.get('[data-test-id="cancel-book-metadata"]').click()
     //
 
     // creating a component
