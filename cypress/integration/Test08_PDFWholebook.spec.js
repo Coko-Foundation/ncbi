@@ -5,7 +5,7 @@ import {
   workflows,
 } from '../support/credentials'
 
-describe('Test for PDF compolete books', () => {
+describe('Test for PDF wholebooks', () => {
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
@@ -209,10 +209,8 @@ describe('Test for PDF compolete books', () => {
     cy.wait('@waitForUpload')
     cy.wait('@waitForUpload')
     cy.wait('@waitForUpload')
-
-    cy.get('[data-test-id="preview-tab"]').click()
+    cy.reload()
     cy.get('[data-test-id="bookMetadata"]').click()
-
     cy.get('[name="title"]').should('have.value', 'Rethinking Moral Status')
 
     cy.get('[name="subtitle"]').should(
