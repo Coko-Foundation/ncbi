@@ -191,19 +191,19 @@ class Submit {
   }
 
   async checkBookBySubmitId(bookSubmitId, transaction) {
-    const isAlias = /^bcms\d+$/.test(bookSubmitId.toLowerCase())
+    const isAlias = /^bcms\d+.\d+$/.test(bookSubmitId.toLowerCase())
 
     const search = {
       organisationId: this.organization.id,
     }
 
     if (isAlias) {
-      search.alias = bookSubmitId.replace(/\D/g, '')
+      search.alias = bookSubmitId.replace(/bcms/g, '')
     } else {
       search.bookSubmitId = bookSubmitId
     }
 
-    const [book] = await Book.query(transaction).where(search)
+    const [book] = await Book.query(transaction).where(search).debug()
 
     return book
   }
