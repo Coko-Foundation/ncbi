@@ -14,7 +14,7 @@ describe('User permissions', () => {
     cy.exec('node ./scripts/seeds/index.js')
 
     cy.exec(
-      `docker exec ncbi_server_1  node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
+      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
     )
   })
 
