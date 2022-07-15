@@ -57,19 +57,19 @@ class ContentProccess {
     return contentProccess
   }
 
-  static async findBestContent(object) {
+  static async findBestContent(object, transaction) {
     // eslint-disable-next-line global-require
     let contentProccess = new ContentProccess()
     const regexExp = /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/gi
 
     if (regexExp.test(object)) {
-      let obj = await Book.query().findOne({ id: object })
+      let obj = await Book.query(transaction).findOne({ id: object })
 
       if (!obj) {
-        obj = await BookComponent.query().findOne({ id: object })
+        obj = await BookComponent.query(transaction).findOne({ id: object })
         contentProccess = ContentProccess.asChapterProccessed(obj)
       } else if (obj.workflow === 'word') {
-        const bookComponent = await BookComponent.query().findOne({
+        const bookComponent = await BookComponent.query(transaction).findOne({
           bookId: obj.id,
         })
 

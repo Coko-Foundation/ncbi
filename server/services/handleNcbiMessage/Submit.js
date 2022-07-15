@@ -27,20 +27,24 @@ const { model: Events } = require('../events/eventService')
 
 const ExtractFactory = require('../ExtractFiles/ExtractFactory')
 
+const ContentProccess = require('../ContentProccess')
+
 class Submit {
   remoteFolderPath = '/submit'
 
   constructor(contentProcessing, notification) {
-    this.contentProcessing = contentProcessing
+    this.contentProcessing = { notification: { data: null }, workflow: {} }
     this.notification = notification
+    this.extractFiles = {}
   }
 
   async handleMessage(transaction) {
-    const extractFiles = await ExtractFactory.create(this)
+    this.extractFiles = await ExtractFactory.create(this)
 
     const submitMeta = new SubmitMeta(
       await FileService.getSourceToBuffer(
-        (await extractFiles.files[this.notification.data.id]['meta.xml']).id,
+        (await this.extractFiles.files[this.notification.data.id]['meta.xml'])
+          .id,
       ),
     )
 
@@ -94,24 +98,25 @@ class Submit {
 
   // eslint-disable-next-line class-methods-use-this
   async sentForConversion(book, submitMeta, transaction) {
-    const files = await this.transformFiles(
+    const files = await this.extractFiles.transformFiles(
       this.notification.data.id,
       this.user.id || null,
     )
 
-    const { source } = this.extract.filesCategory[this.notification.data.id]
+    const { source } = this.extractFiles.filesCategory[
+      this.notification.data.id
+    ]
 
     let createdBookComponent = ''
 
     if (book.settings && book.settings.chapterIndependently === false) {
       const { data } = await Domain.createVersion({
-        book,
+        bookId: book.id,
         filename: source.find(s => s.category === 'source').name,
         fileId: source.find(s => s.category === 'source').id,
-        files,
         ownerId: this.user.id || null,
         category: 'source',
-        transaction: this.trx,
+        transaction,
       })
 
       createdBookComponent = data
@@ -124,7 +129,7 @@ class Submit {
         files,
         ownerId: this.user.id || null,
         category: 'source',
-        transaction: this.trx,
+        transaction,
       })
 
       createdBookComponent = data
@@ -169,13 +174,18 @@ class Submit {
 
     await iteration.next()
 
-    const chapter = new Chapter({
-      alias: createdBookComponent.alias,
+    const { command: Command, object } = await ContentProccess.findBestContent(
+      createdBookComponent.id,
+      transaction,
+    )
+
+    const content = new Command({
+      id: object.id,
       transaction,
       currentUser: this.user.id || null,
     })
 
-    await chapter.executeCommand('submitComponent')
+    await content.executeCommand('submitComponent')
 
     this.bookComponent = createdBookComponent
   }
@@ -201,7 +211,7 @@ class Submit {
   async applyCover(book, transaction) {
     logger.info(`Saving Cover for Book ${book.id}`)
 
-    const files = await this.transformFiles(
+    const files = await this.extractFiles.transformFiles(
       this.notification.data.id,
       this.user.id || null,
     )
@@ -227,16 +237,21 @@ class Submit {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async validateMessage(notification) {
-    if (notification.data.publisher) {
+  async validateMessage() {
+    if (this.notification.data.publisher) {
       this.organization = await Organisation.query().findOne({
-        abbreviation: notification.data.publisher,
+        abbreviation: this.notification.data.publisher,
       })
 
       return this.organization
     }
 
     return false
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async triggerEvent() {
+    Events.notify(`SubmitEnd`, {})
   }
 
   async messageProcessed(transaction) {

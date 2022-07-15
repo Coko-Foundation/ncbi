@@ -93,6 +93,8 @@ class HandleMessageRouteFactory {
     let modelWorkflow = workflow
     let book = null
 
+    if (this.notification.objectId === null) return null
+
     if (modelWorkflow === '') {
       book = await Book.query().findOne({ id: this.notification.objectId })
 

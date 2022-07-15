@@ -161,7 +161,6 @@ class StreamConsumer {
               .findOne({
                 id: savedActivity.id,
               })
-              .debug()
 
             // let eventData = {}
             try {

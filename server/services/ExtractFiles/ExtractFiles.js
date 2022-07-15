@@ -28,7 +28,11 @@ class ExtractFiles {
 
     this.files = {}
     this.filesCategory = {}
-    this.notification = this.entity.contentProcessing.notification.data
+
+    this.notification =
+      this.entity.contentProcessing.notification.data ||
+      this.entity.notification.notification.data
+
     this.transaction = trx
   }
 

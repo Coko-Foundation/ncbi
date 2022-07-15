@@ -24,7 +24,7 @@ class ExtractFactory {
       return extractFiles.start()
     }
 
-    if (entity.constructor.name === 'FtpSubmitPackage') {
+    if (entity.constructor.name === 'Submit') {
       const extractFiles = new Submitted(entity, trx)
       return extractFiles.start()
     }
