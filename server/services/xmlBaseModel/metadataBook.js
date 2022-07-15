@@ -158,7 +158,7 @@ class Metadata extends XmlBase {
       parseString(
         `<date>${xmlString}</date>`,
         {
-          explicitArray: true,
+          explicitArray: isRange,
           trim: true,
           mergeAttrs: true,
           ignoreAttrs: false,
