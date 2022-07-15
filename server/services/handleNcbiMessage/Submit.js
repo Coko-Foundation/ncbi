@@ -114,6 +114,7 @@ class Submit {
         bookId: book.id,
         filename: source.find(s => s.category === 'source').name,
         fileId: source.find(s => s.category === 'source').id,
+        files,
         ownerId: this.user.id || null,
         category: 'source',
         transaction,

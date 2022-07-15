@@ -123,7 +123,7 @@ class Domain extends BaseCommand {
     }
 
     // eslint-disable-next-line no-param-reassign
-    data.files = [
+    data.files = data.files || [
       {
         bookId: data.bookId,
         category: data.category || 'source',
