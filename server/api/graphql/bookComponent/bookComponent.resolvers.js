@@ -774,7 +774,7 @@ module.exports = {
     },
     async channels(bookComponent, _, ctx) {
       return Channel.query().where({
-        bookComponentId: bookComponent.id,
+        objectId: bookComponent.id,
       })
     },
     async publishedVersions(bookComponent, _, ctx) {
