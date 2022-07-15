@@ -75,7 +75,7 @@ const NewBookVersionForm = props => {
             {
               label: 'XML',
               value: 'xml',
-              isDisabled: false,
+              isDisabled: fundedContentType === 'authorManuscript',
             },
           ]
 
@@ -102,6 +102,12 @@ const NewBookVersionForm = props => {
             },
           ]
 
+          const handleFundedContentTypeChange = option => {
+            if (option?.value === 'authorManuscript') {
+              setFieldValue('workflow', 'pdf')
+            }
+          }
+
           return (
             <Form>
               <div style={divStyle}>
@@ -121,6 +127,7 @@ const NewBookVersionForm = props => {
                   }}
                   form={formProps}
                   label="Content type"
+                  onChange={handleFundedContentTypeChange}
                   options={fundedContentTypeOptions}
                   required
                 />
