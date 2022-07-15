@@ -374,8 +374,7 @@ describe('Testing PDF workflow', () => {
 
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.wait('@waitForSave')
-
-    cy.get('[data-test-id="preview-tab"]').click()
+    cy.reload()
     cy.get('[data-test-id="metadata-tab"]').click()
 
     cy.get('[name="title"]')
