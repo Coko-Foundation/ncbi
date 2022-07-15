@@ -72,8 +72,8 @@ class NewVersionCommand {
       .andWhere('objectId', this.data.id)
 
     await Issue.query(trx)
-      .patch({ bookComponentId: savedPreviousComponent.id })
-      .andWhere('bookComponentId', this.data.id)
+      .patch({ objectId: savedPreviousComponent.id })
+      .andWhere('objectId', this.data.id)
 
     await Errors.query(trx)
       .patch({ objectId: savedPreviousComponent.id })

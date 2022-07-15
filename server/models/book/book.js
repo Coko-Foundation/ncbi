@@ -908,6 +908,7 @@ class Book extends BaseModel {
   static async create({ transaction, ...data }) {
     const { model: Division } = require('../division')
     const { model: Toc } = require('../toc')
+    const Channel = require('../channel/channel')
     // Create Book
     const book = new Book(data)
     const savedBook = await book.save(transaction)
@@ -954,6 +955,33 @@ class Book extends BaseModel {
         title: 'Table of contents',
         ownerId: this.userId,
       })
+    }
+
+    // create channels if wholebook
+    if (data.settings.chapterIndependently === false) {
+      const members = this.userId ? [{ user: { id: this.userId } }] : []
+
+      const feedbackPanel = await Channel.query(
+        transaction,
+      ).upsertGraphAndFetch(
+        {
+          objectId: savedBook.id,
+          members,
+          topic: 'feedback-channel',
+        },
+        { relate: true },
+      )
+
+      const errorChannel = await Channel.query(transaction).upsertGraphAndFetch(
+        {
+          objectId: savedBook.id,
+          members,
+          topic: 'error-channel',
+        },
+        { relate: true },
+      )
+
+      await Promise.all([feedbackPanel, errorChannel])
     }
 
     return savedBook

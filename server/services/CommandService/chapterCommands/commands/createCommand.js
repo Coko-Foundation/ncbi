@@ -168,7 +168,7 @@ class CreateCommand {
       this.transaction,
     ).upsertGraphAndFetch(
       {
-        bookComponentId: createdBookComponent.id,
+        objectId: createdBookComponent.id,
         members,
         topic: 'feedback-channel',
       },
@@ -179,7 +179,7 @@ class CreateCommand {
       this.transaction,
     ).upsertGraphAndFetch(
       {
-        bookComponentId: createdBookComponent.id,
+        objectId: createdBookComponent.id,
         members,
         topic: 'error-channel',
       },

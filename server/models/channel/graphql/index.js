@@ -1,7 +1,7 @@
 const typeDefs = `
   type Channel {
     id: String
-    bookComponent: BookComponent
+    objectId: ID
     topic: String
   }
 `
