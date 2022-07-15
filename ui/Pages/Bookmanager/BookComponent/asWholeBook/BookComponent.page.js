@@ -12,11 +12,13 @@ import {
   GET_BOOK_VERSIONS,
 } from '../../../../../app/graphql/bookComponent'
 import Granthub from '../../../../../app/pages/_helpers/Granthub'
+import useGetCollections from '../../../../common/useGetCollectionsList'
+import { GET_ORGANIZATION } from '../../../../../app/graphql/createBook'
 
 const PAGE = 'bookComponent'
 
 const BookComponentManager = () => {
-  const { bookId } = useParams()
+  const { bookId, organizationId } = useParams()
 
   const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
     GET_BOOK_USERS,
@@ -40,6 +42,26 @@ const BookComponentManager = () => {
       },
     },
   )
+
+  const differentOrganizations =
+    organizationId !== bookData?.getBook.organisation.id
+
+  const { data: organizationData } = useQuery(GET_ORGANIZATION, {
+    variables: { id: organizationId },
+  })
+
+  const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
+    variables: { id: bookData?.getBook.organisation.id },
+    skip: !differentOrganizations,
+  })
+
+  const organization = organizationData?.getOrganisation
+
+  const collectionOptions = useGetCollections({
+    organization,
+    bookOrganization: bookOrganization?.getOrganisation,
+    differentOrganizations,
+  })
 
   useEffect(() => {
     subscribeToMore({
@@ -68,6 +90,7 @@ const BookComponentManager = () => {
     <WholeBookPage
       book={book}
       bookVersions={!loadingBookVersion ? bookVersions?.getBookVersions : []}
+      collectionOptions={collectionOptions}
       createNewBookcomponentVersion={createNewBookcomponentVersion}
       iconName="book"
       loadingBook={loadingBook}
