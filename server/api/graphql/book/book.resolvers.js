@@ -178,14 +178,14 @@ module.exports = {
   Book: {
     async issues(book, _, ctx) {
       const issuesList = await Issue.query()
-        .where({ bookComponentId: book.id })
+        .where({ objectId: book.id })
         .orderBy('created')
 
       return issuesList || []
     },
     async channels(book, _, ctx) {
       return Channel.query().where({
-        bookComponentId: book.id,
+        objectId: book.id,
       })
     },
     async reviewsFiles(book, _, ctx) {
@@ -196,7 +196,7 @@ module.exports = {
     async reviewsResponse(book) {
       return (
         (await Review.query().where({
-          bookComponentVersionId: book.id,
+          objectId: book.id,
         })) || []
       )
     },

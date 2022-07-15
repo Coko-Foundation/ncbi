@@ -204,7 +204,7 @@ const IssueTracker = ({ bookComponentId, organizationId }) => {
     if (hideClosed) {
       setCriterias([
         {
-          field: 'bookComponentId',
+          field: 'objectId',
           operator: { eq: bookComponentId },
         },
         {
@@ -215,7 +215,7 @@ const IssueTracker = ({ bookComponentId, organizationId }) => {
     } else {
       setCriterias([
         {
-          field: 'bookComponentId',
+          field: 'objectId',
           operator: { eq: bookComponentId },
         },
       ])

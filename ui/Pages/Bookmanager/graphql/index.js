@@ -1347,7 +1347,7 @@ const GET_VENDOR_ISSUESDT = gql`
         id
         title
         content
-        bookComponentId
+        objectId
         user {
           username
           givenName
@@ -1370,13 +1370,13 @@ const NEW_ISSUE = gql`
   mutation createIssue(
     $title: String
     $content: String
-    $bookComponentId: String
+    $objectId: String
     $files: [FileUploadInput!]
   ) {
     createIssue(
       content: $content
       title: $title
-      bookComponentId: $bookComponentId
+      objectId: $objectId
       files: $files
     ) {
       id

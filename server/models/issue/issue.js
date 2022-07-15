@@ -36,7 +36,7 @@ class Issue extends BaseModel {
         title: { type: 'string' },
         content: { type: 'string' },
         status: { type: 'string' },
-        bookComponentId: {
+        objectId: {
           format: 'uuid',
           type: ['string', 'null'],
         },

@@ -8,16 +8,16 @@ const {
 
 const reviewApprovalEmail = async context => {
   try {
-    const { bookComponentId, bookComponentTitle, userId, final } = context
+    const { objectId, objectTitle, userId, final } = context
 
-    let emails = await getObjectEmailsByTeam(bookComponentId, 'editor')
+    let emails = await getObjectEmailsByTeam(objectId, 'editor')
     emails = await emailListWithoutCurrentUser(emails, userId)
     if (emails.length === 0) return
 
     const starterText = final ? 'All previews have now' : 'A preview has'
 
     const content = `
-      ${starterText} been approved for "${bookComponentTitle}".
+      ${starterText} been approved for "${objectTitle}".
     `
 
     const data = {

@@ -1,6 +1,6 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
-const { File, Comment, User, BookComponent } = require('@pubsweet/models')
+const { File, Comment, User } = require('@pubsweet/models')
 
 const { SearchService } = require('../../../services')
 
@@ -8,6 +8,7 @@ const Issue = require('../../../models/issue/issue')
 const util = require('../util')
 
 const notify = require('../../../services/notify')
+const ContentProccess = require('../../../services/ContentProccess')
 
 const resolvers = {
   Issue: {
@@ -30,7 +31,7 @@ const resolvers = {
     },
     createIssue: async (
       _,
-      { title, content, status = 'open', bookComponentId, files = [] },
+      { title, content, status = 'open', objectId, files = [] },
       context,
     ) => {
       const fileModels = await util.uploadStreamFile(files, 'issue', context)
@@ -41,11 +42,7 @@ const resolvers = {
       // !Warning for: Org Admins - send email only to org admins of this organization
       // mentions should be implemented in create comments too
 
-      const { title: bookComponentTitle } = await BookComponent.query().findOne(
-        {
-          id: bookComponentId,
-        },
-      )
+      const { object } = await ContentProccess.findBestContent(objectId)
 
       const regex = new RegExp(
         /<span.*? class="mention-tag" id="([^"]*?)".*?>(.+?)<\/span>/gm,
@@ -61,7 +58,7 @@ const resolvers = {
       }
 
       notify('mentionVendorIssue', {
-        bookComponentTitle,
+        title: object.title,
         mentionedIds,
         userId: context.user,
       })
@@ -69,7 +66,7 @@ const resolvers = {
       const savedIssue = await new Issue({
         title,
         content,
-        bookComponentId,
+        objectId,
         status,
         files: (fileModels || []).map(f => f.id),
 

@@ -9,7 +9,7 @@ class BookComponentStatus {
 
   async allReviewsApproved() {
     const review = await Review.query(this.transaction).where({
-      bookComponentVersionId: this.entity.id,
+      objectId: this.entity.id,
     })
 
     const { decision } = await ReviewService.checkResponses(review)

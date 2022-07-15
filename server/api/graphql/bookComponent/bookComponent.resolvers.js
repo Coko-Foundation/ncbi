@@ -804,7 +804,7 @@ module.exports = {
     async reviewsResponse(bookComponent) {
       return (
         (await Review.query().where({
-          bookComponentVersionId: bookComponent.id,
+          objectId: bookComponent.id,
         })) || []
       )
     },
@@ -853,7 +853,7 @@ module.exports = {
     },
     async issues(bookComponent, _, ctx) {
       const issuesList = await Issue.query()
-        .where({ bookComponentId: bookComponent.id })
+        .where({ objectId: bookComponent.id })
         .orderBy('created')
 
       return issuesList
