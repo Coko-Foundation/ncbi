@@ -185,7 +185,7 @@ extend type Mutation {
   ): Book!
   repeatBookComponent(componentId: ID, partIds: [ID], bookId: ID): Book!
   publishBookComponents(bookComponent: [ID!]): [PublishModel]
-  retry(bcmsid: [Int!]): [BookComponent]
+  retry(id: [ID!]): [BookComponent]
   createNewPublishedVersion(id: ID!): BookComponent!
   addBookComponent(id: ID!, input: BookPart): BookComponent!
 }

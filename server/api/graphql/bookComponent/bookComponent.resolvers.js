@@ -722,18 +722,18 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
   return publishedBookComponents
 }
 
-const retry = async (_, { bcmsid }, ctx) => {
+const retry = async (_, { id }, ctx) => {
   // eslint-disable-next-line no-plusplus
-  for (let i = 0, len = bcmsid.length; i < len; i++) {
+  for (let i = 0, len = id.length; i < len; i++) {
     // eslint-disable-next-line no-shadow
     const { retry } = await NcbiNotificationMessage.query().findOne({
-      objectId: bcmsid[i],
+      objectId: id[i],
     })
 
     await NcbiNotificationMessage.query()
       .patch({ retry: parseInt(retry || 0, 10) + 1 })
       .findOne({
-        objectId: bcmsid[i],
+        objectId: id[i],
       })
       .orderBy('created', 'desc')
   }
