@@ -205,7 +205,6 @@ input SettingsBookInput {
   footnotesDecimal: Boolean
   formatChapterDate: String
   formatPublicationDate: String
-  fundedContentType: FundedContentType
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
@@ -267,6 +266,7 @@ input UpdateInput {
   edition: String
   fileAbstract: Upload
   fileCover: Upload
+  fundedContentType: FundedContentType
   metadata: MetadataBookInput
   settings: SettingsBookInput
   subTitle: String
