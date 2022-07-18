@@ -162,7 +162,7 @@ describe('Testing PDF workflow', () => {
 
     cy.contains(
       '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
-      'Filename should be eh0072_3dprinting.bxml OR eh0072_3dprinting.xml',
+      'File extension should be .xml or .bxml',
     )
 
     cy.get('[data-test-id="converted-remove-btn"]').click()
