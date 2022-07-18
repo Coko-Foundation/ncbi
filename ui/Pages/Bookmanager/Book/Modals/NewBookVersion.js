@@ -88,7 +88,7 @@ export default ({ book }) => {
         console.error(res)
 
         Notification({
-          message: `Could not create new book Version - ${res.message}`,
+          message: `A version of this book already exists with this combination of content type and version number.`,
           type: 'danger',
           title: 'Error',
         })
