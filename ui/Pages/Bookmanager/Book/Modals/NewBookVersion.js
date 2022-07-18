@@ -88,7 +88,7 @@ export default ({ book }) => {
         console.error(res)
 
         Notification({
-          message: `Could not create new book Version - ${res.message}`,
+          message: `A version of this book already exists with this combination of content type and version number.`,
           type: 'danger',
           title: 'Error',
         })
@@ -105,7 +105,7 @@ export default ({ book }) => {
     <PermissionsGate scopes={['view-book-new-version']}>
       <Button
         data-test-id="bookSettings"
-        disabled={book?.status !== 'published'}
+        // disabled={book?.status !== 'published'}
         onClick={handleClickButton}
         status="primary"
       >
