@@ -87,8 +87,8 @@ const settingsMapper = {
   versionLinkText: 'settings.versionLinkText',
   versionLinkUri: 'settings.versionLinkUri',
   xrefAnchorStyle: 'settings.xrefAnchorStyle',
+  openAccessStatus: 'metadata.openAccess',
 }
-// openAccessStatus: 'metadata.openAccess',
 // qaStatus: null,
 // releaseStatus: false,
 
