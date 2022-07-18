@@ -155,7 +155,7 @@ describe('Testing word workflow', () => {
 
     cy.contains(
       '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
-      'Filename should be bgd-biotin.bxml OR bgd-biotin.xml',
+      'Filename should be bgd-biotin.bxml or bgd-biotin.xml',
     )
 
     cy.get('[data-test-id="converted-remove-btn"]').click()
