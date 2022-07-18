@@ -264,7 +264,7 @@ describe('Files Tab - Upload check for all the sections', () => {
       'introduction.docx',
     ])
 
-    cy.contains('Filename should be pb-0016-bland.bxml OR pb-0016-bland.xml')
+    cy.contains('File extension should be .xml or .bxml')
     cy.contains('Remove').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile([
