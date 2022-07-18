@@ -203,9 +203,7 @@ const CollectionManagerPage = props => {
       setPartIsOpen(true)
       setModalValues(item)
     } else {
-      history.push(
-        `/organizations/${item.organisation.id}/bookmanager/${id}/${id}`,
-      )
+      history.push(`/organizations/${item.organisation.id}/bookmanager/${id}`)
     }
   }
 
