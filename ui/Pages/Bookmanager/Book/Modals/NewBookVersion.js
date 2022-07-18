@@ -105,7 +105,7 @@ export default ({ book }) => {
     <PermissionsGate scopes={['view-book-new-version']}>
       <Button
         data-test-id="bookSettings"
-        // disabled={book?.status !== 'published'}
+        disabled={book?.status !== 'published'}
         onClick={handleClickButton}
         status="primary"
       >
