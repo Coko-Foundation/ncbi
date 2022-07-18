@@ -5,6 +5,7 @@ import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import { useParams, useHistory } from 'react-router-dom'
 import query from '../../graphql'
+import { CURRENT_USER } from '../../../../../app/graphql'
 
 import {
   Modal,
@@ -70,6 +71,7 @@ export default ({ book }) => {
       refetchQueries: [
         { query: GET_BOOK_USERS, variables: { id: bookId } },
         { query: GET_BOOK_VERSIONS, variables: { bookId } },
+        { query: CURRENT_USER, variables: {} },
       ],
     })
       .then(dt => {
