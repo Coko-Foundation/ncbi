@@ -3,7 +3,7 @@
 /* eslint-disable no-param-reassign */
 const cheerio = require('cheerio')
 const { UserInputError } = require('apollo-server-express')
-const { flatten, uniq, get } = require('lodash')
+const { flatten, uniq, get, orderBy } = require('lodash')
 const moment = require('moment')
 const config = require('config')
 
@@ -74,7 +74,26 @@ const getChaptersOverview = async (_, args, ctx) => {
     sort: get(args, 'input.sort'),
   })
 
-  const results = await searchedChapters.search()
+  let results = await searchedChapters.search()
+
+  const searchedBooks = new SearchService(Book, {
+    filter: get(args, 'input.search.criteria'),
+    sort: get(args, 'input.sort'),
+  })
+
+  let resultBooks = await searchedBooks.search()
+
+  resultBooks = resultBooks.filter(
+    b => b.settings.chapterIndependently !== true,
+  )
+
+  results = results.concat(resultBooks)
+
+  // eslint-disable-next-line operator-assignment
+  searchedChapters.metadata.total =
+    searchedChapters.metadata.total + searchedBooks.metadata.total
+
+  results = orderBy(results, ['updated'], ['desc'])
 
   const now = moment(new Date())
 
@@ -83,7 +102,7 @@ const getChaptersOverview = async (_, args, ctx) => {
     const chapter = results[i]
 
     const book = await Book.query().findOne({
-      id: chapter.bookId,
+      id: chapter.bookId || chapter.id,
     })
 
     chapter.organisationId = book.organisationId
