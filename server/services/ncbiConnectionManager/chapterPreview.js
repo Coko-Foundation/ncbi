@@ -14,6 +14,11 @@ class ChapterPreview extends Package {
     const grantsFiltered = (
       ((options.book || {}).metadata || {}).grants || []
     ).map(g => omit(g, ['id', 'apply']))
+
+    const bookComponentsGrantsFiltered = (
+      ((options.bookComponent || {}).metadata || {}).grants || []
+    ).map(g => omit(g, ['id', 'apply']))
+
     this.data = {
       ...this.data,
       chapter: null,
@@ -21,7 +26,7 @@ class ChapterPreview extends Package {
       target_database: options.target_database || 'dev',
       version: options.versionName,
       xml_file: null,
-      grants: grantsFiltered || [],
+      grants: [...grantsFiltered, ...bookComponentsGrantsFiltered] || [],
     }
   }
 
