@@ -598,6 +598,7 @@ const GET_BOOK_VERSIONS = gql`
       domain
       edition
       publishedDate
+      updated
       status
       subTitle
       title
