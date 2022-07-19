@@ -223,7 +223,7 @@ const BookComponentTabs = props => {
           scopes={['view-book-component-errors-tab']}
           showPermissionInfo
         >
-          <Errors ErrorsHelpUi={ErrorsHelpUi} id={bookComponent.id} />
+          <Errors ErrorsHelp={ErrorsHelpUi} id={bookComponent.id} />
         </PermissionsGate>
       </TabContainer>
     ),
