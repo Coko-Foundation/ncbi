@@ -21,7 +21,7 @@ class BookComponentConversion extends HandleNcbiMessage {
 
     const parsedData = await this.extractDatafromConvertedFile()
 
-    const { bcmsId } = await NcbiNotificationMessage.query(this.trx)
+    const { objectId } = await NcbiNotificationMessage.query(this.trx)
       .findOne({
         jobId: this.notification.data.id,
       })
@@ -36,7 +36,7 @@ class BookComponentConversion extends HandleNcbiMessage {
       componentType,
       abstract,
     } = await BookComponent.query(this.trx)
-      .findOne({ alias: bcmsId })
+      .findOne({ id: objectId })
       .throwIfNotFound()
 
     const book = await Book.query(this.trx)

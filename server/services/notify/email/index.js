@@ -1,5 +1,6 @@
 const {
   bookCreated,
+  bookVersionCreated,
   bookTeamUpdated,
   bookComponentPublished,
   bookMetadataUpdated,
@@ -19,6 +20,7 @@ const {
 
 const mapper = {
   bookCreated,
+  bookVersionCreated,
   bookTeamUpdated,
   bookComponentPublished,
   bookMetadataUpdated,

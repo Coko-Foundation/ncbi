@@ -8,15 +8,15 @@ const {
 
 const reviewRequestedEmail = async context => {
   try {
-    const { bookComponentId, bookComponentTitle, userId } = context
+    const { objectId, objectTitle, userId } = context
 
     // get previewer emails
-    let emails = await getObjectEmailsByTeam(bookComponentId, 'previewer')
+    let emails = await getObjectEmailsByTeam(objectId, 'previewer')
     emails = await emailListWithoutCurrentUser(emails, userId)
     if (emails.length === 0) return
 
     const content = `
-      You have been requested to review "${bookComponentTitle}".
+      You have been requested to review "${objectTitle}".
     `
 
     const data = {

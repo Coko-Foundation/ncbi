@@ -157,7 +157,7 @@ module.exports = {
       collection:
         'Stores the name of the main collection to which the current domain belongs',
       contentType:
-        'Which supported content type is submitted to a funder to comply with their policy',
+        'The  format and publishing status of the submitted content in the publisher’s workflow',
       conversionWorkflow:
         'Whether conversion to the Bookshelf stylized XML is done from submitted source XML, PDF, or Word file(s)',
       createBookLevelPdf:
@@ -216,6 +216,8 @@ module.exports = {
       tocSubtitle:
         'Renders subtitles for each chapter on the table of contents',
       UKPMC: 'Indicates whether the book is to be included in UKPMC',
+      versionInput:
+        'The version number of the scientific update of the content in the publisher’s publishing workflow. Not the version number on the Bookshelf website.',
       versionLinkText: 'Provides the link-text of a version link',
       versionLinkUri:
         'Provides the domain of the newer version based on which the link is to be built',
@@ -270,7 +272,6 @@ module.exports = {
       'Assign NCBI System Admins to the organisation. Notifications are sent to these users.',
     authorManuscript: 'Author manuscript',
     authorName: 'Author name',
-    bcmsId: 'BCMS ID',
     bookShelDdefault: 'BookShelf default',
     bookSourceType: 'Book source type',
     bookSubmitId: 'Book submit ID',
@@ -329,6 +330,7 @@ module.exports = {
       'Assign System Admins to the organization. Notifications are sent to these users',
     newCollection: 'New collection',
     next: 'Next',
+    objectId: 'BCMS ID',
     openAccessLicense: 'Open access license',
     orderBooksBy: 'Order books by',
     orgSettings: 'Organization Settings',
@@ -439,6 +441,7 @@ module.exports = {
     newFtp: 'New FTP',
     newUpload: 'New Upload',
     newVersion: 'New Version',
+    oldBookVersion: 'Not the latest version',
     openIssues: 'Vendor queries',
     preview: 'Previewing',
     previewErrors: 'Preview Errors',

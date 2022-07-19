@@ -1,8 +1,9 @@
 /* eslint-disable no-return-await */
 const { pubsubManager } = require('pubsweet-server')
 
-const { File, BookComponent, Issue } = require('@pubsweet/models')
+const { File, Issue } = require('@pubsweet/models')
 const util = require('../util')
+const ContentProccess = require('../../../services/ContentProccess')
 
 const { getPubsub } = pubsubManager
 
@@ -36,13 +37,9 @@ const resolvers = {
         type,
       }).save()
 
-      const { bookComponentId } = await Issue.query().findOne({ id: issueId })
+      const { objectId } = await Issue.query().findOne({ id: issueId })
 
-      const { title: bookComponentTitle } = await BookComponent.query().findOne(
-        {
-          id: bookComponentId,
-        },
-      )
+      const { object } = await ContentProccess.findBestContent(objectId)
 
       const regex = new RegExp(
         /<span.*? class="mention-tag" id="([^"]*?)".*?>(.+?)<\/span>/gm,
@@ -58,7 +55,7 @@ const resolvers = {
       }
 
       notify('mentionVendorIssue', {
-        bookComponentTitle,
+        title: object.title,
         mentionedIds,
         userId: context.user,
       })

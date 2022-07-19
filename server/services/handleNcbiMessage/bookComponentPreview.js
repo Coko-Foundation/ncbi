@@ -29,7 +29,7 @@ class BookComponentPreview extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
 
-    const { bcmsId, options } = await NcbiNotificationMessage.query(
+    const { objectId, options } = await NcbiNotificationMessage.query(
       this.trx,
     ).findOne({ jobId: this.notification.data.id })
 
@@ -41,7 +41,7 @@ class BookComponentPreview extends HandleNcbiMessage {
 
     const bookComponent = await BookComponent.query(this.trx)
       .findOne({
-        alias: bcmsId,
+        id: objectId,
       })
       .throwIfNotFound()
 

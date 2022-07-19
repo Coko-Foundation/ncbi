@@ -25,6 +25,18 @@ type Book {
   title: String!
   updated: DateTime
   workflow: String
+  fundedContentType: FundedContentType
+  version: String
+  issues: [Issue]
+  sourceFiles: [FileVersion]
+  convertedFile: [FileVersion]
+  reviewsFiles: [FileVersion]
+  reviewsResponse: [ReviewResponse]
+  supplementaryFiles: [FileVersion]
+  supportFiles: [FileVersion]
+  images: [FileVersion]
+  pdf: [FileVersion]
+  channels: [Channel!]
 }
 
 type BookTeam {
@@ -55,6 +67,7 @@ type MetadataBook {
   dateUpdated: Date
   doi: String
   editor: [MetadataBookUser!]
+  filename: String
   grants: [Grant!]
   isbn: String
   issn: String
@@ -71,6 +84,7 @@ type MetadataBook {
   pubDate: PubDate
   sourceType: String
   volume: String
+  url: String
 }
 
 type PubDate {
@@ -128,6 +142,7 @@ enum FundedContentType {
   authorManuscript
   prepublicationDraft
   publishedPDF
+  finalFullText
 }
 
 type SettingsBook {
@@ -149,7 +164,6 @@ type SettingsBook {
   footnotesDecimal: Boolean
   formatChapterDate: String
   formatPublicationDate: String
-  fundedContentType: FundedContentType
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
@@ -191,7 +205,6 @@ input SettingsBookInput {
   footnotesDecimal: Boolean
   formatChapterDate: String
   formatPublicationDate: String
-  fundedContentType: FundedContentType
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
@@ -228,10 +241,19 @@ input TocSettingsInput {
 input CreateBookInput {
   title: String!
   workflow: String!
+  fundedContentType: FundedContentType
   organisationId: ID!
   collectionId: ID
   metadata: MetadataBookInput
   settings: SettingsBookInput
+  version: String
+}
+
+input CreateBookVersionInput {
+  bookId: ID!
+  version: String!
+  fundedContentType: FundedContentType
+  workflow: String!
 }
 
 input UpdateInput {
@@ -244,6 +266,7 @@ input UpdateInput {
   edition: String
   fileAbstract: Upload
   fileCover: Upload
+  fundedContentType: FundedContentType
   metadata: MetadataBookInput
   settings: SettingsBookInput
   subTitle: String
@@ -322,6 +345,7 @@ extend type Query {
   getBook(id: ID!, limit: Int, before: ID): Book!
   getBooks(input: SearchModelInput): BookOutput!
   getBookDivisions(bookId: ID!): [Division!]
+  getBookVersions(bookId: ID!): [Book!]
 }
 
 extend type Mutation {
@@ -330,4 +354,5 @@ extend type Mutation {
   updateBookTeamMembers(input: [BookTeamMemberInput]): [Team]
   deleteBook(id: [ID]): [ID]
   checkAllBook(action: Actions!): String!
+  createBookVersion(input: CreateBookVersionInput!): Book!
 }

@@ -1,6 +1,6 @@
 /* eslint-disable import/no-dynamic-require */
 const { useTransaction } = require('@coko/server')
-const { has } = require('lodash')
+const { omit } = require('lodash')
 
 // Paths are relative to the generated migrations folder
 const Book = require(`${process.cwd()}/server/models/book/book`)
@@ -13,18 +13,14 @@ exports.up = async knex => {
       return Promise.all(
         books.map(book => {
           const { settings } = book
-          const patchData = { ...settings }
-
-          if (!has(settings, 'fundedContentType')) {
-            patchData.fundedContentType = null
-          }
 
           /**
            * Patch the settings
            */
 
           return book.$query(trx).patch({
-            settings: patchData,
+            fundedContentType: settings.fundedContentType,
+            settings: omit(settings, ['fundedContentType']),
           })
         }),
       )

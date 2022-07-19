@@ -54,7 +54,9 @@ describe('Publish Chapter and Book', () => {
       id: bookComponent.id,
     })
 
-    const errors = await Errors.query().findOne({ bcmsId: afterPublish.alias })
+    const errors = await Errors.query().findOne({
+      objectId: afterPublish.id,
+    })
 
     expect(afterPublish.status).toBe('publish-failed')
 

@@ -20,7 +20,6 @@ const {
   booleanNullable,
   id,
   idNullable,
-  integerNullable,
   string,
   stringNullable,
   stringNullableDefaultNull,
@@ -152,7 +151,7 @@ class Collection extends BaseModel {
       properties: {
         abstract: stringNullable,
         abstractTitle: stringNullable,
-        alias: integerNullable,
+        alias: stringNullable,
         collectionType: {
           enum: ['bookSeries', 'funded'],
           type: 'string',

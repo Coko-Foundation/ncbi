@@ -2,7 +2,7 @@ type Issue {
   id: ID!
   title: String
   content: String
-  bookComponentId: ID
+  objectId: ID
   user: User
   created: DateTime
   updated: DateTime
@@ -25,7 +25,7 @@ extend type Mutation {
     content: String
     status: String
     type: String
-    bookComponentId: String
+    objectId: String
     files: [FileUploadInput!]
   ): Issue
   updateIssue(id: [ID], status: String): [Issue]

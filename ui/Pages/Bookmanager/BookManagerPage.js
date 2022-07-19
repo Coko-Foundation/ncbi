@@ -4,9 +4,7 @@ import { useQuery } from '@apollo/client'
 import query from './graphql'
 import { Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
-import BookComponentPage from './BookComponentPage'
-
-// const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
+import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
 
 const BookManagerPage = ({
   history,
@@ -29,7 +27,6 @@ const BookManagerPage = ({
 
   const chapterIndependently = data?.getBook.settings.chapterIndependently
 
-  // 1. word, 2. pdf chapter procesed , 3.xml chapter procesed
   if (chapterIndependently)
     return (
       <BookChapterProccessed
@@ -37,14 +34,16 @@ const BookManagerPage = ({
         match={{ params: { bookId, organizationId } }}
       />
     )
-  // 4. pdf(book procesed),  5.xml (book procesed)
-  if (!chapterIndependently)
+
+  if (!chapterIndependently) {
     return (
-      <BookComponentPage
+      <WholeBookPage
         history={history}
         match={{ params: { bookId, organizationId } }}
       />
     )
+  }
+
   return <div>unknown workflow</div>
 }
 

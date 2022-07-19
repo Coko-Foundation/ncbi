@@ -21,10 +21,10 @@ class CreateTocXml {
     for (let i = 0, len = domains.length; i < len; i++) {
       logger.info(`Create Toc for book: ${domains[i]}`)
 
-      const book = await Book.query().findOne({ alias: domains[i] })
+      const book = await Book.query().findOne({ id: domains[i] })
 
       const collection = await Collection.query().findOne({
-        alias: domains[i],
+        id: domains[i],
       })
 
       if (book) {

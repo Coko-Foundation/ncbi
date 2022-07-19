@@ -12,6 +12,8 @@ const {
   Issue,
 } = require('@pubsweet/models')
 
+const { getNewAlias } = require('../../../../_helpers')
+
 class NewVersionCommand {
   constructor({ bookComponent, ownerId }) {
     this.data = bookComponent
@@ -44,6 +46,7 @@ class NewVersionCommand {
         url: null,
       },
       bookComponentVersionId: uuid.v4(),
+      alias: await getNewAlias({ from: this.data.alias }),
     })
 
     const newVersion = await bookComponent.save(trx)
@@ -65,16 +68,16 @@ class NewVersionCommand {
       .where('bookComponentId', this.data.id)
 
     await NcbiNotificationMessage.query(trx)
-      .patch({ bcmsId: savedPreviousComponent.alias })
-      .andWhere('bcmsId', this.data.alias)
+      .patch({ objectId: savedPreviousComponent.id })
+      .andWhere('objectId', this.data.id)
 
     await Issue.query(trx)
-      .patch({ bookComponentId: savedPreviousComponent.id })
-      .andWhere('bookComponentId', this.data.id)
+      .patch({ objectId: savedPreviousComponent.id })
+      .andWhere('objectId', this.data.id)
 
     await Errors.query(trx)
-      .patch({ bcmsId: savedPreviousComponent.alias })
-      .andWhere('bcmsId', this.data.alias)
+      .patch({ objectId: savedPreviousComponent.id })
+      .andWhere('objectId', this.data.id)
 
     await Channel.query(trx).upsertGraphAndFetch(
       {

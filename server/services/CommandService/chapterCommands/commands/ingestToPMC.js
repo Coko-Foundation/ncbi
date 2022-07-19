@@ -18,7 +18,7 @@ class IngestToPMC {
   constructor(data) {
     this.type = data.publishType
 
-    this.bookComponent = data.bookComponent
+    this.object = data.object
     this.transaction = data.transaction
 
     // Check issue https://gitlab.coko.foundation/ncbi/ncbi/-/issues/435
@@ -40,7 +40,7 @@ class IngestToPMC {
       }
     }
 
-    this.currentUser = data.currentUser || data.bookComponent.ownerId
+    this.currentUser = data.currentUser || data.object.ownerId
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -50,7 +50,7 @@ class IngestToPMC {
 
   async run() {
     const files = await BookComponent.latestComponentFiles(
-      this.bookComponent,
+      this.object,
       null,
       this.transaction,
     )
@@ -59,29 +59,17 @@ class IngestToPMC {
 
     if (!this.convertedXml) {
       throw Error(
-        `There is no Converted File for Loading Preview. BookComponent ${this.bookComponent.id}`,
+        `There is no Converted File for Loading Preview. BookComponent ${this.object.id}`,
       )
     }
 
     const book = await Book.query(this.transaction).findOne({
-      id: this.bookComponent.bookId,
+      id: this.object.bookId,
     })
-
-    let processAsChapter = null
-
-    if (book.workflow === 'word') {
-      processAsChapter = true
-    } else if (book.settings.chapterIndependently) {
-      processAsChapter = true
-    } else {
-      processAsChapter = false
-    }
 
     const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
-    if (processAsChapter) {
-      await this.updateExtractConvertedFile(bookWithAppliedValues)
-    }
+    await this.updateExtractConvertedFile(bookWithAppliedValues)
 
     let packageFiles = files
       .filter(
@@ -90,7 +78,7 @@ class IngestToPMC {
       .concat([this.convertedXml])
       .map(({ file, category, versionName }) => ({
         ...file,
-        chapter: this.bookComponent.metadata.book_component_id,
+        chapter: this.object.metadata.book_component_id,
         versionName,
       }))
 
@@ -103,37 +91,24 @@ class IngestToPMC {
         {
           ...fileAbstract.abstractCover,
           versionName: '1',
-          chapter: this.bookComponent.metadata.book_component_id,
+          chapter: this.object.metadata.book_component_id,
         },
       ])
     }
 
     let iteration = {}
 
-    if (processAsChapter) {
-      iteration = await PackageCollection.sendForConversion(
-        'preview',
-        [packageFiles],
-        {
-          domain: book.domain,
-          book: bookWithAppliedValues,
-          versionName: this.bookComponent.versionName,
-          ...this.options,
-        },
-        this.transaction,
-      )
-    } else {
-      iteration = await PackageCollection.sendForConversion(
-        'wholeBookPreview',
-        [packageFiles],
-        {
-          domain: book.domain,
-          book: bookWithAppliedValues,
-          ...this.options,
-        },
-        this.transaction,
-      )
-    }
+    iteration = await PackageCollection.sendForConversion(
+      'preview',
+      [packageFiles],
+      {
+        domain: book.domain,
+        book: bookWithAppliedValues,
+        versionName: this.object.versionName,
+        ...this.options,
+      },
+      this.transaction,
+    )
 
     let msg = await iteration.next()
 
@@ -144,7 +119,7 @@ class IngestToPMC {
         throw new Error(data.error)
       }
 
-      data.bcmsId = this.bookComponent.alias
+      data.objectId = this.object.id
       // eslint-disable-next-line no-await-in-loop
       msg = await iteration.next()
     }
@@ -154,7 +129,7 @@ class IngestToPMC {
       return result
     }
 
-    return this.bookComponent
+    return this.object
   }
 
   async updateStatus(status) {
@@ -170,7 +145,7 @@ class IngestToPMC {
 
     // Update BookComponent
     const bookComponent = await BookComponent.query(this.transaction).findOne({
-      id: this.bookComponent.id,
+      id: this.object.id,
     })
 
     await StatusService.update({
@@ -186,13 +161,13 @@ class IngestToPMC {
       .whereIn('id', filesUpdate)
 
     const book = await Book.query(this.transaction).findOne({
-      id: this.bookComponent.bookId,
+      id: this.object.bookId,
     })
 
     await book.updateStatus(this.transaction)
 
     return await BookComponent.query(this.transaction).findOne({
-      id: this.bookComponent.id,
+      id: this.object.id,
     })
   }
 

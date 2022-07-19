@@ -195,6 +195,8 @@ const COLLECTION_FIELDS = gql`
       edition
       status
       workflow
+      fundedContentType
+      version
       updated
       settings {
         chapterIndependently

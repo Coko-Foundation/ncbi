@@ -28,6 +28,8 @@ class WholeBookXmlPackage extends Package {
       source_type: options.source_type || 'book',
       publisher_name: options.publisher_name,
       publisher_loc: options.publisher_loc,
+      version_name: options.version_name,
+      version_number: options.version_number,
     }
   }
 

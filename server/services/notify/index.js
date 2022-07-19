@@ -6,6 +6,7 @@ const validNotifications = ['email']
 
 const mapper = {
   bookCreated: ['email'],
+  bookVersionCreated: ['email'],
   bookTeamUpdated: ['email'],
   bookComponentPublished: ['email'],
   bookMetadataUpdated: ['email'],

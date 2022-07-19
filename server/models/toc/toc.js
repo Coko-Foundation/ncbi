@@ -8,7 +8,6 @@ const uuid = require('uuid')
 
 const {
   idNullable,
-  integerNullable,
   stringNullableDefaultEmpty,
   stringNullable,
 } = require('../_helpers/types')
@@ -86,7 +85,7 @@ class Toc extends BaseModel {
       type: 'object',
       required: ['bookId', 'title'],
       properties: {
-        alias: integerNullable,
+        alias: stringNullable,
         metadata: {
           type: 'object',
           additionalProperties: false,

@@ -12,6 +12,16 @@ export const getDisplayName = ({ givenName, surname, username }) => {
   return givenName || surname ? `${givenName || ''} ${surname || ''}` : username
 }
 
+export const bookContentTypes = {
+  authorManuscript: 'Author Manuscript',
+  publishedPDF: 'Published PDF',
+  prepublicationDraft: 'Prepublication Draft',
+  finalFullText: 'Final Full Text',
+}
+
+export const getVersionTitle = ({ fundedContentType, version }) =>
+  `${bookContentTypes[fundedContentType] || ''}  V${version}`
+
 // order array based on another array
 export function mapOrder(array, order, key) {
   array.sort((a, b) => {
@@ -487,7 +497,7 @@ export const validateFileNameConverted = ({
   chapterIndependently,
 }) => {
   uploadedFiles.map(file => {
-    const filename = file.name || ''
+    const filename = file.name.toLowerCase() || ''
     const extension = filename.split('.')[1]
 
     if (conversionWorkflow === 'xml' || conversionWorkflow === 'pdf') {

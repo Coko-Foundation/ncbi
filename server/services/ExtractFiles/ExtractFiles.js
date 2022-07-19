@@ -28,12 +28,18 @@ class ExtractFiles {
 
     this.files = {}
     this.filesCategory = {}
-    this.notification = this.entity.notification.data
+
+    this.notification =
+      this.entity.contentProcessing.notification.data ||
+      this.entity.notification.notification.data
+
     this.transaction = trx
   }
 
   async start() {
+    logger.info(`kafka Start extract files`)
     await this.downLoadFile()
+    logger.info('download of files was successful')
     return this
   }
 
@@ -234,6 +240,68 @@ class ExtractFiles {
     if (string[indexOfLF - 1] === '\r') return '\r\n'
 
     return '\n'
+  }
+
+  async transformFiles(id) {
+    let files = []
+
+    if (this.filesCategory[id].convertedFile) {
+      files.push({
+        ...this.filesCategory[id].convertedFile,
+        bookComponentVersionId: null,
+        category: 'converted',
+      })
+    }
+
+    files = files.concat(
+      (this.filesCategory[id].source || []).map(source => ({
+        ...source,
+        bookComponentVersionId: null,
+        category: 'source',
+      })),
+    )
+
+    files = files.concat(
+      (this.filesCategory[id].pdf || []).map(pdf => ({
+        ...pdf,
+        bookComponentVersionId: null,
+        category: 'pdf',
+      })),
+    )
+
+    files = files.concat(
+      (this.filesCategory[id].support || []).map(support => ({
+        ...support,
+        bookComponentVersionId: null,
+        category: 'support',
+      })),
+    )
+
+    files = files.concat(
+      (this.filesCategory[id].image || []).map(image => ({
+        ...image,
+        bookComponentVersionId: null,
+        category: 'image',
+      })),
+    )
+
+    files = files.concat(
+      (this.filesCategory[id].cover || []).map(cover => ({
+        ...cover,
+        bookComponentVersionId: null,
+        category: 'cover',
+      })),
+    )
+
+    files = files.concat(
+      (this.filesCategory[id].supplement || []).map(supplement => ({
+        ...supplement,
+        bookComponentVersionId: null,
+        category: 'supplement',
+      })),
+    )
+
+    return files
   }
 }
 

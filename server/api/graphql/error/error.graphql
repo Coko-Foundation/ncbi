@@ -9,7 +9,7 @@ type Error {
   errorType: String
   errorCategory: String
   jobId: String
-  bcmsId: String
+  objectId: ID
 }
 
 type JobReportError {
@@ -33,7 +33,7 @@ type BcmsReportError {
 }
 
 extend type Query {
-  getErrors(bcmsId: Int, showHistory: Boolean): [ErrorAndJob]
+  getErrors(objectId: ID, showHistory: Boolean): [ErrorAndJob]
 }
 
 union ErrorAndJob = JobReportError | BcmsReportError

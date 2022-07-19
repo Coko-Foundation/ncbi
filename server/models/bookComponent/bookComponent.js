@@ -10,7 +10,6 @@ const {
   arrayOfIdsDefaultEmpty,
   id,
   idNullable,
-  integerNullable,
   string,
   stringNullableDefaultEmpty,
   stringNullable,
@@ -175,7 +174,7 @@ class BookComponent extends BaseModel {
       required: ['bookId'],
       properties: {
         abstract: stringNullable,
-        alias: integerNullable,
+        alias: stringNullable,
         bookComponents: arrayOfIdsDefaultEmpty,
         bookComponentVersionId: idNullable,
         bookId: idNullable,
