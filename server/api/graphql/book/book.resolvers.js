@@ -184,11 +184,35 @@ module.exports = {
       return issuesList || []
     },
     async channels(book, _, ctx) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return Channel.query().where({
+          objectId: bookComponent.id,
+        })
+      }
+
       return Channel.query().where({
         objectId: book.id,
       })
     },
     async reviewsFiles(book, _, ctx) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'review' })
+          .for([bookComponent.id])
+      }
+
       return await Book.getFiles()
         .where({ 'file_versions.category': 'review' })
         .for([book.id])
