@@ -9,7 +9,7 @@ type BookComponent {
   divisionId: ID!
   status: String!
   publishedDate: DateTime
-  componentType: String!
+  componentType: String
   metadata: MetadataBookComponent
   bookComponentVersionId: ID!
   bookComponents: [ID]
@@ -142,6 +142,11 @@ type ResultProgress {
   status: String
 }
 
+type PublishModel {
+  id: ID!
+  status: String
+}
+
 enum PublishType {
   replacement
   new
@@ -179,8 +184,8 @@ extend type Mutation {
     bookId: ID
   ): Book!
   repeatBookComponent(componentId: ID, partIds: [ID], bookId: ID): Book!
-  publishBookComponents(bookComponent: [ID!]): [BookComponent]
-  retry(bcmsid: [Int!]): [BookComponent]
+  publishBookComponents(bookComponent: [ID!]): [PublishModel]
+  retry(id: [ID!]): [BookComponent]
   createNewPublishedVersion(id: ID!): BookComponent!
   addBookComponent(id: ID!, input: BookPart): BookComponent!
 }

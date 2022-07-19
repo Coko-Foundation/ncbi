@@ -4,6 +4,7 @@ const { useTransaction } = require('@coko/server')
 
 const {
   Book,
+  Channel,
   TeamMember,
   BookComponent,
   Errors,
@@ -11,9 +12,11 @@ const {
   Organisation,
   Collection,
   Toc,
+  Issue,
+  Review,
 } = require('@pubsweet/models')
 
-const { SearchService, Domain, Notify, Chapter } = require('../../../services')
+const { SearchService, Domain, Notify } = require('../../../services')
 
 const getBooks = async (_, args, ctx) => {
   const searchedBooks = new SearchService(Book, {
@@ -34,22 +37,13 @@ const createBook = async (_, { input }, ctx) =>
     const domain = new Domain({ ...input, user: ctx.user, transaction })
     const book = await domain.executeCommand('create')
 
-    // create bookComponent only for the case of wholebook scenario
-    // with empty filename
-    if (input.settings && input.settings.chapterIndependently === false) {
-      await Chapter.createVersion({
-        bookId: book.id,
-        versionName: '1',
-        componentType: 'chapter',
-        filename: null,
-        fileId: null,
-        ownerId: ctx.user,
-        files: [],
-        isWholeBook: true,
-        transaction,
-      })
-    }
+    return book
+  })
 
+const createBookVersion = async (_, { input }, ctx) =>
+  useTransaction(async transaction => {
+    const domain = new Domain({ ...input, user: ctx.user, transaction })
+    const book = await domain.executeCommand('newVersion')
     return book
   })
 
@@ -171,11 +165,179 @@ const updateBookTeamMembers = async (_, { input }, ctx) =>
 
 const getBookDivisions = async (_, { bookId }, ctx) => {}
 
+const getBookVersions = async (_, { bookId }, ctx) => {
+  const book = await Book.query().findOne({ id: bookId })
+
+  return book.getRelatedVersions()
+}
+
 const getBookCollection = async book =>
   Collection.query().findById(book.collectionId)
 
 module.exports = {
   Book: {
+    async issues(book, _, ctx) {
+      const issuesList = await Issue.query()
+        .where({ objectId: book.id })
+        .orderBy('created')
+
+      return issuesList || []
+    },
+    async channels(book, _, ctx) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return Channel.query().where({
+          objectId: bookComponent.id,
+        })
+      }
+
+      return Channel.query().where({
+        objectId: book.id,
+      })
+    },
+    async reviewsFiles(book, _, ctx) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'review' })
+          .for([bookComponent.id])
+      }
+
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'review' })
+        .for([book.id])
+    },
+    async reviewsResponse(book) {
+      return (
+        (await Review.query().where({
+          objectId: book.id,
+        })) || []
+      )
+    },
+    async supplementaryFiles(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'supplement' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'supplement' })
+        .for(book.id)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
+    async pdf(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'pdf' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'pdf' })
+        .for(book.id)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
+    async images(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'image' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'image' })
+        .for(book.id)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
+    async supportFiles(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'support' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'support' })
+        .for(book.id)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
+    async convertedFile(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'converted' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'converted' })
+        .for(book.id)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
+    async sourceFiles(book, _, ctx) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+
+        return await BookComponent.getFiles()
+          .where({ 'file_versions.category': 'source' })
+          .for(bookComponent)
+          .orderByRaw('file_versions.version_name::int desc')
+      }
+
+      return await Book.getFiles()
+        .where({ 'file_versions.category': 'source' })
+        .for(book)
+        .orderByRaw('file_versions.version_name::int desc')
+    },
     async fileCover(book) {
       const { bookCover } = await new Book(book).getFile()
       return bookCover
@@ -196,18 +358,27 @@ module.exports = {
       return bookComponents
     },
     async errors(book) {
-      const bookComponents = await BookComponent.query().where({
-        bookId: book.id,
-        parentId: null,
-      })
+      const isMultiChapterBook = book?.settings.chapterIndependently
+      let errorslist = []
 
-      const errorslist = await Errors.query()
-        .whereIn(
-          'bcmsId',
-          bookComponents.map(x => x.alias),
-        )
-        .where({ history: false })
-        .orderBy('created')
+      if (isMultiChapterBook) {
+        const bookComponents = await BookComponent.query().where({
+          bookId: book.id,
+          parentId: null,
+        })
+
+        errorslist = await Errors.query()
+          .whereIn(
+            'objectId',
+            bookComponents.map(x => x.id),
+          )
+          .where({ history: false })
+          .orderBy('created')
+      } else {
+        errorslist = await Errors.query()
+          .where({ objectId: book.id, history: false })
+          .orderBy('created')
+      }
 
       return errorslist
     },
@@ -265,10 +436,12 @@ module.exports = {
     deleteBook,
     updateBook,
     updateBookTeamMembers,
+    createBookVersion,
   },
   Query: {
     getBook,
     getBookDivisions,
     getBooks,
+    getBookVersions,
   },
 }

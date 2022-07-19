@@ -7,7 +7,7 @@ import Granthub from './Granthub'
 const metadataMapper = {
   altTitle: 'metadata.alt_title',
   authors: 'metadata.author',
-  bcmsId: 'alias',
+  objectId: 'alias',
   chapterId: 'metadata.book_component_id',
   collaborativeAuthors: 'metadata.collaborativeAuthors',
   dateCreated: 'metadata.date_created',

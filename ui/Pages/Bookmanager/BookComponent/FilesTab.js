@@ -95,6 +95,39 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
   /* eslint-disable no-unused-vars */
   const isXml = conversionWorkflow === 'xml'
 
+  const refetchQueriesFn = ({ both = false, force = null }) => {
+    let isChapterProccessed = chapterIndependently === true
+
+    if (force !== null) {
+      if (force === 'chapter') {
+        isChapterProccessed = true
+      } else if (force === 'book') {
+        isChapterProccessed = false
+      }
+    }
+
+    let queryBuilder = isChapterProccessed
+      ? [
+          {
+            query: GET_BOOK_COMPONENT,
+            variables: { id: bookComponentVersionId },
+          },
+        ]
+      : [{ query: GET_BOOK_USERS, variables: { id: bookId || id } }]
+
+    if (both === true && force === null && isChapterProccessed) {
+      queryBuilder = [
+        { query: GET_BOOK_USERS, variables: { id: bookId || id } },
+        {
+          query: GET_BOOK_COMPONENT,
+          variables: { id: bookComponentVersionId },
+        },
+      ]
+    }
+
+    return queryBuilder
+  }
+
   const [uploadBookComponent, { loading: isUploading }] = useMutation(
     UPLOAD_CONVERT_FILE,
   )
@@ -106,12 +139,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
 
   const saveTagFile = ({ tag, fileId }) => {
     updateTagFile({
-      refetchQueries: [
-        {
-          query: GET_BOOK_COMPONENT,
-          variables: { id: bookComponentVersionId },
-        },
-      ],
+      refetchQueries: refetchQueriesFn({}),
       variables: { id: fileId, tag },
     })
 
@@ -129,7 +157,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
 
   const handleReloadPreview = () =>
     reconvertBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: refetchQueriesFn({ force: 'book' }),
       variables: {
         ids: [id],
       },
@@ -143,10 +171,6 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
       })
     })
 
-  const refetchQueriesFileVersion = [
-    { query: GET_BOOK_USERS, variables: { id: bookId } },
-    { query: GET_BOOK_COMPONENT, variables: { id: bookComponentVersionId } },
-  ]
   // #region sourcefiles
 
   const saveFileVersion = ({
@@ -161,7 +185,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
         files: fileVersion
           ? [{ data: fileVersion }]
           : fileList.map(f => ({ data: f })),
-        id: bookId,
+        id: bookId || id,
         versionName: parseInt(versionName, 10),
         category: 'source',
       },
@@ -193,12 +217,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
 
   const uploadFilesFn = category => ({ fileUpload, dispatch }) => {
     uploadFiles({
-      refetchQueries: [
-        {
-          query: GET_BOOK_COMPONENT,
-          variables: { id: bookComponentVersionId },
-        },
-      ],
+      refetchQueries: refetchQueriesFn({}),
       variables: {
         files: fileUpload,
         id,
@@ -219,15 +238,10 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
 
   const uploadConvertedFilesFn = () => ({ fileUpload, dispatch }) => {
     uploadConvertedFiles({
-      refetchQueries: [
-        {
-          query: GET_BOOK_COMPONENT,
-          variables: { id: bookComponentVersionId },
-        },
-      ],
+      refetchQueries: refetchQueriesFn({}),
       variables: {
         files: fileUpload,
-        id: bookId,
+        id: bookId || id,
         versionName: parseInt(versionName, 10),
         category: 'converted',
       },
@@ -255,12 +269,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
 
   const submitComponents = () => {
     submitComponentsFn({
-      refetchQueries: [
-        {
-          query: GET_BOOK_COMPONENT,
-          variables: { id: bookComponentVersionId },
-        },
-      ],
+      refetchQueries: refetchQueriesFn({}),
       variables: {
         bookComponents: [id],
       },
@@ -343,7 +352,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                     )}
                     files={sourceFiles}
                     isUploading={isUploading}
-                    refetchQueries={refetchQueriesFileVersion}
+                    refetchQueries={refetchQueriesFn({ both: true })}
                     saveFileVersion={saveFileVersion}
                     sectionProps={sectionProps}
                     selectedRows={selectedRows}
@@ -367,7 +376,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                     )}
                     files={convertedFile}
                     isUploading={isLoadingConv}
-                    refetchQueries={refetchQueriesFileVersion}
+                    refetchQueries={refetchQueriesFn({ both: true })}
                     saveFileFn={uploadConvertedFilesFn()}
                     sectionProps={sectionProps}
                     selectedRows={selectedRows}
@@ -540,7 +549,6 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                   icon="download"
                   itemsList={optionsDownload(selectedRows)}
                   key="book"
-                  outlined
                   primary
                   status="primary"
                 >

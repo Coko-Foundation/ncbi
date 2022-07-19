@@ -1,6 +1,6 @@
 const BaseModel = require('@pubsweet/base-model')
 
-const { integerNullable } = require('../_helpers/types')
+const { idNullable } = require('../_helpers/types')
 
 class Errors extends BaseModel {
   constructor(properties) {
@@ -18,7 +18,7 @@ class Errors extends BaseModel {
         assignee: {
           type: ['string', 'null'],
         },
-        bcmsId: integerNullable,
+        objectId: idNullable,
         message: {
           type: ['string', 'null'],
         },

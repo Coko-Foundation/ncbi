@@ -14,29 +14,26 @@ const logger = getRawLogger()
 
 class PreviewError extends Error {
   errorCategory = 'loading-errors'
-  async handleError() {
-    await this.saveErrors()
+  async handleError(result, trx) {
+    await this.saveErrors(result, trx)
 
-    if (this.entity.toc) {
+    if (result) {
       notify('errors', {
-        bookComponentId: this.entity.toc.id,
-        bookComponentTitle: this.entity.toc.title,
-        errors: this.entity.notification.data.notices,
-        ownerId: this.entity.toc.ownerId,
+        bookComponentId: result.id,
+        bookComponentTitle: result.title,
+        errors: this.notification.data.notices,
+        ownerId: result.ownerId,
         type: 'preview',
       })
     }
   }
 
-  async saveErrors() {
+  async saveErrors(result, trx) {
     const {
-      toc,
-      notification: {
-        data: { status, notices, id },
-      },
-    } = this.entity
+      data: { status, notices, id },
+    } = this.notification
 
-    logger.info(`Kafka Start saving Errors for BookComponent id: ${toc.id}`)
+    logger.info(`Kafka Start saving Errors for BookComponent id: ${result.id}`)
 
     if (status === 3 && notices.length === 0) {
       notices.push({
@@ -49,20 +46,20 @@ class PreviewError extends Error {
       })
     }
 
-    await Errors.query(this.entity.trx).insert(
+    await Errors.query(trx).insert(
       notices.map(notice =>
         Object.assign(pick(notice, ['assignee', 'severity']), {
           message: decoder.decode(notice.message),
           noticeTypeName: notice.notice_type_name,
           errorType: notice.error_type,
           errorCategory: this.errorCategory,
-          bcmsId: toc.alias,
+          objectId: result.id,
           jobId: id,
         }),
       ),
     )
 
-    logger.info(`kafka Errors Saved for BookComponent alias: ${toc.alias} `)
+    logger.info(`kafka Errors Saved for BookComponent id: ${result.id} `)
   }
 }
 

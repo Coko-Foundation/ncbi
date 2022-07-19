@@ -67,6 +67,10 @@ class FileVersion extends BaseModel {
           format: 'uuid',
           type: ['string', 'null'],
         },
+        bookId: {
+          format: 'uuid',
+          type: ['string', 'null'],
+        },
         bookComponentVersionId: {
           format: 'uuid',
           type: ['string', 'null'],

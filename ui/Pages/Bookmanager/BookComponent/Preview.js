@@ -7,7 +7,7 @@ import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 
 import styled from 'styled-components'
-import { isEmpty } from 'lodash'
+import isEmpty from 'lodash/isEmpty'
 import query from '../graphql'
 import {
   ActionBar,
@@ -18,7 +18,6 @@ import {
   Spinner,
 } from '../../../components'
 import ConfirmPublishing from './ConfirmPublishing'
-import FeedBack from './FeedBack'
 import ConfirmReviewPublishModal from './ConfirmReviewPublish'
 import { getBookComponentReviewResponse } from '../../../common/utils'
 import MoveComponents from '../../../components/MoveComponents'
@@ -53,14 +52,33 @@ const allowedStatusesToMove = [
   'published',
 ]
 
-const Preview = ({ book, values, canPublish }) => {
+const Preview = ({
+  componentId,
+  componentStatus,
+  componentDivisionId,
+  componentTitle,
+  componentErrors,
+  versionName,
+  url,
+  convertedFile,
+  sourceFiles,
+  bookId,
+  componentReviewResponse,
+  bookBodyDivision,
+  groupChaptersInParts,
+  listOfPartsOfBook,
+  canPublish,
+  workflow,
+  parentPartsOfComponent,
+  FeedBack, // component
+  isWholeBook = false,
+}) => {
   const [previewLink, setLink] = useState(null)
 
-  const [confimIsOpen, setConfimIsOpen] = useState(false)
+  const [confirmIsOpen, setConfirmIsOpen] = useState(false)
   const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
-  const body = book.divisions.find(div => div.label === 'body')
-  const bodyDivisionId = body?.id
-  const component = values
+
+  const bodyDivisionId = bookBodyDivision?.id
 
   const {
     GET_BOOK_USERS,
@@ -77,11 +95,11 @@ const Preview = ({ book, values, canPublish }) => {
     return publishBookComponent({
       refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
       variables: {
-        bookComponent: [values.id],
+        bookComponent: [componentId],
       },
     })
       .then(() => {
-        setConfimIsOpen(false)
+        setConfirmIsOpen(false)
         setReviewConfirmIsOpen(false)
       })
       .catch(e => {
@@ -103,15 +121,15 @@ const Preview = ({ book, values, canPublish }) => {
 
   const updatePlacement = ({ selectedParts }) => {
     const finalPostObject = {
-      bookId: book.id,
+      bookId,
       divisionId: bodyDivisionId,
-      ids: [component.id],
+      ids: [componentId],
       index: 0,
       partId: selectedParts.includes(bodyDivisionId) ? null : selectedParts[0],
     }
 
     return updateBookComponentOrder({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: book.id } }],
+      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
       variables: finalPostObject,
     }).catch(res => {
       console.error(res)
@@ -126,13 +144,13 @@ const Preview = ({ book, values, canPublish }) => {
 
   const repeatChapters = ({ selectedParts }) => {
     const finalPostObject = {
-      bookId: book.id,
-      componentId: component.id,
+      bookId,
+      componentId,
       partIds: selectedParts,
     }
 
     return repeatBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: book.id } }],
+      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
       variables: finalPostObject,
     }).catch(res => {
       console.error(res)
@@ -145,23 +163,14 @@ const Preview = ({ book, values, canPublish }) => {
     })
   }
 
-  const partsList = book && bodyPartsList(book)
-
   const isAllowedToMove =
-    component.divisionId === bodyDivisionId &&
-    allowedStatusesToMove.includes(component.status)
+    componentDivisionId === bodyDivisionId &&
+    allowedStatusesToMove.includes(componentStatus)
 
-  const parentParts = selectedParentParts({ book, bookComponentId: values.id })
-  const isAllowedToRepeatChapters = isAllowedToMove && parentParts.length > 0
+  const isAllowedToRepeatChapters =
+    isAllowedToMove && parentPartsOfComponent.length > 0
 
-  const {
-    approvedUsers,
-    pendingUsers,
-    revisedUsers,
-  } = getBookComponentReviewResponse({
-    component: values,
-    bookTeams: book.teams,
-  })
+  const { approvedUsers, pendingUsers, revisedUsers } = componentReviewResponse
 
   const blockingLength =
     revisedUsers.length >= pendingUsers.length
@@ -188,14 +197,13 @@ const Preview = ({ book, values, canPublish }) => {
   }
 
   useEffect(() => {
-    values.metadata.url && setLink(values.metadata.url)
-  }, [values])
+    url && setLink(url)
+  }, [componentId])
 
   let previewTabText = ''
-  const { status: bcStatus, convertedFile, sourceFiles } = values
 
   const inReviewConverting = () => {
-    if (bcStatus === 'in-review') {
+    if (componentStatus === 'in-review') {
       return (
         [('converting', 'loading-preview')].includes(
           sourceFiles[0].status || null,
@@ -209,9 +217,9 @@ const Preview = ({ book, values, canPublish }) => {
     return false
   }
 
-  let hasPreviewLink = !isEmpty(values.metadata.url)
+  let hasPreviewLink = !isEmpty(url)
 
-  switch (bcStatus) {
+  switch (componentStatus) {
     case 'converting':
     case 'loading-preview':
       previewTabText = 'Preview will display when file loads successfully.'
@@ -240,10 +248,11 @@ const Preview = ({ book, values, canPublish }) => {
       hasPreviewLink = false
 
       break
+    case 'new-book':
     case 'new-upload':
     case 'new-version':
       previewTabText =
-        book.workflow !== 'pdf'
+        workflow !== 'pdf'
           ? 'Submit files for conversion to generate the preview'
           : 'Submit files for tagging to generate the preview'
 
@@ -277,7 +286,7 @@ const Preview = ({ book, values, canPublish }) => {
           'preview',
           'approved',
           'publish-failed',
-        ].includes(bcStatus) || inReviewConverting()
+        ].includes(componentStatus) || inReviewConverting()
       )
     }
 
@@ -300,11 +309,13 @@ const Preview = ({ book, values, canPublish }) => {
   }
 
   const disabledOptions = {
-    requestReview: !['preview', 'approve'].includes(bcStatus),
+    requestReview: !['preview', 'approve'].includes(componentStatus),
     revise:
-      !['in-review', 'preview'].includes(bcStatus) || inReviewConverting(),
+      !['in-review', 'preview'].includes(componentStatus) ||
+      inReviewConverting(),
     approve:
-      !['in-review', 'preview'].includes(bcStatus) || inReviewConverting(),
+      !['in-review', 'preview'].includes(componentStatus) ||
+      inReviewConverting(),
   }
 
   return (
@@ -314,14 +325,18 @@ const Preview = ({ book, values, canPublish }) => {
         leftComponent={
           <ButtonGroup>
             {canPublish && (
-              <PermissionsGate scopes={['publish-book-component']}>
+              <PermissionsGate
+                scopes={[
+                  isWholeBook ? 'publish-book' : 'publish-book-component',
+                ]}
+              >
                 <Button
                   dataTestId="book-comp-publish"
                   disabled={publishing || disablePublish()}
                   onClick={() => {
-                    values.status === 'in-review'
+                    componentStatus === 'in-review'
                       ? setReviewConfirmIsOpen(true)
-                      : setConfimIsOpen(true)
+                      : setConfirmIsOpen(true)
                   }}
                   status="primary"
                 >
@@ -329,15 +344,17 @@ const Preview = ({ book, values, canPublish }) => {
                 </Button>
               </PermissionsGate>
             )}
-            {book?.settings.toc.group_chapters_in_parts && (
+            {groupChaptersInParts && (
               <PermissionsGate scopes={['order-by-drag-drop', 'move-book-to']}>
                 <MoveComponents
                   bodyId={bodyDivisionId}
                   idDisabled={!isAllowedToMove}
                   isLoading={updatingOrder}
                   key="move-book-component"
-                  listOfParts={partsList}
-                  selectedBookComponents={[component]}
+                  listOfParts={listOfPartsOfBook}
+                  selectedBookComponents={[
+                    { id: componentId, title: componentTitle },
+                  ]}
                   updatePlacement={updatePlacement}
                 />
 
@@ -345,41 +362,44 @@ const Preview = ({ book, values, canPublish }) => {
                   idDisabled={!isAllowedToRepeatChapters}
                   isLoading={loadingRepeat}
                   key="repeat-book-component"
-                  listOfParts={partsList}
+                  listOfParts={listOfPartsOfBook}
                   repeatChapters
-                  selectedBookComponents={[component]}
+                  selectedBookComponents={[
+                    { id: componentId, title: componentTitle },
+                  ]}
                   updatePlacement={repeatChapters}
                 />
               </PermissionsGate>
             )}
           </ButtonGroup>
         }
-        rightComponent={
-          <PermissionsGate scopes={['view-review-comment-panel']}>
-            <FeedBack
-              book={book}
-              bookComponent={values}
-              data-test-id="book-component-feedback"
-              disableOptions={disabledOptions}
-              key="3"
-              primary
-            />
-          </PermissionsGate>
-        }
+        rightComponent={FeedBack}
       />
       <ConfirmReviewPublishModal
-        componentTitle={values?.title}
+        componentTitle={componentTitle}
         data={getReviewData()}
         modalIsOpen={reviewConfirmIsOpen}
         publishing={publishing}
         setIsOpen={setReviewConfirmIsOpen}
       />
       <ConfirmPublishing
-        bookComponents={values ? [values] : []}
-        modalIsOpen={confimIsOpen}
+        bookComponents={
+          componentId
+            ? [
+                {
+                  id: componentId,
+                  versionName,
+                  status: componentStatus,
+                  title: componentTitle,
+                  errors: componentErrors,
+                },
+              ]
+            : []
+        }
+        modalIsOpen={confirmIsOpen}
         publishBookComponent={publishBookcompFn}
         publishing={publishing}
-        setIsOpen={setConfimIsOpen}
+        setIsOpen={setConfirmIsOpen}
       />
       {publishing && (
         <FixedLoader>

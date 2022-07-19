@@ -14,7 +14,7 @@ const metadataMapper = {
   abstractGraphic: 'fileAbstract',
   alternativeTitle: 'altTitle',
   authors: 'metadata.author',
-  bcmsId: 'alias',
+  objectId: 'alias',
   bookSourceType: 'metadata.sourceType',
   bookSubmitId: 'bookSubmitId',
   collaborativeAuthors: 'metadata.collaborativeAuthors',
@@ -55,7 +55,7 @@ const settingsMapper = {
   citationSelfUrl: 'settings.citationSelfUrl',
   citationType: 'settings.citationType',
   collection: 'collection',
-  contentType: 'settings.fundedContentType',
+  contentType: 'fundedContentType',
   conversionWorkflow: 'workflow',
   createBookLevelPdf: 'settings.createWholebookPdf',
   createChapterLevelPdf: 'settings.createPdf',
@@ -87,8 +87,8 @@ const settingsMapper = {
   versionLinkText: 'settings.versionLinkText',
   versionLinkUri: 'settings.versionLinkUri',
   xrefAnchorStyle: 'settings.xrefAnchorStyle',
+  openAccessStatus: 'metadata.openAccess',
 }
-// openAccessStatus: 'metadata.openAccess',
 // qaStatus: null,
 // releaseStatus: false,
 

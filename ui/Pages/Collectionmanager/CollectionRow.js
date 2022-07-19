@@ -100,8 +100,22 @@ const ColumnTitle = styled.div`
 `
 
 const Organiation = styled.div`
-  color: #5c5a5a;
+  align-items: center;
+  color: #000000;
+  display: flex;
   font-size: 12px;
+  margin-right: 10px;
+`
+
+const Version = styled.div`
+  align-items: center;
+  background-color: #f2f2f2;
+  border-radius: 3px;
+  color: #000000;
+  display: table;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
 `
 
 const MoveIconContainer = styled.span`
@@ -247,6 +261,29 @@ const RowElement = React.forwardRef(
       row?.bookComponents[0]?.issues.filter(issue => issue.status === 'open')
         .length > 0
 
+    const contentType = [
+      {
+        key: 'publishedPDF',
+        value: 'Published PDF',
+      },
+      {
+        key: 'authorManuscript',
+        value: 'Author Manuscript',
+      },
+      {
+        key: 'prepublicationDraft',
+        value: 'Prepublication Draft',
+      },
+      {
+        key: 'finalFullText',
+        value: 'Final full-Text',
+      },
+    ]
+
+    const getContentType = value => {
+      return contentType.find(props => props.key === value)
+    }
+
     return (
       <Wrapper
         data-type={groupType}
@@ -331,10 +368,15 @@ const RowElement = React.forwardRef(
 
                 <Title>
                   <DisplayInlineEditor content={row.title} />
-                  <Organiation> {row.organisation?.name}</Organiation>
+                  {row.fundedContentType && (
+                    <Version>
+                      {getContentType(row.fundedContentType).value} V
+                      {row.version}
+                    </Version>
+                  )}
                 </Title>
               </ColumnTitle>
-
+              <Organiation> {row.organisation?.name}</Organiation>
               {orderSetting === 'date' && (
                 <ColumnDates onClick={() => onRowClick(row)}>
                   <Label>

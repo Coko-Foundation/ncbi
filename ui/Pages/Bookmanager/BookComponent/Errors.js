@@ -19,8 +19,6 @@ import {
 } from '../../../components'
 
 import { TableLocalData } from '../../../components/Datatable'
-import ErrorsHelp from './ErrorsHelp'
-import PermissionsGate from '../../../common/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;
@@ -77,7 +75,7 @@ const Severities = styled.ul`
   margin: 0;
 `
 
-const Errors = ({ book, values }) => {
+const Errors = ({ id: objectId, ErrorsHelp }) => {
   const [showHistory, setShowHistory] = useState(false)
   const [modalIsOpen, setIsOpen] = useState(false)
   const [modalContent, setModalContent] = useState()
@@ -89,7 +87,7 @@ const Errors = ({ book, values }) => {
 
   const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
     variables: {
-      bcmsId: parseInt(values.alias.slice(4), 10),
+      objectId,
       showHistory,
     },
   })
@@ -210,19 +208,7 @@ const Errors = ({ book, values }) => {
         </ShowMore>
       </ErrorsWrapper>
 
-      <ActionBar
-        rightComponent={
-          <PermissionsGate scopes={['view-book-component-errors-comment']}>
-            <ErrorsHelp
-              book={book}
-              bookComponent={values}
-              data-test-id="book-component-feedback"
-              key="error-help"
-              primary
-            />
-          </PermissionsGate>
-        }
-      />
+      <ActionBar rightComponent={ErrorsHelp} />
 
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)} />

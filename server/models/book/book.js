@@ -1,6 +1,9 @@
+/* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 /* eslint-disable global-require */
 const { Model } = require('objection')
+const uuid = require('uuid')
+
 const cloneDeep = require('lodash/cloneDeep')
 
 const BaseModel = require('@pubsweet/base-model')
@@ -14,13 +17,12 @@ const {
   boolean,
   booleanDefaultFalse,
   booleanNullable,
-  dateTime,
   id,
   idNullable,
-  integerNullable,
   string,
   stringNullable,
   stringNullableDefaultNull,
+  stringNullableDefaultEmpty,
 } = require('../_helpers/types')
 
 class Book extends BaseModel {
@@ -54,6 +56,7 @@ class Book extends BaseModel {
   static get relationMappings() {
     const { model: Organisation } = require('../organisation')
     const { model: File } = require('../file')
+    const { model: fileVersionModel } = require('../fileVersion')
     const { model: Division } = require('../division')
     const { model: Collection } = require('../collection')
 
@@ -73,6 +76,14 @@ class Book extends BaseModel {
         },
         modelClass: Collection,
         relation: Model.BelongsToOneRelation,
+      },
+      files: {
+        join: {
+          from: 'books.id',
+          to: 'file_versions.book_id',
+        },
+        modelClass: fileVersionModel,
+        relation: BaseModel.HasManyRelation,
       },
       organisation: {
         join: {
@@ -98,6 +109,18 @@ class Book extends BaseModel {
         modelClass: File,
         relation: Model.HasOneRelation,
       },
+      bookComponentFiles: {
+        join: {
+          from: 'books.id',
+          through: {
+            from: 'file_versions.book_id',
+            to: 'file_versions.file_id',
+          },
+          to: 'files.id',
+        },
+        modelClass: File,
+        relation: BaseModel.ManyToManyRelation,
+      },
     }
   }
 
@@ -113,7 +136,7 @@ class Book extends BaseModel {
         abstract: stringNullable,
         abstractTitle: stringNullable,
         agreement: boolean,
-        alias: integerNullable,
+        alias: stringNullable,
         altTitle: stringNullable,
         bookSubmitId: stringNullable,
         collectionId: idNullable,
@@ -170,6 +193,9 @@ class Book extends BaseModel {
             },
             sourceType: '',
             volume: '',
+            url: null,
+            fileId: null,
+            filename: '',
           },
           properties: {
             author: {
@@ -362,11 +388,14 @@ class Book extends BaseModel {
             },
             sourceType: stringNullable,
             volume: stringNullable,
+            url: stringNullable,
+            fileId: idNullable,
+            filename: stringNullableDefaultEmpty,
           },
         },
         organisationId: id,
         ownerId: idNullable,
-        publishedDate: dateTime,
+        publishedDate: stringNullable,
         settings: {
           additionalProperties: false,
           default: {
@@ -408,7 +437,6 @@ class Book extends BaseModel {
             footnotesDecimal: boolean,
             formatChapterDate: stringNullable,
             formatPublicationDate: stringNullable,
-            fundedContentType: stringNullable,
             indexChaptersInPubmed: boolean,
             indexInPubmed: boolean,
             multiplePublishedVersions: boolean,
@@ -477,10 +505,16 @@ class Book extends BaseModel {
         },
         subTitle: stringNullable,
         title: stringNullable,
+        fundedContentType: stringNullable,
         workflow: {
           default: 'word',
           ...string,
         },
+        version: {
+          default: '1',
+          ...string,
+        },
+        parentId: idNullable,
       },
     }
   }
@@ -511,6 +545,52 @@ class Book extends BaseModel {
     return BookComponent.query().where(whereClause)
   }
 
+  getVersion(fundedContentType, version, transaction) {
+    const whereClause = {
+      fundedContentType,
+      version,
+    }
+
+    const idToSearch = this.parentId || this.id
+
+    return Book.query(transaction)
+      .where(whereClause)
+      .where(builder =>
+        builder.where('parentId', idToSearch).orWhere('id', idToSearch),
+      )
+      .first()
+  }
+
+  isInitialVersion() {
+    return !this.parentId
+  }
+
+  getRelatedVersions(args = {}, transaction = null) {
+    const idToSearch = this.isInitialVersion() ? this.id : this.parentId
+    const { limit = false, orderBy = ['created'] } = args
+
+    const query = Book.query(transaction)
+      .where('parentId', idToSearch)
+      .orWhere('id', idToSearch)
+      .orderBy(...orderBy)
+
+    if (limit) {
+      query.limit(limit)
+    }
+
+    return query
+  }
+
+  async getLatestBookVersion(transaction = null) {
+    return this.getRelatedVersions(
+      {
+        limit: 1,
+        orderBy: ['created', 'desc'],
+      },
+      transaction,
+    ).first()
+  }
+
   getCollection(trx) {
     return this.$query(trx).joinEager('collection')
   }
@@ -523,6 +603,134 @@ class Book extends BaseModel {
     return this.$query().joinEager('abstractCover')
   }
 
+  static getFiles() {
+    return Book.relatedQuery('bookComponentFiles').select([
+      'files.id',
+      'files.created',
+      'files.updated',
+      'files.mimeType',
+      'files.name',
+      'files.category',
+      'file_versions.copied',
+      'file_versions.tag',
+      'file_versions.version_name',
+      'file_versions.id as bcfId',
+      'file_versions.parentId',
+      'file_versions.status',
+      'file_versions.ownerId',
+    ])
+  }
+
+  static async publishedVersions(book, trx) {
+    const parentId = book.parentId ? book.parentId : book.id
+
+    const bookComponentModel = await Book.query(trx)
+      .where({
+        parentId,
+      })
+      .orWhere({
+        id: parentId,
+        parentId: null,
+      })
+      .orderByRaw('books.version::int asc')
+
+    return bookComponentModel
+  }
+
+  static async hasPublishedVersions(book, trx) {
+    const { model: FileVersion } = require('../fileVersion')
+
+    const BookComponentVersions = await Book.publishedVersions(book, trx)
+
+    // eslint-disable-next-line no-return-await
+    return await FileVersion.query(trx)
+      .whereIn(
+        'bookId',
+        BookComponentVersions.map(bc => bc.id),
+      )
+      .andWhere(query => {
+        query.where({ status: 'published' })
+      })
+  }
+
+  static async latestComponentFiles(entity, category = null, trx) {
+    const { FileVersion } = require('@pubsweet/models')
+
+    const search = {
+      bookId: entity.id,
+    }
+
+    if (category) {
+      search['file_versions.category'] = category
+    }
+
+    // eslint-disable-next-line no-return-await
+    return await FileVersion.query(trx)
+      .select(['*'])
+      .distinctOn('file_versions.parent_id')
+      .withGraphJoined('file')
+      .where(search)
+      .orderByRaw(
+        '"file_versions"."parent_id" , "file_versions"."created" desc',
+      )
+  }
+
+  async addFile(file, category, status = null, transaction = null) {
+    const { model: FileVersion } = require('../fileVersion')
+
+    const bookComponentQuery = FileVersion.query(transaction)
+      .alias('bookComponentFile')
+      .joinEager('file')
+      .where({
+        bookId: this.id,
+        'bookComponentFile.category': category,
+      })
+
+    if (category === 'source') {
+      bookComponentQuery.andWhere(builder => {
+        builder.where('name', 'like', `${file.name.replace(/\.[^/.]+$/, '')}.%`)
+      })
+    } else {
+      bookComponentQuery.andWhere(builder => {
+        builder.where({ name: file.name })
+      })
+    }
+
+    const bookComponentFileExists = await bookComponentQuery
+
+    let parentId = uuid.v4()
+    let versionName = '1'
+    let maxElement = { tag: null }
+
+    if (bookComponentFileExists.length > 0) {
+      parentId = bookComponentFileExists[0].parentId
+
+      maxElement = bookComponentFileExists.reduce(
+        (prev, current) =>
+          Number(prev.versionName) > Number(current.versionName)
+            ? prev
+            : current,
+        1,
+      )
+
+      versionName = (parseInt(maxElement.versionName, 10) + 1).toString()
+    }
+
+    return await Book.relatedQuery('files', transaction)
+      .for(this)
+      .insert({
+        bookComponentVersionId: null,
+        category,
+        fileId: file.id,
+        status,
+        parentId,
+        ownerId: file.ownerId,
+        versionName,
+        tag: file.tag || maxElement.tag,
+      })
+      .returning('*')
+  }
+
   async updateStatus(transaction = null) {
     const { model: BookComponent } = require('../bookComponent')
     let status = null
@@ -532,7 +740,7 @@ class Book extends BaseModel {
       parentId: null,
     })
 
-    if (this.settings.chapterIndependently) {
+    if (this.settings.chapterIndependently || this.workflow === 'word') {
       const noPartComponents = bookComponents.filter(
         x => x.componentType !== 'part',
       )
@@ -545,8 +753,8 @@ class Book extends BaseModel {
         status = 'in-production'
       }
     } else {
-      const bookComponentFiles = await BookComponent.latestComponentFiles(
-        bookComponents[0],
+      const bookComponentFiles = await Book.latestComponentFiles(
+        { id: this.id },
         null,
         transaction,
       )
@@ -556,7 +764,7 @@ class Book extends BaseModel {
       )
 
       if (sourceAndConverted.length > 0) {
-        status = bookComponents[0].status
+        status = sourceAndConverted[0].status
       }
     }
 
@@ -700,6 +908,7 @@ class Book extends BaseModel {
   static async create({ transaction, ...data }) {
     const { model: Division } = require('../division')
     const { model: Toc } = require('../toc')
+    const Channel = require('../channel/channel')
     // Create Book
     const book = new Book(data)
     const savedBook = await book.save(transaction)
@@ -746,6 +955,33 @@ class Book extends BaseModel {
         title: 'Table of contents',
         ownerId: this.userId,
       })
+    }
+
+    // create channels if wholebook
+    if (data.settings.chapterIndependently === false) {
+      const members = this.userId ? [{ user: { id: this.userId } }] : []
+
+      const feedbackPanel = await Channel.query(
+        transaction,
+      ).upsertGraphAndFetch(
+        {
+          objectId: savedBook.id,
+          members,
+          topic: 'feedback-channel',
+        },
+        { relate: true },
+      )
+
+      const errorChannel = await Channel.query(transaction).upsertGraphAndFetch(
+        {
+          objectId: savedBook.id,
+          members,
+          topic: 'error-channel',
+        },
+        { relate: true },
+      )
+
+      await Promise.all([feedbackPanel, errorChannel])
     }
 
     return savedBook

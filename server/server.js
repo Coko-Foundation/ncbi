@@ -8,7 +8,7 @@ const ScheduledTaskService = require('./services/scheduledTaskService')
 
 connectKafka()
 
-ScheduledTaskService.sendTocXML('0 2 * * *', { scheduled: true })
+// ScheduledTaskService.sendTocXML('0 2 * * *', { scheduled: true })
 
 ScheduledTaskService.forcefailChapters('*/5 * * * *', { scheduled: true })
 

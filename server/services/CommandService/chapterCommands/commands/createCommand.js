@@ -13,6 +13,7 @@ const FileService = require('../../../file/fileService')
 
 const VendorMeta = require('../../../xmlBaseModel/builder/vendorMeta')
 const DivisionService = require('../../../division/divisionService')
+const { getNewAlias } = require('../../../../_helpers')
 
 class CreateCommand {
   constructor(data) {
@@ -54,6 +55,7 @@ class CreateCommand {
       ...this.data,
       divisionId: division.id,
       publishedDate: null,
+      alias: await getNewAlias({ from: this.data.alias }),
     })
 
     await this.updateDivision(createdBookComponent)
@@ -63,12 +65,7 @@ class CreateCommand {
     })
 
     if (book.workflow === 'pdf')
-      await this.createVendorMetaFile(
-        book.settings.chapterIndependently,
-        book.settings.chapterIndependently
-          ? createdBookComponent.alias
-          : book.alias,
-      )
+      await this.createVendorMetaFile(createdBookComponent.alias)
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {
@@ -94,9 +91,9 @@ class CreateCommand {
     return createdBookComponent
   }
 
-  async createVendorMetaFile(chapterIndependently, alias) {
+  async createVendorMetaFile(alias) {
     const vendorMeta = new VendorMeta({
-      submissionType: chapterIndependently ? 'chapter' : 'book',
+      submissionType: 'chapter',
       bcmsId: `bcms${alias}`,
     })
 
@@ -171,7 +168,7 @@ class CreateCommand {
       this.transaction,
     ).upsertGraphAndFetch(
       {
-        bookComponentId: createdBookComponent.id,
+        objectId: createdBookComponent.id,
         members,
         topic: 'feedback-channel',
       },
@@ -182,7 +179,7 @@ class CreateCommand {
       this.transaction,
     ).upsertGraphAndFetch(
       {
-        bookComponentId: createdBookComponent.id,
+        objectId: createdBookComponent.id,
         members,
         topic: 'error-channel',
       },

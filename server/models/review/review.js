@@ -14,7 +14,7 @@ class Review extends BaseModel {
   static get schema() {
     return {
       properties: {
-        bookComponentVersionId: {
+        objectId: {
           format: 'uuid',
           type: ['string', 'null'],
         },
@@ -31,7 +31,7 @@ class Review extends BaseModel {
           type: ['string', 'null'],
         },
       },
-      required: ['bookComponentVersionId', 'messageId', 'userId'],
+      required: ['objectId', 'messageId', 'userId'],
       type: 'object',
     }
   }

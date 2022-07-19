@@ -21,39 +21,47 @@ const Navigation = () => {
 
   const [modalIsOpen, setModalIsOpen] = useState(false)
 
+  const localHistory = JSON.parse(localStorage.getItem('history') || '[]') || []
+
+  if (localHistory?.length === 0 || localHistory[0] !== pathname) {
+    localHistory.unshift(pathname)
+    localHistory.length >= 5 && localHistory.pop()
+    localStorage.setItem(`history`, JSON.stringify(localHistory))
+  }
+
   /**
    * QUERIES
    */
+  const currentPath = localHistory[0]
 
-  const organizationMatch = matchPath(pathname, {
+  const organizationMatch = matchPath(currentPath, {
     path: '/organizations/:organizationId',
   })
 
-  const bookManagerMatch = matchPath(pathname, {
+  const bookManagerMatch = matchPath(currentPath, {
     path: '/organizations/:organizationId/bookmanager/',
   })
 
-  const tocMatch = matchPath(pathname, {
+  const tocMatch = matchPath(currentPath, {
     path:
       '/organizations/:organizationId/bookmanager/:bookId/toc/:bookComponentId',
   })
 
-  const tocCollectionMatch = matchPath(pathname, {
+  const tocCollectionMatch = matchPath(currentPath, {
     path:
       '/organizations/:organizationId/collectionmanager/:collectionId/toc/:id',
   })
 
-  const collectionManagerMatch = matchPath(pathname, {
+  const collectionManagerMatch = matchPath(currentPath, {
     path: '/organizations/:organizationId/collectionmanager/',
   })
 
-  const bookComponentMatch = matchPath(pathname, {
+  const bookComponentMatch = matchPath(currentPath, {
     path: '/organizations/:organizationId/bookmanager/:bookId/:bookComponentId',
   })
 
-  const collectionBookComponentMatch = matchPath(pathname, {
-    path:
-      '/organizations/:organizationId/collectionmanager/:collectionId/bookmanager/:bookId/',
+  const collectionBookComponentMatch = matchPath(localHistory[1], {
+    path: '/organizations/:organizationId/collectionmanager/:collectionId',
   })
 
   const isBookManager = !!bookManagerMatch
@@ -117,7 +125,8 @@ const Navigation = () => {
     if (isTocCollectionManager || collectionBookComponentMatch) {
       showBackToCollection = true
       collectionName = collectionData?.getCollection.title
-      collectionUrl = `/organizations/${organizationId}/collectionmanager/${collectionId}`
+      // eslint-disable-next-line prefer-destructuring
+      collectionUrl = localHistory[1]
     } else if (isTocManager || chapterIndependently) {
       showBackToBook = true
       bookName = bookData?.getBook.title

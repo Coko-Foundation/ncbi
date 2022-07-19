@@ -11,19 +11,22 @@ const PdfConverted = require('./PdfConverted')
 class ExtractFactory {
   static create(entity, trx) {
     if (
-      entity.constructor.name === 'BookComponentConversion' ||
-      entity.constructor.name === 'BookXmlConversion' ||
-      entity.constructor.name === 'ChapterXmlConversion'
+      entity.contentProcessing.workflow.constructor.name === 'Xml' ||
+      entity.contentProcessing.workflow.constructor.name === 'Word'
     ) {
-      return new WordConverted(entity, trx)
+      const extractFiles = new WordConverted(entity, trx)
+      return extractFiles.start()
     }
 
-    if (entity.constructor.name === 'PdfConversion') {
-      return new PdfConverted(entity, trx)
+    // entity.constructor.name === 'PdfConversion'
+    if (entity.contentProcessing.workflow.constructor.name === 'Pdf') {
+      const extractFiles = new PdfConverted(entity, trx)
+      return extractFiles.start()
     }
 
-    if (entity.constructor.name === 'FtpSubmitPackage') {
-      return new Submitted(entity, trx)
+    if (entity.constructor.name === 'Submit') {
+      const extractFiles = new Submitted(entity, trx)
+      return extractFiles.start()
     }
 
     logger.info(`kafka No Extraction needed`)

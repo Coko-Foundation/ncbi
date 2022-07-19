@@ -43,7 +43,7 @@ const Toc = () => {
     variables: { id },
   })
 
-  const bcmsId = Number(data?.getToc?.alias?.replace('bcms', '') || 0)
+  const objectId = data?.getToc?.id
 
   const {
     loading: loadingErrors,
@@ -52,7 +52,7 @@ const Toc = () => {
   } = useQuery(GET_BOOK_COMPONENT_ERRORS, {
     skip: !data?.getToc.id,
     variables: {
-      bcmsId,
+      objectId,
       showHistory: true,
     },
   })
@@ -76,7 +76,7 @@ const Toc = () => {
       {
         query: GET_BOOK_COMPONENT_ERRORS,
         variables: {
-          bcmsId,
+          objectId,
           showHistory: true,
         },
       },

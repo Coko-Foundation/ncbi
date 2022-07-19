@@ -4,12 +4,12 @@ const HandleNcbiMessage = require('./handleNcbiMessage')
 class CoverPreview extends HandleNcbiMessage {
   async handleMessage() {
     // eslint-disable-next-line no-unused-vars
-    const { bcmsId } = await NcbiNotificationMessage.query(this.trx).findOne({
+    const { objectId } = await NcbiNotificationMessage.query(this.trx).findOne({
       jobId: this.notification.data.id,
     })
 
     this.bookComponent = await BookComponent.query(this.trx).findOne({
-      alias: bcmsId,
+      id: objectId,
     })
 
     return {

@@ -19,7 +19,7 @@ const { logger } = require('@coko/server')
 const { domainRequest } = require('../../../axiosService')
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 const notify = require('../../../notify')
-const { makeRandomString } = require('../../../../_helpers')
+const { makeRandomString, getNewAlias } = require('../../../../_helpers')
 
 class CreateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -52,6 +52,7 @@ class CreateCommand {
       status: 'new-book',
       ownerId: this.userId,
       transaction: this.transaction,
+      alias: await getNewAlias({ from: this.data.alias }),
     })
 
     // CREATE DOMAIN FOR BOOK
@@ -106,7 +107,7 @@ class CreateCommand {
 
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: publisherOrganization.abbreviation,
-      domain: domainName,
+      domain: domainName.replace('.', ''),
       title: this.data.title,
       clone_from: cloneFrom,
     })
@@ -154,7 +155,7 @@ class CreateCommand {
       const isWordWorkflow = this.data.workflow === 'word'
 
       const isAuthorManuscript =
-        this.data.settings.fundedContentType === 'authorManuscript'
+        this.data.fundedContentType === 'authorManuscript'
 
       if (isChapterProcessed && (isWordWorkflow || isAuthorManuscript))
         set(extraPatchData, 'settings.createPdf', true)

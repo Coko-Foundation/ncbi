@@ -171,7 +171,7 @@ const BOOK_COMPONENT_FIELDS = gql`
       severity
       assignee
       message
-      bcmsId
+      objectId
     }
   }
 `
@@ -179,6 +179,7 @@ const BOOK_COMPONENT_FIELDS = gql`
 const GET_BOOK_USERS = gql`
   ${CONTRIBUTOR_FIELDS}
   ${PUBLISHED_VERSION_FIELDS}
+  ${COMPONENT_FILE}
 
   query getBook($id: ID!, $limit: Int, $before: ID) {
     getBook(id: $id, limit: $limit, before: $before) {
@@ -191,10 +192,59 @@ const GET_BOOK_USERS = gql`
       domain
       edition
       publishedDate
+      updated
       status
       subTitle
       title
       workflow
+      version
+      fundedContentType
+      supplementaryFiles {
+        ...bookComponentFile
+      }
+      convertedFile {
+        ...bookComponentFile
+      }
+      supportFiles {
+        ...bookComponentFile
+      }
+      images {
+        ...bookComponentFile
+      }
+      pdf {
+        ...bookComponentFile
+      }
+      sourceFiles {
+        ...bookComponentFile
+        relatedBookComponentFile
+      }
+      channels {
+        id
+        topic
+      }
+      reviewsFiles {
+        id
+        name
+        created
+        owner {
+          id
+          username
+          givenName
+          surname
+        }
+      }
+      reviewsResponse {
+        id
+        messageId
+        bookComponentVersionId
+        userId
+        decision
+      }
+      errors {
+        id
+        severity
+        assignee
+      }
       collection {
         id
         collectionType
@@ -306,7 +356,7 @@ const GET_BOOK_USERS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
         sourceFiles {
           id
@@ -414,7 +464,6 @@ const GET_BOOK_USERS = gql`
         footnotesDecimal
         formatChapterDate
         formatPublicationDate
-        fundedContentType
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions
@@ -476,6 +525,7 @@ const GET_BOOK_USERS = gql`
         }
         copyrightStatement
         doi
+        filename
         editor {
           ...editorAuthor
         }
@@ -525,6 +575,54 @@ const GET_BOOK_USERS = gql`
         pub_name
         sourceType
         volume
+        url
+      }
+      issues {
+        id
+        status
+        title
+      }
+    }
+  }
+`
+
+const GET_BOOK_VERSIONS = gql`
+  query getBookVersions($bookId: ID!) {
+    getBookVersions(bookId: $bookId) {
+      id
+      abstract
+      abstractTitle
+      alias
+      altTitle
+      bookSubmitId
+      domain
+      edition
+      publishedDate
+      status
+      subTitle
+      title
+      workflow
+      version
+      fundedContentType
+
+      teams {
+        id
+        role
+        members {
+          id
+          user {
+            username
+            givenName
+            surname
+            id
+          }
+          status
+        }
+        object {
+          objectId
+          objectType
+        }
+        name
       }
     }
   }
@@ -808,7 +906,8 @@ const BOOK_COMPONENT_PUBLISH = gql`
   ${BOOK_COMPONENT_FIELDS}
   mutation publishBookComponents($bookComponent: [ID!]) {
     publishBookComponents(bookComponent: $bookComponent) {
-      ...bookComponent
+      id
+      status
     }
   }
 `
@@ -977,8 +1076,8 @@ const MESSAGES_SUBSCRIPTION = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($bcmsId: Int, $showHistory: Boolean) {
-    getErrors(bcmsId: $bcmsid, showHistory: $showHistory) {
+  query getErrors($objectId: ID, $showHistory: Boolean) {
+    getErrors(objectId: $objectId, showHistory: $showHistory) {
       ... on JobReportError {
         id
         jobId
@@ -992,7 +1091,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
       }
       ... on BcmsReportError {
@@ -1005,7 +1104,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
       }
     }
@@ -1224,4 +1323,5 @@ export {
   GET_COMMENTS,
   UPDATE_ISSUE,
   COMMENTS_SUBSCRIPTION,
+  GET_BOOK_VERSIONS,
 }

@@ -10,6 +10,10 @@ import CurrentUserContext from '../../../../app/userContext'
 import { isOnlyPreviewer, hasOneModifierRole } from '../../../common/userRights'
 import { OpenIssuesIcon } from '../../../components/Icons'
 import PermissionsGate from '../../../common/PermissionsGate'
+import FeedBack from './FeedBack'
+import ErrorsHelp from './ErrorsHelp'
+import { getBookComponentReviewResponse } from '../../../common/utils'
+import { bodyPartsList, selectedParentParts } from '../bookManagerFunctions'
 
 const Wrapper = styled.div`
   display: flex;
@@ -48,6 +52,8 @@ const BookComponentTabs = props => {
     tabsRightComponent,
   } = props
 
+  if (!bookComponent) return null
+
   const metadataFormRef = useRef(null)
 
   const triggerMetadataSubmit = () => {
@@ -78,15 +84,80 @@ const BookComponentTabs = props => {
 
   const isMultiChapterBook = book?.settings.chapterIndependently
 
+  const componentReviewResponse = getBookComponentReviewResponse({
+    component: bookComponent,
+    bookTeams: book.teams,
+  })
+
+  const partsList = book && bodyPartsList(book)
+
+  const parentParts = selectedParentParts({
+    book,
+    bookComponentId: bookComponent.id,
+  })
+
+  const inReviewConverting = () => {
+    if (bookComponent.status === 'in-review') {
+      return (
+        [('converting', 'loading-preview')].includes(
+          bookComponent.sourceFiles[0].status || null,
+        ) ||
+        [('converting', 'loading-preview')].includes(
+          bookComponent.convertedFile[0].status || null,
+        )
+      )
+    }
+
+    return false
+  }
+
+  const disabledOptions = {
+    requestReview: !['preview', 'approve'].includes(bookComponent.status),
+    revise:
+      !['in-review', 'preview'].includes(bookComponent.status) ||
+      inReviewConverting(),
+    approve:
+      !['in-review', 'preview'].includes(bookComponent.status) ||
+      inReviewConverting(),
+  }
+
+  const FeedBackUI = (
+    <PermissionsGate scopes={['view-review-comment-panel']}>
+      <FeedBack
+        book={book}
+        bookComponent={bookComponent}
+        data-test-id="book-component-feedback"
+        disableOptions={disabledOptions}
+        key="3"
+        primary
+      />
+    </PermissionsGate>
+  )
+
   const previewTab = {
     label: 'Preview',
     key: '#preview',
     content: (
       <TabContainer>
         <Preview
-          book={book}
+          bookBodyDivision={book.divisions.find(div => div.label === 'body')}
+          bookId={book.id}
           canPublish={book.settings.approvalOrgAdminEditor}
-          values={bookComponent}
+          componentDivisionId={bookComponent.divisionId}
+          componentErrors={bookComponent.errors}
+          componentId={bookComponent.id}
+          componentReviewResponse={componentReviewResponse}
+          componentStatus={bookComponent.status}
+          componentTitle={bookComponent.title}
+          convertedFile={bookComponent.convertedFile}
+          FeedBack={FeedBackUI}
+          groupChaptersInParts={book.settings.toc.group_chapters_in_parts}
+          listOfPartsOfBook={partsList}
+          parentPartsOfComponent={parentParts}
+          sourceFiles={bookComponent.sourceFiles}
+          url={bookComponent.metadata.url}
+          versionName={bookComponent.versionName}
+          workflow={book.workflow}
         />
       </TabContainer>
     ),
@@ -131,6 +202,18 @@ const BookComponentTabs = props => {
     ],
   })
 
+  const ErrorsHelpUi = (
+    <PermissionsGate scopes={['view-book-component-errors-comment']}>
+      <ErrorsHelp
+        book={book}
+        bookComponent={bookComponent}
+        data-test-id="book-component-feedback"
+        key="error-help"
+        primary
+      />
+    </PermissionsGate>
+  )
+
   const errorsTab = {
     label: 'Errors',
     key: '#errors',
@@ -140,7 +223,7 @@ const BookComponentTabs = props => {
           scopes={['view-book-component-errors-tab']}
           showPermissionInfo
         >
-          <Errors book={book} values={bookComponent} />
+          <Errors ErrorsHelpUi={ErrorsHelpUi} id={bookComponent.id} />
         </PermissionsGate>
       </TabContainer>
     ),
@@ -191,7 +274,7 @@ const BookComponentTabs = props => {
   })
 
   const manageTeamTab = {
-    label: 'Manage Team',
+    label: 'Team',
     key: '#teams',
     content: (
       <PermissionsGate
@@ -199,9 +282,10 @@ const BookComponentTabs = props => {
         showPermissionInfo
       >
         <ManageTeams
-          book={book}
+          bookTeams={book.teams}
+          componentOwners={bookComponent.owners}
+          componentTeams={bookComponent.teams}
           organizationId={organizationId}
-          values={bookComponent}
         />
       </PermissionsGate>
     ),
@@ -311,11 +395,7 @@ const BookComponentTabs = props => {
             canViewMetadataTab && metadataTab,
             canViewErrorsTab && errorsTab,
           ]
-        : [
-            previewTab,
-            canViewFilesTab && filesTab,
-            canViewErrorsTab && errorsTab,
-          ]
+        : []
 
       break
     case 'pdf':
@@ -328,12 +408,7 @@ const BookComponentTabs = props => {
             canViewErrorsTab && errorsTab,
             canViewVendorTab && vendorIssuesTab,
           ]
-        : [
-            previewTab,
-            canViewFilesTab && filesTab,
-            canViewErrorsTab && errorsTab,
-            canViewVendorTab && vendorIssuesTab,
-          ]
+        : []
 
       break
     default:

@@ -115,6 +115,8 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       opt.publisher_name = bookWithAppliedValues.metadata.pub_name
       opt.publisher_loc = bookWithAppliedValues.metadata.pub_loc
       opt.source_type = bookWithAppliedValues.metadata.sourceType
+      opt.version_name = bookWithAppliedValues.fundedContentType
+      opt.version_number = bookWithAppliedValues.version
     } else if (submitMeta.submissionType === 'chapter') {
       type = 'xmlConversion'
       opt.chapter = submitMeta.chapterId
@@ -129,12 +131,12 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     const { value } = await iteration.next()
 
-    value.bcmsId = createdBookComponent.alias
+    value.objectId = createdBookComponent.id
 
     await iteration.next()
 
     const chapter = new Chapter({
-      alias: createdBookComponent.alias,
+      id: createdBookComponent.id,
       transaction: this.trx,
       currentUser: this.user.id || null,
     })
@@ -183,7 +185,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
       // Send for FTP upload!
       Events.notify('BookUpdated', {
-        domains: [book.alias],
+        domains: [book.id],
         cover: fileCover,
         bcmsDomains: [book.domain],
       })

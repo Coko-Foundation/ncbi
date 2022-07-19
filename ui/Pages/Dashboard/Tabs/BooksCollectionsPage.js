@@ -23,7 +23,7 @@ import {
   SvgIcon,
   TableWithToolbar,
 } from '../../../components'
-import { getLongDate } from '../../../common/utils'
+import { getLongDate, getVersionTitle } from '../../../common/utils'
 
 import Select from '../../../components/common/Select'
 import Search from '../../../components/common/Search'
@@ -91,26 +91,28 @@ const TitleWrap = styled.div`
   }
 `
 
+const Secondary = styled.div`
+  display: flex;
+  width: 100%;
+`
+
+const VersionWrapper = styled.div`
+  flex-basis: 40%;
+`
+
+const Version = styled.div`
+  background-color: #f2f2f2;
+  border-radius: 3px;
+  color: '#000000';
+  font-size: 14px;
+  font-weight: bold;
+  justify-content: center;
+  letter-spacing: 0.5px;
+  padding: 4px;
+  width: fit-content;
+`
+
 // #endregion styled
-
-// const Search = ({ triggerSearch }) => {
-//   const [textSearch, setTextSearch] = useState('')
-
-//   const handleChange = e => {
-//     const val = e.target.value
-//     setTextSearch(val)
-
-//     triggerSearch(val)
-//   }
-
-//   return (
-//     <StyledTextField
-//       onChange={handleChange}
-//       placeholder="Search"
-//       value={textSearch}
-//     />
-//   )
-// }
 
 const BooksCollectionsPage = ({
   canCreateBookCollection,
@@ -204,9 +206,16 @@ const BooksCollectionsPage = ({
         <TitleWrap>
           {/* <DisplayInlineEditor content={cellData} /> breaking responsivity */}
           <div dangerouslySetInnerHTML={{ __html: cellData }} />
-          <span data-test-id={rowData.organisation?.name}>
-            {rowData.organisation?.name}
-          </span>
+          <Secondary>
+            <VersionWrapper>
+              {rowData.fundedContentType && (
+                <Version>{getVersionTitle(rowData)}</Version>
+              )}
+            </VersionWrapper>
+            <div data-test-id={rowData.organisation?.name}>
+              {rowData.organisation?.name}
+            </div>
+          </Secondary>
         </TitleWrap>
       ),
       dynamicHeight: true,
@@ -494,15 +503,9 @@ const BooksCollectionsPage = ({
                   ? 'bookmanager'
                   : 'collectionmanager'
 
-              const bcId =
-                pageType === 'bookmanager' &&
-                !rowData.settings.chapterIndependently
-                  ? rowData.bookComponents[0]?.bookComponentVersionId
-                  : ''
-
               if (rowData.organisation?.id) {
                 history.push(
-                  `/organizations/${rowData.organisation?.id}/${pageType}/${rowData.id}/${bcId}`,
+                  `/organizations/${rowData.organisation?.id}/${pageType}/${rowData.id}`,
                 )
               }
             }}

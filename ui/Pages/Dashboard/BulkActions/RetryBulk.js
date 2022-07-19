@@ -48,9 +48,8 @@ export default ({
   const shouldDisable =
     selectedRows.filter(item => {
       const found = loadedData.find(ld => ld.id === item)
-      return (
-        // !found?.notification?.proccessed ||
-        !['converting', 'loading-preview', 'publishing'].includes(found.status)
+      return !['converting', 'loading-preview', 'publishing'].includes(
+        found.status,
       )
     }).length > 0
 
@@ -64,11 +63,7 @@ export default ({
           try {
             await retry({
               variables: {
-                bcmsid:
-                  selectedRows.map(id => {
-                    const rw = loadedData.find(ld => ld.id === id)
-                    return Number(rw.alias)
-                  }) || [],
+                id: selectedRows || [],
               },
             })
 

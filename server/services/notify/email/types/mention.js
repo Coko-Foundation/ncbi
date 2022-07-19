@@ -12,7 +12,7 @@ const {
 
 const mentionEmail = async context => {
   try {
-    const { bookComponentTitle, mentionedIds, userId } = context
+    const { objectTitle, mentionedIds, userId } = context
 
     // no one to send an email to
     if (isEmpty(mentionedIds)) return
@@ -26,7 +26,7 @@ const mentionEmail = async context => {
     if (emails.length === 0) return
 
     const content = `
-      You were mentioned in the chat of "${bookComponentTitle}".
+      You were mentioned in the chat of "${objectTitle}".
     `
 
     const data = {

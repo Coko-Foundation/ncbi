@@ -34,7 +34,7 @@ class Package {
     }
 
     this.error = false
-    this.bcmsId = null
+    this.objectId = null
   }
 
   // eslint-disable-next-line class-methods-use-this

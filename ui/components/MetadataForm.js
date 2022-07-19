@@ -74,7 +74,7 @@ const Tag = styled.div`
 // #endregion styled
 
 // #region display & permissions
-const readOnlyValues = ['sourceType', 'domain', 'bookSubmitId', 'bcmsId']
+const readOnlyValues = ['sourceType', 'domain', 'bookSubmitId', 'objectId']
 const publisherOverrideValues = ['publisherLocation', 'publisherName']
 
 const permissionsOverrideValues = [
@@ -111,7 +111,7 @@ const handlePermissions = (
     applyPermissions: true,
     applyPublisherToBooks: true,
     authors: true,
-    bcmsId: false,
+    objectId: false,
     bookSourceType: !inCollection,
     bookSubmitId: false,
     chapterProcessedSourceType: true,
@@ -184,7 +184,7 @@ const handleShow = (
     applyPermissions: isCollection && isBookSeriesCollection,
     applyPublisherToBooks: isCollection && isBookSeriesCollection,
     authors: isChapterProcessed,
-    bcmsId: isBook,
+    objectId: isBook,
     bookSourceType: isBook,
     bookSubmitId: isXML || isPdf,
     chapterProcessedSourceType: isCollection,
@@ -310,7 +310,7 @@ const defaultInitialValues = {
   applyPermissions: false,
   applyPublisherToBooks: false,
   authors: [],
-  bcmsId: '',
+  objectId: '',
   bookSourceType: null,
   bookSubmitId: '',
   chapterProcessedSourceType: null,
@@ -974,15 +974,15 @@ const CollectionMetadataForm = props => {
                     />
                   )}
 
-                  {show('bcmsId') && (
+                  {show('objectId') && (
                     <TextField
-                      disabled={!allow('bcmsId')}
+                      disabled={!allow('objectId')}
                       field={{
-                        name: 'bcmsId',
-                        value: values.bcmsId,
+                        name: 'objectId',
+                        value: values.objectId,
                       }}
                       form={formProps}
-                      label={s('form.bcmsId')}
+                      label={s('form.objectId')}
                     />
                   )}
 

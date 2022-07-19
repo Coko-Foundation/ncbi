@@ -2,16 +2,8 @@ const { BookComponent, Book } = require('@pubsweet/models')
 const StatusService = require('../../../statusService/statusService')
 
 class IncreaseFileVersionCommand {
-  constructor({
-    isWholeBook,
-    transaction,
-    files,
-    category,
-    currentUser,
-    ...data
-  }) {
+  constructor({ transaction, files, category, currentUser, ...data }) {
     this.currentUser = currentUser
-    this.isWholeBook = isWholeBook
 
     // save this for the validation
     this.previousStatus = data.status

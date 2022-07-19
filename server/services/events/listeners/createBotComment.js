@@ -25,13 +25,13 @@ class CreateBotComment {
     const pubsub = await getPubsub()
 
     const channels = await Channel.query().whereIn(
-      'bookComponentId',
+      'objectId',
       data.map(bc => bc.id),
     )
 
     const bookComponents = data.map(bc => {
       bc.channels = channels.find(
-        ch => ch.bookComponentId === bc.id && ch.topic === 'feedback-channel',
+        ch => ch.objectId === bc.id && ch.topic === 'feedback-channel',
       )
 
       return bc

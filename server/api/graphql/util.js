@@ -1,5 +1,3 @@
-const { BookComponent } = require('@pubsweet/models')
-
 const {
   getPubsub,
   asyncIterators,
@@ -9,13 +7,12 @@ const FileService = require('../../services/file/fileService')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
-const validateUpload = async bc => {
-  const [sourceFile] = await BookComponent.latestComponentFiles(bc, 'source')
+const validateUpload = async contentProccess => {
+  const bc = contentProccess.object
+  const Model = contentProccess.model
+  const [sourceFile] = await Model.latestComponentFiles(bc, 'source')
 
-  const [convertedFile] = await BookComponent.latestComponentFiles(
-    bc,
-    'converted',
-  )
+  const [convertedFile] = await Model.latestComponentFiles(bc, 'converted')
 
   if (
     (bc.workflow === 'xml' || bc.workflow === 'word') &&

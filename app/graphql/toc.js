@@ -65,7 +65,7 @@ errors {
   severity
   assignee
   message
-  bcmsId
+  objectId
 }
 convertedFile {
   id
@@ -106,11 +106,10 @@ const GET_BOOK_COMPONENT_STATUSES = gql`
 `
 
 const BOOK_COMPONENT_PUBLISH = gql`
-mutation publishBookComponents(
-    $bookComponent: [ID!]
-  ) {
+  mutation publishBookComponents($bookComponent: [ID!]) {
     publishBookComponents(bookComponent: $bookComponent) {
-      ${tocBookComponent} 
+      id
+      status
     }
   }
 `
@@ -187,7 +186,7 @@ const GET_BOOK = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
 
         metadata {
@@ -220,8 +219,8 @@ const GET_BOOK = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($bcmsId: Int, $showHistory: Boolean) {
-    getErrors(bcmsId: $bcmsId, showHistory: $showHistory) {
+  query getErrors($objectId: ID, $showHistory: Boolean) {
+    getErrors(objectId: $objectId, showHistory: $showHistory) {
       ... on JobReportError {
         id
         jobId
@@ -235,7 +234,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
       }
       ... on BcmsReportError {
@@ -248,7 +247,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
       }
     }

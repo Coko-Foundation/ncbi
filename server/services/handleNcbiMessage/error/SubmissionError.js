@@ -2,8 +2,8 @@ const Error = require('./error')
 
 class SubmissionError extends Error {
   errorCategory = 'submission-errors'
-  async handleError() {
-    await this.saveErrors()
+  async handleError(result, trx) {
+    await this.saveErrors(result, trx)
   }
 }
 

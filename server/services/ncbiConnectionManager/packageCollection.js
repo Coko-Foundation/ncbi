@@ -71,11 +71,11 @@ class PackageCollection {
 
         await Errors.query(transaction)
           .patch({ history: true })
-          .where({ bcmsId: packageInstance.bcmsId })
+          .where({ objectId: packageInstance.objectId })
 
         await NcbiNotificationMessage.query(transaction)
           .patch({
-            bcmsId: packageInstance.bcmsId,
+            objectId: packageInstance.objectId,
             uploaded: true,
           })
           .findOne({
