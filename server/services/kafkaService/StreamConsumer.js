@@ -7,19 +7,22 @@ const {
   useTransaction,
 } = require('@coko/server')
 
-const { ActivityLog, Events } = require('@pubsweet/models')
+const { ActivityLog } = require('@pubsweet/models')
 
 const NcbiParse = require('../handleNcbiMessage/ncbiParse')
-const ExtractFactory = require('../ExtractFiles/ExtractFactory')
+
+const HandleNcbiMessage = require('../handleNcbiMessage/handleNcbiMessage')
+
+const HandleMessageFactory = require('../handleNcbiMessage/HandleMessageFactory')
 
 // const notify = require('../notify')
 let instance = null
 const logger = getRawLogger()
 class StreamConsumer {
-  constructor(kafkaRest, options = {}) {
-    this.options = options
+  constructor(kafkaRest) {
     this.consumerInstance = {}
     this.stream = {}
+    this.consumerGroup = null
 
     this.kafkaRest = kafkaRest
 
@@ -27,11 +30,7 @@ class StreamConsumer {
       instance = this
     }
 
-    // instance.options.consumerGroup = `console-consumer-${Math.round(
-    //   Math.random() * 100000,
-    // )}`
-
-    instance.options.consumerGroup = `console-consumer-${process.env.KAFKA_CONSUMER_GROUP}`
+    instance.consumerGroup = `console-consumer-${process.env.KAFKA_CONSUMER_GROUP}`
 
     return instance
   }
@@ -39,7 +38,7 @@ class StreamConsumer {
   subscribeConsumer(topic) {
     const promise = new Promise((resolve, reject) => {
       this.kafkaRest
-        .consumer(this.options.consumerGroup)
+        .consumer(this.consumerGroup)
         .join(
           {
             id: `bcms-${topic}`,
@@ -66,7 +65,7 @@ class StreamConsumer {
                 })
                 .then(stream => {
                   logger.info(
-                    `kafka Connected ${this.options.consumerGroup} with topic: ${topic}`,
+                    `kafka Connected ${this.consumerGroup} with topic: ${topic}`,
                   )
 
                   this.stream[topic] = stream
@@ -90,8 +89,7 @@ class StreamConsumer {
       let clearCounts = 0
 
       for (let i = 0; i < args.length; i++) {
-        const arg = args && args[i]
-        const topic = arg && arg.topic
+        const topic = args && args[i]
 
         logger.info(`kafka clear stream topics ${topic}`)
 
@@ -126,15 +124,7 @@ class StreamConsumer {
     }
   }
 
-  setupStreamToEntity(
-    Entity,
-    conditionalRoute,
-    topic,
-    Errors,
-    conditionalError,
-    route,
-    restart,
-  ) {
+  setupStreamToEntity(topic, restart) {
     this.stream[topic].on('data', async msgs => {
       for (let i = 0; i < msgs.length; i++) {
         const data = (msgs[i].value || '').toString('utf8')
@@ -155,20 +145,15 @@ class StreamConsumer {
 
           const notification = await ncbiParse.parseMessage(data)
 
-          let entity = null
+          const handleMessage = new HandleNcbiMessage(ncbiParse)
 
-          try {
-            entity =
-              Entity === null && conditionalRoute != null
-                ? conditionalRoute(notification)
-                : new Entity()
-          } catch (e) {
-            logger.error(`Entity is not a Class ${topic} data: ${data}`)
-          }
+          const entity = await HandleMessageFactory.create(handleMessage)
 
-          if (notification && (await entity.validateMessage(notification))) {
-            entity.setNotification(ncbiParse)
+          const validNotification = entity.validateMessage
+            ? entity.validateMessage()
+            : handleMessage.validateMessage()
 
+          if (notification && validNotification) {
             await ActivityLog.query()
               .patch({
                 objectId: notification.id,
@@ -177,42 +162,20 @@ class StreamConsumer {
                 id: savedActivity.id,
               })
 
-            let eventData = {}
-
+            // let eventData = {}
             try {
               // eslint-disable-next-line no-loop-func
-              eventData = await useTransaction(async trx => {
-                entity.setTransaction(trx)
-                logger.info(`kafka Start extract files of notification`)
+              await useTransaction(async trx => {
+                await entity.handleMessage(trx)
 
-                const extractFiles = ExtractFactory.create(entity, trx)
-
-                if (extractFiles) {
-                  await extractFiles.start()
-                  entity.setExtract(extractFiles)
-                }
-
-                logger.info(`Extracting files finished successfully`)
-
-                const result = await entity.handleMessage()
-
-                const errors =
-                  Errors === null && conditionalError != null
-                    ? conditionalError(notification, entity)
-                    : new Errors(entity)
-
-                await errors.handleError()
-
-                await entity.messageProcessed()
-
-                return result
+                await handleMessage.messageProcessed(trx)
               })
             } catch (e) {
               logger.error(` HandleMessage Error ${e}`)
               return false
             }
 
-            Events.notify(`${entity.constructor.name}End`, eventData)
+            await entity.triggerEvent()
           }
         } catch (e) {
           logger.error(e)

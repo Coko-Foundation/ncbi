@@ -3,7 +3,7 @@
 /* eslint-disable no-param-reassign */
 const cheerio = require('cheerio')
 const { UserInputError } = require('apollo-server-express')
-const { flatten, uniq, get } = require('lodash')
+const { flatten, uniq, get, orderBy } = require('lodash')
 const moment = require('moment')
 const config = require('config')
 
@@ -30,12 +30,15 @@ const {
 } = require('@pubsweet/models')
 
 const util = require('../util')
+const { getNewAlias } = require('../../../_helpers')
 
 const {
   Chapter,
   PackageCollection,
   SearchService,
   FileService,
+  Domain,
+  ContentProccess,
 } = require('../../../services')
 
 const BookMeta = require('../../../services/xmlBaseModel/builder/bookMeta')
@@ -71,35 +74,53 @@ const getChaptersOverview = async (_, args, ctx) => {
     sort: get(args, 'input.sort'),
   })
 
-  const results = await searchedChapters.search()
+  let results = await searchedChapters.search()
+
+  const searchedBooks = new SearchService(Book, {
+    filter: get(args, 'input.search.criteria'),
+    sort: get(args, 'input.sort'),
+  })
+
+  let resultBooks = await searchedBooks.search()
+
+  resultBooks = resultBooks.filter(
+    b => b.settings.chapterIndependently !== true,
+  )
+
+  results = results.concat(resultBooks)
+
+  // eslint-disable-next-line operator-assignment
+  searchedChapters.metadata.total =
+    searchedChapters.metadata.total + searchedBooks.metadata.total
+
+  results = orderBy(results, ['updated'], ['desc'])
 
   const now = moment(new Date())
 
   // eslint-disable-next-line no-plusplus
   for (let i = 0; i < results.length; i++) {
+    const chapter = results[i]
+
     const book = await Book.query().findOne({
-      id: results[i].bookId,
+      id: chapter.bookId || chapter.id,
     })
 
-    results[i].organisationId = book.organisationId
+    chapter.organisationId = book.organisationId
 
-    results[i].notification = await NcbiNotificationMessage.query()
+    chapter.notification = await NcbiNotificationMessage.query()
       .findOne({
-        bcmsId: results[i].alias,
+        objectId: chapter.id,
       })
       .orderByRaw('"ncbi_notification_messages"."created" desc')
 
-    if (results[i].notification) {
-      const timeToExpire = moment(results[i].notification.updated).add(
-        4,
-        'hours',
-      )
+    if (chapter.notification) {
+      const timeToExpire = moment(chapter.notification.updated).add(4, 'hours')
 
       const duration = moment.duration(now.diff(timeToExpire))
-      results[i].notification.timeout = duration.asHours()
+      chapter.notification.timeout = duration.asHours()
 
-      results[i].notification.options = JSON.stringify(
-        results[i].notification.options,
+      chapter.notification.options = JSON.stringify(
+        chapter.notification.options,
       )
     }
   }
@@ -128,12 +149,12 @@ const deleteFile = async (_, { versionName, parentId }) => {
 }
 
 const uploadFile = async (_, { files, id, category }, context) => {
-  const bookComponent = await BookComponent.query().findOne({ id })
+  const contentProccess = await ContentProccess.findBestContent(id)
 
   let dbModels = []
 
   try {
-    await util.validateUpload(bookComponent)
+    await util.validateUpload(contentProccess)
     dbModels = await util.uploadStreamFile(files, category, context)
   } catch (e) {
     // eslint-disable-next-line no-console
@@ -144,7 +165,7 @@ const uploadFile = async (_, { files, id, category }, context) => {
   const uploaded = await Promise.all(
     dbModels.map(
       async data =>
-        await bookComponent.addFile(
+        await contentProccess.object.addFile(
           { ...data, ownerId: context.user },
           category,
           'new-upload',
@@ -207,24 +228,43 @@ const uploadConvertFiles = async (
 
     // eslint-disable-next-line no-plusplus
     for (let i = 0; i < dbFileModels.length; i++) {
-      const { data: createdBookComponent } = await Chapter.createVersion({
-        bookId,
-        versionName,
-        componentType: 'chapter',
-        filename: dbFileModels[i].name,
-        fileId: dbFileModels[i].id,
-        ownerId: context.user,
-        category,
-        isWholeBook:
-          book.settings && book.settings.chapterIndependently === false,
-        transaction: trx,
-      })
+      let createdBookComponent = null
+
+      if (
+        book.settings &&
+        book.settings.chapterIndependently === false &&
+        book.workflow !== 'word'
+      ) {
+        const { data } = await Domain.createVersion({
+          bookId,
+          filename: dbFileModels[i].name,
+          fileId: dbFileModels[i].id,
+          ownerId: context.user,
+          category,
+          transaction: trx,
+        })
+
+        createdBookComponent = data
+      } else {
+        const { data } = await Chapter.createVersion({
+          bookId,
+          versionName,
+          componentType: 'chapter',
+          filename: dbFileModels[i].name,
+          fileId: dbFileModels[i].id,
+          ownerId: context.user,
+          category,
+          transaction: trx,
+        })
+
+        createdBookComponent = data
+      }
 
       context.connectors.Events.model.notify('FileUpload', {
         data: {
           files: dbFileModels[i],
           category,
-          bookComponent: createdBookComponent,
+          object: createdBookComponent,
         },
       })
     }
@@ -241,6 +281,8 @@ const uploadConvertFiles = async (
   })
 }
 
+// This part needs refactoring to add a submitComponent command for Books and Chapters
+// independently
 const submitBookComponents = async (_, { bookComponents }, context) => {
   const user = await User.query().findById(context.user)
   const isSysAdmin = user.hasGlobalRole('sysAdmin')
@@ -248,19 +290,15 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
   return await useTransaction(async trx => {
     const pubsub = await getPubsub()
 
-    const component = await BookComponent.query(trx)
-      .whereIn('id', bookComponents)
-      .throwIfNotFound()
-
-    const { bookId } = component[0]
-
-    let book = await Book.query(trx).findOne({ id: bookId })
-
     const bcFileMapper = {}
 
     const dbFileModels = await Promise.all(
-      component.map(async bc => {
-        let bcf = await BookComponent.latestComponentFiles(bc, 'source', trx)
+      bookComponents.map(async bc => {
+        const contentProccess = await ContentProccess.findBestContent(bc)
+        const book = await contentProccess.getBook(trx)
+        const { model: Model, object } = contentProccess
+
+        let bcf = await Model.latestComponentFiles(object, 'source', trx)
 
         if (
           bcf &&
@@ -273,23 +311,23 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
         if (book.workflow === 'pdf') {
           bcf = bcf.concat(
-            await BookComponent.latestComponentFiles(bc, 'support', trx),
+            await Model.latestComponentFiles(object, 'support', trx),
           )
 
           bcf = bcf.concat(
-            await BookComponent.latestComponentFiles(bc, 'supplement', trx),
+            await Model.latestComponentFiles(object, 'supplement', trx),
           )
 
           bcf = bcf.concat(
-            await BookComponent.latestComponentFiles(bc, 'image', trx),
+            await Model.latestComponentFiles(object, 'image', trx),
           )
 
           bcf = bcf.concat(
-            await BookComponent.latestComponentFiles(bc, 'converted', trx),
+            await Model.latestComponentFiles(object, 'converted', trx),
           )
 
-          const [metadataFile] = await BookComponent.latestComponentFiles(
-            bc,
+          const [metadataFile] = await Model.latestComponentFiles(
+            object,
             'metadata',
             trx,
           )
@@ -331,20 +369,22 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
               category: 'metadata',
             })
 
-            await bc.addFile(
-              { ...file, bookComponentId: bc.id },
-              'metadata',
-              'new-upload',
-            )
+            file.bookComponentId =
+              contentProccess.type === 'wholeBook' ? object.id : null
+
+            file.bookId =
+              contentProccess.type === 'chapterProccessed' ? object.id : null
+
+            await object.addFile(file, 'metadata', 'new-upload')
           }
 
           bcf = bcf.concat(
-            await BookComponent.latestComponentFiles(bc, 'metadata', trx),
+            await Model.latestComponentFiles(object, 'metadata', trx),
           )
         }
 
         const fileIds = bcf.map(bcVer => {
-          bcFileMapper[bcVer.fileId] = bc.alias
+          bcFileMapper[bcVer.fileId] = object.id
           return bcVer.fileId
         })
 
@@ -356,6 +396,12 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
     if (flatten(dbFileModels).filter(f => !!f).length === 0) {
       throw new UserInputError('There are no files to sent for Conversion')
     }
+
+    const contentProccess = await ContentProccess.findBestContent(
+      bookComponents[0],
+    )
+
+    let book = await contentProccess.getBook()
 
     let action = ''
     let options = {}
@@ -385,6 +431,14 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         : 'pdfConversion'
     }
 
+    if (['wholeBookPdfConversion', 'wholeBookXmlConversion'].includes(action)) {
+      options = {
+        ...options,
+        version_name: book.fundedContentType,
+        version_number: book.version,
+      }
+    }
+
     const citationTypeId = config.get('bookSettings.citationTypeIds')[
       book.settings.citationType
     ]
@@ -410,19 +464,20 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
           file: data.files[0].name,
           percentage: 100,
           status: 'uploaded',
-          total: component.length,
+          total: bookComponents.length,
         },
       })
 
-      data.bcmsId = bcFileMapper[data.files[0].id]
+      data.objectId = bcFileMapper[data.files[0].id]
+      const Command = contentProccess.command
 
-      const chapter = new Chapter({
-        alias: bcFileMapper[data.files[0].id],
+      const content = new Command({
+        id: bcFileMapper[data.files[0].id],
         transaction: trx,
         currentUser: context.user,
       })
 
-      await chapter.executeCommand('submitComponent')
+      await content.executeCommand('submitComponent')
 
       msg = await iteration.next()
     }
@@ -467,11 +522,7 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
     const bookComponents = await bookComponent.hasPublishedChildren()
 
     if (bookComponents && bookComponents.length > 0) {
-      const { alias } = await Book.query().findOne({ id: bookComponent.bookId })
-
-      if (alias) {
-        domains.push(alias)
-      }
+      domains.push(bookComponent.bookId)
     }
   }
 
@@ -570,7 +621,7 @@ const updateBookComponentOrder = async (
   const book = await Book.query().findOne({ id: bookId })
 
   ctx.connectors.Events.model.notify('BookComponentOrderUpdated', {
-    domains: [book.alias],
+    domains: [book.id],
   })
 
   const division = await Division.query().findOne({ bookId, label: 'body' })
@@ -651,7 +702,7 @@ const repeatBookComponent = async (
     })
 
     ctx.connectors.Events.model.notify('RepeatBookComponent', {
-      domains: [book.alias],
+      domains: [book.id],
     })
 
     return book
@@ -665,34 +716,43 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
   // eslint-disable-next-line no-plusplus
   for (let i = 0, len = bookComponent.length; i < len; i++) {
+    const { command: Command } = await ContentProccess.findBestContent(
+      bookComponent[i],
+    )
+
     await useTransaction(async transaction => {
-      const chapter = new Chapter({
+      const command = new Command({
         id: bookComponent[i],
         userId: ctx.user,
         transaction,
       })
 
-      publishedBookComponents.push(
-        await chapter.executeCommand('publishComponent'),
-      )
+      const published = await command.executeCommand('publishComponent')
+
+      if (published) {
+        publishedBookComponents.push({
+          id: published.id,
+          status: published.status,
+        })
+      }
     })
   }
 
-  return publishedBookComponents.filter(d => !!d)
+  return publishedBookComponents
 }
 
-const retry = async (_, { bcmsid }, ctx) => {
+const retry = async (_, { id }, ctx) => {
   // eslint-disable-next-line no-plusplus
-  for (let i = 0, len = bcmsid.length; i < len; i++) {
+  for (let i = 0, len = id.length; i < len; i++) {
     // eslint-disable-next-line no-shadow
     const { retry } = await NcbiNotificationMessage.query().findOne({
-      bcmsId: bcmsid[i],
+      objectId: id[i],
     })
 
     await NcbiNotificationMessage.query()
       .patch({ retry: parseInt(retry || 0, 10) + 1 })
       .findOne({
-        bcmsId: bcmsid[i],
+        objectId: id[i],
       })
       .orderBy('created', 'desc')
   }
@@ -713,6 +773,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
     },
     ownerId: context.user,
     title: input.title,
+    alias: await getNewAlias({}),
   })
 
   const divisionService = await DivisionService.getDivision({
@@ -732,7 +793,7 @@ module.exports = {
     },
     async channels(bookComponent, _, ctx) {
       return Channel.query().where({
-        bookComponentId: bookComponent.id,
+        objectId: bookComponent.id,
       })
     },
     async publishedVersions(bookComponent, _, ctx) {
@@ -762,7 +823,7 @@ module.exports = {
     async reviewsResponse(bookComponent) {
       return (
         (await Review.query().where({
-          bookComponentVersionId: bookComponent.id,
+          objectId: bookComponent.id,
         })) || []
       )
     },
@@ -804,14 +865,14 @@ module.exports = {
     },
     async errors(bookComponent, _, ctx) {
       const errorslist = await Errors.query()
-        .where({ bcmsId: bookComponent.alias, history: false })
+        .where({ objectId: bookComponent.id, history: false })
         .orderBy('created')
 
       return errorslist
     },
     async issues(bookComponent, _, ctx) {
       const issuesList = await Issue.query()
-        .where({ bookComponentId: bookComponent.id })
+        .where({ objectId: bookComponent.id })
         .orderBy('created')
 
       return issuesList

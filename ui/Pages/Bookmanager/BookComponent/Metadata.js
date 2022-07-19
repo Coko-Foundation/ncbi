@@ -47,7 +47,7 @@ const ButtonWrapper = styled.div`
 const defaultInitialValues = {
   altTitle: '',
   authors: [],
-  bcmsId: '',
+  objectId: '',
   chapterId: '',
   collaborativeAuthors: [],
   dateCreated: { day: '', month: '', year: '' },
@@ -161,9 +161,9 @@ const BookComponentMetadataForm = props => {
 
                 <TextField
                   disabled
-                  field={{ name: 'bcmsId', value: values.bcmsId }}
+                  field={{ name: 'objectId', value: values.objectId }}
                   form={formProps}
-                  label={s('form.bcmsId')}
+                  label={s('form.objectId')}
                 />
 
                 <TextField
@@ -349,7 +349,7 @@ BookComponentMetadataForm.propTypes = {
     altTitle: PropTypes.string,
     label: PropTypes.string,
     chapterId: PropTypes.string,
-    bcmsId: PropTypes.string,
+    objectId: PropTypes.string,
     language: PropTypes.string,
     dateOfPublication: PropTypes.shape({
       startYear: PropTypes.string,

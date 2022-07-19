@@ -41,7 +41,7 @@ class PublishComponent {
   }
 
   async validate() {
-    const { status, alias } = await BookComponent.query(
+    const { status, id: chapterId } = await BookComponent.query(
       this.transaction,
     ).findOne({
       id: this.id,
@@ -52,7 +52,7 @@ class PublishComponent {
     const loadingErrors = await Errors.query(this.transaction)
       .distinctOn('severity')
       .where({
-        bcmsId: alias,
+        objectId: chapterId,
         history: false,
         errorCategory: 'loading-errors',
       })
@@ -100,7 +100,7 @@ class PublishComponent {
 
     const chapterUpdate = new Chapter({
       status: 'publishing',
-      bookComponent,
+      object: bookComponent,
       transaction: this.transaction,
       currentUser: this.userId,
     })
@@ -136,7 +136,7 @@ class PublishComponent {
     }
 
     const domainChapter = new Chapter({
-      bookComponent,
+      object: bookComponent,
       publishType: 'publish',
       transaction: this.transaction,
       currentUser: this.userId,
@@ -152,7 +152,7 @@ class PublishComponent {
 
     const chapterUpdate = new Chapter({
       status: 'publish-failed',
-      bookComponent,
+      object: bookComponent,
       transaction: this.transaction,
       currentUser: this.userId,
     })
@@ -170,7 +170,7 @@ class PublishComponent {
       assignee: 'PMC',
       severity: 'error',
       message: error.toString(),
-      bcmsId: bookComponent.alias,
+      objectId: bookComponent.id,
       jobId: crypto.randomBytes(3).toString('hex'),
     })
 

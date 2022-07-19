@@ -81,7 +81,7 @@ class SendTocPmcCommand {
             isCollection: tocEntity.type === 'collection',
             domain: tocEntity.domain,
             files,
-            bcmsId: tocs[i].alias,
+            objectId: tocs[i].id,
           })
         }
       }
@@ -106,7 +106,7 @@ class SendTocPmcCommand {
         let msg = await iteration.next()
 
         while (!msg.done) {
-          msg.value.bcmsId = updatedToc[i].bcmsId
+          msg.value.objectId = updatedToc[i].objectId
           msg = await iteration.next()
         }
       }

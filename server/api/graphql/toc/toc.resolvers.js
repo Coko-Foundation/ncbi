@@ -56,7 +56,7 @@ module.exports = {
     },
     async errors(toc, _, ctx) {
       const errorslist = await Errors.query()
-        .where({ bcmsId: toc.alias, history: false })
+        .where({ objectId: toc.id, history: false })
         .orderBy('created')
 
       return errorslist

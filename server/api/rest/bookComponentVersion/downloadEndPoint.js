@@ -3,11 +3,10 @@ const { useTransaction } = require('@coko/server')
 const archiver = require('archiver')
 const lodash = require('lodash')
 const moment = require('moment')
-const Book = require('../../../models/book/book')
-const BookComponent = require('../../../models/bookComponent/bookComponent')
 const FileVersion = require('../../../models/fileVersion/fileVersion')
 const File = require('../../../models/file/file')
 const FileService = require('../../../services/file/fileService')
+const ContentProccess = require('../../../services/ContentProccess')
 
 module.exports = app => {
   app.get('/downloadFileVersion', async (req, res) => {
@@ -41,15 +40,13 @@ module.exports = app => {
 
       const { fileIds } = req.body
 
-      const bookComponent = await BookComponent.query().findOne({
-        id: bookComponentId,
-      })
+      const contentProccess = await ContentProccess.findBestContent(
+        bookComponentId,
+      )
 
-      if (!bookComponent) return
+      const { model: Model, object } = contentProccess
 
-      const bookParent = await Book.query().findOne({
-        id: bookComponent.bookId,
-      })
+      if (!object) return
 
       let files = []
 
@@ -61,9 +58,7 @@ module.exports = app => {
       else if (allFiles === 'true') {
         // All the latest versions of the Book Component Files.
         // As written this SQL will never return older versions of Files.
-        const bookComponentFiles = await BookComponent.latestComponentFiles(
-          bookComponent,
-        )
+        const bookComponentFiles = await Model.latestComponentFiles(object)
 
         files = lodash.map(
           bookComponentFiles,
@@ -75,15 +70,9 @@ module.exports = app => {
 
       const tsStr = moment().format('YYYY_MM_DD-hh_mm_ss')
 
-      let fnAlias = ''
+      const fnAlias = object.alias
 
-      if (bookParent.settings.chapterIndependently === false) {
-        fnAlias = `${bookParent.alias}`
-      } else {
-        fnAlias = `${bookComponent.alias}`
-      }
-
-      const fileNameStr = `bcms-${fnAlias}-version-${bookComponent.versionName}-${tsStr}.zip`
+      const fileNameStr = `bcms-${fnAlias}-version-${object.versionName}-${tsStr}.zip`
 
       res.setHeader(
         'Content-disposition',

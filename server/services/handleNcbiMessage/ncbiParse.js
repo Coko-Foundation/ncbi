@@ -14,6 +14,7 @@ class NcbiParse {
   constructor(topic) {
     this._data = {}
     this.topic = topic
+    this.notification = null
   }
 
   async parseMessage(message) {
@@ -38,8 +39,8 @@ class NcbiParse {
       logger.info(`kafka There was an error during ncbi conversion`)
     }
 
-    // eslint-disable-next-line no-return-await
-    return await this.saveNotification()
+    this.notification = await this.saveNotification()
+    return this.notification
   }
 
   async saveNotification() {

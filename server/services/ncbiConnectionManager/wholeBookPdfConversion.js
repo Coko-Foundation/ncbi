@@ -30,6 +30,8 @@ class WholeBookPdfPackage extends Package {
       source_type: options.source_type || 'book',
       publisher_name: options.publisher_name,
       publisher_loc: options.publisher_loc,
+      version_name: options.version_name,
+      version_number: options.version_number,
     }
   }
 
@@ -62,7 +64,7 @@ class WholeBookPdfPackage extends Package {
 
     this.data.main_xml = file.name
 
-    const name = `${this.data.domain}.${vendorMeta.bcmsId}.${moment().format(
+    const name = `${this.data.domain}.${vendorMeta.objectId}.${moment().format(
       'YYYY_MM_DD-hh_mm_ss',
     )}`
 

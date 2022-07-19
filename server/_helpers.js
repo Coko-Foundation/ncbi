@@ -1,4 +1,5 @@
 const { cloneDeep, set } = require('lodash')
+const db = require('@pubsweet/db-manager/src/db')
 
 /**
  * Flattens the keys of an object
@@ -74,4 +75,27 @@ const makeRandomString = length => {
   return result
 }
 
-module.exports = { flattenKeys, makeRandomString, unflattenKeys }
+const getNewAlias = async ({ from = false, withVersion = true }) => {
+  if (from) {
+    const [sequenceId, currentVersion] = from.split('.')
+    const newVersion = parseInt(currentVersion, 10) + 1
+
+    return withVersion ? `${sequenceId}.${newVersion}` : sequenceId.toString()
+  }
+
+  const {
+    rows: [{ nextval }],
+  } = await db.raw(`SELECT NEXTVAL('public.universal_bcms_id')`)
+
+  return withVersion ? `${nextval}.1` : nextval.toString()
+}
+
+const getAliasWithoutVersion = () => getNewAlias({ withVersion: false })
+
+module.exports = {
+  flattenKeys,
+  makeRandomString,
+  unflattenKeys,
+  getNewAlias,
+  getAliasWithoutVersion,
+}

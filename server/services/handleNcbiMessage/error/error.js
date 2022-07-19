@@ -9,21 +9,16 @@ const {
 const logger = getRawLogger()
 
 class Error {
-  constructor(entity) {
-    this.entity = entity
+  constructor(notification) {
+    this.notification = notification
   }
 
-  async saveErrors() {
+  async saveErrors(result, trx) {
     const {
-      bookComponent,
-      notification: {
-        data: { status, notices, id },
-      },
-    } = this.entity
+      data: { status, notices, id },
+    } = this.notification
 
-    logger.info(
-      `Kafka Start saving Errors for BookComponent id: ${bookComponent.id}`,
-    )
+    logger.info(`Kafka Start saving Errors for BookComponent id: ${result.id}`)
 
     if (status === 3 && notices.length === 0) {
       notices.push({
@@ -36,22 +31,20 @@ class Error {
       })
     }
 
-    await Errors.query(this.entity.trx).insert(
+    await Errors.query(trx).insert(
       notices.map(notice =>
         Object.assign(pick(notice, ['assignee', 'severity']), {
           message: decoder.decode(notice.message),
           noticeTypeName: notice.notice_type_name,
           errorType: notice.error_type,
           errorCategory: this.errorCategory,
-          bcmsId: bookComponent.alias,
+          objectId: result.id,
           jobId: id,
         }),
       ),
     )
 
-    logger.info(
-      `kafka Errors Saved for BookComponent alias: ${bookComponent.alias} `,
-    )
+    logger.info(`kafka Errors Saved for BookComponent alias: ${result.alias} `)
   }
 }
 

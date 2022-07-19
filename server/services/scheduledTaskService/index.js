@@ -63,7 +63,7 @@ class ScheduledTaskService {
             logger.info(`*** Checking BookComponent ${id} / bcms${alias} ***`)
 
             const notProcessed = await NcbiNotificationMessage.expiredNotifications(
-              alias,
+              id,
               trx,
             )
 
@@ -76,7 +76,7 @@ class ScheduledTaskService {
                 )
 
               await Errors.query(trx).insert(
-                notProcessed.map(({ jobId, bcmsId }) => ({
+                notProcessed.map(({ jobId, objectId }) => ({
                   assignee: 'publisher',
                   severity: 'error',
                   message:
@@ -84,14 +84,14 @@ class ScheduledTaskService {
                   noticeTypeName: 'Failed: Timeout',
                   errorType: 'failed',
                   errorCategory: 'Timeout',
-                  bcmsId,
+                  objectId,
                   jobId,
                 })),
               )
             }
 
             const notifications = await NcbiNotificationMessage.activeNotifications(
-              alias,
+              id,
               trx,
             )
 
@@ -102,7 +102,7 @@ class ScheduledTaskService {
             if (notProcessed.length > 0 && notifications.length === 0) {
               const chapterUpdate = new Chapter({
                 status: status === 'publishing' ? 'publish-failed' : 'failed',
-                bookComponent: stuckBc[i],
+                object: stuckBc[i],
                 transaction: trx,
               })
 

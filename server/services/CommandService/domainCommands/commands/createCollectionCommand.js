@@ -13,7 +13,12 @@ const { domainRequest } = require('../../../axiosService')
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 
 const notify = require('../../../notify')
-const { makeRandomString } = require('../../../../_helpers')
+
+const {
+  makeRandomString,
+  getNewAlias,
+  getAliasWithoutVersion,
+} = require('../../../../_helpers')
 
 class CreateCollectionCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -40,6 +45,7 @@ class CreateCollectionCommand {
       .insert({
         ...omit(this.data, ['user', 'clone_from']),
         ownerId: this.data.user,
+        alias: await getAliasWithoutVersion(),
       })
       .returning('*')
 
@@ -49,6 +55,7 @@ class CreateCollectionCommand {
       status: 'unpublished',
       title: 'Table of contents',
       ownerId: this.data.user,
+      alias: await getNewAlias({}),
     })
 
     const organisation = await Organisation.query(this.transaction).findOne({

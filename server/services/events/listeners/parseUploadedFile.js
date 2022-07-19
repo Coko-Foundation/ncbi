@@ -3,11 +3,7 @@
 
 const { pick, flatten } = require('lodash')
 
-const {
-  BookComponent,
-  Book: BookModel,
-  Collection,
-} = require('@pubsweet/models')
+const { Book: BookModel, Collection } = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
 
@@ -26,102 +22,26 @@ const BookPartWrapper = require('../../xmlBaseModel/bookPartWrapper')
 const Book = require('../../xmlBaseModel/book')
 const FileService = require('../../file/fileService')
 const OrderService = require('../../orderService/orderService')
+const ContentProccess = require('../../ContentProccess')
 
 const logger = getRawLogger()
 class ParseUploadedFile {
-  async handle({ data: { category, files, bookComponent } }) {
+  async handle({ data: { category, files, object } }) {
     if (category === 'converted') {
       const pubsub = await getPubsub()
       const content = await FileService.getSourceToBuffer(files.id)
       let parsedData = ''
 
+      const contentProccess = await ContentProccess.findBestContent(object)
+
+      const { metadata } = contentProccess.object
+
+      const book = await contentProccess.getBook()
+
       if (this.checkIfTagExists(content.toString().substring(0, 500), 'book')) {
         parsedData = new Book(content.toString())
-      } else {
-        parsedData = new BookPartWrapper(content.toString())
-      }
 
-      logger.info(`Parsing Manually Uploaded Converted File`)
-
-      const { bookId, metadata } = await BookComponent.query().findOne({
-        id: bookComponent.id,
-      })
-
-      let allAuthors = null
-      let allEditors = null
-      let allCollab = null
-
-      if (parsedData.metadata.contributors) {
-        // We need to combine authors, editors and collaborativeAuthors from across
-        // possible multiple contrib-groups into one flat set
-        //
-        allAuthors = flatten(
-          parsedData.metadata.contributors.map(cg => cg.author),
-        )
-
-        allEditors = flatten(
-          parsedData.metadata.contributors.map(cg => cg.editor),
-        )
-
-        allCollab = flatten(
-          parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
-        )
-      }
-
-      const UpdatedBookComponent = await useTransaction(async trx => {
-        const chapter = new Chapter({
-          transaction: trx,
-          abstract: parsedData.metadata.abstract
-            ? parsedData.metadata.abstract.text
-            : '',
-          componentType: parsedData.type,
-          files: [],
-          id: bookComponent.id,
-          metadata: {
-            ...metadata,
-            abstractId: parsedData.metadata.abstract
-              ? parsedData.metadata.abstract.id
-              : null,
-            abstractTitle: parsedData.metadata.abstract
-              ? parsedData.metadata.abstract.title
-              : null,
-            book_component_id: parsedData.id,
-            date_created: await parsedData.metadata.date_created,
-            date_updated: await parsedData.metadata.date_updated,
-            date_revised: await parsedData.metadata.date_revised,
-            date_publication: await parsedData.metadata.date_publication,
-            date_publication_format: await parsedData.metadata
-              .date_publication_format,
-            fileId: metadata.fileId,
-            filename: metadata.filename,
-            section_titles: (
-              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
-              []
-            ).map(sec => sec.title),
-            section_details: (
-              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
-              []
-            ).map(sec => ({ id: sec.id, title: sec.title, label: sec.label })),
-            sub_title: parsedData.metadata.sub_title || metadata.sub_title,
-            alt_title: parsedData.metadata.alt_title || metadata.alt_title,
-            chapter_number:
-              parsedData.metadata.chapter_number || metadata.chapter_number,
-            /// Use the flatten sets from above
-            collaborativeAuthors: allCollab || metadata.collaborativeAuthors,
-            author: allAuthors || metadata.author,
-            editor: allEditors || metadata.editor,
-            hideInTOC: parsedData.hideInTOC || metadata.hideInTOC,
-          },
-          title: parsedData.metadata.title,
-        })
-
-        return await chapter.executeCommand('update')
-      })
-
-      if (this.checkIfTagExists(content.toString().substring(0, 500), 'book')) {
         const pubDate = await parsedData.metadata.pubDate
-
-        const book = await BookModel.query().findById(bookId)
 
         await BookModel.query()
           .patch({
@@ -143,7 +63,7 @@ class ParseUploadedFile {
             edition: parsedData.metadata.edition,
             title: parsedData.metadata.title,
           })
-          .findOne({ id: bookId })
+          .findOne({ id: book.id })
 
         if (book.collectionId) {
           logger.info(`Order Collection for book: ${book.id}`)
@@ -157,11 +77,94 @@ class ParseUploadedFile {
             deep: true,
           })
         }
-      }
 
-      pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
-        id: UpdatedBookComponent.id,
-      })
+        pubsub.publish(`${CONVERSION_COMPLETED}.${book.id}`, {
+          id: book.id,
+        })
+      } else {
+        parsedData = new BookPartWrapper(content.toString())
+
+        logger.info(`Parsing Manually Uploaded Converted File`)
+
+        let allAuthors = null
+        let allEditors = null
+        let allCollab = null
+
+        if (parsedData.metadata.contributors) {
+          // We need to combine authors, editors and collaborativeAuthors from across
+          // possible multiple contrib-groups into one flat set
+          //
+          allAuthors = flatten(
+            parsedData.metadata.contributors.map(cg => cg.author),
+          )
+
+          allEditors = flatten(
+            parsedData.metadata.contributors.map(cg => cg.editor),
+          )
+
+          allCollab = flatten(
+            parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
+          )
+        }
+
+        const UpdatedBookComponent = await useTransaction(async trx => {
+          const chapter = new Chapter({
+            transaction: trx,
+            abstract: parsedData.metadata.abstract
+              ? parsedData.metadata.abstract.text
+              : '',
+            componentType: parsedData.type,
+            files: [],
+            id: object.id,
+            metadata: {
+              ...metadata,
+              abstractId: parsedData.metadata.abstract
+                ? parsedData.metadata.abstract.id
+                : null,
+              abstractTitle: parsedData.metadata.abstract
+                ? parsedData.metadata.abstract.title
+                : null,
+              book_component_id: parsedData.id,
+              date_created: await parsedData.metadata.date_created,
+              date_updated: await parsedData.metadata.date_updated,
+              date_revised: await parsedData.metadata.date_revised,
+              date_publication: await parsedData.metadata.date_publication,
+              date_publication_format: await parsedData.metadata
+                .date_publication_format,
+              fileId: metadata.fileId,
+              filename: metadata.filename,
+              section_titles: (
+                (parsedData.body || parsedData.namedBookPartBody || {})
+                  .section || []
+              ).map(sec => sec.title),
+              section_details: (
+                (parsedData.body || parsedData.namedBookPartBody || {})
+                  .section || []
+              ).map(sec => ({
+                id: sec.id,
+                title: sec.title,
+                label: sec.label,
+              })),
+              sub_title: parsedData.metadata.sub_title || metadata.sub_title,
+              alt_title: parsedData.metadata.alt_title || metadata.alt_title,
+              chapter_number:
+                parsedData.metadata.chapter_number || metadata.chapter_number,
+              /// Use the flatten sets from above
+              collaborativeAuthors: allCollab || metadata.collaborativeAuthors,
+              author: allAuthors || metadata.author,
+              editor: allEditors || metadata.editor,
+              hideInTOC: parsedData.hideInTOC || metadata.hideInTOC,
+            },
+            title: parsedData.metadata.title,
+          })
+
+          return await chapter.executeCommand('update')
+        })
+
+        pubsub.publish(`${CONVERSION_COMPLETED}.${book.id}`, {
+          id: UpdatedBookComponent.id,
+        })
+      }
     }
   }
 

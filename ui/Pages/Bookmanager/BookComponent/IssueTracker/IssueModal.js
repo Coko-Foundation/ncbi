@@ -202,7 +202,7 @@ const IssueModal = ({
                       getOperationName(query.GET_VENDOR_ISSUESDT),
                     ],
                     variables: {
-                      bookComponentId,
+                      objectId: bookComponentId,
                       ...formData,
                     },
                   })

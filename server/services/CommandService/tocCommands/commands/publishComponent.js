@@ -42,7 +42,7 @@ class PublishComponent {
   }
 
   async validate() {
-    const { status, alias } = await Toc.query(this.transaction).findOne({
+    const { status, id } = await Toc.query(this.transaction).findOne({
       id: this.id,
     })
 
@@ -51,7 +51,7 @@ class PublishComponent {
     const loadingErrors = await Errors.query(this.transaction)
       .distinctOn('severity')
       .where({
-        bcmsId: alias,
+        objectId: id,
         history: false,
         errorCategory: 'loading-errors',
       })
@@ -108,7 +108,7 @@ class PublishComponent {
 
     const chapterUpdate = new TocService({
       status: 'publishing',
-      toc,
+      object: toc,
       transaction: this.transaction,
       currentUser: this.userId,
     })
@@ -170,7 +170,7 @@ class PublishComponent {
 
     const chapterUpdate = new TocService({
       status: 'publish-failed',
-      toc,
+      object: toc,
       transaction: this.transaction,
       currentUser: this.userId,
     })
@@ -188,7 +188,7 @@ class PublishComponent {
       assignee: 'PMC',
       severity: 'error',
       message: error.toString(),
-      bcmsId: toc.alias,
+      objectId: toc.id,
       jobId: crypto.randomBytes(3).toString('hex'),
     })
 

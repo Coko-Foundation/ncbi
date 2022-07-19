@@ -167,11 +167,35 @@ const bookComponent = `
       severity
       assignee
       message
-      bcmsId
+      objectId
+  }
+`
+
+const COMPONENT_FILE = gql`
+  fragment bookComponentFile on FileVersion {
+    id
+    created
+    updated
+    name
+    source
+    mimeType
+    versionName
+    status
+    bcfId
+    parentId
+    copied
+    tag
+    owner {
+      id
+      username
+      givenName
+      surname
+    }
   }
 `
 
 const GET_BOOK_USERS = gql`
+  ${COMPONENT_FILE}
   query getBook($id: ID!, $limit: Int, $before: ID) {
     getBook(id: $id, limit: $limit, before: $before) {
       id
@@ -187,6 +211,49 @@ const GET_BOOK_USERS = gql`
       subTitle
       title
       workflow
+      fundedContentType
+      version
+      supplementaryFiles {
+        ...bookComponentFile
+      }
+      convertedFile {
+        ...bookComponentFile
+      }
+      supportFiles {
+        ...bookComponentFile
+      }
+      images {
+        ...bookComponentFile
+      }
+      pdf {
+        ...bookComponentFile
+      }
+      sourceFiles {
+        ...bookComponentFile
+        relatedBookComponentFile
+      }
+      channels {
+        id
+        topic
+      }
+      reviewsFiles {
+        id
+        name
+        created
+        owner {
+          id
+          username
+          givenName
+          surname
+        }
+      }
+      reviewsResponse {
+        id
+        messageId
+        bookComponentVersionId
+        userId
+        decision
+      }
       collection {
         id
         collectionType
@@ -299,7 +366,7 @@ const GET_BOOK_USERS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
 
         sourceFiles {
@@ -366,8 +433,7 @@ const GET_BOOK_USERS = gql`
           username
         }
       }
-
- toc{
+      toc {
         id
         updated
         versionName
@@ -380,14 +446,14 @@ const GET_BOOK_USERS = gql`
           created
           updated
         }
-       alias
-      errors {
-        id
-        noticeTypeName
-        severity
-        assignee
-        message
-      }
+        alias
+        errors {
+          id
+          noticeTypeName
+          severity
+          assignee
+          message
+        }
       }
       parts {
         id
@@ -425,7 +491,6 @@ const GET_BOOK_USERS = gql`
         footnotesDecimal
         formatChapterDate
         formatPublicationDate
-        fundedContentType
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions
@@ -539,6 +604,12 @@ const GET_BOOK_USERS = gql`
         pub_name
         sourceType
         volume
+        url
+      }
+      issues {
+        id
+        status
+        title
       }
     }
   }
@@ -967,18 +1038,17 @@ const DELETE_FILE = gql`
 `
 
 const BOOK_COMPONENT_PUBLISH = gql`
-mutation publishBookComponents(
-    $bookComponent: [ID!]
-  ) {
+  mutation publishBookComponents($bookComponent: [ID!]) {
     publishBookComponents(bookComponent: $bookComponent) {
-      ${bookComponent}
+      id
+      status
     }
   }
 `
 
 const RETRY = gql`
-  mutation retry($bcmsid: [Int!]) {
-    retry(bcmsid: $bcmsid) {
+  mutation retry($id: [ID!]) {
+    retry(id: $id) {
       ${bookComponent}
     }
   }
@@ -1139,8 +1209,8 @@ const MESSAGES_SUBSCRIPTION = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($bcmsId: Int, $showHistory: Boolean) {
-    getErrors(bcmsId: $bcmsId, showHistory: $showHistory) {
+  query getErrors($objectId: ID, $showHistory: Boolean) {
+    getErrors(objectId: $objectId, showHistory: $showHistory) {
       ... on JobReportError {
         id
         jobId
@@ -1154,7 +1224,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
       }
       ... on BcmsReportError {
@@ -1167,7 +1237,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
           severity
           assignee
           message
-          bcmsId
+          objectId
         }
       }
     }
@@ -1277,7 +1347,7 @@ const GET_VENDOR_ISSUESDT = gql`
         id
         title
         content
-        bookComponentId
+        objectId
         user {
           username
           givenName
@@ -1300,13 +1370,13 @@ const NEW_ISSUE = gql`
   mutation createIssue(
     $title: String
     $content: String
-    $bookComponentId: String
+    $objectId: String
     $files: [FileUploadInput!]
   ) {
     createIssue(
       content: $content
       title: $title
-      bookComponentId: $bookComponentId
+      objectId: $objectId
       files: $files
     ) {
       id
@@ -1531,6 +1601,17 @@ const GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS = gql`
   }
 `
 
+const CREATE_NEW_BOOK_VERSION = gql`
+  mutation CreateBookVersion($input: CreateBookVersionInput!) {
+    createBookVersion(input: $input) {
+      id
+      fundedContentType
+      workflow
+      version
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -1572,4 +1653,5 @@ export default {
   GET_ALL_USERS,
   GET_GLOBAL_TEAMS,
   GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS,
+  CREATE_NEW_BOOK_VERSION,
 }

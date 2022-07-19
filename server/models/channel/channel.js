@@ -11,7 +11,6 @@ class Channel extends BaseModel {
       models: [{ model: Team }],
     } = require('@pubsweet/model-team')
 
-    const BookComponent = require('../bookComponent/bookComponent')
     const User = require('../user/user')
     const Message = require('../message/message')
     const ChannelMember = require('./channel_member')
@@ -41,14 +40,6 @@ class Channel extends BaseModel {
           to: 'teams.id',
         },
       },
-      bookComponent: {
-        relation: BaseModel.BelongsToOneRelation,
-        modelClass: BookComponent,
-        join: {
-          from: 'channels.bookComponentId',
-          to: 'bookComponent.id',
-        },
-      },
       users: {
         relation: BaseModel.ManyToManyRelation,
         modelClass: User,
@@ -70,7 +61,7 @@ class Channel extends BaseModel {
       properties: {
         topic: { type: 'string' },
         teamId: { type: ['string', 'null'], format: 'uuid' },
-        bookComponentId: { type: ['string', 'null'], format: 'uuid' },
+        objectId: { type: ['string', 'null'], format: 'uuid' },
       },
     }
   }

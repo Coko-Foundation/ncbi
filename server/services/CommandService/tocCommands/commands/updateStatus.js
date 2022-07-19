@@ -9,7 +9,7 @@ const logger = getRawLogger()
 
 class UpdateStatus {
   constructor(data) {
-    this.toc = data.toc
+    this.object = data.object
     this.status = data.status
     this.transaction = data.transaction
     this.currentUser = data.currentUser
@@ -22,7 +22,7 @@ class UpdateStatus {
 
   async run() {
     const [convertedFile] = await Toc.latestComponentFiles(
-      this.toc,
+      this.object,
       'converted',
       this.transaction,
     )
@@ -38,7 +38,7 @@ class UpdateStatus {
       filesUpdate = (sourceFiles || []).map(f => f.sourceId)
     } else {
       sourceFiles = await Toc.latestComponentFiles(
-        this.toc,
+        this.object,
         'source',
         this.transaction,
       )
@@ -53,12 +53,12 @@ class UpdateStatus {
     if (this.status === 'published') {
       await Toc.query(this.transaction)
         .patch({ publishedDate: new Date().toISOString() })
-        .findOne({ id: this.toc.id })
+        .findOne({ id: this.object.id })
     }
 
     const toc = await Toc.query(this.transaction)
       .patch({ status: this.status })
-      .findOne({ id: this.toc.id })
+      .findOne({ id: this.object.id })
       .returning('*')
 
     await FileVersion.query(this.transaction)
@@ -66,7 +66,7 @@ class UpdateStatus {
       .whereIn('id', filesUpdate)
 
     logger.info(
-      `Toc ${this.toc.id} has been updated successfully with status: ${this.status}`,
+      `Toc ${this.object.id} has been updated successfully with status: ${this.status}`,
     )
 
     return toc

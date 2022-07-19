@@ -24,7 +24,12 @@ const FormWrapper = styled.div`
   }
 `
 
-const ManageTeams = ({ values, book, organizationId }) => {
+const ManageTeams = ({
+  bookTeams,
+  componentTeams,
+  componentOwners,
+  organizationId,
+}) => {
   const modalRef = useRef(null)
 
   const [updateBookTeam, { loading: updateingTeam }] = useMutation(
@@ -48,9 +53,10 @@ const ManageTeams = ({ values, book, organizationId }) => {
   useEffect(() => {
     if (!loading) {
       setValues({
-        ...values,
+        book: { teams: bookTeams },
         organization: data?.getOrganisation,
-        book,
+        teams: componentTeams,
+        owners: componentOwners,
       })
     }
   }, [loading])

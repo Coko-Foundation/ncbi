@@ -1,7 +1,8 @@
 /* eslint-disable no-return-await */
 const { pubsubManager } = require('pubsweet-server')
 
-const { File, Channel, BookComponent } = require('@pubsweet/models')
+const { File, Channel } = require('@pubsweet/models')
+const ContentProccess = require('../../../services/ContentProccess')
 
 const {
   ReviewService,
@@ -35,27 +36,25 @@ const resolvers = {
 
       const fileModels = await util.uploadStreamFile(files, 'comment', context)
 
-      const { bookComponentId } = await Channel.query().findOne({
+      const { objectId } = await Channel.query().findOne({
         id: channelId,
       })
 
-      const bookComponent = await BookComponent.query().findOne({
-        id: bookComponentId,
-      })
+      const { model: Model, object } = await ContentProccess.findBestContent(
+        objectId,
+      )
 
       await Promise.all(
         fileModels.map(
           async savedFile =>
-            await BookComponent.relatedQuery('files')
-              .for(bookComponent)
-              .insert({
-                bookComponentVersionId: null,
-                category: 'review',
-                fileId: savedFile.id,
-                parentId: null,
-                ownerId: context.user,
-                versionName: '1',
-              }),
+            await Model.relatedQuery('files').for(object).insert({
+              bookComponentVersionId: null,
+              category: 'review',
+              fileId: savedFile.id,
+              parentId: null,
+              ownerId: context.user,
+              versionName: '1',
+            }),
         ),
       )
 
@@ -72,7 +71,7 @@ const resolvers = {
       const parsedMessage = await parseMessage.getData()
 
       notify('mention', {
-        bookComponentTitle: bookComponent.title,
+        objectTitle: object.title,
         mentionedIds: parseMessage.mentionsIds,
         userId: context.user,
       })
@@ -85,8 +84,8 @@ const resolvers = {
 
       if (type !== 'comment' && type !== 'requestChanges') {
         // Change Status
-        const entity = await BookComponent.query().findOne({
-          id: parsedMessage.channel.bookComponentId,
+        const entity = await Model.query().findOne({
+          id: parsedMessage.channel.objectId,
         })
 
         await StatusService.update({
@@ -98,16 +97,16 @@ const resolvers = {
 
       if (type === 'in-review') {
         notify('reviewRequested', {
-          bookComponentId: bookComponent.id,
-          bookComponentTitle: bookComponent.title,
+          objectId: object.id,
+          objectTitle: object.title,
           userId: context.user,
         })
       }
 
       if (type === 'requestChanges') {
         notify('changesRequested', {
-          bookComponentId: bookComponent.id,
-          bookComponentTitle: bookComponent.title,
+          objectId: object.id,
+          objectTitle: object.title,
           userId: context.user,
         })
       }
@@ -117,8 +116,8 @@ const resolvers = {
           updatedBookComponent && updatedBookComponent.status === 'approve'
 
         notify('reviewApproval', {
-          bookComponentId: bookComponent.id,
-          bookComponentTitle: bookComponent.title,
+          objectId: object.id,
+          objectTitle: object.title,
           userId: context.user,
           final: isFinalApproval,
         })

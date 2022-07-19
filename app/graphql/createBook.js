@@ -59,6 +59,7 @@ const CREATE_BOOK = gql`
       title
       updated
       workflow
+      version
     }
   }
 `
