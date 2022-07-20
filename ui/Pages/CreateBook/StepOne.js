@@ -276,6 +276,7 @@ const StepOne = props => {
                   onChange={handleFundedContentTypeChange}
                   options={fundedContentTypeOptions}
                   required
+                  testId="contentType-select"
                 />
 
                 <Radio
