@@ -58,7 +58,7 @@ describe('User permissions', () => {
     cy.get('[data-test-id="create-new-collection"]').should('not.exist')
     cy.get('[data-test-id="books-and collections-tab"]').should('exist')
     cy.contains('div', chapterProcessedBook.title).click()
-    cy.contains('div', "You don't have sufficent permissions")
+    cy.contains('div', "You don't have sufficient permissions")
     cy.get('[data-test-id="bookMetadata"]').should('not.exist')
     cy.get('[data-test-id="bookSettings"]').should('not.exist')
     cy.get('[data-test-id="bookTeams"]').should('not.exist')
@@ -153,7 +153,7 @@ describe('User permissions', () => {
 
     // adding an editor to the component
     cy.log(' adding an editor to the component ')
-    cy.get('[data-test-id="manage-team-tab"]').click()
+    cy.get('[data-test-id="team-tab"]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
     cy.contains('button', 'Add Member').click()
 
@@ -177,7 +177,7 @@ describe('User permissions', () => {
     cy.get('input[name="password"]').type(generalUser.password)
     cy.get('button[type="submit"]').click()
     cy.get('[data-test-id="preview-tab"]').should('exist')
-    cy.get('[data-test-id="manage-team-tab"]').should('exist')
+    cy.get('[data-test-id="team-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').click()
     cy.contains('a', 'introduction.docx')
