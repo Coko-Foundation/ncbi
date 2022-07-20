@@ -83,9 +83,17 @@ Cypress.Commands.add(
 
 Cypress.Commands.add(
   'addBook',
-  (bookTitle, wfName1, bookType, collectionName = '', wfName2 = '') => {
+  (
+    bookTitle,
+    wfName1,
+    bookType,
+    contentType = 'Final full-text',
+    collectionName = '',
+  ) => {
     cy.get('[data-test-id="create-new-book"]').click()
     cy.get('[name="title"]').type(bookTitle)
+    cy.get('[data-test-id="contentType-select"]').type(`${contentType} {enter}`)
+
     cy.contains('span', wfName1).click({ force: true })
     cy.contains('span', bookType).click()
 
@@ -456,7 +464,7 @@ Cypress.Commands.add(
     cy.contains(orgName).click()
     cy.contains(bookTitle).click()
     cy.get('[data-test-id="bookSettings"]').click()
-    cy.get('[name="openAccessStatus"]').should('have.value', 'false')
+    cy.get('[name="openAccessStatus"]').should('have.value', 'true')
     cy.get('[data-test-id="ukpmc-lock"]').scrollIntoView()
     cy.get('[name="UKPMC"]').should('have.value', 'true')
 
