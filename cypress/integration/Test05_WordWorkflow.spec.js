@@ -481,25 +481,25 @@ describe('Testing word workflow', () => {
     )
   })
 
-  it('Errors tab and help pannel', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.contains('bgd-biotin.xml').click()
-    cy.get('[data-test-id="errors-tab"]').click()
-    cy.get('[data-test-id="show-feedback"]').click()
-    cy.get('.mentions__input').type('query 1')
-    cy.get('[data-test-id="send-feedback"]').click()
+  // it('Errors tab and help pannel', () => {
+  //   cy.contains(organisation.name).click()
+  //   cy.contains(chapterProcessedBook.title).click()
+  //   cy.contains('bgd-biotin.xml').click()
+  //   cy.get('[data-test-id="errors-tab"]').click()
+  //   cy.get('[data-test-id="show-feedback"]').click()
+  //   cy.get('.mentions__input').type('query 1')
+  //   cy.get('[data-test-id="send-feedback"]').click()
 
-    cy.contains(
-      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
-      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
-    )
+  //   cy.contains(
+  //     '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+  //     admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+  //   )
 
-    cy.contains(
-      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
-      'query 1',
-    )
-  })
+  //   cy.contains(
+  //     '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+  //     'query 1',
+  //   )
+  // })
 })
 
 describe('User tests', () => {
@@ -541,7 +541,7 @@ describe('User tests', () => {
     cy.get('[data-test-id="books-and collections-tab"]').click()
     cy.contains(chapterProcessedBook.title).click()
     cy.contains('span', 'bgd-biotin.xml').click()
-    cy.get('[data-test-id="manage-team-tab" ]').click()
+    cy.get('[data-test-id="team-tab" ]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
     cy.contains('button', 'Add Member').click({ force: true })
 
@@ -565,7 +565,7 @@ describe('User tests', () => {
     cy.get('input[name="password"]').type(generalUser.password)
     cy.get('button[type="submit"]').click()
     // cy.get('[data-test-id="preview-tab"]').should('exist')
-    cy.get('[data-test-id="manage-team-tab"]').should('exist')
+    cy.get('[data-test-id="team-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').click()
     cy.contains('a', 'bgd-biotin.docx')
