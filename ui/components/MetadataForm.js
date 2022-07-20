@@ -355,7 +355,7 @@ function validateLicense(val, { parent }) {
   return true
 }
 
-const makeValidations = (variant, submissionType) => {
+const makeValidations = (variant, submissionType, conversionWorkflow) => {
   const isChapterProcessed =
     variant === 'book' && submissionType === 'chapterProcessed'
 
@@ -379,13 +379,16 @@ const makeValidations = (variant, submissionType) => {
   const possibleValidations = {
     title: yup.string().required('Title is required'),
 
-    publisherName: yup.string().required('Publisher name is required'),
-    publisherLocation: yup.string().required('Publisher location is required'),
+    publisherName:
+      (conversionWorkflow === 'word' || isChapterProcessed) &&
+      yup.string().required('Publisher name is required'),
+    publisherLocation:
+      (conversionWorkflow === 'word' || isChapterProcessed) &&
+      yup.string().required('Publisher location is required'),
 
-    publicationDateType: yup
-      .string()
-      .nullable()
-      .required('Publication date type is required'),
+    publicationDateType:
+      (conversionWorkflow === 'word' || isChapterProcessed) &&
+      yup.string().nullable().required('Publication date type is required'),
     dateCreated:
       isChapterProcessed &&
       yup
@@ -413,110 +416,108 @@ const makeValidations = (variant, submissionType) => {
           'If month is provided, year must be provided too.',
           val => MonthValidation(val),
         ),
-    dateUpdated:
-      isChapterProcessed &&
-      yup
-        .object()
-        .shape({
-          day: yup.string().nullable(true),
-          month: yup.string().nullable(true),
-          year: yup.string().nullable(true),
-        })
-        .test('date-valid', 'Please enter valid date', val =>
-          ValidDateCheck(val),
-        )
-        .test(
-          'date-day-validation',
-          'If day is provided, month and year must be provided too.',
-          val => DayValidation(val),
-        )
-        .test(
-          'date-day-year-validation',
-          'If day is provided, month must be provided too.',
-          val => DayYearValidation(val),
-        )
-        .test(
-          'date-month-year-validation',
-          'If month is provided, year must be provided too.',
-          val => MonthValidation(val),
-        ),
-    dateOfPublication: yup
+    dateUpdated: yup
       .object()
       .shape({
-        startMonth: yup.string().nullable(),
-        startYear: yup.string().nullable(),
-        endMonth: yup.string().nullable(),
-        endYear: yup.string().nullable(),
+        day: yup.string().nullable(true),
+        month: yup.string().nullable(true),
+        year: yup.string().nullable(true),
       })
-      .test(
-        'date-required',
-        'Date of publication is required',
-
-        (val, { parent }) => DateOfPublication(val, parent),
-      )
-      .test('date-valid', 'Enter a valid date', (val, { parent }) =>
-        publicationDateRequiredValidation(val, parent),
-      )
+      .test('date-valid', 'Please enter valid date', val => ValidDateCheck(val))
       .test(
         'date-day-validation',
         'If day is provided, month and year must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { publicationDateType } = parent
-          if (!publicationDateType) return false
-
-          const type = publicationDateType.split('-')[0]
-          const isDate = type === 'pub'
-          let isValid = false
-
-          if (isDate) {
-            isValid = DayValidation(val)
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        val => DayValidation(val),
       )
       .test(
-        'date-day-validation',
+        'date-day-year-validation',
         'If day is provided, month must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { publicationDateType } = parent
-          if (!publicationDateType) return false
-
-          const type = publicationDateType.split('-')[0]
-          const isDate = type === 'pub'
-          let isValid = false
-
-          if (isDate) {
-            isValid = DayYearValidation(val)
-          } else {
-            isValid = true
-          }
-
-          return isValid
-        },
+        val => DayYearValidation(val),
       )
       .test(
         'date-month-year-validation',
         'If month is provided, year must be provided too.',
-        (val, { parent }) => PublicationMonthYearValidation(val, parent),
-      )
-      .test(
-        'start-year-validation',
-        'The year the publication range starts is required.',
-        (val, { parent }) => PublicationStartRangeValidation(val, parent),
-      )
-      .test(
-        'start-end-month-validation',
-        'Year of publication is required.',
-        (val, { parent }) => PublicationYearValidation(val, parent),
-      )
-      .test(
-        'start-month-end-month-validation',
-        'If month is provided, year must be provided too.',
-        (val, { parent }) => YearRequiredValidation(val, parent),
+        val => MonthValidation(val),
       ),
+    dateOfPublication:
+      (conversionWorkflow === 'word' || isChapterProcessed) &&
+      yup
+        .object()
+        .shape({
+          startMonth: yup.string().nullable(),
+          startYear: yup.string().nullable(),
+          endMonth: yup.string().nullable(),
+          endYear: yup.string().nullable(),
+        })
+        .test(
+          'date-required',
+          'Date of publication is required',
+
+          (val, { parent }) => DateOfPublication(val, parent),
+        )
+        .test('date-valid', 'Enter a valid date', (val, { parent }) =>
+          publicationDateRequiredValidation(val, parent),
+        )
+        .test(
+          'date-day-validation',
+          'If day is provided, month and year must be provided too.',
+          function validateDayOfPublication(val, { parent }) {
+            const { publicationDateType } = parent
+            if (!publicationDateType) return false
+
+            const type = publicationDateType.split('-')[0]
+            const isDate = type === 'pub'
+            let isValid = false
+
+            if (isDate) {
+              isValid = DayValidation(val)
+            } else {
+              isValid = true
+            }
+
+            return isValid
+          },
+        )
+        .test(
+          'date-day-validation',
+          'If day is provided, month must be provided too.',
+          function validateDayOfPublication(val, { parent }) {
+            const { publicationDateType } = parent
+            if (!publicationDateType) return false
+
+            const type = publicationDateType.split('-')[0]
+            const isDate = type === 'pub'
+            let isValid = false
+
+            if (isDate) {
+              isValid = DayYearValidation(val)
+            } else {
+              isValid = true
+            }
+
+            return isValid
+          },
+        )
+        .test(
+          'date-month-year-validation',
+          'If month is provided, year must be provided too.',
+          (val, { parent }) => PublicationMonthYearValidation(val, parent),
+        )
+        .test(
+          'start-year-validation',
+          'The year the publication range starts is required.',
+          (val, { parent }) => PublicationStartRangeValidation(val, parent),
+        )
+        .test(
+          'start-end-month-validation',
+          'Year of publication is required.',
+          (val, { parent }) => PublicationYearValidation(val, parent),
+        )
+        .test(
+          'start-month-end-month-validation',
+          'If month is provided, year must be provided too.',
+          (val, { parent }) => YearRequiredValidation(val, parent),
+        ),
 
     bookSourceType:
       (isChapterProcessed || isWholeBook) &&
@@ -664,7 +665,11 @@ const CollectionMetadataForm = props => {
   const initialValues = merge({}, defaultInitialValues, initialFormValues)
   const readOnly = isSaving || readonly
 
-  const validations = makeValidations(variant, submissionType)
+  const validations = makeValidations(
+    variant,
+    submissionType,
+    conversionWorkflow,
+  )
 
   const isWholeBook =
     variant === 'book' &&
@@ -925,18 +930,18 @@ const CollectionMetadataForm = props => {
                   )}
 
                   {/* {show('language') && (
-                    <Select
-                      disabled={!allow('language')}
-                      field={{
-                        name: 'language',
-                        value: values.language,
-                      }}
-                      form={formProps}
-                      label={s('form.language')}
-                      options={languageOptions}
-                      required
-                    />
-                  )} */}
+                   <Select
+                     disabled={!allow('language')}
+                     field={{
+                       name: 'language',
+                       value: values.language,
+                     }}
+                     form={formProps}
+                     label={s('form.language')}
+                     options={languageOptions}
+                     required
+                   />
+                 )} */}
 
                   {show('doi') && (
                     <TextField
@@ -996,13 +1001,13 @@ const CollectionMetadataForm = props => {
                   )}
 
                   {/* {show('nlmId') && (
-                    <TextField
-                      disabled={!allow('nlmId')}
-                      field={{ name: 'nlmId', value: values.nlmId }}
-                      form={formProps}
-                      label={s('form.nlmIdName')}
-                    />
-                  )} */}
+                   <TextField
+                     disabled={!allow('nlmId')}
+                     field={{ name: 'nlmId', value: values.nlmId }}
+                     form={formProps}
+                     label={s('form.nlmIdName')}
+                   />
+                 )} */}
 
                   {show('publisherBookSeriesTitle') && (
                     <Editor
