@@ -163,8 +163,6 @@ describe('System Admin pages (Organisation)', () => {
       completeBook.title,
       workflows[wfIndex1].name,
       'Complete books and documents',
-      '',
-      workflows[wfIndex2].name,
     )
   })
 
@@ -175,8 +173,6 @@ describe('System Admin pages (Organisation)', () => {
       chapterProcessedBook.title,
       workflows[wfIndex2].name,
       'Individual chapters',
-      '',
-      workflows[wfIndex1].name,
     )
   })
 
@@ -265,7 +261,7 @@ describe('System Admin pages (Organisation)', () => {
     )
 
     cy.get(
-      `div[aria-rowindex="1"] div[aria-colindex="4"] span[data-test-id="${organisation.name}"]`,
+      `div[aria-rowindex="1"] div[aria-colindex="4"] div[data-test-id="${organisation.name}"]`,
     ).should('exist')
 
     cy.contains('div[aria-rowindex="1"] div[aria-colindex="7"]', 'New Book')
@@ -371,8 +367,8 @@ describe('System Admin pages (Organisation)', () => {
       'Book123w12',
       workflows[wfIndex2].name,
       'Complete books and documents',
+      'Final full-text',
       collection.title,
-      workflows[wfIndex1].name,
     )
   })
 
@@ -383,8 +379,8 @@ describe('System Admin pages (Organisation)', () => {
       'Book312ad4',
       workflows[wfIndex1].name,
       'Individual chapters',
+      'Final full-text',
       collection.title,
-      workflows[wfIndex2].name,
     )
   })
 
@@ -395,8 +391,8 @@ describe('System Admin pages (Organisation)', () => {
       'Book2ddr42',
       workflows[wfIndex1].name,
       'Individual chapters',
+      'Final full-text',
       collection.title,
-      workflows[wfIndex2].name,
     )
   })
 
