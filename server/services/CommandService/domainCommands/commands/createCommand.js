@@ -103,7 +103,7 @@ class CreateCommand {
 
     let domainName = `bcms${alias}`
     const useRandomString = config.get('useRandomStringForDomainNames')
-    if (!useRandomString) domainName = makeRandomString(10)
+    if (useRandomString) domainName = makeRandomString(10)
 
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: publisherOrganization.abbreviation,
