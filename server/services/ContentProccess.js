@@ -68,7 +68,7 @@ class ContentProccess {
       if (!obj) {
         obj = await BookComponent.query(transaction).findOne({ id: object })
         contentProccess = ContentProccess.asChapterProccessed(obj)
-      } else if (obj.workflow === 'word' && obj.settings.chapterIndependently) {
+      } else if (obj.workflow === 'word') {
         const bookComponent = await BookComponent.query(transaction).findOne({
           bookId: obj.id,
         })
