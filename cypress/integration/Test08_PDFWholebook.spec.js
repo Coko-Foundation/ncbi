@@ -306,22 +306,22 @@ describe('Test for PDF wholebooks', () => {
     cy.contains('No files available')
   })
 
-  it('Errors tab and help pannel', () => {
-    cy.contains(organisation.name).click()
-    cy.contains('Rethinking Moral Status').click()
-    cy.get('[data-test-id="errors-tab"]').click()
-    cy.get('[data-test-id="show-feedback"]').click()
-    cy.get('.mentions__input').type('query 1')
-    cy.get('[data-test-id="send-feedback"]').click()
+  // it('Errors tab and help pannel', () => {
+  //   cy.contains(organisation.name).click()
+  //   cy.contains('Rethinking Moral Status').click()
+  //   cy.get('[data-test-id="errors-tab"]').click()
+  //   cy.get('[data-test-id="show-feedback"]').click()
+  //   cy.get('.mentions__input').type('query 1')
+  //   cy.get('[data-test-id="send-feedback"]').click()
 
-    cy.contains(
-      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
-      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
-    )
+  //   cy.contains(
+  //     '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+  //     admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+  //   )
 
-    cy.contains(
-      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
-      'query 1',
-    )
-  })
+  //   cy.contains(
+  //     '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+  //     'query 1',
+  //   )
+  // })
 })
