@@ -71,13 +71,6 @@ class Domain extends BaseCommand {
           status: 'new-upload',
           'file_versions.category': data.category,
         })
-        .andWhere(builder => {
-          builder.where(
-            'name',
-            'like',
-            `${data.filename.replace(/\.[^/.]+$/, '')}.%`,
-          )
-        })
         .orderByRaw(
           '"file_versions"."parent_id" , "file_versions"."created" desc',
         )
