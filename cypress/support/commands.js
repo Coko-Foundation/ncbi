@@ -567,7 +567,7 @@ Cypress.Commands.add(
   (word, orgName, bookTitle) => {
     cy.contains(orgName).click()
     cy.contains(bookTitle).click()
-    cy.get('[data-test-id="bookSettings"]').click()
+    cy.get('[data-test-id="settings-tab"]').click()
     cy.get('[data-test-id="open-access-status-lock"]').click({ force: true })
     cy.get('[name="openAccessStatus"]').click({ force: true })
     cy.get('[data-test-id="ukpmc-lock"]').click({ force: true })
@@ -652,8 +652,8 @@ Cypress.Commands.add(
   (word, orgName, bookTitle) => {
     cy.contains(orgName).click()
     cy.contains(bookTitle).click()
-    cy.get('[data-test-id="bookSettings"]').click()
-    cy.get('[name="openAccessStatus"]').should('have.value', 'false')
+    cy.get('[data-test-id="settings-tab"]').click()
+    cy.get('[name="openAccessStatus"]').should('have.value', 'true')
     cy.get('[data-test-id="ukpmc-lock"]').scrollIntoView()
     cy.get('[name="UKPMC"]').should('have.value', 'true')
 
