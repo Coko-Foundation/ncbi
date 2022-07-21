@@ -273,7 +273,8 @@ describe('Files Tab - Upload check for all the sections', () => {
       'PB-0016-Bland.bxml',
     ])
 
-    cy.contains('Save').click()
+    // This needs checking
+    // cy.contains('Save').click()
   })
 
   it('Uploading Bookshelf Display PDFs file', () => {
