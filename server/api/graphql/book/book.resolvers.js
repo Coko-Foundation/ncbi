@@ -184,18 +184,6 @@ module.exports = {
       return issuesList || []
     },
     async channels(book, _, ctx) {
-      if (book.workflow === 'word') {
-        const bookComponent = await BookComponent.query().findOne({
-          bookId: book.id,
-        })
-
-        if (!bookComponent) return []
-
-        return Channel.query().where({
-          objectId: bookComponent.id,
-        })
-      }
-
       return Channel.query().where({
         objectId: book.id,
       })

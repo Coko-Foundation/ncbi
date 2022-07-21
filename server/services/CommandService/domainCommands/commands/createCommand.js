@@ -107,7 +107,12 @@ class CreateCommand {
 
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: publisherOrganization.abbreviation,
-      domain: domainName.replace('.', ''),
+      domain: domainName.substring(
+        0,
+        domainName.indexOf('.') < 0
+          ? domainName.length
+          : domainName.indexOf('.'),
+      ),
       title: this.data.title,
       clone_from: cloneFrom,
     })

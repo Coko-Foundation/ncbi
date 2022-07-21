@@ -65,7 +65,12 @@ class ReviewService {
     const previewerUsers = flatten(
       (bookComponentTeamMembers || [])
         .concat(bookTeamMembers || [])
-        .map(team => team.members.map(teamMember => teamMember.user)),
+        .map(
+          team =>
+            team &&
+            team.members &&
+            team.members.map(teamMember => teamMember.user),
+        ),
     )
 
     return previewerUsers
@@ -104,10 +109,15 @@ class ReviewService {
     const editorsUsers = flatten(
       (bookComponentAuthors ? [bookComponentAuthors] : [])
         .concat([bookAuthors])
-        .map(team => team.members.map(teamMember => teamMember.user)),
+        .map(
+          team =>
+            team &&
+            team.members &&
+            team.members.map(teamMember => teamMember.user),
+        ),
     )
 
-    const foundUser = editorsUsers.find(user => user.id === userId)
+    const foundUser = editorsUsers.find(user => user && user.id === userId)
 
     return !!foundUser
   }
@@ -145,10 +155,15 @@ class ReviewService {
     const previewerUsers = flatten(
       (bookComponentPreviewers ? [bookComponentPreviewers] : [])
         .concat(bookPreviewers)
-        .map(team => team.members.map(teamMember => teamMember.user)),
+        .map(
+          team =>
+            team &&
+            team.members &&
+            team.members.map(teamMember => teamMember.user),
+        ),
     )
 
-    const foundUser = previewerUsers.find(user => user.id === userId)
+    const foundUser = previewerUsers.find(user => user && user.id === userId)
 
     return !!foundUser
   }
@@ -186,10 +201,15 @@ class ReviewService {
     const editorsUsers = flatten(
       (bookComponentEditors ? [bookComponentEditors] : [])
         .concat(bookEditors ? [bookEditors] : [])
-        .map(team => team.members.map(teamMember => teamMember.user)),
+        .map(
+          team =>
+            team &&
+            team.members &&
+            team.members.map(teamMember => teamMember.user),
+        ),
     )
 
-    const foundUser = editorsUsers.find(user => user.id === userId)
+    const foundUser = editorsUsers.find(user => user && user.id === userId)
 
     return !!foundUser
   }

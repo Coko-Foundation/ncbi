@@ -512,7 +512,7 @@ class Book extends BaseModel {
         },
         version: {
           default: '1',
-          ...string,
+          ...stringNullable,
         },
         parentId: idNullable,
       },
