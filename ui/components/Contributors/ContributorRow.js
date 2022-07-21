@@ -1,3 +1,5 @@
+/* eslint-disable no-console */
+/* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -5,7 +7,10 @@ import { Field } from 'formik'
 
 import { grid, th } from '@pubsweet/ui-toolkit'
 
-import { TextFieldComponent as TextField } from '../FormElements/FormikElements'
+import {
+  TextFieldComponent as TextField,
+  CreatableSelectComponent as Select,
+} from '../FormElements/FormikElements'
 import UIButton from '../common/Button'
 import UIIcon from '../common/Icon'
 
@@ -71,11 +76,13 @@ const ContributorRow = props => {
     fields,
     index,
     onDelete,
+    arrayHelpers,
+    addOption,
   } = props
 
   const [hovering, setHovering] = useState(false)
   const isSingleRow = fields.length <= 3
-
+  const { form } = arrayHelpers
   return (
     <Wrapper className={className} hovering={hovering}>
       <Index>{index + 1}</Index>
@@ -94,9 +101,65 @@ const ContributorRow = props => {
 
         <TextFieldWrapper>
           {fields.map(field => {
+            if (field.component === 'select') {
+              console.log(field)
+
+              return (
+                <Select
+                  field={{
+                    name: field.name,
+                    value: field.value,
+                  }}
+                  form={form}
+                  isSearchable
+                  multiple
+                  onChange={(item, event) => {
+                    console.log(item, event)
+
+                    console.log(form)
+
+                    switch (event.action) {
+                      case 'clear':
+                        break
+                      case 'create-option':
+                        console.info('create-option')
+
+                        addOption(
+                          typeof item === 'string'
+                            ? { value: item, label: item }
+                            : item[0],
+                        )
+
+                        break
+                      case 'deselect-option':
+                        break
+                      case 'pop-value':
+                        break
+                      case 'remove-value':
+                        break
+                      case 'select-option':
+                        form.setFieldValue(field.name, [
+                          ...field.value,
+                          item.value,
+                        ])
+
+                        break
+                      case 'set-value':
+                      default:
+                      // code block
+                    }
+                  }}
+                  {...field}
+                  createOptionPosition="first"
+                  label={field.label}
+                />
+              )
+            }
+
             return (
               <Field
-                component={TextField}
+                {...field}
+                component={field.component || TextField}
                 disabled={disabled}
                 key={field.key}
                 label={field.label}
