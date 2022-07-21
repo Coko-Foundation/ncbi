@@ -38,7 +38,7 @@ export default ({
       disableOptions={disableOptions}
       newComment={query.NEW_MESSAGE}
       onClickFileDownload={onClickFileDownload}
-      refetchQueries={[query.GET_BOOK_COMPONENT]}
+      refetchQueries={[query.GET_BOOK_COMPONENT, query.GET_BOOK_USERS]}
       reviewStatus={{
         status: bookComp.status,
         reviewsResponse: bookComp.reviewsResponse || [],
