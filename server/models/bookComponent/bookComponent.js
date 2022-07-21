@@ -204,7 +204,7 @@ class BookComponent extends BaseModel {
             language: 'en',
             section_details: [],
             section_titles: [],
-            sub_title: [],
+            sub_title: '',
             url: null,
             hideInTOC: false,
           },
