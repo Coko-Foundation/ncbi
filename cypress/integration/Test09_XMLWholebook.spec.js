@@ -35,14 +35,7 @@ describe('Testing XML workflow', () => {
   })
 
   it('Updating book settings', () => {
-    // This needs fixing
-    /*
-    cy.updateChapterProcessedSettings(
-      false,
-      organisation.name,
-      completeBook.title,
-    )
-    */
+    cy.updateCompleteBookSettings(false, organisation.name, completeBook.title)
   })
 
   it('Checking if the values are retained', () => {
@@ -53,6 +46,7 @@ describe('Testing XML workflow', () => {
       completeBook.title,
     )
     */
+    cy.checkCompleteBookSettings(false, organisation.name, completeBook.title)
   })
 
   it('Updating book team', () => {
@@ -230,7 +224,7 @@ describe('Files Tab Upload', () => {
     ).click()
 
     cy.get('[data-test-id="preview-tab"]').click()
-    cy.get('[data-test-id="bookMetadata"]').click()
+    cy.get('[data-test-id="metadata-tab"]').click()
 
     cy.get('[name="title"]').should(
       'have.value',
@@ -273,7 +267,6 @@ describe('Files Tab Upload', () => {
       '[data-test-id="publication-date"] input[placeholder="YYYY"]',
     ).should('have.value', '2021')
 
-    cy.get('[data-test-id="cancel-book-metadata"]').click()
     cy.get('[data-test-id="back-link"]').click()
 
     cy.contains(
