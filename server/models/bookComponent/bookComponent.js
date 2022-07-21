@@ -305,10 +305,7 @@ class BookComponent extends BaseModel {
               default: [],
               items: string,
             },
-            sub_title: {
-              type: 'array',
-              default: [],
-            },
+            sub_title: stringNullable,
             url: stringNullable,
             hideInTOC: booleanDefaultFalse,
           },

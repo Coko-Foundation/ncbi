@@ -101,7 +101,7 @@ type MetadataBookComponent {
   grants: [Grant!]
   language: String
   section_titles: [String]
-  sub_title: [String]
+  sub_title: String
   url: String
   hideInTOC: Boolean
 }
