@@ -62,7 +62,7 @@ class XmlBase {
     this.model = {}
 
     this.fields.forEach(field => {
-      const { path } = schema[field]
+      const { path, parser = false } = schema[field]
       let value = {}
 
       const location = this.chooseExistingPath(path)
@@ -74,6 +74,18 @@ class XmlBase {
         value = this.xmlObject(node)
           .children()
           .filter((i, el) => el.name.includes(path.children))
+      } else if (parser) {
+        const attrVal = this.xmlObject(node).attr(parser.attr)
+
+        if (attrVal === parser.value && parser.multiValue) {
+          value = []
+
+          this.xmlObject(node).each((i, elm) => {
+            value.push(this.xmlObject(elm).html())
+          })
+        } else {
+          value = this.xmlObject(node).html()
+        }
       } else {
         value = this.xmlObject(node).html()
       }
