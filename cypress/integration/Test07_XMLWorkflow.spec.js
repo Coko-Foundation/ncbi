@@ -165,6 +165,8 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('checking if values are retained part data', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
     cy.contains('div', 'Part32').click()
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
