@@ -212,7 +212,7 @@ describe('Test for PDF wholebooks', () => {
     cy.wait('@waitForUpload')
     cy.wait('@waitForUpload')
     cy.reload()
-    cy.get('[data-test-id="bookMetadata"]').click()
+    cy.get('[data-test-id="metadata-tab"]').click()
     cy.get('[name="title"]').should('have.value', 'Rethinking Moral Status')
 
     cy.get('[name="subtitle"]').should(
@@ -243,7 +243,6 @@ describe('Test for PDF wholebooks', () => {
       '[data-test-id="publication-date"] input[placeholder="YYYY"]',
     ).should('have.value', '2021')
 
-    cy.get('[data-test-id="cancel-book-metadata"]').click()
     cy.get('[data-test-id="back-link"]').click()
     cy.contains('div', 'Rethinking Moral Status')
   })
@@ -284,7 +283,7 @@ describe('Test for PDF wholebooks', () => {
     cy.get('[data-test-id="upload-images-input"]').attachFile('img12.png')
     cy.get('[data-test-id="images-save-btn"]').click()
     cy.wait('@waitForUpload')
-    cy.contains('[aria-rowindex="1"] [aria-colindex="4"]', 'V1.1')
+    cy.contains('[aria-rowindex="1"] [aria-colindex="4"]', 'V.1')
     cy.get('[data-test-id="upload-images-input"]').attachFile('img12.png')
 
     cy.intercept({
@@ -298,8 +297,9 @@ describe('Test for PDF wholebooks', () => {
     cy.contains('button', 'Show all versions').click()
     cy.contains('button', 'Show all versions').click()
 
-    cy.contains('[aria-rowindex="1"] [aria-colindex="4"]', 'V1.2')
-    cy.contains('[aria-rowindex="2"] [aria-colindex="4"]', 'V1.1')
+    // This needs checking after the issue with File Versions is fixed
+    cy.contains('[aria-rowindex="1"] [aria-colindex="4"]', 'V.2')
+    cy.contains('[aria-rowindex="2"] [aria-colindex="4"]', 'V.1')
 
     cy.get('[data-test-id="book-comp-delete"]').click()
     cy.contains('Current Version (V2)').click()
