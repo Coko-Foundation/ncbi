@@ -81,7 +81,7 @@ class NewVersionCommand {
 
     await Channel.query(trx).upsertGraphAndFetch(
       {
-        bookComponentId: newVersion.id,
+        objectId: newVersion.id,
         members: [{ user: { id: this.data.ownerId } }],
         topic: 'feedback-channel',
       },
@@ -90,7 +90,7 @@ class NewVersionCommand {
 
     await Channel.query(trx).upsertGraphAndFetch(
       {
-        bookComponentId: newVersion.id,
+        objectId: newVersion.id,
         members: [{ user: { id: this.data.ownerId } }],
         topic: 'error-channel',
       },
