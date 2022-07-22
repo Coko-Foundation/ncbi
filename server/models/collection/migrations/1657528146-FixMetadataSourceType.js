@@ -11,6 +11,7 @@ exports.up = async knex => {
       const collections = await Collection.query(trx)
 
       const fixBookSourceTypeCase = value => {
+        if (!value) return null
         return value.charAt(0).toUpperCase() + value.slice(1)
       }
 
