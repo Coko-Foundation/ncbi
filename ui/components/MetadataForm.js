@@ -380,14 +380,14 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
     title: yup.string().required('Title is required'),
 
     publisherName:
-      (conversionWorkflow === 'word' || isChapterProcessed) &&
+      (isCollection || conversionWorkflow === 'word' || isChapterProcessed) &&
       yup.string().required('Publisher name is required'),
     publisherLocation:
-      (conversionWorkflow === 'word' || isChapterProcessed) &&
+      (isCollection || conversionWorkflow === 'word' || isChapterProcessed) &&
       yup.string().required('Publisher location is required'),
 
     publicationDateType:
-      (conversionWorkflow === 'word' || isChapterProcessed) &&
+      (isCollection || conversionWorkflow === 'word' || isChapterProcessed) &&
       yup.string().nullable().required('Publication date type is required'),
     dateCreated:
       isChapterProcessed &&
