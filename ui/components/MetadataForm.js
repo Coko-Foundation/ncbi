@@ -444,7 +444,7 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
           val => MonthValidation(val),
         ),
     dateOfPublication:
-      (conversionWorkflow === 'word' || isChapterProcessed) &&
+      (isCollection || conversionWorkflow === 'word' || isChapterProcessed) &&
       yup
         .object()
         .shape({
