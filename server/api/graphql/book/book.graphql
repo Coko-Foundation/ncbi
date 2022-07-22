@@ -20,7 +20,7 @@ type Book {
   publishedDate: DateTime
   settings: SettingsBook
   status: String
-  subTitle: String
+  subTitle: [String]
   teams: [BookTeam]
   title: String!
   updated: DateTime
@@ -269,7 +269,7 @@ input UpdateInput {
   fundedContentType: FundedContentType
   metadata: MetadataBookInput
   settings: SettingsBookInput
-  subTitle: String
+  subTitle: [String]
   title: String
 }
 
