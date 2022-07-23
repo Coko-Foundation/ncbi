@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import merge from 'lodash/merge'
@@ -762,6 +762,8 @@ const CollectionMetadataForm = props => {
     onSubmit && onSubmit(submittedValues)
   }
 
+  const [affiliations, setAffiliations] = useState([])
+
   return (
     <Wrapper className={className}>
       <Formik
@@ -1233,11 +1235,13 @@ const CollectionMetadataForm = props => {
                 <FormSection label="Contributors">
                   {show('seriesEditors') && (
                     <ContributorsComponent
+                      affiliations={affiliations}
                       disabled={!allow('seriesEditors')}
                       name="seriesEditors"
                       onChange={val =>
                         handleClickContributors('seriesEditors', val)
                       }
+                      setAffiliations={setAffiliations}
                       value={values.seriesEditors}
                       variant="seriesEditors"
                     />
@@ -1245,11 +1249,13 @@ const CollectionMetadataForm = props => {
 
                   {show('collaborativeAuthors') && (
                     <ContributorsComponent
+                      affiliations={affiliations}
                       disabled={!allow('collaborativeAuthors')}
                       name="collaborativeAuthors"
                       onChange={val =>
                         handleClickContributors('collaborativeAuthors', val)
                       }
+                      setAffiliations={setAffiliations}
                       value={values.collaborativeAuthors}
                       variant="collaborativeAuthors"
                     />
@@ -1257,9 +1263,11 @@ const CollectionMetadataForm = props => {
 
                   {show('editors') && (
                     <ContributorsComponent
+                      affiliations={affiliations}
                       disabled={!allow('editors')}
                       name="editors"
                       onChange={val => handleClickContributors('editors', val)}
+                      setAffiliations={setAffiliations}
                       value={values.editors}
                       variant="editors"
                     />
@@ -1267,9 +1275,11 @@ const CollectionMetadataForm = props => {
 
                   {show('authors') && (
                     <ContributorsComponent
+                      affiliations={affiliations}
                       disabled={!allow('authors')}
                       name="authors"
                       onChange={val => handleClickContributors('authors', val)}
+                      setAffiliations={setAffiliations}
                       value={values.authors}
                       variant="authors"
                     />

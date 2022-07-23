@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { ErrorMessage } from 'formik'
@@ -12,21 +12,24 @@ import ContributorsContainer from './ContributorsContainer'
 const Wrapper = styled.div``
 
 const ContributorsComponent = props => {
-  const { className, disabled, name, onChange, value, variant } = props
-  const { s } = useContext(ConstantsContext)
+  const {
+    className,
+    disabled,
+    name,
+    onChange,
+    value,
+    variant,
+    affiliations,
+    setAffiliations,
+  } = props
 
-  const [affiliations, setAffiliations] = useState([
-    { label: 'Report', value: 'Report' },
-    { label: 'Book', value: 'Book' },
-    { label: 'Database', value: 'Database' },
-    { label: 'Documentation 1', value: 'Documentation 1' },
-  ])
+  const { s } = useContext(ConstantsContext)
 
   const columnTypes = {
     affiliation: {
-      label: 'Affliation',
+      label: 'Affiliation',
       key: 'affiliation',
-      placeholder: 'Affliliation',
+      placeholder: 'Affiliation',
       component: 'select',
       multiple: true,
       isSearchable: true,
@@ -180,11 +183,19 @@ const contributorShape = {
   value: PropTypes.string,
 }
 
+const affiliationShape = {
+  label: PropTypes.string,
+  value: PropTypes.string,
+}
+
 ContributorsComponent.propTypes = {
+  affiliations: PropTypes.arrayOf(PropTypes.shape(affiliationShape)),
+  setAffiliations: PropTypes.func,
   disabled: PropTypes.bool,
   name: PropTypes.string.isRequired,
   onChange: PropTypes.func,
   value: PropTypes.arrayOf(PropTypes.shape(contributorShape)),
+
   variant: PropTypes.oneOf([
     'seriesEditors',
     'collaborativeAuthors',
@@ -194,6 +205,8 @@ ContributorsComponent.propTypes = {
 }
 
 ContributorsComponent.defaultProps = {
+  affiliations: [],
+  setAffiliations: () => {},
   disabled: false,
   onChange: () => {},
   value: [],

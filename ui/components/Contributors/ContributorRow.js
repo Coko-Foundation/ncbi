@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-/* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -58,6 +56,18 @@ const ButtonWrapper = styled.div`
   display: flex;
 `
 
+const SelectWrapper = styled.div`
+  min-width: 580px;
+
+  .select__control {
+    height: auto;
+  }
+
+  .select__multi-value__label {
+    white-space: normal;
+  }
+`
+
 const Button = styled(UIButton)`
   margin: 0;
 `
@@ -102,57 +112,67 @@ const ContributorRow = props => {
         <TextFieldWrapper>
           {fields.map(field => {
             if (field.component === 'select') {
-              console.log(field)
-
               return (
-                <Select
-                  field={{
-                    name: field.name,
-                    value: field.value,
-                  }}
-                  form={form}
-                  isSearchable
-                  multiple
-                  onChange={(item, event) => {
-                    console.log(item, event)
+                <SelectWrapper>
+                  <Select
+                    field={{
+                      name: field.name,
+                      value: field.value || [],
+                    }}
+                    form={form}
+                    isSearchable
+                    multiple
+                    onChange={(item, event) => {
+                      switch (event.action) {
+                        case 'clear':
+                          form.setFieldValue(field.name, [])
 
-                    console.log(form)
+                          break
+                        case 'create-option':
+                          {
+                            const lastIndex = item?.length - 1
 
-                    switch (event.action) {
-                      case 'clear':
-                        break
-                      case 'create-option':
-                        console.info('create-option')
+                            const createdOption =
+                              typeof item === 'string'
+                                ? { value: item, label: item }
+                                : item[lastIndex]
 
-                        addOption(
-                          typeof item === 'string'
-                            ? { value: item, label: item }
-                            : item[0],
-                        )
+                            addOption(createdOption)
 
-                        break
-                      case 'deselect-option':
-                        break
-                      case 'pop-value':
-                        break
-                      case 'remove-value':
-                        break
-                      case 'select-option':
-                        form.setFieldValue(field.name, [
-                          ...field.value,
-                          item.value,
-                        ])
+                            form.setFieldValue(field.name, [
+                              ...field.value,
+                              createdOption,
+                            ])
+                          }
 
-                        break
-                      case 'set-value':
-                      default:
-                      // code block
-                    }
-                  }}
-                  {...field}
-                  createOptionPosition="first"
-                  label={field.label}
-                />
+                          break
+                        case 'deselect-option':
+                          form.setFieldValue(field.name, item)
+
+                          break
+                        case 'pop-value':
+                          break
+                        case 'remove-value':
+                          break
+                        case 'select-option':
+                          form.setFieldValue(field.name, [
+                            ...field.value,
+                            event.option,
+                          ])
+
+                          break
+                        case 'set-value':
+                        default:
+                      }
+                    }}
+                    {...field}
+                    createOptionPosition="first"
+                    label={field.label}
+                    options={field.options.filter(
+                      x => !(field.value || []).includes(x.value),
+                    )}
+                  />
+                </SelectWrapper>
               )
             }
 
@@ -188,6 +208,8 @@ const ContributorRow = props => {
 }
 
 ContributorRow.propTypes = {
+  arrayHelpers: PropTypes.objectOf(PropTypes.object).isRequired,
+  addOption: PropTypes.func,
   fields: PropTypes.arrayOf(
     PropTypes.shape({
       label: PropTypes.string.isRequired,
@@ -202,6 +224,7 @@ ContributorRow.propTypes = {
 }
 
 ContributorRow.defaultProps = {
+  addOption: () => {},
   disabled: false,
 }
 
