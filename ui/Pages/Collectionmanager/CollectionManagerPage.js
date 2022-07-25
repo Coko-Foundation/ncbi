@@ -241,7 +241,11 @@ const CollectionManagerPage = props => {
 
   const getWholeBookComponent = areChapterProcessedBooks()
     ? []
-    : selectedRows.map(x => x.bookComponents[0])
+    : selectedRows.map(x => ({
+        workflow: x.workflow,
+        chapterIndependently: false,
+        ...x.bookComponents[0],
+      }))
 
   return (
     <RootPage>

@@ -14,6 +14,7 @@ const COLLECTION_FIELDS = gql`
     components
     customGroups {
       books {
+        workflow
         bookComponents {
           id
           bookComponentVersionId
@@ -24,6 +25,7 @@ const COLLECTION_FIELDS = gql`
             id
             created
             updated
+            tag
           }
           convertedFile {
             id
@@ -209,6 +211,7 @@ const COLLECTION_FIELDS = gql`
           id
           created
           updated
+          tag
         }
         convertedFile {
           id
