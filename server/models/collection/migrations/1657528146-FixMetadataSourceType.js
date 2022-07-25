@@ -26,9 +26,13 @@ exports.up = async knex => {
           if (has(metadata, 'wholeBookSourceType')) {
             wholeBookSourceType = get(metadata, 'wholeBookSourceType')
 
-            updatedMetadata.wholeBookSourceType = fixBookSourceTypeCase(
-              wholeBookSourceType,
-            )
+            if (wholeBookSourceType === '') {
+              updatedMetadata.wholeBookSourceType = 'Book'
+            } else {
+              updatedMetadata.wholeBookSourceType = fixBookSourceTypeCase(
+                wholeBookSourceType,
+              )
+            }
           }
 
           if (has(metadata, 'chapterProcessedSourceType')) {
@@ -37,9 +41,13 @@ exports.up = async knex => {
               'chapterProcessedSourceType',
             )
 
-            updatedMetadata.chapterProcessedSourceType = fixBookSourceTypeCase(
-              chapterProcessedSourceType,
-            )
+            if (chapterProcessedSourceType === '') {
+              updatedMetadata.chapterProcessedSourceType = 'Book'
+            } else {
+              updatedMetadata.chapterProcessedSourceType = fixBookSourceTypeCase(
+                chapterProcessedSourceType,
+              )
+            }
           }
 
           /**
