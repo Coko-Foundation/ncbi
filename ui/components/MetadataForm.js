@@ -2,6 +2,7 @@ import React, { useContext, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import merge from 'lodash/merge'
+import uniq from 'lodash/uniq'
 import { Formik, Form, FieldArray } from 'formik'
 import * as yup from 'yup'
 import { grid, th } from '@pubsweet/ui-toolkit'
@@ -762,7 +763,23 @@ const CollectionMetadataForm = props => {
     onSubmit && onSubmit(submittedValues)
   }
 
-  const [affiliations, setAffiliations] = useState([])
+  const getAffiliationsList = () => {
+    const affiliationsList = []
+
+    initialValues.authors.forEach(author =>
+      affiliationsList.push(...(author.affiliation || [])),
+    )
+
+    initialValues.editors.forEach(editor =>
+      affiliationsList.push(...(editor.affiliation || [])),
+    )
+
+    const uniqueElements = uniq(affiliationsList)
+
+    return uniqueElements.map(x => ({ value: x, label: x }))
+  }
+
+  const [affiliations, setAffiliations] = useState(getAffiliationsList())
 
   return (
     <Wrapper className={className}>

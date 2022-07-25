@@ -24,7 +24,7 @@ const Wrapper = styled.div`
   transition: border 0.1s ease-in-out;
 `
 
-const InnnerWrapper = styled.div`
+const InnerWrapper = styled.div`
   display: flex;
   padding: ${grid(2)};
 `
@@ -93,11 +93,68 @@ const ContributorRow = props => {
   const [hovering, setHovering] = useState(false)
   const isSingleRow = fields.length <= 3
   const { form } = arrayHelpers
+
+  const handleSelectChange = (item, event, field) => {
+    let selectedItems = []
+
+    switch (event.action) {
+      case 'clear':
+        form.setFieldValue(field.name, [])
+
+        break
+      case 'create-option':
+        {
+          const lastIndex = item?.length - 1
+
+          const createdOption =
+            typeof item === 'string'
+              ? { value: item, label: item }
+              : item[lastIndex]
+
+          addOption(createdOption)
+
+          form.setFieldValue(
+            field.name,
+            [...field.value, createdOption.value].filter(x => !!x),
+          )
+        }
+
+        break
+      case 'deselect-option':
+      case 'select-option':
+        if (typeof item === 'string') {
+          selectedItems.push({ label: item, value: item })
+        } else {
+          item.map(itm => {
+            if (typeof itm === 'string') {
+              return { label: itm, value: itm }
+            }
+
+            return itm
+          })
+
+          selectedItems = item
+        }
+
+        form.setFieldValue(
+          field.name,
+          selectedItems.map(i => i.value).filter(x => !!x),
+        )
+
+        break
+      case 'set-value':
+      case 'pop-value':
+      case 'remove-value':
+        break
+      default:
+    }
+  }
+
   return (
     <Wrapper className={className} hovering={hovering}>
       <Index>{index + 1}</Index>
 
-      <InnnerWrapper>
+      <InnerWrapper>
         <DragWrapper ref={dragRef} singleRow={isSingleRow}>
           <Icon
             disabled={disabled}
@@ -122,55 +179,14 @@ const ContributorRow = props => {
                     form={form}
                     isSearchable
                     multiple
-                    onChange={(item, event) => {
-                      switch (event.action) {
-                        case 'clear':
-                          form.setFieldValue(field.name, [])
-
-                          break
-                        case 'create-option':
-                          {
-                            const lastIndex = item?.length - 1
-
-                            const createdOption =
-                              typeof item === 'string'
-                                ? { value: item, label: item }
-                                : item[lastIndex]
-
-                            addOption(createdOption)
-
-                            form.setFieldValue(field.name, [
-                              ...field.value,
-                              createdOption,
-                            ])
-                          }
-
-                          break
-                        case 'deselect-option':
-                          form.setFieldValue(field.name, item)
-
-                          break
-                        case 'pop-value':
-                          break
-                        case 'remove-value':
-                          break
-                        case 'select-option':
-                          form.setFieldValue(field.name, [
-                            ...field.value,
-                            event.option,
-                          ])
-
-                          break
-                        case 'set-value':
-                        default:
-                      }
-                    }}
+                    onChange={(item, event) =>
+                      handleSelectChange(item, event, field)
+                    }
                     {...field}
                     createOptionPosition="first"
+                    hideSelectedOptions
                     label={field.label}
-                    options={field.options.filter(
-                      x => !(field.value || []).includes(x.value),
-                    )}
+                    options={field.options}
                   />
                 </SelectWrapper>
               )
@@ -202,7 +218,7 @@ const ContributorRow = props => {
             Delete
           </Button>
         </ButtonWrapper>
-      </InnnerWrapper>
+      </InnerWrapper>
     </Wrapper>
   )
 }

@@ -159,8 +159,13 @@ export const CreatableSelectComponent = ({
   multiple,
   onChange,
   options,
+  hideSelectedOptions,
   ...rest
 }) => {
+  const modifiedValue = value.map(val =>
+    typeof val === 'string' ? { label: val, value: val } : val,
+  )
+
   const { setFieldTouched, setFieldValue } = form
 
   const handleBlur = () => setFieldTouched(name)
@@ -183,7 +188,12 @@ export const CreatableSelectComponent = ({
   const hasError = showError(name, form)
 
   const selectValue = multiple
-    ? options?.filter(option => (value || []).includes(option.value))
+    ? options?.filter(
+        option =>
+          (modifiedValue || []).findIndex(
+            el => el === option.value || el?.value === option.value,
+          ) > -1,
+      )
     : options?.filter(option => option.value === value)
 
   return (
@@ -194,9 +204,11 @@ export const CreatableSelectComponent = ({
         name={name}
         onBlur={handleBlur}
         onChange={handleChange}
-        options={options}
-        value={selectValue}
+        options={options.filter(
+          x => hideSelectedOptions && !(value || []).includes(x.value),
+        )}
         {...rest}
+        value={selectValue.filter(x => !!x)}
       />
 
       <ErrorMessage component={Error} name={name} />
