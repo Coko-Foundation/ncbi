@@ -81,6 +81,11 @@ class Metadata extends XmlBase {
         path: {
           location: [`book-title-group subtitle`],
         },
+        parser: {
+          multiValue: true,
+          attr: '',
+          value: '',
+        },
       },
       title: {
         path: {
@@ -168,6 +173,18 @@ class Metadata extends XmlBase {
         },
       )
     })
+  }
+
+  sub_title(value) {
+    const subtitle = []
+
+    value.forEach((v, index) => {
+      if (v !== undefined) {
+        subtitle.push(v)
+      }
+    })
+
+    return subtitle
   }
 
   author(value) {

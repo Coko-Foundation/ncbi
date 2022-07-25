@@ -862,24 +862,27 @@ const CollectionMetadataForm = props => {
                         required={allow('title')}
                       />
                     ))}
-
                   {show('subtitle') &&
-                    (isWholeBook ? (
-                      <TextField
-                        disabled={!allow('subtitle')}
-                        field={{ name: 'subtitle', value: values.subtitle }}
-                        form={formProps}
-                        label={s('form.subtitle')}
-                      />
-                    ) : (
-                      <Editor
-                        disabled={!allow('subtitle')}
-                        editorType="inline"
-                        field={{ name: 'subtitle', value: values.subtitle }}
-                        form={formProps}
-                        label={s('form.subtitle')}
-                      />
-                    ))}
+                    (isWholeBook
+                      ? values.subtitle.map((subtitle, index) => (
+                          <TextField
+                            disabled={!allow('subtitle')}
+                            field={{ name: 'subtitle', value: subtitle }}
+                            form={formProps}
+                            key={`wholeBook-subtitle-${subtitle}`}
+                            label={`${s('form.subtitle')} ${index + 1}`}
+                          />
+                        ))
+                      : values.subtitle.map((subtitle, index) => (
+                          <Editor
+                            disabled={!allow('subtitle')}
+                            editorType="inline"
+                            field={{ name: 'subtitle', value: subtitle }}
+                            form={formProps}
+                            key={`chapterProcessed-subtitle-${subtitle}`}
+                            label={`${s('form.subtitle')} ${index + 1}`}
+                          />
+                        )))}
 
                   {show('alternativeTitle') &&
                     (isWholeBook ? (

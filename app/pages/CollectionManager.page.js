@@ -36,6 +36,7 @@ import {
   disableReloadPreview,
   disabledSubmit,
   disablePublish,
+  areFilesTaged,
 } from '../../ui/common/statusActions'
 
 import { canPublishMultiple } from '../../ui/common/userRights'
@@ -369,13 +370,23 @@ const CollectionManager = () => {
         selectedRows.length
       : true)
 
-  const disableSubmitBtn = selectedRows =>
-    isSubmitting ||
-    isReconverting ||
-    (selectedRows.length > 0
-      ? selectedRows.filter(item => !disabledSubmit(item)).length !==
-        selectedRows.length
-      : true)
+  const disableSubmitBtn = selectedRows => {
+    return (
+      isSubmitting ||
+      isReconverting ||
+      (selectedRows.length > 0
+        ? selectedRows.filter(item => {
+            return (
+              areFilesTaged({
+                workflow: item.workflow,
+                chapterIndependently: item?.chapterIndependently,
+                sourceFiles: item.sourceFiles,
+              }) && !disabledSubmit(item)
+            )
+          }).length !== selectedRows.length
+        : true)
+    )
+  }
 
   const actionsLoader = {
     isSubmitting,

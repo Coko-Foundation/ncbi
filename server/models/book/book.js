@@ -503,7 +503,10 @@ class Book extends BaseModel {
           ],
           ...string,
         },
-        subTitle: stringNullable,
+        subTitle: {
+          type: 'array',
+          default: [],
+        },
         title: stringNullable,
         fundedContentType: stringNullable,
         workflow: {

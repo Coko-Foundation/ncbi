@@ -314,7 +314,7 @@ const BooksCollectionsPage = ({
         {
           field: 'alias',
           operator: {
-            eq: searchValue,
+            contains: searchValue.replace(/^bcms/, ''),
           },
         },
       ],

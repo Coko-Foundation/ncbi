@@ -1,0 +1,1 @@
+alter table books alter sub_title type json using to_json(sub_title);
