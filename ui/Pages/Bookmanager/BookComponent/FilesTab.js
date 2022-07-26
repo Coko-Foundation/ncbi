@@ -284,7 +284,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
 
   const getSourceFileMatch = name => {
     const lastIndex = name.lastIndexOf('.')
-    const namearr = name.slice(0, lastIndex)
+    const namearr = name.slice(0, lastIndex).toLowerCase()
     return [`${namearr}.bxml`, `${namearr}.xml`]
   }
 
