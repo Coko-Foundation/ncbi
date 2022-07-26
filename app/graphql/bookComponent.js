@@ -345,6 +345,10 @@ const GET_BOOK_USERS = gql`
         divisionId
         versionName
         status
+        channels {
+          id
+          topic
+        }
         issues {
           id
           status
