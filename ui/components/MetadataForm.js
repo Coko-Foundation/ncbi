@@ -189,7 +189,7 @@ const handleShow = (
     bookSubmitId: isXML || isPdf,
     chapterProcessedSourceType: isCollection,
     collaborativeAuthors: isCollection || isChapterProcessed,
-    copyrightStatement: isCollection || isChapterProcessed,
+    copyrightStatement: isCollection || isChapterProcessed || isXML || isPdf,
     cover: true,
     dateCreated: isChapterProcessed,
     dateOfPublication: true,
@@ -201,10 +201,10 @@ const handleShow = (
     funding: true,
     isbn: isChapterProcessed,
     issn: isChapterProcessed || isCollection,
-    licenseStatement: isCollection || isChapterProcessed,
-    licenseType: isCollection || isChapterProcessed,
+    licenseStatement: isCollection || isChapterProcessed || isXML || isPdf,
+    licenseType: isCollection || isChapterProcessed || isXML || isPdf,
     notes: isCollection || isChapterProcessed,
-    openAccessLicense: isCollection || isChapterProcessed,
+    openAccessLicense: isCollection || isChapterProcessed || isXML || isPdf,
     publicationDateType: true,
     publisherBookSeriesTitle: isCollection && isBookSeriesCollection,
     publisherLocation: true,
@@ -223,7 +223,7 @@ const handleShow = (
     contributorsSection: isCollection || isChapterProcessed,
     coverSection: true,
     customMetadataSection: true,
-    permissionsSection: isCollection || isChapterProcessed,
+    permissionsSection: isCollection || isChapterProcessed || isXML || isPdf,
     publicationDateSection: true,
     publicationHistorySection: isChapterProcessed,
     publisherSection: true,
@@ -1283,7 +1283,7 @@ const CollectionMetadataForm = props => {
 
                   {show('copyrightStatement') && (
                     <Editor
-                      disabled={!allow('copyrightStatement')}
+                      disabled={isWholeBook || !allow('copyrightStatement')}
                       editorType="statement"
                       field={{
                         name: 'copyrightStatement',
@@ -1297,7 +1297,7 @@ const CollectionMetadataForm = props => {
 
                   {show('openAccessLicense') && (
                     <Toggle
-                      disabled={!allow('openAccessLicense')}
+                      disabled={isWholeBook || !allow('openAccessLicense')}
                       field={{
                         name: 'openAccessLicense',
                         value: values.openAccessLicense,
@@ -1312,7 +1312,7 @@ const CollectionMetadataForm = props => {
 
                   {show('licenseType') && (
                     <Select
-                      disabled={!allow('licenseType')}
+                      disabled={isWholeBook || !allow('licenseType')}
                       field={{
                         name: 'licenseType',
                         value: values.licenseType,
@@ -1326,7 +1326,7 @@ const CollectionMetadataForm = props => {
 
                   {show('licenseStatement') && (
                     <Editor
-                      disabled={!allow('licenseStatement')}
+                      disabled={isWholeBook || !allow('licenseStatement')}
                       editorType="licenseStatement"
                       field={{
                         name: 'licenseStatement',

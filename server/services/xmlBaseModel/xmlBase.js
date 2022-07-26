@@ -67,7 +67,7 @@ class XmlBase {
       let value = {}
 
       const location = this.chooseExistingPath(path)
-      const [node, attribute] = location.split(':')
+      const [node, attribute] = location.split(/:(.*)/s)
 
       if (attribute) {
         value = this.xmlObject(node).attr(attribute)

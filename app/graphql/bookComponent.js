@@ -540,6 +540,7 @@ const GET_BOOK_USERS = gql`
         }
         licenseStatement
         licenseType
+        openAccessLicense
         notes {
           description
           title
