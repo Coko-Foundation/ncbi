@@ -34,6 +34,9 @@ class WholeBook {
     if (parsedData) {
       const pubDate = await parsedData.metadata.pubDate
 
+      const openAccessLicense =
+        parsedData.metadata.openAccessLicense === 'open-access'
+
       const patchData = {
         altTitle: parsedData.metadata.alt_title,
         edition: parsedData.metadata.edition,
@@ -47,11 +50,16 @@ class WholeBook {
             'volume',
             'pub_name',
             'pub_loc',
+            'licenseType',
+            'licenseStatement',
+            'copyrightStatement',
+            'otherLicenseType',
           ]),
           pubDate: {
             ...pubDate,
             ...pick(parsedData.metadata, ['dateType', 'publicationFormat']),
           },
+          openAccessLicense,
         },
       }
 

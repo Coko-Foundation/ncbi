@@ -93,6 +93,26 @@ class Metadata extends XmlBase {
           location: [`book-title-group`],
         },
       },
+      openAccessLicense: {
+        path: {
+          location: [`permissions license:license-type`],
+        },
+      },
+      licenseType: {
+        path: {
+          location: [`permissions license:xlink:href`],
+        },
+      },
+      licenseStatement: {
+        path: {
+          location: [`permissions license-p`],
+        },
+      },
+      copyrightStatement: {
+        path: {
+          location: [`permissions copyright-statement`],
+        },
+      },
     }
   }
 
@@ -203,6 +223,15 @@ class Metadata extends XmlBase {
     if (!value || !value[0]) return null
     // value[0] is the Abstract tag and contents
     return new Abstract(value[0], value[0].attribs.id)
+  }
+
+  licenseType(value) {
+    if (value && value !== 'undefined') {
+      const licenseType = value.split('/')
+      return licenseType[4]
+    }
+
+    return value
   }
 }
 
