@@ -23,8 +23,12 @@ class VendorMeta extends XmlBuilder {
     return 'book-submit'
   }
 
-  content() {
-    return ``
+  build() {
+    let content = this.root.end({ allowEmptyTags: true })
+
+    content = `<!DOCTYPE ${this.doctype}>${content}`
+
+    return content
   }
 }
 
