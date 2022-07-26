@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 
@@ -34,9 +34,13 @@ const CreateBook = props => {
 
   // QUERIES
 
-  const { loading, data } = useQuery(GET_ORGANIZATION, {
+  const { loading, data, refetch } = useQuery(GET_ORGANIZATION, {
     variables: { id: organizationId },
   })
+
+  useEffect(() => {
+    refetch()
+  }, [])
 
   const organization = data?.getOrganisation
 

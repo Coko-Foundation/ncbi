@@ -3,7 +3,7 @@ import React, { useRef, useContext } from 'react'
 import styled from 'styled-components'
 
 import { useMutation } from '@apollo/client'
-import { omit, cloneDeep } from 'lodash'
+import { omit } from 'lodash'
 import query from '../graphql'
 import { FormOrganisation } from '../Form'
 import ConstantsContext from '../../../../app/constantsContext'
@@ -62,32 +62,12 @@ const SettingsOrganisation = ({ organization, readonly }) => {
                     }
 
                     updateOrg({
-                      update: (store, { data: { updateOrganisation } }) => {
-                        const data = store.readQuery({
-                          // NOTE: get organisation has been moved to app
+                      refetchQueries: [
+                        {
                           query: query.GET_ORGANISATION,
-                          variables: {
-                            id: organization.id,
-                          },
-                        })
-
-                        const newData = cloneDeep(data)
-
-                        newData.getOrganisation = {
-                          ...data.getOrganisation,
-                          updateOrganisation,
-                        }
-
-                        // // Write our data back to the cache.
-                        store.writeQuery({
-                          data: newData,
-                          // NOTE: get organisation has been moved to app
-                          query: query.GET_ORGANISATION,
-                          variables: {
-                            id: organization.id,
-                          },
-                        })
-                      },
+                          variables: { id: organization.id },
+                        },
+                      ],
                       variables: {
                         input: [formData],
                       },

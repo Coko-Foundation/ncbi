@@ -316,13 +316,13 @@ export const checkFileNames = (file1, file2) =>
 
 // for XML and PDF files only
 /* eslint consistent-return: "off" */
-const validExtentions = (namearr, file) => {
+const validExtensions = (name, file) => {
   if (
-    `${namearr[0]}.docx` === file.path ||
-    `${namearr[0]}.doc` === file.path ||
-    `${namearr[0]}.pdf` === file.path ||
-    `${namearr[0]}.xlsx` === file.path ||
-    `${namearr[0]}.xml` === file.path
+    `${name}.docx` === file.path ||
+    `${name}.doc` === file.path ||
+    `${name}.pdf` === file.path ||
+    `${name}.xlsx` === file.path ||
+    `${name}.xml` === file.path
   )
     return true
 }
@@ -338,9 +338,11 @@ export const validateFilesBulkupload = (
     const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
     const regexnumeral = /^\d/
     const whitespaceregex = /\s/
-    const namearr = file.name.split('.')
+    const fileExtension = file.name.split('.').pop()
+    const lastIndex = file.name.lastIndexOf('.')
+    const name = file.name.slice(0, lastIndex)
 
-    if (workflow === 'pdf' && !validExtentions(namearr, file)) {
+    if (workflow === 'pdf' && !validExtensions(name, file)) {
       file.errors.push(
         'File Extension should be a .docx, .doc, .pdf , .xlsx, .xml',
       )
@@ -348,7 +350,7 @@ export const validateFilesBulkupload = (
 
     if (
       workflow === 'word' &&
-      !(`docx` === namearr[1] || `doc` === namearr[1])
+      !(`docx` === fileExtension || `doc` === fileExtension)
     ) {
       file.errors.push('File Extension should be a .docx or .doc')
     }
@@ -371,7 +373,7 @@ export const validateFilesBulkupload = (
       )
     }
 
-    if (regexnumeral.test(filename)) {
+    if (workflow !== 'pdf' && regexnumeral.test(filename)) {
       // Return true
       file.errors.push('Filenames must not begin with a numeral')
     }
@@ -407,9 +409,10 @@ export const validateXMLFilesBulkupload = (
     const filename = file.name.replace(/\.[^/.]+$/, '')
     const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
     const whitespaceregex = /\s/
-    const namearr = file.name.split('.')
+    const lastIndex = file.name.lastIndexOf('.')
+    const name = file.name.slice(0, lastIndex)
 
-    if (workflow === 'xml' && !validExtentions(namearr, file)) {
+    if (workflow === 'xml' && !validExtensions(name, file)) {
       file.errors.push(
         'File Extension should be a .docx, .doc, .pdf , .xlsx, .xml',
       )
@@ -461,14 +464,14 @@ export const validateFileName = (
   conversionWorkflow,
 ) => {
   files.map(file => {
-    const fileExtention = file.name.toLowerCase()
+    const fileExtension = file.name.toLowerCase()
     const filename = file.name.replace(/\.[^/.]+$/, '')
 
     if (
       conversionWorkflow === 'word' &&
       !(
-        fileExtention.split('.')[1] === 'doc' ||
-        fileExtention.split('.')[1] === 'docx'
+        fileExtension.split('.')[1] === 'doc' ||
+        fileExtension.split('.')[1] === 'docx'
       )
     ) {
       file.errors.push(`File extension should be a .docx or .doc`)
@@ -498,7 +501,7 @@ export const validateFileNameConverted = ({
 }) => {
   uploadedFiles.map(file => {
     const filename = file.name.toLowerCase() || ''
-    const extension = filename.split('.')[1]
+    const extension = filename.split('.').pop()
 
     if (conversionWorkflow === 'xml' || conversionWorkflow === 'pdf') {
       // no source file
@@ -562,7 +565,8 @@ export const validateWholeBookSourceFiles = (files, workflow) => {
     const filename = file.name.replace(/\.[^/.]+$/, '')
     const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
     const whitespaceregex = /\s/
-    const namearr = file.name.split('.')
+    const lastIndex = file.name.lastIndexOf('.')
+    const name = file.name.slice(0, lastIndex)
 
     if (whitespaceregex.test(filename)) {
       file.errors.push('Filenames must not contain spaces')
@@ -578,7 +582,7 @@ export const validateWholeBookSourceFiles = (files, workflow) => {
 
     if (
       workflow === 'word' &&
-      !(`${namearr[0]}.docx` === file.path || `${namearr[0]}.doc` === file.path)
+      !(`${name}.docx` === file.path || `${name}.doc` === file.path)
     ) {
       file.errors.push('File extension should be a .docx or .doc')
     }
@@ -587,24 +591,16 @@ export const validateWholeBookSourceFiles = (files, workflow) => {
       file.errors.push('Filename should be toc.doc or toc.docx')
     }
 
-    if (workflow === 'pdf' && !validExtentions(namearr, file)) {
+    if (workflow === 'pdf' && !validExtensions(name, file)) {
       file.errors.push(
         'File extension should be a .docx, .doc, .pdf , .xlsx, .xml',
       )
     }
 
-    if (workflow === 'xml' && !validExtentions(namearr, file)) {
+    if (workflow === 'xml' && !validExtensions(name, file)) {
       file.errors.push(
         'File extension should be a .docx, .doc, .pdf , .xlsx, .xml',
       )
-    }
-
-    if (workflow === 'pdf') {
-      const regexNoNumbers = new RegExp('^[0-9]')
-
-      if (regexNoNumbers.test(filename)) {
-        file.errors.push('The filename can not start with number')
-      }
     }
 
     const size = file.size / (1024 * 1024 * 1024)
@@ -699,7 +695,7 @@ export const validateImagesFile = files => {
   return files
 }
 
-export const validateSuplementaryFile = files => {
+export const validateSupplementaryFile = files => {
   files.map(file => {
     const filename = file.name.replace(/\.[^/.]+$/, '')
     const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
@@ -842,8 +838,6 @@ export const PDFBulkUploadText = () => (
         should only contain letters, numbers, hyphens, dashes, periods, and
         underscores
       </li>
-
-      <li>must not begin with a numeral </li>
 
       <li>must not contain spaces</li>
     </ul>

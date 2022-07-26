@@ -22,7 +22,7 @@ import {
 
 import {
   getDisplayName,
-  validateSuplementaryFile,
+  validateSupplementaryFile,
   validateFileName,
 } from '../../common/utils'
 import { getDownloadLink } from '../../common/utilsConfig'
@@ -76,7 +76,7 @@ const SupplementaryFiles = ({
   } = useUploadFile({
     validationFn: uploadedfiles =>
       multipleUpload
-        ? validateSuplementaryFile(
+        ? validateSupplementaryFile(
             uploadedfiles,
             files.map(x => x.name),
           )

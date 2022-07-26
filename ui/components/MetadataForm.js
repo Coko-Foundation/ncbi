@@ -189,7 +189,7 @@ const handleShow = (
     bookSubmitId: isXML || isPdf,
     chapterProcessedSourceType: isCollection,
     collaborativeAuthors: isCollection || isChapterProcessed,
-    copyrightStatement: isCollection || isChapterProcessed,
+    copyrightStatement: isCollection || isChapterProcessed || isXML || isPdf,
     cover: true,
     dateCreated: isChapterProcessed,
     dateOfPublication: true,
@@ -201,10 +201,10 @@ const handleShow = (
     funding: true,
     isbn: isChapterProcessed,
     issn: isChapterProcessed || isCollection,
-    licenseStatement: isCollection || isChapterProcessed,
-    licenseType: isCollection || isChapterProcessed,
+    licenseStatement: isCollection || isChapterProcessed || isXML || isPdf,
+    licenseType: isCollection || isChapterProcessed || isXML || isPdf,
     notes: isCollection || isChapterProcessed,
-    openAccessLicense: isCollection || isChapterProcessed,
+    openAccessLicense: isCollection || isChapterProcessed || isXML || isPdf,
     publicationDateType: true,
     publisherBookSeriesTitle: isCollection && isBookSeriesCollection,
     publisherLocation: true,
@@ -223,7 +223,7 @@ const handleShow = (
     contributorsSection: isCollection || isChapterProcessed,
     coverSection: true,
     customMetadataSection: true,
-    permissionsSection: isCollection || isChapterProcessed,
+    permissionsSection: isCollection || isChapterProcessed || isXML || isPdf,
     publicationDateSection: true,
     publicationHistorySection: isChapterProcessed,
     publisherSection: true,
@@ -355,7 +355,7 @@ function validateLicense(val, { parent }) {
   return true
 }
 
-const makeValidations = (variant, submissionType) => {
+const makeValidations = (variant, submissionType, conversionWorkflow) => {
   const isChapterProcessed =
     variant === 'book' && submissionType === 'chapterProcessed'
 
@@ -379,13 +379,16 @@ const makeValidations = (variant, submissionType) => {
   const possibleValidations = {
     title: yup.string().required('Title is required'),
 
-    publisherName: yup.string().required('Publisher name is required'),
-    publisherLocation: yup.string().required('Publisher location is required'),
+    publisherName:
+      (isCollection || conversionWorkflow === 'word' || isChapterProcessed) &&
+      yup.string().required('Publisher name is required'),
+    publisherLocation:
+      (isCollection || conversionWorkflow === 'word' || isChapterProcessed) &&
+      yup.string().required('Publisher location is required'),
 
-    publicationDateType: yup
-      .string()
-      .nullable()
-      .required('Publication date type is required'),
+    publicationDateType:
+      (isCollection || conversionWorkflow === 'word' || isChapterProcessed) &&
+      yup.string().nullable().required('Publication date type is required'),
     dateCreated:
       isChapterProcessed &&
       yup
@@ -440,83 +443,85 @@ const makeValidations = (variant, submissionType) => {
           'If month is provided, year must be provided too.',
           val => MonthValidation(val),
         ),
-    dateOfPublication: yup
-      .object()
-      .shape({
-        startMonth: yup.string().nullable(),
-        startYear: yup.string().nullable(),
-        endMonth: yup.string().nullable(),
-        endYear: yup.string().nullable(),
-      })
-      .test(
-        'date-required',
-        'Date of publication is required',
+    dateOfPublication:
+      (isCollection || conversionWorkflow === 'word' || isChapterProcessed) &&
+      yup
+        .object()
+        .shape({
+          startMonth: yup.string().nullable(),
+          startYear: yup.string().nullable(),
+          endMonth: yup.string().nullable(),
+          endYear: yup.string().nullable(),
+        })
+        .test(
+          'date-required',
+          'Date of publication is required',
 
-        (val, { parent }) => DateOfPublication(val, parent),
-      )
-      .test('date-valid', 'Enter a valid date', (val, { parent }) =>
-        publicationDateRequiredValidation(val, parent),
-      )
-      .test(
-        'date-day-validation',
-        'If day is provided, month and year must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { publicationDateType } = parent
-          if (!publicationDateType) return false
+          (val, { parent }) => DateOfPublication(val, parent),
+        )
+        .test('date-valid', 'Enter a valid date', (val, { parent }) =>
+          publicationDateRequiredValidation(val, parent),
+        )
+        .test(
+          'date-day-validation',
+          'If day is provided, month and year must be provided too.',
+          function validateDayOfPublication(val, { parent }) {
+            const { publicationDateType } = parent
+            if (!publicationDateType) return false
 
-          const type = publicationDateType.split('-')[0]
-          const isDate = type === 'pub'
-          let isValid = false
+            const type = publicationDateType.split('-')[0]
+            const isDate = type === 'pub'
+            let isValid = false
 
-          if (isDate) {
-            isValid = DayValidation(val)
-          } else {
-            isValid = true
-          }
+            if (isDate) {
+              isValid = DayValidation(val)
+            } else {
+              isValid = true
+            }
 
-          return isValid
-        },
-      )
-      .test(
-        'date-day-validation',
-        'If day is provided, month must be provided too.',
-        function validateDayOfPublication(val, { parent }) {
-          const { publicationDateType } = parent
-          if (!publicationDateType) return false
+            return isValid
+          },
+        )
+        .test(
+          'date-day-validation',
+          'If day is provided, month must be provided too.',
+          function validateDayOfPublication(val, { parent }) {
+            const { publicationDateType } = parent
+            if (!publicationDateType) return false
 
-          const type = publicationDateType.split('-')[0]
-          const isDate = type === 'pub'
-          let isValid = false
+            const type = publicationDateType.split('-')[0]
+            const isDate = type === 'pub'
+            let isValid = false
 
-          if (isDate) {
-            isValid = DayYearValidation(val)
-          } else {
-            isValid = true
-          }
+            if (isDate) {
+              isValid = DayYearValidation(val)
+            } else {
+              isValid = true
+            }
 
-          return isValid
-        },
-      )
-      .test(
-        'date-month-year-validation',
-        'If month is provided, year must be provided too.',
-        (val, { parent }) => PublicationMonthYearValidation(val, parent),
-      )
-      .test(
-        'start-year-validation',
-        'The year the publication range starts is required.',
-        (val, { parent }) => PublicationStartRangeValidation(val, parent),
-      )
-      .test(
-        'start-end-month-validation',
-        'Year of publication is required.',
-        (val, { parent }) => PublicationYearValidation(val, parent),
-      )
-      .test(
-        'start-month-end-month-validation',
-        'If month is provided, year must be provided too.',
-        (val, { parent }) => YearRequiredValidation(val, parent),
-      ),
+            return isValid
+          },
+        )
+        .test(
+          'date-month-year-validation',
+          'If month is provided, year must be provided too.',
+          (val, { parent }) => PublicationMonthYearValidation(val, parent),
+        )
+        .test(
+          'start-year-validation',
+          'The year the publication range starts is required.',
+          (val, { parent }) => PublicationStartRangeValidation(val, parent),
+        )
+        .test(
+          'start-end-month-validation',
+          'Year of publication is required.',
+          (val, { parent }) => PublicationYearValidation(val, parent),
+        )
+        .test(
+          'start-month-end-month-validation',
+          'If month is provided, year must be provided too.',
+          (val, { parent }) => YearRequiredValidation(val, parent),
+        ),
 
     bookSourceType:
       (isChapterProcessed || isWholeBook) &&
@@ -664,7 +669,11 @@ const CollectionMetadataForm = props => {
   const initialValues = merge({}, defaultInitialValues, initialFormValues)
   const readOnly = isSaving || readonly
 
-  const validations = makeValidations(variant, submissionType)
+  const validations = makeValidations(
+    variant,
+    submissionType,
+    conversionWorkflow,
+  )
 
   const isWholeBook =
     variant === 'book' &&
@@ -857,24 +866,27 @@ const CollectionMetadataForm = props => {
                         required={allow('title')}
                       />
                     ))}
-
                   {show('subtitle') &&
-                    (isWholeBook ? (
-                      <TextField
-                        disabled={!allow('subtitle')}
-                        field={{ name: 'subtitle', value: values.subtitle }}
-                        form={formProps}
-                        label={s('form.subtitle')}
-                      />
-                    ) : (
-                      <Editor
-                        disabled={!allow('subtitle')}
-                        editorType="inline"
-                        field={{ name: 'subtitle', value: values.subtitle }}
-                        form={formProps}
-                        label={s('form.subtitle')}
-                      />
-                    ))}
+                    (isWholeBook
+                      ? values.subtitle.map((subtitle, index) => (
+                          <TextField
+                            disabled={!allow('subtitle')}
+                            field={{ name: 'subtitle', value: subtitle }}
+                            form={formProps}
+                            key={`wholeBook-subtitle-${subtitle}`}
+                            label={`${s('form.subtitle')} ${index + 1}`}
+                          />
+                        ))
+                      : values.subtitle.map((subtitle, index) => (
+                          <Editor
+                            disabled={!allow('subtitle')}
+                            editorType="inline"
+                            field={{ name: 'subtitle', value: subtitle }}
+                            form={formProps}
+                            key={`chapterProcessed-subtitle-${subtitle}`}
+                            label={`${s('form.subtitle')} ${index + 1}`}
+                          />
+                        )))}
 
                   {show('alternativeTitle') &&
                     (isWholeBook ? (
@@ -925,18 +937,18 @@ const CollectionMetadataForm = props => {
                   )}
 
                   {/* {show('language') && (
-                    <Select
-                      disabled={!allow('language')}
-                      field={{
-                        name: 'language',
-                        value: values.language,
-                      }}
-                      form={formProps}
-                      label={s('form.language')}
-                      options={languageOptions}
-                      required
-                    />
-                  )} */}
+                   <Select
+                     disabled={!allow('language')}
+                     field={{
+                       name: 'language',
+                       value: values.language,
+                     }}
+                     form={formProps}
+                     label={s('form.language')}
+                     options={languageOptions}
+                     required
+                   />
+                 )} */}
 
                   {show('doi') && (
                     <TextField
@@ -996,13 +1008,13 @@ const CollectionMetadataForm = props => {
                   )}
 
                   {/* {show('nlmId') && (
-                    <TextField
-                      disabled={!allow('nlmId')}
-                      field={{ name: 'nlmId', value: values.nlmId }}
-                      form={formProps}
-                      label={s('form.nlmIdName')}
-                    />
-                  )} */}
+                   <TextField
+                     disabled={!allow('nlmId')}
+                     field={{ name: 'nlmId', value: values.nlmId }}
+                     form={formProps}
+                     label={s('form.nlmIdName')}
+                   />
+                 )} */}
 
                   {show('publisherBookSeriesTitle') && (
                     <Editor
@@ -1275,7 +1287,7 @@ const CollectionMetadataForm = props => {
 
                   {show('copyrightStatement') && (
                     <Editor
-                      disabled={!allow('copyrightStatement')}
+                      disabled={isWholeBook || !allow('copyrightStatement')}
                       editorType="statement"
                       field={{
                         name: 'copyrightStatement',
@@ -1289,7 +1301,7 @@ const CollectionMetadataForm = props => {
 
                   {show('openAccessLicense') && (
                     <Toggle
-                      disabled={!allow('openAccessLicense')}
+                      disabled={isWholeBook || !allow('openAccessLicense')}
                       field={{
                         name: 'openAccessLicense',
                         value: values.openAccessLicense,
@@ -1304,7 +1316,7 @@ const CollectionMetadataForm = props => {
 
                   {show('licenseType') && (
                     <Select
-                      disabled={!allow('licenseType')}
+                      disabled={isWholeBook || !allow('licenseType')}
                       field={{
                         name: 'licenseType',
                         value: values.licenseType,
@@ -1318,7 +1330,7 @@ const CollectionMetadataForm = props => {
 
                   {show('licenseStatement') && (
                     <Editor
-                      disabled={!allow('licenseStatement')}
+                      disabled={isWholeBook || !allow('licenseStatement')}
                       editorType="licenseStatement"
                       field={{
                         name: 'licenseStatement',

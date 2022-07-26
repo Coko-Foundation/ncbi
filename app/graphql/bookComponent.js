@@ -540,6 +540,7 @@ const GET_BOOK_USERS = gql`
         }
         licenseStatement
         licenseType
+        openAccessLicense
         notes {
           description
           title
@@ -598,6 +599,7 @@ const GET_BOOK_VERSIONS = gql`
       domain
       edition
       publishedDate
+      updated
       status
       subTitle
       title

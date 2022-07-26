@@ -41,6 +41,9 @@ class ParseUploadedFile {
       if (this.checkIfTagExists(content.toString().substring(0, 500), 'book')) {
         parsedData = new Book(content.toString())
 
+        const openAccessLicense =
+          parsedData.metadata.openAccessLicense === 'open-access'
+
         const pubDate = await parsedData.metadata.pubDate
 
         await BookModel.query()
@@ -52,11 +55,16 @@ class ParseUploadedFile {
                 'volume',
                 'pub_name',
                 'pub_loc',
+                'licenseType',
+                'licenseStatement',
+                'copyrightStatement',
+                'otherLicenseType',
               ]),
               pubDate: {
                 ...pubDate,
                 ...pick(parsedData.metadata, ['dateType', 'publicationFormat']),
               },
+              openAccessLicense,
             },
             subTitle: parsedData.metadata.sub_title,
             altTitle: parsedData.metadata.alt_title,

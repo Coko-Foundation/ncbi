@@ -4,6 +4,7 @@ const cheerio = require('cheerio')
 const isArray = require('lodash/isArray')
 const fs = require('fs')
 const decoder = require('html-entities')
+const { isEmpty } = require('lodash')
 
 class XmlBase {
   constructor(path, options) {
@@ -62,11 +63,11 @@ class XmlBase {
     this.model = {}
 
     this.fields.forEach(field => {
-      const { path } = schema[field]
+      const { path, parser = false } = schema[field]
       let value = {}
 
       const location = this.chooseExistingPath(path)
-      const [node, attribute] = location.split(':')
+      const [node, attribute] = location.split(/:(.*)/s)
 
       if (attribute) {
         value = this.xmlObject(node).attr(attribute)
@@ -74,6 +75,21 @@ class XmlBase {
         value = this.xmlObject(node)
           .children()
           .filter((i, el) => el.name.includes(path.children))
+      } else if (parser) {
+        const attrVal = this.xmlObject(node).attr(parser.attr)
+
+        if (
+          (isEmpty(attrVal) || attrVal === parser.value) &&
+          parser.multiValue
+        ) {
+          value = []
+
+          this.xmlObject(node).each((i, elm) => {
+            value.push(this.xmlObject(elm).html())
+          })
+        } else {
+          value = this.xmlObject(node).html()
+        }
       } else {
         value = this.xmlObject(node).html()
       }
