@@ -14,7 +14,6 @@ import {
   SelectComponent as Select,
   TextFieldComponent as UITextField,
   ToggleComponent as UIToggle,
-  NumberInputComponent as NumberInput,
 } from './FormElements/FormikElements'
 
 import Button from './common/Button'
@@ -470,6 +469,49 @@ const BookSettings = props => {
     variant === 'bookSettings' &&
     type === 'chapterProcessed' &&
     (workflow === 'word' || contentType === 'authorManuscript')
+
+  const displayHeadingOptions = [
+    {
+      value: '1',
+      label: 1,
+    },
+    {
+      value: '2',
+      label: 2,
+    },
+    {
+      value: '3',
+      label: 3,
+    },
+    {
+      value: '4',
+      label: 4,
+    },
+    {
+      value: '5',
+      label: 5,
+    },
+    {
+      value: '99',
+      label: 99,
+    },
+    {
+      value: '1:nojava',
+      label: '1:nojava',
+    },
+    {
+      value: '2:nojava',
+      label: '2:nojava',
+    },
+    {
+      value: '3:nojava',
+      label: '3:nojava',
+    },
+    {
+      value: ' ',
+      label: '<blank>',
+    },
+  ]
 
   return (
     <Wrapper className={className}>
@@ -1052,7 +1094,7 @@ const BookSettings = props => {
                   )}
 
                   {show('displayHeadingLevel') && (
-                    <NumberInput
+                    <Select
                       description={getDescription('displayHeadingLevel')}
                       disabled={!allowed('displayHeadingLevel')}
                       field={{
@@ -1061,14 +1103,13 @@ const BookSettings = props => {
                       }}
                       form={formProps}
                       label="Display heading level"
-                      max={4}
-                      min={1}
+                      options={displayHeadingOptions}
                       required
                     />
                   )}
 
                   {show('tocExpansionLevel') && (
-                    <NumberInput
+                    <Select
                       description={getDescription('tocExpansionLevel')}
                       disabled={!allowed('tocExpansionLevel')}
                       field={{
@@ -1077,8 +1118,28 @@ const BookSettings = props => {
                       }}
                       form={formProps}
                       label="Expand heading level"
-                      max={5}
-                      min={1}
+                      options={[
+                        {
+                          value: '1',
+                          label: 1,
+                        },
+                        {
+                          value: '2',
+                          label: 2,
+                        },
+                        {
+                          value: '3',
+                          label: 3,
+                        },
+                        {
+                          value: '4',
+                          label: 4,
+                        },
+                        {
+                          value: ' ',
+                          label: '<blank>',
+                        },
+                      ]}
                       required
                     />
                   )}
