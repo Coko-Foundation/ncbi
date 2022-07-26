@@ -12,6 +12,10 @@ const search = (searchValue, page) => {
     .then(result => {
       const searchData = []
 
+      const prevValue = JSON.parse(
+        localStorage.getItem(getStorageLocation(page) || '[]'),
+      )
+
       result.body.forEach(item => {
         item.awards.forEach(award => {
           const value = {
@@ -25,7 +29,17 @@ const search = (searchValue, page) => {
         })
       })
 
-      localStorage.setItem(getStorageLocation(page), JSON.stringify(searchData))
+      const duplicateValue = [...searchData, ...prevValue]
+
+      const uniqueValue = [
+        ...new Map(duplicateValue.map(item => [item.number, item])).values(),
+      ]
+
+      localStorage.setItem(
+        getStorageLocation(page),
+        JSON.stringify(uniqueValue),
+      )
+
       const searchResults = searchData.map(i => i.number)
       return searchResults
     })
