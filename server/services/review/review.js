@@ -36,7 +36,11 @@ class ReviewService {
     let bookComponentTeamMembers = []
     let bookTeamMembers = []
 
-    if (this.contentProcess.object.type === 'bookComponent') {
+    if (
+      this.contentProcess &&
+      this.contentProcess.object &&
+      this.contentProcess.object.type === 'bookComponent'
+    ) {
       bookComponentTeamMembers = await Team.query()
         .where({
           objectId: this.contentProcess.object.id,
@@ -80,7 +84,11 @@ class ReviewService {
     let bookComponentAuthors = []
     let bookAuthors = []
 
-    if (this.contentProcess.object.type === 'bookComponent') {
+    if (
+      this.contentProcess &&
+      this.contentProcess.object &&
+      this.contentProcess.object.type === 'bookComponent'
+    ) {
       bookComponentAuthors = await Team.query()
         .findOne({
           objectId: this.contentProcess.object.id,
@@ -96,7 +104,11 @@ class ReviewService {
           role: 'author',
         })
         .eager('[members(onlyEnabledUsers).[user, alias]]')
-    } else if (this.contentProcess.object.type === 'book') {
+    } else if (
+      this.contentProcess &&
+      this.contentProcess.object &&
+      this.contentProcess.object.type === 'book'
+    ) {
       bookAuthors = await Team.query()
         .findOne({
           objectId: this.contentProcess.object.id,
@@ -126,7 +138,11 @@ class ReviewService {
     let bookComponentPreviewers = []
     let bookPreviewers = []
 
-    if (this.contentProcess.object.type === 'bookComponent') {
+    if (
+      this.contentProcess &&
+      this.contentProcess.object &&
+      this.contentProcess.object.type === 'bookComponent'
+    ) {
       bookComponentPreviewers = await Team.query()
         .findOne({
           objectId: this.contentProcess.object.id,
@@ -142,7 +158,11 @@ class ReviewService {
           role: 'previewer',
         })
         .eager('[members(onlyEnabledUsers).[user, alias]]')
-    } else if (this.contentProcess.object.type === 'book') {
+    } else if (
+      this.contentProcess &&
+      this.contentProcess.object &&
+      this.contentProcess.object.type === 'book'
+    ) {
       bookPreviewers = await Team.query()
         .findOne({
           objectId: this.contentProcess.object.id,
@@ -172,7 +192,11 @@ class ReviewService {
     let bookEditors = []
     let bookComponentEditors = []
 
-    if (this.contentProcess.object.type === 'bookComponent') {
+    if (
+      this.contentProcess &&
+      this.contentProcess.object &&
+      this.contentProcess.object.type === 'bookComponent'
+    ) {
       bookEditors = await Team.query()
         .findOne({
           objectId: this.contentProcess.object.bookId,
@@ -188,7 +212,11 @@ class ReviewService {
           role: 'editor',
         })
         .eager('[members(onlyEnabledUsers).[user, alias]]')
-    } else if (this.contentProcess.object.type === 'book') {
+    } else if (
+      this.contentProcess &&
+      this.contentProcess.object &&
+      this.contentProcess.object.type === 'book'
+    ) {
       bookEditors = await Team.query()
         .findOne({
           objectId: this.contentProcess.object.id,

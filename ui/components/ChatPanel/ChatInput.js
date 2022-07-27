@@ -4,7 +4,6 @@
 
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
 import { Radio, ErrorText } from '@pubsweet/ui'
 import { MentionsInput, Mention } from 'react-mentions'
 import _ from 'lodash'
@@ -36,7 +35,7 @@ const [RequestReview, RequestChanges, Approve, Comment] = [
 export default ({
   channelId,
   newComment,
-  refetchQueries,
+  refetchQueries = [],
   showChatOptions,
   reviewStatus,
   users,
@@ -114,9 +113,7 @@ export default ({
     }
 
     newMessage({
-      refetchQueries:
-        refetchQueries &&
-        refetchQueries.map(queryName => getOperationName(queryName)),
+      refetchQueries: refetchQueries,
       variables: {
         channelId: channelId,
         content: commentInput,

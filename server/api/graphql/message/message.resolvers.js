@@ -29,107 +29,119 @@ const resolvers = {
   Mutation: {
     createMessage: async (
       _,
-      { content, channelId, files = [], type },
+      { content, channelId, files = [], type = 'comment' },
       context,
     ) => {
-      const pubsub = await getPubsub()
+      try {
+        const pubsub = await getPubsub()
 
-      const fileModels = await util.uploadStreamFile(files, 'comment', context)
+        const fileModels = await util.uploadStreamFile(
+          files,
+          'comment',
+          context,
+        )
 
-      const { objectId } = await Channel.query().findOne({
-        id: channelId,
-      })
-
-      const { model: Model, object } = await ContentProccess.findBestContent(
-        objectId,
-      )
-
-      await Promise.all(
-        fileModels.map(
-          async savedFile =>
-            await Model.relatedQuery('files').for(object).insert({
-              bookComponentVersionId: null,
-              category: 'review',
-              fileId: savedFile.id,
-              parentId: null,
-              ownerId: context.user,
-              versionName: '1',
-            }),
-        ),
-      )
-
-      const savedMessage = await new Message({
-        channelId,
-        content,
-        files: (fileModels || []).map(f => f.id),
-        type,
-        userId: context.user,
-      }).save()
-
-      // Parse Mentioned Users from Message
-      const parseMessage = new ParseMessage(savedMessage)
-      const parsedMessage = await parseMessage.getData()
-
-      notify('mention', {
-        objectTitle: object.title,
-        mentionedIds: parseMessage.mentionsIds,
-        userId: context.user,
-      })
-
-      // Do Review
-      const review = new ReviewService(parsedMessage)
-      await review.doReview(context.user)
-
-      let updatedBookComponent
-
-      if (type !== 'comment' && type !== 'requestChanges') {
-        // Change Status
-        const entity = await Model.query().findOne({
-          id: parsedMessage.channel.objectId,
+        const { objectId } = await Channel.query().findOne({
+          id: channelId,
         })
 
-        await StatusService.update({
-          entity,
-          status: type,
+        const { model: Model, object } = await ContentProccess.findBestContent(
+          objectId,
+        )
+
+        await Promise.all(
+          fileModels.map(
+            async savedFile =>
+              await Model.relatedQuery('files').for(object).insert({
+                bookComponentVersionId: null,
+                category: 'review',
+                fileId: savedFile.id,
+                parentId: null,
+                ownerId: context.user,
+                versionName: '1',
+              }),
+          ),
+        )
+
+        const savedMessage = await new Message({
+          channelId,
+          content,
+          files: (fileModels || []).map(f => f.id),
+          type,
           userId: context.user,
-        })
+        }).save()
+
+        // Parse Mentioned Users from Message
+        const parseMessage = new ParseMessage(savedMessage)
+        const parsedMessage = await parseMessage.getData()
+
+        if (object) {
+          notify('mention', {
+            objectTitle: object.title,
+            mentionedIds: parseMessage.mentionsIds,
+            userId: context.user,
+          })
+        }
+
+        // Do Review
+        const review = new ReviewService(parsedMessage)
+        await review.doReview(context.user)
+
+        let updatedBookComponent
+
+        if (type !== 'comment' && type !== 'requestChanges') {
+          // Change Status
+          const entity = await Model.query().findOne({
+            id: parsedMessage.channel.objectId,
+          })
+
+          await StatusService.update({
+            entity,
+            status: type,
+            userId: context.user,
+          })
+        }
+
+        if (object) {
+          if (type === 'in-review') {
+            notify('reviewRequested', {
+              objectId: object.id,
+              objectTitle: object.title,
+              userId: context.user,
+            })
+          }
+
+          if (type === 'requestChanges') {
+            notify('changesRequested', {
+              objectId: object.id,
+              objectTitle: object.title,
+              userId: context.user,
+            })
+          }
+
+          if (type === 'approve') {
+            const isFinalApproval =
+              updatedBookComponent && updatedBookComponent.status === 'approve'
+
+            notify('reviewApproval', {
+              objectId: object.id,
+              objectTitle: object.title,
+              userId: context.user,
+              final: isFinalApproval,
+            })
+          }
+        }
+
+        const message = await Message.query()
+          .findById(savedMessage.id)
+          .eager('user')
+
+        pubsub.publish(`${MESSAGE_CREATED}.${channelId}`, message.id)
+
+        return message
+      } catch (e) {
+        return e
       }
-
-      if (type === 'in-review') {
-        notify('reviewRequested', {
-          objectId: object.id,
-          objectTitle: object.title,
-          userId: context.user,
-        })
-      }
-
-      if (type === 'requestChanges') {
-        notify('changesRequested', {
-          objectId: object.id,
-          objectTitle: object.title,
-          userId: context.user,
-        })
-      }
-
-      if (type === 'approve') {
-        const isFinalApproval =
-          updatedBookComponent && updatedBookComponent.status === 'approve'
-
-        notify('reviewApproval', {
-          objectId: object.id,
-          objectTitle: object.title,
-          userId: context.user,
-          final: isFinalApproval,
-        })
-      }
-
-      const message = await Message.query()
-        .findById(savedMessage.id)
-        .eager('user')
-
-      pubsub.publish(`${MESSAGE_CREATED}.${channelId}`, message.id)
-
-      return message
     },
   },
   Query: {
