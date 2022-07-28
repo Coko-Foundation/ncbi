@@ -218,7 +218,30 @@ export function YearRequiredValidation(val, parent) {
   return isValid
 }
 
-export function MonthRequiredValidation(val, parent) {
+export function StartMonthRequiredValidation(val, parent) {
+  const { publicationDateType } = parent
+  if (!publicationDateType) return false
+
+  const { startMonth, startYear, endMonth, endYear } = val
+
+  const type = publicationDateType.split('-')[0]
+  const isDateRange = type === 'pubr'
+  let isValid = false
+
+  if (isDateRange) {
+    if (endMonth && endYear && startYear && !startMonth) {
+      isValid = moment(startMonth, 'MM', true).isValid()
+    } else {
+      isValid = true
+    }
+  } else {
+    isValid = true
+  }
+
+  return isValid
+}
+
+export function EndMonthRequiredValidation(val, parent) {
   const { publicationDateType } = parent
   if (!publicationDateType) return false
 
@@ -231,8 +254,6 @@ export function MonthRequiredValidation(val, parent) {
   if (isDateRange) {
     if (!endMonth && endYear && startYear && startMonth) {
       isValid = moment(endMonth, 'MM', true).isValid()
-    } else if (endMonth && endYear && startYear && !startMonth) {
-      isValid = moment(startMonth, 'MM', true).isValid()
     } else {
       isValid = true
     }
