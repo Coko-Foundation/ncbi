@@ -109,37 +109,40 @@ class UpdateCommand {
       const existingCollectionId = originalData.collectionId
       const submittedCollectionId = this.data.collectionId
 
-      // if changing or removing collection, remove from old collection
-      if (
-        (existingCollectionId && submittedCollectionId === null) ||
-        (existingCollectionId && submittedCollectionId !== existingCollectionId)
-      ) {
-        await Collection.removeBookFromCollection(
-          {
-            collectionId: existingCollectionId,
-            bookId: this.id,
-          },
-          this.transaction,
-        )
-      }
+      if (submittedCollectionId !== undefined) {
+        // if changing or removing collection, remove from old collection
+        if (
+          (existingCollectionId && submittedCollectionId === null) ||
+          (existingCollectionId &&
+            submittedCollectionId !== existingCollectionId)
+        ) {
+          await Collection.removeBookFromCollection(
+            {
+              collectionId: existingCollectionId,
+              bookId: this.id,
+            },
+            this.transaction,
+          )
+        }
 
-      // if changing or adding to collection, add to new collection
-      if (
-        (this.data.collectionId &&
-          this.data.collectionId !== existingCollectionId) ||
-        this.addBookToCollection === true
-      ) {
-        const col = await Collection.addBookToCollection(
-          {
-            collectionId: this.data.collectionId,
-            bookId: this.id,
-          },
-          this.transaction,
-        )
+        // if changing or adding to collection, add to new collection
+        if (
+          (this.data.collectionId &&
+            this.data.collectionId !== existingCollectionId) ||
+          this.addBookToCollection === true
+        ) {
+          const col = await Collection.addBookToCollection(
+            {
+              collectionId: this.data.collectionId,
+              bookId: this.id,
+            },
+            this.transaction,
+          )
 
-        this.data.fileCover = col.metadata.applyCoverToBooks
-          ? col.fileCover
-          : this.data.fileCover
+          this.data.fileCover = col.metadata.applyCoverToBooks
+            ? col.fileCover
+            : this.data.fileCover
+        }
       }
 
       // check and update if needed
