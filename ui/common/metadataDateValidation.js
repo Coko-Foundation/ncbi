@@ -233,10 +233,6 @@ export function MonthRequiredValidation(val, parent) {
       isValid = moment(endMonth, 'MM', true).isValid()
     } else if (endMonth && endYear && startYear && !startMonth) {
       isValid = moment(startMonth, 'MM', true).isValid()
-    } else if (!endMonth && endYear && startYear && !startMonth) {
-      isValid =
-        moment(startMonth, 'MM', true).isValid() &&
-        moment(endMonth, 'MM', true).isValid()
     } else {
       isValid = true
     }
