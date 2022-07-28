@@ -90,6 +90,9 @@ class UpdateCommand {
         this.id,
         {
           ...this.data,
+          publishedDate: this.data.publishedDate
+            ? new Date(this.data.publishedDate).toISOString()
+            : null,
           settings: merge(cloneDeep(book.settings), this.data.settings),
           metadata: mergeWith(
             {},
