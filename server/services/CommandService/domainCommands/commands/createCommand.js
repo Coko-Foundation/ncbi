@@ -5,6 +5,7 @@ const { UserInputError } = require('apollo-server-express')
 const cloneDeep = require('lodash/cloneDeep')
 const isEmpty = require('lodash/isEmpty')
 const merge = require('lodash/merge')
+const omit = require('lodash/omit')
 const set = require('lodash/set')
 
 const {
@@ -48,7 +49,7 @@ class CreateCommand {
       alias,
       id,
     } = await Book.create({
-      ...this.data,
+      ...omit(this.data, ['collectionId']), // Adding book to collection happens later.
       status: 'new-book',
       ownerId: this.userId,
       transaction: this.transaction,
@@ -228,7 +229,6 @@ class CreateCommand {
         domainId,
         input: patchData,
         transaction: this.transaction,
-        addBookToCollection: !!this.data.collectionId,
       })
 
       await domainUpdate.executeCommand('update')
