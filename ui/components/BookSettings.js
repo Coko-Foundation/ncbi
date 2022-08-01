@@ -337,7 +337,7 @@ const makeValidations = (initialFormValues, showHandler) => {
   }
 
   const regMatch = /^((http|https):\/\/)/
-  const doiRegMatch = /^((http|https):\/\/)|doi/
+  const doiRegMatch = /^((http|https):\/\/)|^doi$/
 
   // list of validations for the form
   const possibleValidations = {
