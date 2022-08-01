@@ -238,7 +238,9 @@ const CollectionManagerPage = props => {
     : selectedRows.map(x => ({
         workflow: x.workflow,
         chapterIndependently: false,
-        ...x.bookComponents[0],
+        ...(x.bookComponents.length > 0
+          ? x.bookComponents[0]
+          : selectedRows[0]),
       }))
 
   return (
