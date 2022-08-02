@@ -176,6 +176,20 @@ const getBookCollection = async book =>
 
 module.exports = {
   Book: {
+    async metadata(book) {
+      if (book.workflow === 'word') {
+        const bookComponent = await BookComponent.query().findOne({
+          bookId: book.id,
+        })
+
+        if (!bookComponent) return []
+        // eslint-disable-next-line no-param-reassign
+        book.metadata.url = bookComponent.metadata.url
+        return book.metadata
+      }
+
+      return book.metadata
+    },
     async issues(book, _, ctx) {
       const issuesList = await Issue.query()
         .where({ objectId: book.id })
