@@ -67,10 +67,6 @@ class IngestToPMC {
       id: this.object.bookId,
     })
 
-    const bookComponent = await BookComponent.query(this.transaction).findOne({
-      book_id: this.object.bookId,
-    })
-
     const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
     await this.updateExtractConvertedFile(bookWithAppliedValues)
@@ -108,7 +104,7 @@ class IngestToPMC {
       {
         domain: book.domain,
         book: bookWithAppliedValues,
-        bookComponent,
+        bookComponent: this.object,
         versionName: this.object.versionName,
         ...this.options,
       },
