@@ -244,7 +244,23 @@ const COLLECTION_FIELDS = gql`
           title
         }
       }
+      sourceFiles {
+        id
+        status
+        id
+        created
+        updated
+        tag
+      }
+      convertedFile {
+        id
+        status
+        id
+        created
+        updated
+      }
       metadata {
+        url
         volume
         pubDate {
           dateType
