@@ -6,6 +6,7 @@ import { Formik, Form } from 'formik'
 import * as yup from 'yup'
 import { v4 as uuid } from 'uuid'
 import { grid } from '@pubsweet/ui-toolkit'
+import PermissionsGate from '../../../common/PermissionsGate'
 
 import {
   TextFieldComponent as UITextField,
@@ -317,13 +318,18 @@ const BookComponentMetadataForm = props => {
               </FormSection>
 
               <FormSection label="funding">
-                <Granthub
-                  awards={values.funding}
-                  disabled={readonly || isSaving}
-                  name="funding"
-                  onSearch={searchGranthub}
-                  showApply={false}
-                />
+                <PermissionsGate
+                  errorProps={{ disabled: true }}
+                  scopes={['granthub-metadata-modal']}
+                >
+                  <Granthub
+                    awards={values.funding}
+                    disabled={readonly || isSaving}
+                    name="funding"
+                    onSearch={searchGranthub}
+                    showApply={false}
+                  />
+                </PermissionsGate>
               </FormSection>
 
               {showSubmitButton && (

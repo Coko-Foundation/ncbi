@@ -200,7 +200,7 @@ const handleShow = (
     domain: true,
     edition: isBook,
     editors: isChapterProcessed,
-    funding: true,
+    funding: isCollection || isBook,
     isbn: isChapterProcessed,
     issn: isChapterProcessed || isCollection,
     licenseStatement: isCollection || isChapterProcessed || isXML || isPdf,
@@ -679,13 +679,14 @@ const CollectionMetadataForm = props => {
 
   const { s } = useContext(ConstantsContext)
   const initialValues = merge({}, defaultInitialValues, initialFormValues)
-  const readOnly = isSaving || readonly
 
   const validations = makeValidations(
     variant,
     submissionType,
     conversionWorkflow,
   )
+
+  const readOnly = isSaving || readonly
 
   const isWholeBook =
     variant === 'book' &&
@@ -1397,18 +1398,22 @@ const CollectionMetadataForm = props => {
               )}
 
               {show('funding') && (
-                <PermissionsGate scopes={['granthub-metadata-modal']}>
-                  <FormSection label="funding">
+                <FormSection label="funding">
+                  <PermissionsGate
+                    errorProps={{ disabled: true }}
+                    scopes={['granthub-metadata-modal']}
+                  >
                     <Granthub
                       awards={values.funding}
-                      disabled={isSaving}
+                      disabled={isSaving || readOnly}
                       name="funding"
                       onSearch={searchGranthub}
+                      readOnly={!allow('funding')}
                       showApply={showGranthubApply}
                       variant={variant}
                     />
-                  </FormSection>
-                </PermissionsGate>
+                  </PermissionsGate>
+                </FormSection>
               )}
 
               {showSubmitButton && (
