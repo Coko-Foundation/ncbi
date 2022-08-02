@@ -44,6 +44,7 @@ const BookComponentManager = () => {
   )
 
   const differentOrganizations =
+    !!bookData?.getBook.organisation.id &&
     organizationId !== bookData?.getBook.organisation.id
 
   const { data: organizationData } = useQuery(GET_ORGANIZATION, {
