@@ -16,6 +16,8 @@ import {
   PublicationYearValidation,
   YearRequiredValidation,
   publicationDateRequiredValidation,
+  StartMonthRequiredValidation,
+  EndMonthRequiredValidation,
 } from '../common/metadataDateValidation'
 
 import {
@@ -521,6 +523,16 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
           'start-month-end-month-validation',
           'If month is provided, year must be provided too.',
           (val, { parent }) => YearRequiredValidation(val, parent),
+        )
+        .test(
+          'start-month-validation',
+          'If a closing month for the range is provided, a start month must be provided too. ',
+          (val, { parent }) => StartMonthRequiredValidation(val, parent),
+        )
+        .test(
+          'end-month-validation',
+          'If a start month for the range is provided, a closing month must be provided too.  ',
+          (val, { parent }) => EndMonthRequiredValidation(val, parent),
         ),
 
     bookSourceType:
