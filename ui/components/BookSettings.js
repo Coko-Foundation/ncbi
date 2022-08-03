@@ -894,7 +894,7 @@ const BookSettings = props => {
                         value: citationSelfUrl,
                       }}
                       form={formProps}
-                      label="Citation Self URL"
+                      label="Self-citation URL"
                     />
                   )}
 
