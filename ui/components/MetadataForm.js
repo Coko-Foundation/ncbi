@@ -16,6 +16,8 @@ import {
   PublicationYearValidation,
   YearRequiredValidation,
   publicationDateRequiredValidation,
+  StartMonthRequiredValidation,
+  EndMonthRequiredValidation,
 } from '../common/metadataDateValidation'
 
 import {
@@ -198,7 +200,7 @@ const handleShow = (
     domain: true,
     edition: isBook,
     editors: isChapterProcessed,
-    funding: true,
+    funding: isCollection || isBook,
     isbn: isChapterProcessed,
     issn: isChapterProcessed || isCollection,
     licenseStatement: isCollection || isChapterProcessed || isXML || isPdf,
@@ -521,6 +523,16 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
           'start-month-end-month-validation',
           'If month is provided, year must be provided too.',
           (val, { parent }) => YearRequiredValidation(val, parent),
+        )
+        .test(
+          'start-month-validation',
+          'If a closing month for the range is provided, a start month must be provided too. ',
+          (val, { parent }) => StartMonthRequiredValidation(val, parent),
+        )
+        .test(
+          'end-month-validation',
+          'If a start month for the range is provided, a closing month must be provided too.  ',
+          (val, { parent }) => EndMonthRequiredValidation(val, parent),
         ),
 
     bookSourceType:
@@ -667,13 +679,14 @@ const CollectionMetadataForm = props => {
 
   const { s } = useContext(ConstantsContext)
   const initialValues = merge({}, defaultInitialValues, initialFormValues)
-  const readOnly = isSaving || readonly
 
   const validations = makeValidations(
     variant,
     submissionType,
     conversionWorkflow,
   )
+
+  const readOnly = isSaving || readonly
 
   const isWholeBook =
     variant === 'book' &&
@@ -1385,18 +1398,22 @@ const CollectionMetadataForm = props => {
               )}
 
               {show('funding') && (
-                <PermissionsGate scopes={['granthub-metadata-modal']}>
-                  <FormSection label="funding">
+                <FormSection label="funding">
+                  <PermissionsGate
+                    errorProps={{ disabled: true }}
+                    scopes={['granthub-metadata-modal']}
+                  >
                     <Granthub
                       awards={values.funding}
-                      disabled={isSaving}
+                      disabled={isSaving || readOnly}
                       name="funding"
                       onSearch={searchGranthub}
+                      readOnly={!allow('funding')}
                       showApply={showGranthubApply}
                       variant={variant}
                     />
-                  </FormSection>
-                </PermissionsGate>
+                  </PermissionsGate>
+                </FormSection>
               )}
 
               {showSubmitButton && (

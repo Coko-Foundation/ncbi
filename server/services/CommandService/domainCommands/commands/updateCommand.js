@@ -36,7 +36,6 @@ class UpdateCommand {
     this.fileAbstract = data.input && data.input.fileAbstract
     this.transaction = data.transaction
     this.user = data.user
-    this.addBookToCollection = data.addBookToCollection
   }
 
   async run() {
@@ -90,6 +89,9 @@ class UpdateCommand {
         this.id,
         {
           ...this.data,
+          publishedDate: this.data.publishedDate
+            ? new Date(this.data.publishedDate).toISOString()
+            : null,
           settings: merge(cloneDeep(book.settings), this.data.settings),
           metadata: mergeWith(
             {},
@@ -102,42 +104,9 @@ class UpdateCommand {
       )
 
       // handle book belonging to collection
-      const originalData = book
-      const existingCollectionId = originalData.collectionId
-      const submittedCollectionId = this.data.collectionId
-
-      // if changing or removing collection, remove from old collection
-      if (
-        (existingCollectionId && submittedCollectionId === null) ||
-        (existingCollectionId && submittedCollectionId !== existingCollectionId)
-      ) {
-        await Collection.removeBookFromCollection(
-          {
-            collectionId: existingCollectionId,
-            bookId: this.id,
-          },
-          this.transaction,
-        )
-      }
-
-      // if changing or adding to collection, add to new collection
-      if (
-        (this.data.collectionId &&
-          this.data.collectionId !== existingCollectionId) ||
-        this.addBookToCollection === true
-      ) {
-        const col = await Collection.addBookToCollection(
-          {
-            collectionId: this.data.collectionId,
-            bookId: this.id,
-          },
-          this.transaction,
-        )
-
-        this.data.fileCover = col.metadata.applyCoverToBooks
-          ? col.fileCover
-          : this.data.fileCover
-      }
+      // We cannot pass the updatedBook here as there can be a case that
+      // updatedBook has the ID of a collection to which it is yet to be added.
+      await this.updateBookCollection(book)
 
       // check and update if needed
       await this.updateComponentsOrder(updatedBook, book)
@@ -250,6 +219,45 @@ class UpdateCommand {
 
     if (restUpdate.fileAbstract === null && book.fileAbstract !== null) {
       await File.query(this.transaction).deleteById(book.fileAbstract)
+    }
+  }
+
+  async updateBookCollection(book) {
+    const submittedCollectionId = this.data.collectionId
+    const existingCollectionId = book.collectionId
+
+    // If no collectionId is submitted, or if the submitted
+    // collectionId is same as the existing collectionId, then
+    // the book collection needs no update.
+    if (
+      submittedCollectionId === undefined ||
+      submittedCollectionId === existingCollectionId
+    ) {
+      return
+    }
+
+    if (existingCollectionId !== null) {
+      await Collection.removeBookFromCollection(
+        {
+          collectionId: existingCollectionId,
+          bookId: this.id,
+        },
+        this.transaction,
+      )
+    }
+
+    if (submittedCollectionId !== null) {
+      const col = await Collection.addBookToCollection(
+        {
+          collectionId: submittedCollectionId,
+          bookId: this.id,
+        },
+        this.transaction,
+      )
+
+      this.data.fileCover = col.metadata.applyCoverToBooks
+        ? col.fileCover
+        : this.data.fileCover
     }
   }
 }

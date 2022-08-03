@@ -14,7 +14,7 @@ export function ValidDateCheck(val) {
   let inValid = false
 
   date.forEach(element => {
-    if (element.value !== null) {
+    if (element.value) {
       results.push(element.value)
       datePattern.push(element.pattern)
     }
@@ -218,6 +218,52 @@ export function YearRequiredValidation(val, parent) {
   return isValid
 }
 
+export function StartMonthRequiredValidation(val, parent) {
+  const { publicationDateType } = parent
+  if (!publicationDateType) return false
+
+  const { startMonth, startYear, endMonth, endYear } = val
+
+  const type = publicationDateType.split('-')[0]
+  const isDateRange = type === 'pubr'
+  let isValid = false
+
+  if (isDateRange) {
+    if (endMonth && endYear && startYear && !startMonth) {
+      isValid = moment(startMonth, 'MM', true).isValid()
+    } else {
+      isValid = true
+    }
+  } else {
+    isValid = true
+  }
+
+  return isValid
+}
+
+export function EndMonthRequiredValidation(val, parent) {
+  const { publicationDateType } = parent
+  if (!publicationDateType) return false
+
+  const { startMonth, startYear, endMonth, endYear } = val
+
+  const type = publicationDateType.split('-')[0]
+  const isDateRange = type === 'pubr'
+  let isValid = false
+
+  if (isDateRange) {
+    if (!endMonth && endYear && startYear && startMonth) {
+      isValid = moment(endMonth, 'MM', true).isValid()
+    } else {
+      isValid = true
+    }
+  } else {
+    isValid = true
+  }
+
+  return isValid
+}
+
 export function publicationDateRequiredValidation(val, parent) {
   const { publicationDateType } = parent
   const isDateRange = publicationDateType?.split('-')[0] === 'pubr'
@@ -256,31 +302,35 @@ export function publicationDateRequiredValidation(val, parent) {
       }
     })
 
+    if (startMonth || endMonth) {
+      return (
+        moment(startYear, 'YYYY', true).isValid &&
+        moment(endYear, 'YYYY', true).isValid() &&
+        moment(endMonth, 'MM', true).isValid() &&
+        moment(startMonth, 'MM', true).isValid()
+      )
+    }
+
     if (startResults.length > 0) {
       if (endResults.length > 0) {
-        inValid =
+        return (
           moment(
             startResults.join('-'),
             startPattern.join('-'),
             true,
           ).isValid() &&
           moment(endResults.join('-'), endPattern.join('-'), true).isValid()
-      } else {
-        inValid = moment(
-          startResults.join('-'),
-          startPattern.join('-'),
-          true,
-        ).isValid()
+        )
       }
-    } else if (endResults.length > 0) {
-      inValid = moment(
-        endResults.join('-'),
-        endPattern.join('-'),
+
+      return moment(
+        startResults.join('-'),
+        startPattern.join('-'),
         true,
       ).isValid()
     }
 
-    return inValid
+    return moment(endResults.join('-'), endPattern.join('-'), true).isValid()
   }
 
   const { day, month, year } = val

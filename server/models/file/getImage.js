@@ -10,22 +10,22 @@ module.exports = app => {
   app.get('/getImage', async (req, res, next) => {
     const { id, category } = req.query
 
-    const { mimeType, oid } = await File.query()
-      .skipUndefined()
-      .findOne({ category, id })
+    const file = await File.query().skipUndefined().findOne({ category, id })
 
-    res.setHeader('Content-type', mimeType)
+    if (file) {
+      res.setHeader('Content-type', file.mimeType)
 
-    await useTransaction(async transaction => {
-      return new Promise(resolve => {
-        FileService.read({
-          stream: res,
-          oid,
-          transaction,
-          end: resolve,
+      await useTransaction(async transaction => {
+        return new Promise(resolve => {
+          FileService.read({
+            stream: res,
+            oid: file.oid,
+            transaction,
+            end: resolve,
+          })
         })
       })
-    })
+    }
 
     res.end()
   })

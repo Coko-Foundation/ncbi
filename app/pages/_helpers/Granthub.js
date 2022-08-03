@@ -12,9 +12,8 @@ const search = (searchValue, page) => {
     .then(result => {
       const searchData = []
 
-      const prevValue = JSON.parse(
-        localStorage.getItem(getStorageLocation(page) || '[]'),
-      )
+      const prevValue =
+        JSON.parse(localStorage.getItem(getStorageLocation(page))) || '[]'
 
       result.body.forEach(item => {
         item.awards.forEach(award => {

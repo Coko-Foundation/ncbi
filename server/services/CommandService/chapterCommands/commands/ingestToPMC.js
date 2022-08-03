@@ -104,6 +104,7 @@ class IngestToPMC {
       {
         domain: book.domain,
         book: bookWithAppliedValues,
+        bookComponent: this.object,
         versionName: this.object.versionName,
         ...this.options,
       },
