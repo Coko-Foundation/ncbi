@@ -189,6 +189,7 @@ const COLLECTION_FIELDS = gql`
     books {
       id
       title
+      subTitle
       organisation {
         name
         id

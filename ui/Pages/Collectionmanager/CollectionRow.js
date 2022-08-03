@@ -374,6 +374,9 @@ const RowElement = React.forwardRef(
                       {row.version}
                     </Version>
                   )}
+                  {/* {row.subTitle.map((subTitle, index) => (
+                    <Version>{subTitle}</Version>
+                  ))} */}
                 </Title>
               </ColumnTitle>
               <Organiation> {row.organisation?.name}</Organiation>
