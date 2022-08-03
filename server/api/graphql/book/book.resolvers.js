@@ -182,10 +182,10 @@ module.exports = {
           bookId: book.id,
         })
 
-        if (!bookComponent) return []
-        // eslint-disable-next-line no-param-reassign
-        book.metadata.url = bookComponent.metadata.url
-        return book.metadata
+        if (bookComponent) {
+          // eslint-disable-next-line no-param-reassign
+          book.metadata.url = bookComponent.metadata.url
+        }
       }
 
       return book.metadata
