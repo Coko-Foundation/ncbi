@@ -4,7 +4,7 @@ import { useMutation } from '@apollo/client'
 import config from 'config'
 import styled from 'styled-components'
 import { LOGIN_NCBI_USER } from './graphql'
-import { getNcbiCookie, isLoggedinToMyNcbi } from '../../common/cookie'
+import { getNcbiCookie } from '../../common/cookie'
 import { Spinner } from '../../components'
 
 const Centered = styled.div`
@@ -25,29 +25,28 @@ const LoginNcbi = () => {
       const { myNcbi } = config['pubsweet-client']
       const myNcbiLogin = `${myNcbi}${window.location.href}`
 
-      if (cookie === undefined) {
+      if (!cookie) {
         window.location.href = myNcbiLogin
       } else {
-        const isLoggedin = isLoggedinToMyNcbi()
-
-        if (!isLoggedin) {
-          window.location.href = myNcbiLogin
-          return
-        }
-
         const {
           data: {
-            loginNcbiUser: { token },
+            loginNcbiUser: { cookieStatus, token },
           },
         } = await loginUser({ variables: { cookie } })
 
-        const isRegistered = token !== null
-
-        if (isRegistered) {
-          localStorage.setItem('token', token)
+        switch (cookieStatus) {
+          case 'loggedIn':
+            localStorage.setItem('token', token)
+            setIsUserRegistered(true)
+            break
+          case 'loggedOut':
+            window.location.href = myNcbiLogin
+            break
+          case 'newUser':
+            setIsUserRegistered(false)
+            break
+          default:
         }
-
-        setIsUserRegistered(isRegistered)
       }
     }
 

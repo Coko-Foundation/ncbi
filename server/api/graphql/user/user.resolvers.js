@@ -125,16 +125,8 @@ const validateUser = async (
       errors.push('username')
     }
 
-    if (user.surname === surname && user.givenName === givenName) {
-      errors.push('name')
-    }
-
     if (user.email === email) {
       errors.push('email')
-    }
-
-    if (user.ncbiAccountId === ncbiAccountId) {
-      errors.push('ncbi account')
     }
   })
 
@@ -151,19 +143,23 @@ const checkUser = async (_, { search, exclude }, ctx, info) =>
     .first()
 
 const loginNcbiUser = async (_, { cookie }, ctx, info) => {
-  const ncbiUser = await getNcbiUserDetails(cookie)
+  const { ncbiAccountId, errors } = await getNcbiUserDetails(cookie)
+
+  if (errors || !ncbiAccountId) {
+    return { cookieStatus: 'loggedOut' }
+  }
 
   const user = await ctx.connectors.User.model
     .query()
-    .where({ ncbiAccountId: ncbiUser.ncbiAccountId })
+    .where({ ncbiAccountId })
     .limit(1)
     .first()
 
-  if (user === undefined) {
-    return { token: null }
+  if (!user) {
+    return { cookieStatus: 'newUser' }
   }
 
-  return { token: authentication.token.create(user) }
+  return { cookieStatus: 'loggedIn', token: authentication.token.create(user) }
 }
 
 // NO AUTH
@@ -331,6 +327,9 @@ const getNcbiUserDetails = async cookie => {
         ),
     )
 
+  const firstValueOr = (testArray, orValue) =>
+    testArray && testArray.length ? testArray[0] : orValue
+
   const {
     UserId,
     UserName,
@@ -339,28 +338,18 @@ const getNcbiUserDetails = async cookie => {
     SignOutURL,
     RegisterURL,
     HomePageURL,
+    ERROR,
   } = eMyNCBIResult
 
-  if (
-    !UserId ||
-    !UserName ||
-    !Email ||
-    !SignInURL ||
-    !SignOutURL ||
-    !RegisterURL ||
-    !HomePageURL
-  ) {
-    throw new Error('client is not logged in to myNcbi')
-  }
-
   return {
-    ncbiAccountId: UserId[0],
-    username: UserName[0],
-    email: Email[0],
-    signInURL: SignInURL[0],
-    signOutURL: SignOutURL[0],
-    registerURL: RegisterURL[0],
-    homePageURL: HomePageURL[0],
+    ncbiAccountId: firstValueOr(UserId, null),
+    username: firstValueOr(UserName, null),
+    email: firstValueOr(Email, null),
+    signInURL: firstValueOr(SignInURL, null),
+    signOutURL: firstValueOr(SignOutURL, null),
+    registerURL: firstValueOr(RegisterURL, null),
+    homePageURL: firstValueOr(HomePageURL, null),
+    errors: firstValueOr(ERROR, null),
   }
 }
 
@@ -370,27 +359,40 @@ const getNcbiUrls = async (_, { cookie }, ctx) => {
     signOutURL,
     registerURL,
     homePageURL,
+    errors,
   } = await getNcbiUserDetails(cookie)
 
-  return { signInURL, signOutURL, registerURL, homePageURL }
+  return { signInURL, signOutURL, registerURL, homePageURL, errors }
 }
 
 const createMyNcbiUser = async (_, { input }, ctx) => {
   const { cookie, ...userData } = input
   const User = ctx.connectors.User.model
 
-  const { username, email, ncbiAccountId } = await getNcbiUserDetails(cookie)
+  const { username, email, ncbiAccountId, errors } = await getNcbiUserDetails(
+    cookie,
+  )
+
+  if (errors) {
+    throw new Error(errors)
+  }
+
+  const user = await ctx.connectors.User.model
+    .query()
+    .where({ ncbiAccountId })
+    .limit(1)
+    .first()
+
+  if (user) {
+    throw new Error('User already exists')
+  }
 
   const insertValues = { username, email, ncbiAccountId, ...userData }
 
-  const allUsers = await User.all()
-
-  await validateUser(allUsers, insertValues)
-
   const query = async trx => {
-    const user = await User.query(trx).insert(insertValues)
+    const newUser = await User.query(trx).insert(insertValues)
 
-    return user
+    return newUser
   }
 
   return useTransaction(query)
