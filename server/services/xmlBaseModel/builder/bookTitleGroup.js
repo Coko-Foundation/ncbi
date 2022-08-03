@@ -1,4 +1,5 @@
 /* eslint-disable class-methods-use-this */
+const { isArray } = require('lodash')
 const XmlBuilder = require('./xmlBuilder')
 const { transformHTMLToXML } = require('./transform')
 
@@ -18,13 +19,15 @@ class BookTitleGroup extends XmlBuilder {
 
     const titleXMLTag = `<book-title>${titleXML}</book-title>`
 
-    const subtitleXML = this.data.subTitle
-      ? transformHTMLToXML(this.data.subTitle)
-      : ''
+    const subtitleArray = isArray(this.data.subTitle)
+      ? this.data.subTitle
+      : [this.data.subTitle]
 
-    const subtitleXMLTag = subtitleXML
-      ? `<subtitle>${subtitleXML}</subtitle>`
-      : ''
+    const subtitleXMLTag = subtitleArray
+      .map(subtitle =>
+        subtitle ? `<subtitle>${transformHTMLToXML(subtitle)}</subtitle>` : '',
+      )
+      .join('')
 
     const altTitleXML = this.data.altTitle
       ? transformHTMLToXML(this.data.altTitle)
