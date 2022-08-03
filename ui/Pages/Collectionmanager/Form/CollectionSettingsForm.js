@@ -65,11 +65,25 @@ const defaultInitialValues = {
   UKPMC: false,
 }
 
+const regMatch = /^((http|https):\/\/)/
+const doiRegMatch = /^((http|https):\/\/)|^doi$/
+
 const validations = yup.object().shape({
   orderBooksBy: yup
     .string()
     .nullable()
     .required('Order books by is a required field'),
+  publisherUrl: yup
+    .string()
+    .nullable()
+    .matches(regMatch, 'URL should start with https:// or http://'),
+  citationSelfUrl: yup
+    .string()
+    .nullable()
+    .matches(
+      doiRegMatch,
+      'Value should be doi or start with https:// and http://',
+    ),
 })
 
 const CollectionSettingsForm = props => {
