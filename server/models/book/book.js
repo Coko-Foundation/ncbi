@@ -693,7 +693,7 @@ class Book extends BaseModel {
       bookComponentQuery.andWhere(builder => {
         builder.where('name', 'like', `${file.name.replace(/\.[^/.]+$/, '')}.%`)
       })
-    } else {
+    } else if (category !== 'converted') {
       bookComponentQuery.andWhere(builder => {
         builder.where({ name: file.name })
       })
