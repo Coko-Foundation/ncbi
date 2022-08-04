@@ -16,13 +16,13 @@ const {
   useTransaction,
 } = require('@coko/server')
 
-const Chapter = require('../../CommandService/chapterCommands/chapter')
+const Chapter = require('../CommandService/chapterCommands/chapter')
 
-const BookPartWrapper = require('../../xmlBaseModel/bookPartWrapper')
-const Book = require('../../xmlBaseModel/book')
-const FileService = require('../../file/fileService')
-const OrderService = require('../../orderService/orderService')
-const ContentProccess = require('../../ContentProccess')
+const BookPartWrapper = require('../xmlBaseModel/bookPartWrapper')
+const Book = require('../xmlBaseModel/book')
+const FileService = require('../file/fileService')
+const OrderService = require('../orderService/orderService')
+const ContentProccess = require('../ContentProccess')
 
 const logger = getRawLogger()
 class ParseUploadedFile {

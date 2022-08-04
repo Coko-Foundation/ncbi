@@ -65,7 +65,6 @@ module.exports = {
       { bookPublishEnd: ['CreateBotComment', 'CreateTocXml'] },
       { tocPublishEnd: [] },
       { SubmitEnd: [] },
-      { FileUpload: ['ParseUploadedFile'] },
       { BookUpdated: ['CreateTocXml', 'CoverLoadToPMC', 'OrderCollection'] },
       { CollectionUpdated: ['CreateTocXml', 'CoverLoadToPMC'] },
       { CollectionCreated: ['CreateTocXml'] },

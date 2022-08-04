@@ -32,6 +32,8 @@ const {
 const util = require('../util')
 const { getNewAlias } = require('../../../_helpers')
 
+const ParseUploadedFile = require('../../../services/handleNcbiMessage/parseUploadedFile')
+
 const {
   Chapter,
   PackageCollection,
@@ -260,13 +262,17 @@ const uploadConvertFiles = async (
         createdBookComponent = data
       }
 
-      context.connectors.Events.model.notify('FileUpload', {
-        data: {
+      try {
+        const parseFile = new ParseUploadedFile()
+
+        await parseFile.handle({
           files: dbFileModels[i],
           category,
           object: createdBookComponent,
-        },
-      })
+        })
+      } catch (e) {
+        throw new Error('The converted file you uploaded is not correct')
+      }
     }
 
     book = await book.getDivisions(trx)
