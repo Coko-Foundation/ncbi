@@ -205,7 +205,10 @@ class Book extends BaseModel {
                 type: 'object',
                 additionalProperties: false,
                 properties: {
-                  affiliation: stringNullable,
+                  affiliation: {
+                    type: 'array',
+                    default: [],
+                  },
                   degrees: stringNullable,
                   email: stringNullable,
                   givenName: stringNullable,
@@ -265,7 +268,10 @@ class Book extends BaseModel {
                 type: 'object',
                 additionalProperties: false,
                 properties: {
-                  affiliation: stringNullable,
+                  affiliation: {
+                    type: 'array',
+                    default: [],
+                  },
                   degrees: stringNullable,
                   email: stringNullable,
                   givenName: stringNullable,
