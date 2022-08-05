@@ -12,7 +12,6 @@ export const LOGIN_NCBI_USER = gql`
   mutation($cookie: String!) {
     loginNcbiUser(cookie: $cookie) {
       token
-      cookieStatus
     }
   }
 `
