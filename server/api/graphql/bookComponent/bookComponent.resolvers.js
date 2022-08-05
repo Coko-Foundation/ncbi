@@ -266,9 +266,11 @@ const uploadConvertFiles = async (
         const parseFile = new ParseUploadedFile()
 
         await parseFile.handle({
-          files: dbFileModels[i],
-          category,
-          object: createdBookComponent,
+          data: {
+            files: dbFileModels[i],
+            category,
+            object: createdBookComponent,
+          },
         })
       } catch (e) {
         throw new Error('The converted file you uploaded is not correct')
