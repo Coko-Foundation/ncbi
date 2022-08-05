@@ -69,14 +69,7 @@ input CheckAllOrganizationUser {
   role: String
 }
 
-enum NcbiCookieStatus {
-  loggedIn,
-  loggedOut
-  newUser,
-}
-
-type NcbiLogin {
-  cookieStatus: NcbiCookieStatus!
+type BcmsToken {
   token: String
 }
 
@@ -85,7 +78,6 @@ type MyNcbiUrls {
   signOutURL: String!
   registerURL: String!
   homePageURL: String!
-  errors: String
 }
 
 type UserOutput {
@@ -96,7 +88,7 @@ type UserOutput {
 extend type Mutation {
   createMyNcbiUser(input: NcbiUserCreateInput): User!
   createCokoUser(input: CokoUserCreateInput): User!
-  loginNcbiUser(cookie: String!): NcbiLogin!
+  loginNcbiUser(cookie: String!): BcmsToken!
   updateNcbiUser(id: ID, input: NcbiUserUpdateInput): User!
   updatePassword(input: UpdatePasswordInput): ID!
   verifyUsers(id: [ID!]!, organisationId: ID!): [User]
