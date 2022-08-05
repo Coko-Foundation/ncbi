@@ -53,9 +53,9 @@ const Granthub = props => {
   } in this ${variant === 'collection' ? 'collection' : 'book'}`
 
   const disabledMessage = `Add a grant from the NCBI grant database. If this grant has already been provided for the ${
-    variant === 'collection' ? 'collection' : 'book'
+    variant === 'book' ? 'collection' : 'book'
   } and set to be applied to all ${
-    variant === 'collection' ? 'books' : 'chapters'
+    variant === 'book' ? 'books' : 'chapters'
   } in that unit, it will not be editable.`
 
   return (
