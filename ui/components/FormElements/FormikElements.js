@@ -14,6 +14,7 @@ import {
   Toggle,
   NumberInput,
   DateInput,
+  CreatableSelect,
 } from '../common'
 
 import Editor from '../wax/EditorCustom'
@@ -144,6 +145,57 @@ export const TextFieldComponent = props => {
         type={type}
         validationStatus={validationStatus}
         value={value === null ? '' : value}
+        {...rest}
+      />
+
+      <ErrorMessage component={Error} name={name} />
+    </Wrapper>
+  )
+}
+
+export const CreatableSelectComponent = ({
+  field: { name, value },
+  form,
+  multiple,
+  onChange,
+  options,
+  ...rest
+}) => {
+  const { setFieldTouched, setFieldValue } = form
+
+  const handleBlur = () => setFieldTouched(name)
+
+  const handleChange = (selected, actionMeta) => {
+    if (selected) {
+      setFieldValue(
+        name,
+        multiple ? selected.map(select => select.value) : selected.value,
+      )
+    } else {
+      setFieldValue(name, null)
+    }
+
+    if (onChange) {
+      onChange(selected, actionMeta)
+    }
+  }
+
+  const hasError = showError(name, form)
+
+  const selectValue = multiple
+    ? options?.filter(option => (value || []).includes(option.value))
+    : options?.filter(option => option.value === value)
+
+  return (
+    <Wrapper>
+      <CreatableSelect
+        hasError={hasError}
+        multiple={multiple}
+        name={name}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        options={options}
+        value={selectValue}
         {...rest}
       />
 

@@ -29,6 +29,27 @@ export default ({
 
   const userObj = { currentUser, usersList, rolesList }
   const bookComp = cloneDeep(bookComponent)
+
+  const refetchQueries = [
+    {
+      query: query.GET_BOOK_COMPONENT,
+      variables: { id: bookComponent.id },
+      skip: !bookComponent.id,
+    },
+    {
+      query: query.GET_BOOK_USERS,
+      variables: {
+        id: book.id,
+        input: {
+          skip: 0,
+          sort: { direction: 'asc', field: ['username'] },
+          take: 10,
+        },
+      },
+      skip: !book.id,
+    },
+  ]
+
   return (
     <ChatBox
       channelId={CHANNEL_ID}
@@ -38,7 +59,7 @@ export default ({
       disableOptions={disableOptions}
       newComment={query.NEW_MESSAGE}
       onClickFileDownload={onClickFileDownload}
-      refetchQueries={[query.GET_BOOK_COMPONENT]}
+      refetchQueries={refetchQueries}
       reviewStatus={{
         status: bookComp.status,
         reviewsResponse: bookComp.reviewsResponse || [],

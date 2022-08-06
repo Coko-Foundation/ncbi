@@ -48,6 +48,8 @@ const WholeBookTabs = ({
   isLatestVersion,
 }) => {
   const { currentUser } = useContext(CurrentUserContext)
+  const isWord = book?.workflow === 'word'
+  const bookComponent = isWord ? book?.bookComponents[0] : null
 
   const isOnlyPreviewerRole = isOnlyPreviewer({
     currentUser,
@@ -100,7 +102,7 @@ const WholeBookTabs = ({
     <PermissionsGate scopes={['view-review-comment-panel']}>
       <FeedBack
         book={book}
-        bookComponent={book}
+        bookComponent={bookComponent || book}
         data-test-id="book-component-feedback"
         disableOptions={disabledOptions}
         key="3"
@@ -170,7 +172,7 @@ const WholeBookTabs = ({
     //   test
     <ErrorsHelp
       book={book}
-      bookComponent={book}
+      bookComponent={bookComponent || book}
       data-test-id="book-component-feedback"
       key="error-help"
       primary
