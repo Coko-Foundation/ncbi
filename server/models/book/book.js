@@ -397,6 +397,7 @@ class Book extends BaseModel {
         ownerId: idNullable,
         publishedDate: stringNullable,
         settings: {
+          type: 'object',
           additionalProperties: false,
           default: {
             approvalOrgAdminEditor: false,

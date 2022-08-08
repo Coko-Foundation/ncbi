@@ -13,7 +13,6 @@ const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
 const {
   logger: { getRawLogger },
-  useTransaction,
 } = require('@coko/server')
 
 const Chapter = require('../CommandService/chapterCommands/chapter')
@@ -26,17 +25,20 @@ const ContentProccess = require('../ContentProccess')
 
 const logger = getRawLogger()
 class ParseUploadedFile {
-  async handle({ data: { category, files, object } }) {
+  async handle({ data: { transaction, category, files, object } }) {
     if (category === 'converted') {
       const pubsub = await getPubsub()
-      const content = await FileService.getSourceToBuffer(files.id)
+      const content = await FileService.getSourceToBuffer(files.id, transaction)
       let parsedData = ''
 
-      const contentProccess = await ContentProccess.findBestContent(object)
+      const contentProccess = await ContentProccess.findBestContent(
+        object,
+        transaction,
+      )
 
       const { metadata } = contentProccess.object
 
-      const book = await contentProccess.getBook()
+      const book = await contentProccess.getBook(transaction)
 
       if (contentProccess.type === 'wholeBook') {
         parsedData = new Book(content.toString())
@@ -46,7 +48,7 @@ class ParseUploadedFile {
 
         const pubDate = await parsedData.metadata.pubDate
 
-        await BookModel.query()
+        await BookModel.query(transaction)
           .patch({
             metadata: {
               ...book.metadata,
@@ -76,11 +78,12 @@ class ParseUploadedFile {
         if (book.collectionId) {
           logger.info(`Order Collection for book: ${book.id}`)
 
-          const collection = await Collection.query().findOne({
+          const collection = await Collection.query(transaction).findOne({
             id: book.collectionId,
           })
 
           await OrderService.model(collection, {
+            transaction,
             exclude: itm => itm.settings.isCollectionGroup,
             deep: true,
           })
@@ -115,59 +118,57 @@ class ParseUploadedFile {
           )
         }
 
-        const UpdatedBookComponent = await useTransaction(async trx => {
-          const chapter = new Chapter({
-            transaction: trx,
-            abstract: parsedData.metadata.abstract
-              ? parsedData.metadata.abstract.text
-              : '',
-            componentType: parsedData.type,
-            files: [],
-            id: object.id,
-            metadata: {
-              ...metadata,
-              abstractId: parsedData.metadata.abstract
-                ? parsedData.metadata.abstract.id
-                : null,
-              abstractTitle: parsedData.metadata.abstract
-                ? parsedData.metadata.abstract.title
-                : null,
-              book_component_id: parsedData.id,
-              date_created: await parsedData.metadata.date_created,
-              date_updated: await parsedData.metadata.date_updated,
-              date_revised: await parsedData.metadata.date_revised,
-              date_publication: await parsedData.metadata.date_publication,
-              date_publication_format: await parsedData.metadata
-                .date_publication_format,
-              fileId: metadata.fileId,
-              filename: metadata.filename,
-              section_titles: (
-                (parsedData.body || parsedData.namedBookPartBody || {})
-                  .section || []
-              ).map(sec => sec.title),
-              section_details: (
-                (parsedData.body || parsedData.namedBookPartBody || {})
-                  .section || []
-              ).map(sec => ({
-                id: sec.id,
-                title: sec.title,
-                label: sec.label,
-              })),
-              sub_title: parsedData.metadata.sub_title || metadata.sub_title,
-              alt_title: parsedData.metadata.alt_title || metadata.alt_title,
-              chapter_number:
-                parsedData.metadata.chapter_number || metadata.chapter_number,
-              /// Use the flatten sets from above
-              collaborativeAuthors: allCollab || metadata.collaborativeAuthors,
-              author: allAuthors || metadata.author,
-              editor: allEditors || metadata.editor,
-              hideInTOC: parsedData.hideInTOC || metadata.hideInTOC,
-            },
-            title: parsedData.metadata.title,
-          })
-
-          return await chapter.executeCommand('update')
+        const chapter = new Chapter({
+          transaction,
+          abstract: parsedData.metadata.abstract
+            ? parsedData.metadata.abstract.text
+            : '',
+          componentType: parsedData.type,
+          files: [],
+          id: object.id,
+          metadata: {
+            ...metadata,
+            abstractId: parsedData.metadata.abstract
+              ? parsedData.metadata.abstract.id
+              : null,
+            abstractTitle: parsedData.metadata.abstract
+              ? parsedData.metadata.abstract.title
+              : null,
+            book_component_id: parsedData.id,
+            date_created: await parsedData.metadata.date_created,
+            date_updated: await parsedData.metadata.date_updated,
+            date_revised: await parsedData.metadata.date_revised,
+            date_publication: await parsedData.metadata.date_publication,
+            date_publication_format: await parsedData.metadata
+              .date_publication_format,
+            fileId: metadata.fileId,
+            filename: metadata.filename,
+            section_titles: (
+              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
+              []
+            ).map(sec => sec.title),
+            section_details: (
+              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
+              []
+            ).map(sec => ({
+              id: sec.id,
+              title: sec.title,
+              label: sec.label,
+            })),
+            sub_title: parsedData.metadata.sub_title || metadata.sub_title,
+            alt_title: parsedData.metadata.alt_title || metadata.alt_title,
+            chapter_number:
+              parsedData.metadata.chapter_number || metadata.chapter_number,
+            /// Use the flatten sets from above
+            collaborativeAuthors: allCollab || metadata.collaborativeAuthors,
+            author: allAuthors || metadata.author,
+            editor: allEditors || metadata.editor,
+            hideInTOC: parsedData.hideInTOC || metadata.hideInTOC,
+          },
+          title: parsedData.metadata.title,
         })
+
+        const UpdatedBookComponent = await chapter.executeCommand('update')
 
         pubsub.publish(`${CONVERSION_COMPLETED}.${book.id}`, {
           id: UpdatedBookComponent.id,

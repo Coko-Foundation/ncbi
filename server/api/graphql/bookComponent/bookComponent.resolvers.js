@@ -267,6 +267,7 @@ const uploadConvertFiles = async (
 
         await parseFile.handle({
           data: {
+            transaction: trx,
             files: dbFileModels[i],
             category,
             object: createdBookComponent,
