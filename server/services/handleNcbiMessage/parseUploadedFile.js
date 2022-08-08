@@ -38,7 +38,7 @@ class ParseUploadedFile {
 
       const book = await contentProccess.getBook()
 
-      if (this.checkIfTagExists(content.toString().substring(0, 500), 'book')) {
+      if (book.type === 'wholeBook') {
         parsedData = new Book(content.toString())
 
         const openAccessLicense =
