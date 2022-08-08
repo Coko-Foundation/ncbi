@@ -63,7 +63,7 @@ class Domain extends BaseCommand {
     const createdBookComponent = { data: {}, action: '' }
 
     if (bookFilesExist.length > 0) {
-      const latestBookFile = await FileVersion.query(data.transaction)
+      const latestBookFileQuery = FileVersion.query(data.transaction)
         .select(['*'])
         .distinctOn('file_versions.parent_id')
         .joinEager('file')
@@ -72,16 +72,24 @@ class Domain extends BaseCommand {
           status: 'new-upload',
           'file_versions.category': data.category,
         })
-        .andWhere(builder => {
+
+      // For converted file, we do not query by filename as we just
+      // need to fetch the last converted file in "new-upload" status.
+      if (data.category !== 'converted') {
+        latestBookFileQuery.andWhere(builder => {
           builder.where(
             'name',
             'like',
             `${data.filename.replace(/\.[^/.]+$/, '')}.%`,
           )
         })
-        .orderByRaw(
-          '"file_versions"."parent_id" , "file_versions"."created" desc',
-        )
+      }
+
+      latestBookFileQuery.orderByRaw(
+        '"file_versions"."parent_id" , "file_versions"."created" desc',
+      )
+
+      const latestBookFile = await latestBookFileQuery
 
       if (latestBookFile.length > 0) {
         const bookDomain = new Domain({
