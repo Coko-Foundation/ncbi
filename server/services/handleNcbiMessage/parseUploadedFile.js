@@ -38,7 +38,7 @@ class ParseUploadedFile {
 
       const book = await contentProccess.getBook()
 
-      if (book.type === 'wholeBook') {
+      if (contentProccess.type === 'wholeBook') {
         parsedData = new Book(content.toString())
 
         const openAccessLicense =
@@ -174,12 +174,6 @@ class ParseUploadedFile {
         })
       }
     }
-  }
-
-  checkIfTagExists(src, tag) {
-    // eslint-disable-next-line no-useless-escape
-    const re = `\.+<${tag}[> ]\.+`
-    return new RegExp(re, 'si').test(src)
   }
 }
 

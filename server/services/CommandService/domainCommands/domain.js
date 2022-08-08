@@ -57,6 +57,7 @@ class Domain extends BaseCommand {
       .joinEager('file')
       .where({
         bookId: data.bookId,
+        'file_versions.category': data.category,
       })
 
     const createdBookComponent = { data: {}, action: '' }
