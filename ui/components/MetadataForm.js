@@ -35,7 +35,8 @@ import CoverComponent from './CoverComponent'
 import Granthub from './Granthub/Granthub'
 import ConstantsContext from '../../app/constantsContext'
 import ContributorsComponent from './Contributors/ContributorsComponent'
-import Note from './Note'
+import NotesContainer from './Note'
+import Note from './common/Note'
 import ScrollToFieldError from './common/ScrollToFieldError'
 import PermissionsGate from '../common/PermissionsGate'
 
@@ -714,7 +715,7 @@ const CollectionMetadataForm = props => {
   }
 
   const NoteEnhanced = noteProps => (
-    <Note
+    <NotesContainer
       disabled={readOnly}
       isFundedCollection={isFundedCollection}
       variant={notesVariant}
@@ -844,6 +845,9 @@ const CollectionMetadataForm = props => {
           return (
             <Form noValidate>
               <ScrollToFieldError errors={errors} />
+              {isWholeBook && (
+                <Note content="Metadata provided in source files for conversion and tagging are read-only and can not be updated." />
+              )}
               {show('coverSection') && (
                 <FormSection label="Cover">
                   {applyCoverFromParent && appliedTag}
