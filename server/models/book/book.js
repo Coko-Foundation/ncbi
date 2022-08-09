@@ -23,6 +23,7 @@ const {
   stringNullable,
   stringNullableDefaultNull,
   stringNullableDefaultEmpty,
+  arrayOfStringsDefaultEmpty,
 } = require('../_helpers/types')
 
 class Book extends BaseModel {
@@ -205,7 +206,7 @@ class Book extends BaseModel {
                 type: 'object',
                 additionalProperties: false,
                 properties: {
-                  affiliation: stringNullable,
+                  affiliation: arrayOfStringsDefaultEmpty,
                   degrees: stringNullable,
                   email: stringNullable,
                   givenName: stringNullable,
@@ -265,7 +266,7 @@ class Book extends BaseModel {
                 type: 'object',
                 additionalProperties: false,
                 properties: {
-                  affiliation: stringNullable,
+                  affiliation: arrayOfStringsDefaultEmpty,
                   degrees: stringNullable,
                   email: stringNullable,
                   givenName: stringNullable,
