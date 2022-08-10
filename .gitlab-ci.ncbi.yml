@@ -5,7 +5,69 @@ secret_detection:
   script:
     - echo "Do whatever you want here"
 
+# include:
+#   - project: 'pd/do/ci/multidocker'
+#     ref: production
+#     file: 'CI.gitlab-ci.yml'
+
+stages:
+  - build-docker-images
+  - test
+  - generate_manifest
+
+
 include:
-  - project: 'pd/do/ci/multidocker'
+  - project: 'pd/do/ci/shared'
     ref: production
-    file: 'CI.gitlab-ci.yml'
+    file: 'default.gitlab-ci.yml'
+  - project: 'pd/do/ci/shared'
+    ref: production
+    file: 'Deploy.gitlab-ci.yml'
+  - project: 'pd/do/ci/shared'
+    ref: production
+    file: 'CheckMarx.gitlab-ci.yml'
+  - project: 'pd/do/ci/shared'
+    ref: production
+    file: 'GitLabSecurityScanners.gitlab-ci.yml'
+
+
+build-docker-image:
+  stage: build-docker-images
+  image: gitlabreg.be-md.ncbi.nlm.nih.gov:5050/pd/do/ci/public-docker-images/kaniko-executor:v1.6.0-debug     
+  script:
+    - BRANCH_NAME=$CI_COMMIT_REF_SLUG
+    - SERVICE_NAME=root
+    - SERVICE_DIR="."
+    - if [[ x"${BRANCH_NAME}" == x"production" ]]; then SERVER_PROTOCOL="https"; fi
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+    - export IFS=''
+    - if [[ x"${SERVICE_NAME}" == x"root" ]]; then echo "not moving"; else cd ${SERVICE_DIR}; fi && /kaniko/executor --context "./" --dockerfile "Dockerfile" --destination "${CI_REGISTRY_IMAGE}/${BRANCH_NAME}-${SERVICE_NAME}:${CI_COMMIT_SHA}" --destination "${CI_REGISTRY_IMAGE}/${BRANCH_NAME}-${SERVICE_NAME}:latest" --build-arg "server_protocol=${SERVER_PROTOCOL}" --build-arg "server_public_url=${SERVER_PUBLIC_URL}"
+
+
+# if included it creates container_scanning job that runs clair
+# include:
+#  - template: Security/Container-Scanning.gitlab-ci.yml
+
+# Read more about this feature here: https://docs.gitlab.com/ee/user/application_security/container_scanning/
+scan-root-image:
+  stage: test
+  image: "$CS_ANALYZER_IMAGE"
+  variables:
+    # trivy is default
+    CS_ANALYZER_IMAGE: registry.gitlab.com/security-products/container-scanning/trivy:4
+    DOCKER_IMAGE: ${CI_REGISTRY_IMAGE}/${CI_COMMIT_REF_SLUG}-root:latest
+  allow_failure: true
+  script:
+    - gtcs scan
+    - cp gl-container-scanning-report.json gl-container-scanning-report-root.json
+  artifacts:
+    reports:
+      container_scanning: gl-container-scanning-report-root.json
+    paths: [gl-container-scanning-report-root.json]
+  dependencies: []
+  rules:
+    - if: $CONTAINER_SCANNING_DISABLED
+      when: never
+    - if: $CI_COMMIT_BRANCH &&
+          $GITLAB_FEATURES =~ /\bcontainer_scanning\b/

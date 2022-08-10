@@ -33,20 +33,27 @@ const divStyle = {
 }
 
 // #endregion styled
+const regMatch = /^((([1]$)|[1-9][0-9]{0,1}[0-9]{0,1})|1000)$/
 
 const validations = yup.object().shape({
-  workflow: yup.string().required('Workflow is required'),
-  version: yup.string().required('Version is required'),
-  fundedContentType: yup.string().required('Version Name is required'),
+  workflow: yup.string().nullable().required('Workflow is required'),
+  version: yup
+    .string()
+    .matches(regMatch, 'Version Number should be numeric')
+    .required('Version Number is required'),
+  fundedContentType: yup
+    .string()
+    .nullable()
+    .required('fundedContentType is required'),
 })
 
 const NewBookVersionForm = props => {
-  const { version: minVersion, innerRef, isSaving } = props
+  const { version: minVersion, innerRef, isSaving, handleSubmit } = props
   const { s } = useContext(ConstantsContext)
 
   const initialValues = {
-    workflow: '',
-    fundedContentType: '',
+    workflow: null,
+    fundedContentType: null,
     version: minVersion || null,
   }
 
@@ -57,6 +64,7 @@ const NewBookVersionForm = props => {
       <Formik
         initialValues={initialValues}
         innerRef={innerRef}
+        onSubmit={handleSubmit}
         validationSchema={validations}
       >
         {formProps => {
@@ -143,7 +151,6 @@ const NewBookVersionForm = props => {
                   }}
                   form={formProps}
                   label="Version number"
-                  min={1}
                 />
               </div>
             </Form>

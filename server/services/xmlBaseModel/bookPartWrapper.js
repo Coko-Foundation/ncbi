@@ -67,7 +67,7 @@ class BookPartWrapper extends XmlBase {
   }
 
   hideInTOC(value) {
-    return value.includes('?hideTOC?')
+    return (value || []).includes('?hideTOC?')
   }
 }
 

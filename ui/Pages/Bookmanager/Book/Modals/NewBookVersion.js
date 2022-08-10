@@ -56,14 +56,16 @@ export default ({ book }) => {
     setIsOpen(true)
   }
 
-  const handleSubmit = () => {
-    const formData = formRef.current.values
+  const handleSave = () => {
+    formRef.current.handleSubmit()
+  }
 
+  const handleSubmit = values => {
     const transformed = {
       bookId: book.id,
-      fundedContentType: formData.fundedContentType,
-      workflow: formData.workflow,
-      version: formData.version.toString(),
+      fundedContentType: values.fundedContentType,
+      workflow: values.workflow,
+      version: values.version.toString(),
     }
 
     createNewBookVersion({
@@ -134,6 +136,7 @@ export default ({ book }) => {
           </Severities>
 
           <NewBookVersionForm
+            handleSubmit={handleSubmit}
             innerRef={formRef}
             isSaving={isSaving}
             version={newBookVersion + 1}
@@ -141,7 +144,7 @@ export default ({ book }) => {
         </ModalBody>
         <ModalFooter>
           <Container>
-            <Button onClick={handleSubmit} status="primary">
+            <Button onClick={handleSave} status="primary" type="submit">
               Create new version
             </Button>
 

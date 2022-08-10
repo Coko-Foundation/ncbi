@@ -1,7 +1,8 @@
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import merge from 'lodash/merge'
+import uniq from 'lodash/uniq'
 import { Formik, Form, FieldArray } from 'formik'
 import * as yup from 'yup'
 import { grid, th } from '@pubsweet/ui-toolkit'
@@ -34,7 +35,8 @@ import CoverComponent from './CoverComponent'
 import Granthub from './Granthub/Granthub'
 import ConstantsContext from '../../app/constantsContext'
 import ContributorsComponent from './Contributors/ContributorsComponent'
-import Note from './Note'
+import NotesContainer from './Note'
+import Note from './common/Note'
 import ScrollToFieldError from './common/ScrollToFieldError'
 import PermissionsGate from '../common/PermissionsGate'
 
@@ -713,7 +715,7 @@ const CollectionMetadataForm = props => {
   }
 
   const NoteEnhanced = noteProps => (
-    <Note
+    <NotesContainer
       disabled={readOnly}
       isFundedCollection={isFundedCollection}
       variant={notesVariant}
@@ -779,6 +781,24 @@ const CollectionMetadataForm = props => {
     onSubmit && onSubmit(submittedValues)
   }
 
+  const getAffiliationsList = () => {
+    const affiliationsList = []
+
+    initialValues.authors.forEach(author =>
+      affiliationsList.push(...(author.affiliation || [])),
+    )
+
+    initialValues.editors.forEach(editor =>
+      affiliationsList.push(...(editor.affiliation || [])),
+    )
+
+    const uniqueElements = uniq(affiliationsList)
+
+    return uniqueElements.map(x => ({ value: x, label: x }))
+  }
+
+  const [affiliations, setAffiliations] = useState(getAffiliationsList())
+
   return (
     <Wrapper className={className}>
       <Formik
@@ -825,6 +845,9 @@ const CollectionMetadataForm = props => {
           return (
             <Form noValidate>
               <ScrollToFieldError errors={errors} />
+              {isWholeBook && (
+                <Note content="Metadata provided in source files for conversion and tagging are read-only and can not be updated." />
+              )}
               {show('coverSection') && (
                 <FormSection label="Cover">
                   {applyCoverFromParent && appliedTag}
@@ -1250,11 +1273,13 @@ const CollectionMetadataForm = props => {
                 <FormSection label="Contributors">
                   {show('seriesEditors') && (
                     <ContributorsComponent
+                      affiliations={affiliations}
                       disabled={!allow('seriesEditors')}
                       name="seriesEditors"
                       onChange={val =>
                         handleClickContributors('seriesEditors', val)
                       }
+                      setAffiliations={setAffiliations}
                       value={values.seriesEditors}
                       variant="seriesEditors"
                     />
@@ -1262,11 +1287,13 @@ const CollectionMetadataForm = props => {
 
                   {show('collaborativeAuthors') && (
                     <ContributorsComponent
+                      affiliations={affiliations}
                       disabled={!allow('collaborativeAuthors')}
                       name="collaborativeAuthors"
                       onChange={val =>
                         handleClickContributors('collaborativeAuthors', val)
                       }
+                      setAffiliations={setAffiliations}
                       value={values.collaborativeAuthors}
                       variant="collaborativeAuthors"
                     />
@@ -1274,9 +1301,11 @@ const CollectionMetadataForm = props => {
 
                   {show('editors') && (
                     <ContributorsComponent
+                      affiliations={affiliations}
                       disabled={!allow('editors')}
                       name="editors"
                       onChange={val => handleClickContributors('editors', val)}
+                      setAffiliations={setAffiliations}
                       value={values.editors}
                       variant="editors"
                     />
@@ -1284,9 +1313,11 @@ const CollectionMetadataForm = props => {
 
                   {show('authors') && (
                     <ContributorsComponent
+                      affiliations={affiliations}
                       disabled={!allow('authors')}
                       name="authors"
                       onChange={val => handleClickContributors('authors', val)}
+                      setAffiliations={setAffiliations}
                       value={values.authors}
                       variant="authors"
                     />

@@ -210,15 +210,18 @@ const CreateBook = props => {
     }))
 
     if (fundedCollections) {
-      const transformedFundedCollections = fundedCollections.map(
-        collection => ({
+      const transformedFundedCollections = fundedCollections
+        .filter(
+          x =>
+            x.collectionType === 'funded' || x.collectionType === 'bookSeries',
+        )
+        .map(collection => ({
           value: collection.id,
           label: collection.title,
           organization: collection.organisation.name,
           isOwnCollection: false,
           tag: collection.organisation.name,
-        }),
-      )
+        }))
 
       collectionOptions = collectionOptions.concat(transformedFundedCollections)
     }

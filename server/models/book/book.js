@@ -23,6 +23,7 @@ const {
   stringNullable,
   stringNullableDefaultNull,
   stringNullableDefaultEmpty,
+  arrayOfStringsDefaultEmpty,
 } = require('../_helpers/types')
 
 class Book extends BaseModel {
@@ -205,7 +206,7 @@ class Book extends BaseModel {
                 type: 'object',
                 additionalProperties: false,
                 properties: {
-                  affiliation: stringNullable,
+                  affiliation: arrayOfStringsDefaultEmpty,
                   degrees: stringNullable,
                   email: stringNullable,
                   givenName: stringNullable,
@@ -265,7 +266,7 @@ class Book extends BaseModel {
                 type: 'object',
                 additionalProperties: false,
                 properties: {
-                  affiliation: stringNullable,
+                  affiliation: arrayOfStringsDefaultEmpty,
                   degrees: stringNullable,
                   email: stringNullable,
                   givenName: stringNullable,
@@ -397,6 +398,7 @@ class Book extends BaseModel {
         ownerId: idNullable,
         publishedDate: stringNullable,
         settings: {
+          type: 'object',
           additionalProperties: false,
           default: {
             approvalOrgAdminEditor: false,
@@ -693,7 +695,7 @@ class Book extends BaseModel {
       bookComponentQuery.andWhere(builder => {
         builder.where('name', 'like', `${file.name.replace(/\.[^/.]+$/, '')}.%`)
       })
-    } else {
+    } else if (category !== 'converted') {
       bookComponentQuery.andWhere(builder => {
         builder.where({ name: file.name })
       })

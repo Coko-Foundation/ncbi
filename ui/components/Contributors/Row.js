@@ -17,6 +17,8 @@ const Row = React.forwardRef((props, ref) => {
     index,
     item,
     name,
+    addOption,
+    ...rest
   } = props
 
   const elementRef = useRef(null)
@@ -30,20 +32,21 @@ const Row = React.forwardRef((props, ref) => {
   const deleteRow = () => arrayHelpers.remove(index)
 
   const columnData = columns.map(column => ({
-    label: column.label,
-    placeholder: column.placeholder,
-    key: column.key,
+    ...column,
     name: `${name}[${index}].${column.key}`,
     value: item[column.key],
   }))
 
   return (
     <ContributorRow
+      addOption={addOption}
+      arrayHelpers={arrayHelpers}
       disabled={disabled}
       dragRef={elementRef}
       fields={columnData}
       index={index}
       onDelete={deleteRow}
+      {...rest}
     />
   )
 })

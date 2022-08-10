@@ -69,6 +69,8 @@ const StepOne = props => {
     version: 1,
   }
 
+  const regMatch = /^((([1]$)|[1-9][0-9]{0,1}[0-9]{0,1})|1000)$/
+
   const validations = yup.object().shape({
     // collection: null,
     conversionWorkflow: yup
@@ -85,6 +87,13 @@ const StepOne = props => {
       .string()
       .nullable()
       .required('Content type is required'),
+    version:
+      wholeBookType &&
+      wordBook &&
+      yup
+        .string()
+        .matches(regMatch, 'Version Number should be numeric')
+        .required('Version Number is required'),
   })
 
   return (
@@ -328,7 +337,6 @@ const StepOne = props => {
                     }}
                     form={formProps}
                     label="Version number"
-                    min={1}
                   />
                 )}
               </FormSection>

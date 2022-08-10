@@ -14,6 +14,7 @@ import {
   Toggle,
   NumberInput,
   DateInput,
+  CreatableSelect,
 } from '../common'
 
 import Editor from '../wax/EditorCustom'
@@ -145,6 +146,69 @@ export const TextFieldComponent = props => {
         validationStatus={validationStatus}
         value={value === null ? '' : value}
         {...rest}
+      />
+
+      <ErrorMessage component={Error} name={name} />
+    </Wrapper>
+  )
+}
+
+export const CreatableSelectComponent = ({
+  field: { name, value },
+  form,
+  multiple,
+  onChange,
+  options,
+  hideSelectedOptions,
+  ...rest
+}) => {
+  const modifiedValue = value.map(val =>
+    typeof val === 'string' ? { label: val, value: val } : val,
+  )
+
+  const { setFieldTouched, setFieldValue } = form
+
+  const handleBlur = () => setFieldTouched(name)
+
+  const handleChange = (selected, actionMeta) => {
+    if (selected) {
+      setFieldValue(
+        name,
+        multiple ? selected.map(select => select.value) : selected.value,
+      )
+    } else {
+      setFieldValue(name, null)
+    }
+
+    if (onChange) {
+      onChange(selected, actionMeta)
+    }
+  }
+
+  const hasError = showError(name, form)
+
+  const selectValue = multiple
+    ? options?.filter(
+        option =>
+          (modifiedValue || []).findIndex(
+            el => el === option.value || el?.value === option.value,
+          ) > -1,
+      )
+    : options?.filter(option => option.value === value)
+
+  return (
+    <Wrapper>
+      <CreatableSelect
+        hasError={hasError}
+        multiple={multiple}
+        name={name}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        options={options.filter(
+          x => hideSelectedOptions && !(value || []).includes(x.value),
+        )}
+        {...rest}
+        value={selectValue.filter(x => !!x)}
       />
 
       <ErrorMessage component={Error} name={name} />
