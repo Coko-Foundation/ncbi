@@ -14,7 +14,7 @@ class BookTitleGroup extends XmlBuilder {
 
   content() {
     const titleXML = this.data.title
-      ? transformHTMLToXML(this.data.title)
+      ? this.replaceSpecailChars(transformHTMLToXML(this.data.title))
       : 'Untitled'
 
     const titleXMLTag = `<book-title>${titleXML}</book-title>`
@@ -25,12 +25,16 @@ class BookTitleGroup extends XmlBuilder {
 
     const subtitleXMLTag = subtitleArray
       .map(subtitle =>
-        subtitle ? `<subtitle>${transformHTMLToXML(subtitle)}</subtitle>` : '',
+        subtitle
+          ? `<subtitle>${this.replaceSpecailChars(
+              transformHTMLToXML(subtitle),
+            )}</subtitle>`
+          : '',
       )
       .join('')
 
     const altTitleXML = this.data.altTitle
-      ? transformHTMLToXML(this.data.altTitle)
+      ? this.replaceSpecailChars(transformHTMLToXML(this.data.altTitle))
       : ''
 
     const altTitleXMLTag = altTitleXML
@@ -38,6 +42,10 @@ class BookTitleGroup extends XmlBuilder {
       : ''
 
     return `${titleXMLTag}${subtitleXMLTag}${altTitleXMLTag}`
+  }
+
+  replaceSpecailChars(str) {
+    return str.toString().replaceAll('&', '&amp;')
   }
 }
 

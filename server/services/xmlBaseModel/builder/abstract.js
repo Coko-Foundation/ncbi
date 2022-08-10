@@ -19,11 +19,11 @@ class Abstract extends XmlBuilder {
 
   content() {
     const title = this.data.abstractTitle
-      ? `<title>${this.data.abstractTitle}</title>`
+      ? `<title>${this.replaceSpecailChars(this.data.abstractTitle)}</title>`
       : ''
 
     const content = this.data.abstract
-      ? transformHTMLToXML(this.data.abstract)
+      ? this.replaceSpecailChars(transformHTMLToXML(this.data.abstract))
       : ''
 
     // Graphic
@@ -43,6 +43,10 @@ class Abstract extends XmlBuilder {
     logger.info(`build abstract : ${abstractTag}  `)
 
     return abstractTag
+  }
+
+  replaceSpecailChars(str) {
+    return str.toString().replaceAll('&', '&amp;')
   }
 }
 

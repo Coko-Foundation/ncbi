@@ -19,12 +19,16 @@ class Publisher extends XmlBuilder {
   content() {
     const name =
       this.data.pub_name !== ''
-        ? `<publisher-name>${this.data.pub_name}</publisher-name>`
+        ? `<publisher-name>${this.replaceSpecailChars(
+            this.data.pub_name,
+          )}</publisher-name>`
         : ''
 
     const loc =
       this.data.pub_loc !== ''
-        ? `<publisher-loc>${this.data.pub_loc}</publisher-loc>`
+        ? `<publisher-loc>${this.replaceSpecailChars(
+            this.data.pub_loc,
+          )}</publisher-loc>`
         : ''
 
     logger.info(
@@ -32,6 +36,10 @@ class Publisher extends XmlBuilder {
     )
 
     return `${name}${loc}`
+  }
+
+  replaceSpecailChars(str) {
+    return str.toString().replaceAll('&', '&amp;')
   }
 }
 
