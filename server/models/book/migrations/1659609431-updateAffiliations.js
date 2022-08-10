@@ -8,10 +8,13 @@ const BookComponent = require(`${process.cwd()}/server/models/bookComponent/book
 const _ = require('lodash')
 
 const affiliationToArray = contributor => {
-  if (typeof contributor.affiliation === 'string') {
+  if (
+    typeof contributor.affiliation === 'string' ||
+    contributor.affiliation === null
+  ) {
     return {
       ...contributor,
-      affiliation: [contributor.affiliation],
+      affiliation: contributor.affiliation ? [contributor.affiliation] : [],
     }
   }
 
