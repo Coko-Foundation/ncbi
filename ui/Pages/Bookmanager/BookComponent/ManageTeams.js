@@ -137,6 +137,7 @@ const ManageTeams = ({
                   key="save"
                   onClick={handleClickSave}
                   status="primary"
+                  testId="save-component-team"
                 >
                   {updateingTeam ? 'Saving...' : 'Save'}
                 </Button>
