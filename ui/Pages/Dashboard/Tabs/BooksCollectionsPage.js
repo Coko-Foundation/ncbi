@@ -402,7 +402,12 @@ const BooksCollectionsPage = ({
           {canCreateBookCollection && (
             <ButtonGroup>
               {showCreateNewBook && (
-                <Button onClick={onClickCreateBook} outlined status="primary">
+                <Button
+                  onClick={onClickCreateBook}
+                  outlined
+                  status="primary"
+                  testId="create-new-book"
+                >
                   New Book
                 </Button>
               )}
@@ -412,6 +417,7 @@ const BooksCollectionsPage = ({
                   onClick={onClickCreateCollection}
                   outlined
                   status="primary"
+                  testId="create-new-collection"
                 >
                   New Collection
                 </Button>
@@ -422,6 +428,7 @@ const BooksCollectionsPage = ({
           <RightContainer>
             <StyledCheckbox
               checked={showFilters}
+              data-test-id="show-filter-checkbox"
               label="Show filters"
               onClick={() => showFilter()}
             />
@@ -448,6 +455,7 @@ const BooksCollectionsPage = ({
                 { value: 'pdf', label: 'PDF' },
               ]}
               placeholder="Source"
+              testId="source-select"
             />
 
             <Filter
@@ -460,6 +468,7 @@ const BooksCollectionsPage = ({
                 { value: 'collection', label: 'Collection' },
               ]}
               placeholder="Type"
+              testId="type-select"
             />
 
             <Filter
@@ -491,6 +500,7 @@ const BooksCollectionsPage = ({
                 },
               ]}
               placeholder="Status"
+              testId="status-select"
             />
           </FiltersRow>
         )}
