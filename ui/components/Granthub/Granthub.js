@@ -95,6 +95,7 @@ const Granthub = props => {
                 icon="plus"
                 onClick={handleAdd}
                 status="primary"
+                testId="add-grant"
               >
                 Add grant
               </Button>

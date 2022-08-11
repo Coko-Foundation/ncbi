@@ -132,7 +132,11 @@ const AppBar = ({
       <Side>
         {canViewOrganizationAccess && (
           <PermissionsGate scopes={['view-organization-access-tab']}>
-            <Button onClick={onClickOrganizationAccess} outlined>
+            <Button
+              onClick={onClickOrganizationAccess}
+              outlined
+              testId="org-access-btn"
+            >
               Organization Access
             </Button>
           </PermissionsGate>

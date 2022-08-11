@@ -164,6 +164,7 @@ const StepOne = props => {
                 menuPortalTarget={document.body}
                 options={collectionTypeOptions}
                 required
+                testId="collection-type"
               />
 
               <Editor
@@ -206,6 +207,7 @@ const StepOne = props => {
                   label={s('form.type')}
                   options={publicationDateTypeOptions}
                   required
+                  testId="pubdate-type-select"
                 />
 
                 <DateInput
@@ -231,6 +233,7 @@ const StepOne = props => {
                   label={s('form.wholeBookSourceType')}
                   options={sourceTypeOptions}
                   required
+                  testId="wholeBookSourceType-select"
                 />
 
                 <Select
@@ -242,6 +245,7 @@ const StepOne = props => {
                   label={s('form.chapterProcessedSourceType')}
                   options={sourceTypeOptions}
                   required
+                  testId="chapterProcessedSourceType-select"
                 />
               </FormSection>
 

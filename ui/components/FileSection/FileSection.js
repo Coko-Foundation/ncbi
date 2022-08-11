@@ -64,6 +64,7 @@ const FileSection = ({
             isUploading={isUploading}
             removeFn={removeFn}
             saveuploadFileFn={saveuploadFileFn}
+            sectionLabel={title}
             uploadingFiles={uploadingFiles}
           />
         )}

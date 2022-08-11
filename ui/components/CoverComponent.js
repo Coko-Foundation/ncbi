@@ -74,6 +74,7 @@ const CoverComponent = ({
   label,
   onChange,
   placeholder,
+  testId,
 }) => {
   const [file, setFile] = useState(null)
   const [previewSuccess, setPreviewSuccess] = useState(true)
@@ -123,7 +124,7 @@ const CoverComponent = ({
           isDragActive={isDragActive}
           {...rootProps}
         >
-          <input {...inputProps} />
+          <input data-test-id={`upload${testId}`} {...inputProps} />
 
           {file && previewSuccess && (
             <Img alt="Cover image" onError={handleNoPreview} src={preview} />
@@ -172,6 +173,7 @@ CoverComponent.propTypes = {
   label: PropTypes.string,
   onChange: PropTypes.func,
   placeholder: PropTypes.string,
+  testId: PropTypes.string,
 }
 
 CoverComponent.defaultProps = {
@@ -182,6 +184,7 @@ CoverComponent.defaultProps = {
   label: null,
   onChange: () => {},
   placeholder: 'Drop file here',
+  testId: null,
 }
 
 export default CoverComponent
