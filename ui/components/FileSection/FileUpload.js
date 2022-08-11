@@ -46,6 +46,7 @@ const FileUpload = ({
   isUploading,
   uploadingFiles,
   saveuploadFileFn,
+  sectionLabel,
   removeFn,
 }) => {
   const { s } = useContext(ConstantsContext)
@@ -72,7 +73,7 @@ const FileUpload = ({
       <>
         {uploadingFiles.map((item, index) => (
           // eslint-disable-next-line react/no-array-index-key
-          <FileRow key={index + 1}>
+          <FileRow data-test-id={item.name} key={index + 1}>
             <RowItemIcon>
               {item.progress ? (
                 <ProgressBar
@@ -121,6 +122,7 @@ const FileUpload = ({
           onClick={() => saveuploadFileFn()}
           outlined
           status="primary"
+          testId={`${sectionLabel.toLowerCase().split(' ').join('-')}-save-btn`}
         >
           {isUploading ? `Saving...` : 'Save'}
         </Button>
@@ -130,6 +132,10 @@ const FileUpload = ({
           onClick={() => removeFn()}
           outlined
           status="primary"
+          testId={`${sectionLabel
+            .toLowerCase()
+            .split(' ')
+            .join('-')}-remove-btn`}
         >
           Remove {uploadingFiles.length > 1 ? ' all' : ''}
         </Button>

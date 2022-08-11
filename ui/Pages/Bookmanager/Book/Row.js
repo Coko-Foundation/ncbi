@@ -138,11 +138,17 @@ const MoveIconContainer = styled.span`
 // #endregion
 
 const MoveIcon = forwardRef(
-  ({ children, color, size = 3, theme, ...props }, ref) => {
+  ({ children, color, size = 3, theme, testId, ...props }, ref) => {
     const icon = icons.Move
 
     return (
-      <MoveIconContainer color="colorText" ref={ref} role="img" size={size}>
+      <MoveIconContainer
+        color="colorText"
+        data-test-id={testId}
+        ref={ref}
+        role="img"
+        size={size}
+      >
         {icon ? icon({}) : ''}
       </MoveIconContainer>
     )
@@ -324,6 +330,7 @@ const RowElement = React.forwardRef(
 
     return (
       <Wrapper
+        data-test-id={`${row.title}-wrapper`}
         data-type={row.componentType}
         hide={isDragging}
         index={index}
@@ -348,7 +355,7 @@ const RowElement = React.forwardRef(
 
               {canDrag && (
                 <PermissionsGate scopes={['order-by-drag-drop']}>
-                  <MoveIcon ref={dragHandlerRef} />
+                  <MoveIcon ref={dragHandlerRef} testId={`${row?.title}-dnd`} />
                 </PermissionsGate>
               )}
 
@@ -377,7 +384,7 @@ const RowElement = React.forwardRef(
                 : ''}
             </ChapterNumber>
             <ColumnTitle
-              data-test-id="chapter-title"
+              data-test-id={`chapter-title-${row.title}`}
               onClick={() => onRowClick(row)}
               type={row.componentType}
             >
