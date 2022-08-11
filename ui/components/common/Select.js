@@ -135,6 +135,7 @@ const Select = props => {
     multiple,
     name,
     placeholder,
+    testId,
     required,
     // value,
     ...rest
@@ -161,6 +162,7 @@ const Select = props => {
     isMulti: multiple,
     menuPortalTarget: document.body,
     name,
+    testId,
     placeholder: placeholder || defaultPlaceholder,
     styles: customStyles,
     ...rest,
@@ -184,7 +186,7 @@ const Select = props => {
         />
       )}
 
-      <SelectWrapper disabled={disabled}>
+      <SelectWrapper data-test-id={testId} disabled={disabled}>
         {!async && <ReactSelect {...selectProps} />}
 
         {async && (
@@ -221,6 +223,7 @@ Select.propTypes = {
   /** [`async` only] A function that returns a promise. */
   loadOptions: PropTypes.func,
   multiple: PropTypes.bool,
+  testId: PropTypes.string,
   name: PropTypes.string,
   placeholder: PropTypes.string,
   required: PropTypes.bool,
@@ -243,6 +246,7 @@ Select.defaultProps = {
   options: [],
   placeholder: null,
   required: false,
+  testId: null,
 }
 
 export default Select
