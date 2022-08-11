@@ -108,11 +108,22 @@ class Conversion {
       // We need to combine authors, editors and collaborativeAuthors from across
       // possible multiple contrib-groups into one flat set
       //
+
       parsedData.metadata.author =
-        flatten(parsedData.metadata.contributors.map(cg => cg.author)) || null
+        flatten(
+          parsedData.metadata.contributors.map(cg => ({
+            ...cg.author,
+            affiliation: cg.author.affiliation ? cg.author.affiliation : [],
+          })),
+        ) || null
 
       parsedData.metadata.editor =
-        flatten(parsedData.metadata.contributors.map(cg => cg.editor)) || null
+        flatten(
+          parsedData.metadata.contributors.map(cg => ({
+            ...cg.editor,
+            affiliation: cg.editor.affiliation ? cg.editor.affiliation : [],
+          })),
+        ) || null
 
       parsedData.metadata.collaborativeAuthors =
         flatten(

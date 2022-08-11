@@ -106,11 +106,17 @@ class ParseUploadedFile {
           // possible multiple contrib-groups into one flat set
           //
           allAuthors = flatten(
-            parsedData.metadata.contributors.map(cg => cg.author),
+            parsedData.metadata.contributors.map(cg => ({
+              ...cg.author,
+              affiliation: cg.author.affiliation ? cg.author.affiliation : [],
+            })),
           )
 
           allEditors = flatten(
-            parsedData.metadata.contributors.map(cg => cg.editor),
+            parsedData.metadata.contributors.map(cg => ({
+              ...cg.editor,
+              affiliation: cg.editor.affiliation ? cg.editor.affiliation : [],
+            })),
           )
 
           allCollab = flatten(
