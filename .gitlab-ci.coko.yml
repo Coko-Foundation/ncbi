@@ -75,7 +75,7 @@ test-chrome:
     - cd $WORKDIR
     - env $(cat .env.ci | xargs) sh ./scripts/setupProdServer.sh &
     - env $(cat .env.ci | xargs) node ./startServer.js &
-    - npx cypress run --browser chrome --config watchForFileChanges=false
+    - env $(cat .env.ci | xargs) npx cypress run --browser chrome --config watchForFileChanges=false
   artifacts:
     paths:
       - cypress/screenshots
