@@ -160,7 +160,7 @@ const CoverComponent = ({
         </ButtonsContainer>
       </Main>
 
-      <Filename>{file?.name}</Filename>
+      <Filename data-test-id={`${testId}-filename`}>{file?.name}</Filename>
     </Wrapper>
   )
 }
