@@ -21,7 +21,11 @@ const PrivateRoute = props => {
     }
   }, [data])
 
-  const loginUrl = `/login?next=${location.pathname}`
+  const loginUrl =
+    process.env.ENABLE_DEVELOPMENT_LOGIN === 'true'
+      ? `/login?next=${location.pathname}`
+      : `/loginNcbi?next=${location.pathname}`
+
   const RedirectToLogin = <Redirect to={loginUrl} />
 
   if (!token) return RedirectToLogin
