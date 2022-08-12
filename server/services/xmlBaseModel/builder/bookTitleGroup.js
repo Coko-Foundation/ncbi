@@ -2,6 +2,7 @@
 const { isArray } = require('lodash')
 const XmlBuilder = require('./xmlBuilder')
 const { transformHTMLToXML } = require('./transform')
+const { replaceSpecialChars } = require('../../../_helpers')
 
 class BookTitleGroup extends XmlBuilder {
   get isFragment() {
@@ -14,7 +15,7 @@ class BookTitleGroup extends XmlBuilder {
 
   content() {
     const titleXML = this.data.title
-      ? this.replaceSpecailChars(transformHTMLToXML(this.data.title))
+      ? replaceSpecialChars(transformHTMLToXML(this.data.title))
       : 'Untitled'
 
     const titleXMLTag = `<book-title>${titleXML}</book-title>`
@@ -26,7 +27,7 @@ class BookTitleGroup extends XmlBuilder {
     const subtitleXMLTag = subtitleArray
       .map(subtitle =>
         subtitle
-          ? `<subtitle>${this.replaceSpecailChars(
+          ? `<subtitle>${replaceSpecialChars(
               transformHTMLToXML(subtitle),
             )}</subtitle>`
           : '',
@@ -34,7 +35,7 @@ class BookTitleGroup extends XmlBuilder {
       .join('')
 
     const altTitleXML = this.data.altTitle
-      ? this.replaceSpecailChars(transformHTMLToXML(this.data.altTitle))
+      ? replaceSpecialChars(transformHTMLToXML(this.data.altTitle))
       : ''
 
     const altTitleXMLTag = altTitleXML
@@ -42,10 +43,6 @@ class BookTitleGroup extends XmlBuilder {
       : ''
 
     return `${titleXMLTag}${subtitleXMLTag}${altTitleXMLTag}`
-  }
-
-  replaceSpecailChars(str) {
-    return str.toString().replaceAll('&', '&amp;')
   }
 }
 

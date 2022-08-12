@@ -4,6 +4,7 @@ const {
 } = require('@coko/server')
 
 const XmlBuilder = require('./xmlBuilder')
+const { replaceSpecialChars } = require('../../../_helpers')
 
 const logger = getRawLogger()
 
@@ -19,14 +20,14 @@ class Publisher extends XmlBuilder {
   content() {
     const name =
       this.data.pub_name !== ''
-        ? `<publisher-name>${this.replaceSpecailChars(
+        ? `<publisher-name>${replaceSpecialChars(
             this.data.pub_name,
           )}</publisher-name>`
         : ''
 
     const loc =
       this.data.pub_loc !== ''
-        ? `<publisher-loc>${this.replaceSpecailChars(
+        ? `<publisher-loc>${replaceSpecialChars(
             this.data.pub_loc,
           )}</publisher-loc>`
         : ''
@@ -36,10 +37,6 @@ class Publisher extends XmlBuilder {
     )
 
     return `${name}${loc}`
-  }
-
-  replaceSpecailChars(str) {
-    return str.toString().replaceAll('&', '&amp;')
   }
 }
 
