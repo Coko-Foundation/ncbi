@@ -33,9 +33,13 @@ const routes = (
     <PageLayout navComponent={Navigation} padPages={false}>
       <Switch>
         <Route component={Signup} exact path="/signup" />
-        <Route component={Login} path="/login" />
         <Route component={SignUpNcbi} exact path="/signUpNcbi" />
         <Route component={LoginNcbi} path="/loginNcbi" />
+        {process.env.ENABLE_DEVELOPMENT_LOGIN === 'true' ? (
+          <Route component={Login} path="/login" />
+        ) : (
+          <Redirect to="/loginNcbi" />
+        )}
 
         <PrivateRoute
           component={() => <Redirect to="/organizations" />}

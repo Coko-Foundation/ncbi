@@ -37,6 +37,7 @@ module.exports = (opts = {}) => {
     new webpack.EnvironmentPlugin([
       'NODE_ENV',
       'SERVER_PROTOCOL',
+      'ENABLE_DEVELOPMENT_LOGIN',
       'SERVER_HOST',
       'SERVER_PORT',
       'SERVER_SERVE_CLIENT',

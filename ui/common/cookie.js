@@ -10,19 +10,3 @@ export function getCookieValue(cookieName) {
 export function getNcbiCookie() {
   return getCookieValue('WebCubbyUser')
 }
-
-export function isLoggedinToMyNcbi() {
-  const cookie = getNcbiCookie()
-
-  if (cookie === undefined) {
-    return false
-  }
-
-  const isLoggedin =
-    decodeURIComponent(cookie)
-      .split(';')
-      .find(val => val.startsWith('logged-in'))
-      .split('=')[1] === 'true'
-
-  return isLoggedin
-}
