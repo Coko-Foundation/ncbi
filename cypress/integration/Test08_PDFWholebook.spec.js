@@ -7,8 +7,8 @@ import {
 
 describe('Test for PDF wholebooks', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
+    cy.exec('docker exec ncbi_server_1 node  ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1 node  ./scripts/seeds/index.js')
   })
 
   beforeEach(() => {
@@ -60,11 +60,6 @@ describe('Test for PDF wholebooks', () => {
     cy.contains(
       '[data-test-id="Type$doc.docx"]',
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
-    )
-
-    cy.contains(
-      '[data-test-id="1typedoc.docx"]',
-      'The filename can not start with number',
     )
 
     cy.get('[data-test-id="source-remove-btn"]').click()

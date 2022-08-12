@@ -159,7 +159,7 @@ Cypress.Commands.add(
   (word, orgName, bookTitle) => {
     cy.get(`input[data-test-id="uploadcover"]`).attachFile('img12.png')
     cy.contains('[data-test-id="cover-filename"]', 'img12.png')
-    cy.get('[data-test-id="subtitle"] div.ProseMirror').type('booksubtitle')
+    // cy.get('[data-test-id="subtitle"] div.ProseMirror').type('booksubtitle')
 
     cy.get('[data-test-id="alternative_title"] div.ProseMirror').type(
       'alternative title 1',
@@ -218,7 +218,11 @@ Cypress.Commands.add(
     cy.get('[name="editors[0].givenName"]').type('Editor givenName')
     cy.get('[name="editors[0].suffix"]').type('Editor suffix')
     cy.get('[name="editors[0].degrees"]').type('Editor degree')
-    cy.get('[name="editors[0].affiliation"]').type('Editor affiliation')
+
+    cy.get('[data-test-id="affiliation-select"]').type(
+      'Editor affiliation {enter}',
+    )
+
     cy.get('[name="editors[0].role"]').type('Editor role')
     cy.get('[name="editors[0].email"]').type('Editor email')
 
@@ -227,7 +231,11 @@ Cypress.Commands.add(
     cy.get('[name="authors[0].givenName"]').type('Author givenName')
     cy.get('[name="authors[0].suffix"]').type('Author suffix')
     cy.get('[name="authors[0].degrees"]').type('Author degree')
-    cy.get('[name="authors[0].affiliation"]').type('Author affiliation')
+
+    cy.get('[data-test-id="affiliation-select"]:last').type(
+      'Author affiliation {enter}',
+    )
+
     cy.get('[name="authors[0].role"]').type('Author role')
     cy.get('[name="authors[0].email"]').type('Author email')
 
@@ -267,7 +275,7 @@ Cypress.Commands.add(
     cy.contains(bookTitle).click()
     cy.get('[data-test-id="bookMetadata"]').click()
     cy.contains('[data-test-id="cover-filename"]', 'img12.png')
-    cy.contains('[data-test-id="subtitle"] div.ProseMirror', 'booksubtitle')
+    // cy.contains('[data-test-id="subtitle"] div.ProseMirror', 'booksubtitle')
     cy.contains('[data-test-id="alternative_title"]', 'alternative title 1')
     cy.get('input[name="issn"]').scrollIntoView()
     cy.get('input[name="edition"]').should('have.value', 'Edition')
@@ -330,8 +338,8 @@ Cypress.Commands.add(
     cy.get('[name="editors[0].suffix"]').should('have.value', 'Editor suffix')
     cy.get('[name="editors[0].degrees"]').should('have.value', 'Editor degree')
 
-    cy.get('[name="editors[0].affiliation"]').should(
-      'have.value',
+    cy.contains(
+      '[data-test-id="affiliation-select"]:first',
       'Editor affiliation',
     )
 
@@ -348,8 +356,8 @@ Cypress.Commands.add(
     cy.get('[name="authors[0].suffix"]').should('have.value', 'Author suffix')
     cy.get('[name="authors[0].degrees"]').should('have.value', 'Author degree')
 
-    cy.get('[name="authors[0].affiliation"]').should(
-      'have.value',
+    cy.contains(
+      '[data-test-id="affiliation-select"]:last',
       'Author affiliation',
     )
 
@@ -413,11 +421,11 @@ Cypress.Commands.add(
 
     cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
     cy.get('[name="groupChaptersInParts"]').click({ force: true })
-    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+    cy.get('[name="tocExpansionLevel"]:first').scrollIntoView()
     cy.get('[data-test-id="order-chapters-select"]').type(`A > z {enter}`)
-    cy.get('[name="displayHeadingLevel"]').type(`{backspace} 2`)
-    cy.get('[name="tocExpansionLevel"]').type(`{backspace} 2`)
-    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+    cy.get('[data-test-id="displayHeadingLevel"]').type(`2 {enter}`)
+    cy.get('[data-test-id="tocExpansionLevel"]').type(`2 {enter}`)
+    cy.get('[data-test-id="tocExpansionLevel"]').scrollIntoView()
     cy.get('[name="tocContributors"]').click({ force: true })
     cy.get('[name="tocChapterLevelDates"]').click({ force: true })
     cy.get('[name="tocSubtitle"]').click({ force: true })
@@ -502,16 +510,16 @@ Cypress.Commands.add(
     }
 
     cy.get('[name="groupChaptersInParts"]').should('have.value', 'true')
-    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+    cy.get('[name="tocExpansionLevel"]:first').scrollIntoView()
 
     cy.contains(
       '[data-test-id="order-chapters-select"] div.css-1uccc91-singleValue',
       `A > Z`,
     )
 
-    cy.get('[name="displayHeadingLevel"]').should('have.value', `2`)
-    cy.get('[name="tocExpansionLevel"]').should('have.value', `2`)
-    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+    cy.contains('[data-test-id="displayHeadingLevel"]', `2`)
+    cy.contains('[data-test-id="tocExpansionLevel"]', `2`)
+    cy.get('[name="tocExpansionLevel"]:first').scrollIntoView()
     cy.get('[name="tocContributors"]').should('have.value', 'false')
     cy.get('[name="tocChapterLevelDates"]').should('have.value', 'false')
     cy.get('[name="tocSubtitle"]').should('have.value', 'false')
@@ -600,10 +608,10 @@ Cypress.Commands.add(
       ).click({ force: true })
     }
 
-    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
-    cy.get('[name="displayHeadingLevel"]').type(`{backspace} 2`)
-    cy.get('[name="tocExpansionLevel"]').type(`{backspace} 2`)
-    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+    cy.get('[name="tocExpansionLevel"]:first').scrollIntoView()
+    cy.get('[data-test-id="displayHeadingLevel"]').type(`2 {enter}`)
+    cy.get('[data-test-id="tocExpansionLevel"]').type(`2 {enter}`)
+    cy.get('[name="tocExpansionLevel"]:first').scrollIntoView()
     cy.get('[name="tocContributors"]').click({ force: true })
     cy.get('[name="tocChapterLevelDates"]').click({ force: true })
     cy.get('[name="tocSubtitle"]').click({ force: true })
@@ -685,11 +693,11 @@ Cypress.Commands.add(
       cy.get('[name="createBookLevelPdf"]').should('have.value', 'true')
     }
 
-    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+    cy.get('[name="tocExpansionLevel"]:first').scrollIntoView()
 
-    cy.get('[name="displayHeadingLevel"]').should('have.value', `2`)
-    cy.get('[name="tocExpansionLevel"]').should('have.value', `2`)
-    cy.get('[name="tocExpansionLevel"]').scrollIntoView()
+    cy.contains('[data-test-id="displayHeadingLevel"]', `2`)
+    cy.contains('[data-test-id="tocExpansionLevel"]', `2`)
+    cy.get('[data-test-id="tocExpansionLevel"]').scrollIntoView()
     cy.get('[name="tocContributors"]').should('have.value', 'false')
     cy.get('[name="tocChapterLevelDates"]').should('have.value', 'false')
     cy.get('[name="tocSubtitle"]').should('have.value', 'false')
