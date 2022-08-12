@@ -364,18 +364,19 @@ const makeValidations = (initialFormValues, showHandler) => {
         .required('Citation style is required for the word workflow'),
       otherwise: yup.string().nullable(),
     }),
-    displayHeadingLevel: yup
-      .string()
-      .nullable()
-      .required('Display heading level is required'),
-    tocExpansionLevel: yup
-      .string()
-      .nullable()
-      .test(
-        'collaborative-authors-test',
-        'Expand heading level is required',
-        validateTocExpansionLevel,
-      ),
+    displayHeadingLevel:
+      !initialFormValues.displayHeadingLevel === '' &&
+      yup.string().nullable().required('Display heading level is required'),
+    tocExpansionLevel:
+      !initialFormValues.tocExpansionLevel === '' &&
+      yup
+        .string()
+        .nullable()
+        .test(
+          'collaborative-authors-test',
+          'Expand heading level is required',
+          validateTocExpansionLevel,
+        ),
     // .required(''),
   }
 
@@ -1099,7 +1100,10 @@ const BookSettings = props => {
                       disabled={!allowed('displayHeadingLevel')}
                       field={{
                         name: 'displayHeadingLevel',
-                        value: displayHeadingLevel,
+                        value:
+                          displayHeadingLevel !== ''
+                            ? displayHeadingLevel
+                            : ' ',
                       }}
                       form={formProps}
                       label="Display heading level"
@@ -1114,7 +1118,8 @@ const BookSettings = props => {
                       disabled={!allowed('tocExpansionLevel')}
                       field={{
                         name: 'tocExpansionLevel',
-                        value: tocExpansionLevel,
+                        value:
+                          tocExpansionLevel !== '' ? tocExpansionLevel : ' ',
                       }}
                       form={formProps}
                       label="Expand heading level"
