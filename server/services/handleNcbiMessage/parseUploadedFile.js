@@ -105,23 +105,32 @@ class ParseUploadedFile {
           // We need to combine authors, editors and collaborativeAuthors from across
           // possible multiple contrib-groups into one flat set
           //
-          allAuthors = flatten(
-            parsedData.metadata.contributors.map(cg => ({
-              ...cg.author,
-              affiliation: cg.author.affiliation ? cg.author.affiliation : [],
-            })),
-          )
+          allAuthors =
+            flatten(
+              parsedData.metadata.contributors.map(cg => {
+                return cg.author.map(ath => ({
+                  ...ath,
+                  affiliation: ath.affiliation ? ath.affiliation : [],
+                }))
+              }),
+            ) || []
 
-          allEditors = flatten(
-            parsedData.metadata.contributors.map(cg => ({
-              ...cg.editor,
-              affiliation: cg.editor.affiliation ? cg.editor.affiliation : [],
-            })),
-          )
+          allEditors =
+            flatten(
+              parsedData.metadata.contributors.map(cg => {
+                return cg.editor.map(edt => ({
+                  ...edt,
+                  affiliation: edt.affiliation ? edt.affiliation : [],
+                }))
+              }),
+            ) || []
 
-          allCollab = flatten(
-            parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
-          )
+          allCollab =
+            flatten(
+              parsedData.metadata.contributors.map(
+                cg => cg.collaborativeAuthors,
+              ),
+            ) || null
         }
 
         const chapter = new Chapter({
