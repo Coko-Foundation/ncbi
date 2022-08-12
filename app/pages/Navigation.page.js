@@ -10,7 +10,7 @@ import {
 } from '../graphql/navigation'
 
 import CurrentUserContext from '../userContext'
-import { getNcbiCookie, isLoggedinToMyNcbi } from '../../ui/common/cookie'
+import { getNcbiCookie } from '../../ui/common/cookie'
 import { AppBar } from '../../ui/components'
 import AccessModal from '../../ui/Pages/Dashboard/Organization/AccessModal'
 
@@ -149,14 +149,19 @@ const Navigation = () => {
     localStorage.removeItem('token')
     client.cache.reset()
 
-    if (isLoggedinToMyNcbi()) {
-      const cookie = getNcbiCookie()
+    const cookie = getNcbiCookie()
 
+    if (cookie) {
       const {
         data: {
-          getNcbiUrls: { signOutURL },
+          getNcbiUrls: { signOutURL, errors },
         },
       } = await getLogoutUrls({ variables: { cookie } })
+
+      if (errors) {
+        window.location.reload()
+        return
+      }
 
       window.location.href = `${signOutURL}?back_url=${window.location.href}`
     } else {

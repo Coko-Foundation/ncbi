@@ -21,7 +21,7 @@ build:
   script:
     - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
     - docker pull $IMAGE_ORG/$IMAGE_NAME:latest || true
-    - docker build --cache-from $IMAGE_ORG/$IMAGE_NAME:latest --tag $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA --tag $IMAGE_ORG/$IMAGE_NAME:latest . -f Dockerfile-CI
+    - docker build --cache-from $IMAGE_ORG/$IMAGE_NAME:latest --tag $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA --tag $IMAGE_ORG/$IMAGE_NAME:latest --build-arg enable_development_login=true . -f Dockerfile-CI
     - docker push $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
     - docker push $IMAGE_ORG/$IMAGE_NAME:latest
 
@@ -92,7 +92,7 @@ build_develop_image:
   script:
     - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
     - docker pull $IMAGE_ORG/ncbi-develop:latest || true
-    - docker build --cache-from $IMAGE_ORG/ncbi-develop:latest --tag $IMAGE_ORG/ncbi-develop:$CI_COMMIT_SHA --tag $IMAGE_ORG/ncbi-develop:latest --build-arg server_protocol=https --build-arg server_public_url=https://ncbidev.cloud68.co . -f Dockerfile
+    - docker build --cache-from $IMAGE_ORG/ncbi-develop:latest --tag $IMAGE_ORG/ncbi-develop:$CI_COMMIT_SHA --tag $IMAGE_ORG/ncbi-develop:latest --build-arg server_protocol=https --build-arg enable_development_login=true --build-arg server_public_url=https://ncbidev.cloud68.co . -f Dockerfile
     - docker push $IMAGE_ORG/ncbi-develop:$CI_COMMIT_SHA
     - docker push $IMAGE_ORG/ncbi-develop:latest
   only:
@@ -109,7 +109,7 @@ build_staging_image:
   script:
     - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
     - docker pull $IMAGE_ORG/ncbi-staging:latest || true
-    - docker build --cache-from $IMAGE_ORG/ncbi-staging:latest --tag $IMAGE_ORG/ncbi-staging:$CI_COMMIT_SHA --tag $IMAGE_ORG/ncbi-staging:latest --build-arg server_protocol=https --build-arg server_public_url=https://ncbi.cloud68.co . -f Dockerfile
+    - docker build --cache-from $IMAGE_ORG/ncbi-staging:latest --tag $IMAGE_ORG/ncbi-staging:$CI_COMMIT_SHA --tag $IMAGE_ORG/ncbi-staging:latest --build-arg server_protocol=https --build-arg enable_development_login=true --build-arg server_public_url=https://ncbi.cloud68.co . -f Dockerfile
     - docker push $IMAGE_ORG/ncbi-staging:$CI_COMMIT_SHA
     - docker push $IMAGE_ORG/ncbi-staging:latest
   only:
