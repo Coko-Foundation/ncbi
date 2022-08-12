@@ -34,6 +34,7 @@ const ContributorsComponent = props => {
       multiple: true,
       isSearchable: true,
       options: affiliations,
+      testId: 'affiliation-select',
     },
     degrees: {
       label: 'Degrees',

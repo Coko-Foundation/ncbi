@@ -1111,6 +1111,7 @@ const BookSettings = props => {
                       label="Display heading level"
                       options={displayHeadingOptions}
                       required
+                      testId="displayHeadingLevel"
                     />
                   )}
 
@@ -1148,6 +1149,7 @@ const BookSettings = props => {
                         },
                       ]}
                       required
+                      testId="tocExpansionLevel"
                     />
                   )}
 
