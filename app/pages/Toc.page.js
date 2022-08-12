@@ -18,7 +18,6 @@ import {
 const PUBLISHING = 'publishing'
 const UNPUBLISHED = 'unpublished'
 const PUBLISHFAILED = 'publish-failed'
-const PUBLISHED = 'published'
 
 const getMessage = (status, isCollection) => {
   if (status === PUBLISHING)
@@ -86,26 +85,7 @@ const Toc = () => {
   const previewLink = data?.getToc.metadata?.url
   const isCollection = !!collectionId
 
-  // for collection, component is a book
-  // for book, component is a book component
-  const components = isCollection
-    ? data?.getToc.collection?.books
-    : data?.getToc.book?.bookComponents
-
-  const componentStatuses = components?.map(x => x.status) || []
-
-  // disable publish button
-  //  for both collection and book, enable when at least one component status is PUBLISHED
-  //  or otherwise disable if toc status is PUBLISHING, UNPUBLISHED
-  let disablePublishToc = true
-
-  if (
-    componentStatuses.includes(PUBLISHED) &&
-    data?.getToc.status !== PUBLISHING
-  ) {
-    disablePublishToc = false
-  } else
-    disablePublishToc = [PUBLISHING, UNPUBLISHED].includes(data?.getToc.status)
+  const disablePublishToc = !data?.getToc?.canBePublished
 
   const status = data?.getToc.status
   const errorData = errors?.getErrors || []

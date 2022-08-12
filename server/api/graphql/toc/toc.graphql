@@ -12,6 +12,7 @@ type Toc {
   owner: User
   alias: String
   errors: [Error]
+  canBePublished: Boolean
 }
 
 type MetadataToc {

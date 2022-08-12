@@ -42,9 +42,15 @@ class PublishComponent {
   }
 
   async validate() {
-    const { status, id } = await Toc.query(this.transaction).findOne({
+    const toc = await Toc.query(this.transaction).findOne({
       id: this.id,
     })
+
+    const canBePublished = await toc.hasPublishedComponents()
+
+    if (!canBePublished) return false
+
+    const { status, id } = toc
 
     if (status === 'publish-failed') return true
 
