@@ -54,7 +54,7 @@ const LoginNcbi = () => {
   }, [])
 
   const urlParams = new URLSearchParams(window.location.search)
-  const redirectPath = urlParams.get('next')
+  const redirectPath = urlParams.get('next') || '/'
 
   return (
     <Centered>

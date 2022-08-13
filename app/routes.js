@@ -35,11 +35,7 @@ const routes = (
         <Route component={Signup} exact path="/signup" />
         <Route component={SignUpNcbi} exact path="/signUpNcbi" />
         <Route component={LoginNcbi} path="/loginNcbi" />
-        {process.env.ENABLE_DEVELOPMENT_LOGIN === 'true' ? (
-          <Route component={Login} path="/login" />
-        ) : (
-          <Redirect to="/loginNcbi" />
-        )}
+        <Route component={Login} path="/login" />
 
         <PrivateRoute
           component={() => <Redirect to="/organizations" />}
