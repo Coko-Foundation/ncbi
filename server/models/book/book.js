@@ -835,10 +835,6 @@ class Book extends BaseModel {
       .skipUndefined()
       .whereIn('id', bookComponentUUIDArray)
       .andWhere(builder => {
-        if (((options || {}).statusfilter || []).length > 0) {
-          builder.orWhereIn('status', (options || {}).statusfilter)
-        }
-
         if (partsOn) {
           builder.orWhereIn('component_type', ['part'])
         }
