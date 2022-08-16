@@ -827,7 +827,7 @@ const CollectionMetadataForm = props => {
             <Form noValidate>
               <ScrollToFieldError errors={errors} />
               {isWholeBook && (
-                <Note content="Metadata provided in source files for conversion and tagging are read-only and can not be updated." />
+                <Note content="Fields containing metadata provided in source files for conversion and tagging are read-only and cannot be updated." />
               )}
               {show('coverSection') && (
                 <FormSection label="Cover">

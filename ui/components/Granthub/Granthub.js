@@ -56,7 +56,7 @@ const Granthub = props => {
     variant === 'book' ? 'collection' : 'book'
   } and set to be applied to all ${
     variant === 'book' ? 'books' : 'chapters'
-  } in that unit, it will not be editable.`
+  } in that collection, it will not be editable.`
 
   return (
     <FieldArray name={name}>
