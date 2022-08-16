@@ -375,7 +375,7 @@ export const PERMISSIONS = {
     SCOPES.canBulkUploadChapters,
     SCOPES.canPublishTocBook,
     SCOPES.canManualOrderBook,
-    SCOPES.canGranthubMetadatamodal,
+    // SCOPES.canGranthubMetadatamodal,
   ],
 
   [ROLES.editorForBookComponent]: [
