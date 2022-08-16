@@ -19,6 +19,7 @@ services:
       - NODE_ENV=development
       - CLIENT_HOST=0.0.0.0
       - SERVER_PROTOCOL=${SERVER_PROTOCOL:-http}
+      - ENABLE_DEVELOPMENT_LOGIN=${ENABLE_DEVELOPMENT_LOGIN:-true}
       - SERVER_HOST=${SERVER_HOST:-localhost}
       - SERVER_PORT=${SERVER_PORT:-3000}
     volumes:

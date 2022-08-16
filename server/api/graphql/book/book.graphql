@@ -124,7 +124,7 @@ type MetadataBookUser {
   role: String
   email: String
   degrees: String
-  affiliation: String
+  affiliation: [String]
 }
 
 type TocSettings {
@@ -328,7 +328,7 @@ input MetadataBookUserInput {
   role: String
   email: String
   degrees: String
-  affiliation: String
+  affiliation: [String]
 }
 
 input BookTeamMemberInput {

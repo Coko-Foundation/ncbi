@@ -32,6 +32,9 @@ const publishTocs = async (_, { toc }, ctx) => {
 
 module.exports = {
   Toc: {
+    async canBePublished(toc) {
+      return await toc.hasPublishedComponents()
+    },
     async alias(toc) {
       return `bcms${toc.alias}`
     },

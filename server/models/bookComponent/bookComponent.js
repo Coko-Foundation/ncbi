@@ -14,6 +14,7 @@ const {
   stringNullableDefaultEmpty,
   stringNullable,
   booleanDefaultFalse,
+  arrayOfStringsDefaultEmpty,
 } = require('../_helpers/types')
 
 const StatusService = require('../../services/statusService/statusService')
@@ -218,7 +219,7 @@ class BookComponent extends BaseModel {
               items: {
                 type: 'object',
                 properties: {
-                  affiliation: stringNullable,
+                  affiliation: arrayOfStringsDefaultEmpty,
                   degrees: stringNullable,
                   email: stringNullable,
                   givenName: stringNullable,
@@ -246,7 +247,7 @@ class BookComponent extends BaseModel {
               items: {
                 type: 'object',
                 properties: {
-                  affiliation: stringNullable,
+                  affiliation: arrayOfStringsDefaultEmpty,
                   degrees: stringNullable,
                   email: stringNullable,
                   givenName: stringNullable,
@@ -418,6 +419,7 @@ class BookComponent extends BaseModel {
 
   async addFile(file, category, status = null, transaction = null) {
     const { model: FileVersion } = require('../fileVersion')
+    const matchOnlyNameCategories = ['source', 'image']
 
     const bookComponentQuery = FileVersion.query(transaction)
       .alias('bookComponentFile')
@@ -427,11 +429,11 @@ class BookComponent extends BaseModel {
         'bookComponentFile.category': category,
       })
 
-    if (category === 'source') {
+    if (matchOnlyNameCategories.includes(category)) {
       bookComponentQuery.andWhere(builder => {
         builder.where('name', 'like', `${file.name.replace(/\.[^/.]+$/, '')}.%`)
       })
-    } else {
+    } else if (category !== 'converted') {
       bookComponentQuery.andWhere(builder => {
         builder.where({ name: file.name })
       })

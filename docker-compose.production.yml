@@ -8,6 +8,7 @@ services:
       args:
         - server_protocol=${SERVER_PROTOCOL}
         - server_public_url=${SERVER_PUBLIC_URL}
+        - enable_development_login=${ENABLE_DEVELOPMENT_LOGIN}
     ports:
       - ${SERVER_PORT}:3000
     environment:

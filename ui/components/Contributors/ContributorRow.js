@@ -5,7 +5,10 @@ import { Field } from 'formik'
 
 import { grid, th } from '@pubsweet/ui-toolkit'
 
-import { TextFieldComponent as TextField } from '../FormElements/FormikElements'
+import {
+  TextFieldComponent as TextField,
+  CreatableSelectComponent as Select,
+} from '../FormElements/FormikElements'
 import UIButton from '../common/Button'
 import UIIcon from '../common/Icon'
 
@@ -21,7 +24,7 @@ const Wrapper = styled.div`
   transition: border 0.1s ease-in-out;
 `
 
-const InnnerWrapper = styled.div`
+const InnerWrapper = styled.div`
   display: flex;
   padding: ${grid(2)};
 `
@@ -53,6 +56,18 @@ const ButtonWrapper = styled.div`
   display: flex;
 `
 
+const SelectWrapper = styled.div`
+  min-width: 580px;
+
+  .select__control {
+    height: auto;
+  }
+
+  .select__multi-value__label {
+    white-space: normal;
+  }
+`
+
 const Button = styled(UIButton)`
   margin: 0;
 `
@@ -71,16 +86,75 @@ const ContributorRow = props => {
     fields,
     index,
     onDelete,
+    arrayHelpers,
+    addOption,
   } = props
 
   const [hovering, setHovering] = useState(false)
   const isSingleRow = fields.length <= 3
+  const { form } = arrayHelpers
+
+  const handleSelectChange = (item, event, field) => {
+    let selectedItems = []
+
+    switch (event.action) {
+      case 'clear':
+        form.setFieldValue(field.name, [])
+
+        break
+      case 'create-option':
+        {
+          const lastIndex = item?.length - 1
+
+          const createdOption =
+            typeof item === 'string'
+              ? { value: item, label: item }
+              : item[lastIndex]
+
+          addOption(createdOption)
+
+          form.setFieldValue(
+            field.name,
+            [...field.value, createdOption.value].filter(x => !!x),
+          )
+        }
+
+        break
+      case 'deselect-option':
+      case 'select-option':
+        if (typeof item === 'string') {
+          selectedItems.push({ label: item, value: item })
+        } else {
+          item.map(itm => {
+            if (typeof itm === 'string') {
+              return { label: itm, value: itm }
+            }
+
+            return itm
+          })
+
+          selectedItems = item
+        }
+
+        form.setFieldValue(
+          field.name,
+          selectedItems.map(i => i.value).filter(x => !!x),
+        )
+
+        break
+      case 'set-value':
+      case 'pop-value':
+      case 'remove-value':
+        break
+      default:
+    }
+  }
 
   return (
     <Wrapper className={className} hovering={hovering}>
       <Index>{index + 1}</Index>
 
-      <InnnerWrapper>
+      <InnerWrapper>
         <DragWrapper ref={dragRef} singleRow={isSingleRow}>
           <Icon
             disabled={disabled}
@@ -94,9 +168,34 @@ const ContributorRow = props => {
 
         <TextFieldWrapper>
           {fields.map(field => {
+            if (field.component === 'select') {
+              return (
+                <SelectWrapper>
+                  <Select
+                    field={{
+                      name: field.name,
+                      value: field.value || [],
+                    }}
+                    form={form}
+                    isSearchable
+                    multiple
+                    onChange={(item, event) =>
+                      handleSelectChange(item, event, field)
+                    }
+                    {...field}
+                    createOptionPosition="first"
+                    hideSelectedOptions
+                    label={field.label}
+                    options={field.options}
+                  />
+                </SelectWrapper>
+              )
+            }
+
             return (
               <Field
-                component={TextField}
+                {...field}
+                component={field.component || TextField}
                 disabled={disabled}
                 key={field.key}
                 label={field.label}
@@ -119,12 +218,14 @@ const ContributorRow = props => {
             Delete
           </Button>
         </ButtonWrapper>
-      </InnnerWrapper>
+      </InnerWrapper>
     </Wrapper>
   )
 }
 
 ContributorRow.propTypes = {
+  arrayHelpers: PropTypes.objectOf(PropTypes.object).isRequired,
+  addOption: PropTypes.func,
   fields: PropTypes.arrayOf(
     PropTypes.shape({
       label: PropTypes.string.isRequired,
@@ -139,6 +240,7 @@ ContributorRow.propTypes = {
 }
 
 ContributorRow.defaultProps = {
+  addOption: () => {},
   disabled: false,
 }
 

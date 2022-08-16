@@ -14,7 +14,13 @@ const FieldWrapper = styled.div`
   }
 `
 
-const ContributorsContainer = ({ contributors, disabled, name, columns }) => {
+const ContributorsContainer = ({
+  contributors,
+  disabled,
+  name,
+  columns,
+  addOption,
+}) => {
   const arrayValues = cloneDeep(contributors || [])
 
   return (
@@ -33,6 +39,7 @@ const ContributorsContainer = ({ contributors, disabled, name, columns }) => {
           <FieldWrapper>
             {arrayValues.map((item, index) => (
               <Row
+                addOption={addOption}
                 arrayHelpers={arrayHelpers}
                 columns={columns}
                 disabled={disabled}

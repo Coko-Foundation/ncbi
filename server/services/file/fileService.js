@@ -129,8 +129,8 @@ class FileService {
     })
   }
 
-  static async getSourceToBuffer(identifier) {
-    return await useTransaction(async transaction => {
+  static async getSourceToBuffer(identifier, trx) {
+    const getFile = async transaction => {
       const search = /^\d+$/.test(identifier)
         ? { oid: identifier }
         : { id: identifier }
@@ -144,7 +144,13 @@ class FileService {
 
         readStream.pipe(concat(async sourceBuffer => resolve(sourceBuffer)))
       })
-    })
+    }
+
+    if (trx) {
+      return await getFile(trx)
+    }
+
+    return await useTransaction(getFile)
   }
 
   static async read({ stream, oid, transaction, end }) {

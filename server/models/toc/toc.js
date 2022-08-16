@@ -231,6 +231,57 @@ class Toc extends BaseModel {
         '"file_versions"."parent_id" , "file_versions"."created" desc',
       )
   }
+
+  async hasPublishedComponents(trx) {
+    const { model: Book } = require('../book')
+    const { model: BookComponent } = require('../bookComponent')
+    const { model: Collection } = require('../collection')
+
+    let books = []
+
+    if (this.collectionId) {
+      const collection = await Collection.query(trx).findOne({
+        id: this.collectionId,
+      })
+
+      books = await Promise.all(
+        collection.components.map(
+          async component => await Book.query(trx).findOne({ id: component }),
+        ),
+      )
+    } else if (this.bookId) {
+      books = await Book.query(trx).where({ id: this.bookId })
+    }
+
+    const hasPublishedBookOrToc = await Promise.all(
+      books.map(async book => {
+        const isWholeBook = !book.settings.chapterIndependently
+
+        if (isWholeBook) {
+          return book.status === 'published'
+        }
+
+        // If this is a collection TOC, check if the
+        // chapter-processed book's TOC has been published.
+        if (this.collectionId) {
+          const bookToc = await Toc.query(trx).findOne({ bookId: book.id })
+          return bookToc.status === 'published'
+        }
+
+        // If this is a chapter-processed book's TOC, check
+        // if at least one book component has been published.
+        const bookComponents = await BookComponent.query(trx).where({
+          bookId: book.id,
+        })
+
+        return bookComponents.some(
+          bookComponent => bookComponent.status === 'published',
+        )
+      }),
+    )
+
+    return hasPublishedBookOrToc.includes(true)
+  }
 }
 
 module.exports = Toc

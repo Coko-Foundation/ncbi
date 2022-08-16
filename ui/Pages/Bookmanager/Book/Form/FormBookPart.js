@@ -4,7 +4,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable camelcase */
 /* eslint-disable prefer-destructuring */
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Formik, Form, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -61,6 +61,8 @@ const FormBookPart = ({
   showContent,
   ...props
 }) => {
+  const [affiliations, setAffiliations] = useState([])
+
   const handleSubmitForm = async submittedValues => {
     const dt = cloneDeep(submittedValues)
     const data = omit(dt, ['__typename'])
@@ -135,8 +137,10 @@ const FormBookPart = ({
               <TabTitle>Editors </TabTitle>
             </TabContainer>
             <ContributorsComponent
+              affiliations={affiliations}
               name="metadata.editor"
               onChange={val => handleClickContributors('metadata.editor', val)}
+              setAffiliations={setAffiliations}
               value={values?.metadata?.editor}
               variant="componentEditors"
             />
