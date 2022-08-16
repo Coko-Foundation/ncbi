@@ -903,26 +903,29 @@ const CollectionMetadataForm = props => {
                       />
                     ))}
                   {show('subtitle') &&
-                    (isWholeBook
-                      ? values.subtitle.map((subtitle, index) => (
-                          <TextField
-                            disabled={!allow('subtitle')}
-                            field={{ name: 'subtitle', value: subtitle }}
-                            form={formProps}
-                            key={`wholeBook-subtitle-${subtitle}`}
-                            label={`${s('form.subtitle')} ${index + 1}`}
-                          />
-                        ))
-                      : values.subtitle.map((subtitle, index) => (
-                          <Editor
-                            disabled={!allow('subtitle')}
-                            editorType="inline"
-                            field={{ name: 'subtitle', value: subtitle }}
-                            form={formProps}
-                            key={`chapterProcessed-subtitle-${subtitle}`}
-                            label={`${s('form.subtitle')} ${index + 1}`}
-                          />
-                        )))}
+                    (isWholeBook ? (
+                      (values.subtitle || []).map((subtitle, index) => (
+                        <TextField
+                          disabled={!allow('subtitle')}
+                          field={{ name: 'subtitle', value: subtitle }}
+                          form={formProps}
+                          key={`wholeBook-subtitle-${subtitle}`}
+                          label={`${s('form.subtitle')} ${index + 1}`}
+                        />
+                      ))
+                    ) : (
+                      <Editor
+                        disabled={!allow('subtitle')}
+                        editorType="inline"
+                        field={{
+                          name: 'subtitle',
+                          value: values.subtitle,
+                        }}
+                        form={formProps}
+                        key="chapterProcessed-subtitle"
+                        label={`${s('form.subtitle')}`}
+                      />
+                    ))}
 
                   {show('alternativeTitle') &&
                     (isWholeBook ? (
