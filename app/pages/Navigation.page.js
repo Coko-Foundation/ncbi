@@ -21,12 +21,13 @@ const Navigation = () => {
 
   const [modalIsOpen, setModalIsOpen] = useState(false)
 
-  const localHistory = JSON.parse(localStorage.getItem('history') || '[]') || []
+  const localHistory =
+    JSON.parse(sessionStorage.getItem('history') || '[]') || []
 
   if (localHistory?.length === 0 || localHistory[0] !== pathname) {
     localHistory.unshift(pathname)
     localHistory.length >= 5 && localHistory.pop()
-    localStorage.setItem(`history`, JSON.stringify(localHistory))
+    sessionStorage.setItem(`history`, JSON.stringify(localHistory))
   }
 
   /**
