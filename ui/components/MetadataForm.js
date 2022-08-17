@@ -1440,6 +1440,7 @@ const CollectionMetadataForm = props => {
                     <Granthub
                       awards={values.funding}
                       disabled={isSaving || readOnly}
+                      isWholeBook={isWholeBook}
                       name="funding"
                       onSearch={searchGranthub}
                       readOnly={!allow('funding')}
