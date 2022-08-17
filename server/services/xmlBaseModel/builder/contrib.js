@@ -51,9 +51,12 @@ class Contrib extends XmlBuilder {
         degrees = `<degrees>${this.data.user.degrees}</degrees>`
       }
 
-      if (this.data.user.affiliation) {
-        affiliation = `<aff>${this.data.user.affiliation}</aff>`
-      }
+      this.data.user.affiliation.map(
+        value =>
+          (affiliation += `<xref ref-type="aff" rid="${value
+            .toLowerCase()
+            .replace(/\s/g, '')}"/>`),
+      )
 
       if (this.data.user.email) {
         email = `<email>${this.data.user.email}</email>`
