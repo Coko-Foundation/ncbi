@@ -23,11 +23,13 @@ COPY . .
 
 ARG server_protocol
 ARG server_public_url
+ARG enable_development_login
 
 ENV NODE_ENV=production
 ENV SERVER_SERVE_CLIENT=true
 ENV SERVER_PROTOCOL=$server_protocol
 ENV SERVER_PUBLIC_URL=$server_public_url
+ENV ENABLE_DEVELOPMENT_LOGIN=$enable_development_login
 
 RUN yarn pubsweet build
 

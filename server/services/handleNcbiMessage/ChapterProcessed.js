@@ -59,13 +59,21 @@ class ChapterProcessed {
             fileId: metadata.fileId,
             filename: metadata.filename,
             section_titles: (
-              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
-              []
-            ).map(sec => sec.title),
+              (
+                (parsedData.body || parsedData.namedBookPartBody || {})
+                  .section || []
+              ).map(sec => sec.title) || []
+            ).filter(secTitle => secTitle !== null),
             section_details: (
-              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
-              []
-            ).map(sec => ({ id: sec.id, title: sec.title, label: sec.label })),
+              (
+                (parsedData.body || parsedData.namedBookPartBody || {})
+                  .section || []
+              ).map(sec => ({
+                id: sec.id,
+                title: sec.title || '',
+                label: sec.label,
+              })) || []
+            ).filter(secTitle => secTitle !== null),
             sub_title: parsedData.metadata.sub_title || metadata.sub_title,
             alt_title: parsedData.metadata.alt_title || metadata.alt_title,
             chapter_number:

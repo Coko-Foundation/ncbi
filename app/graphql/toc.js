@@ -6,6 +6,7 @@ const toc = `
       versionName
       status
       publishedDate
+      canBePublished
       tocFiles {
         id
         status

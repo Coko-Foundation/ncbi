@@ -7,6 +7,7 @@ const NCBI_URLS = gql`
       registerURL
       signInURL
       signOutURL
+      errors
     }
   }
 `

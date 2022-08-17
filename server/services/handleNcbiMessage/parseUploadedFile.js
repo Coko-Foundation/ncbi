@@ -105,17 +105,32 @@ class ParseUploadedFile {
           // We need to combine authors, editors and collaborativeAuthors from across
           // possible multiple contrib-groups into one flat set
           //
-          allAuthors = flatten(
-            parsedData.metadata.contributors.map(cg => cg.author),
-          )
+          allAuthors =
+            flatten(
+              parsedData.metadata.contributors.map(cg => {
+                return cg.author.map(ath => ({
+                  ...ath,
+                  affiliation: ath.affiliation ? ath.affiliation : [],
+                }))
+              }),
+            ) || []
 
-          allEditors = flatten(
-            parsedData.metadata.contributors.map(cg => cg.editor),
-          )
+          allEditors =
+            flatten(
+              parsedData.metadata.contributors.map(cg => {
+                return cg.editor.map(edt => ({
+                  ...edt,
+                  affiliation: edt.affiliation ? edt.affiliation : [],
+                }))
+              }),
+            ) || []
 
-          allCollab = flatten(
-            parsedData.metadata.contributors.map(cg => cg.collaborativeAuthors),
-          )
+          allCollab =
+            flatten(
+              parsedData.metadata.contributors.map(
+                cg => cg.collaborativeAuthors,
+              ),
+            ) || null
         }
 
         const chapter = new Chapter({
@@ -144,17 +159,21 @@ class ParseUploadedFile {
             fileId: metadata.fileId,
             filename: metadata.filename,
             section_titles: (
-              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
-              []
-            ).map(sec => sec.title),
+              (
+                (parsedData.body || parsedData.namedBookPartBody || {})
+                  .section || []
+              ).map(sec => sec.title) || []
+            ).filter(secTitle => secTitle !== null),
             section_details: (
-              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
-              []
-            ).map(sec => ({
-              id: sec.id,
-              title: sec.title,
-              label: sec.label,
-            })),
+              (
+                (parsedData.body || parsedData.namedBookPartBody || {})
+                  .section || []
+              ).map(sec => ({
+                id: sec.id,
+                title: sec.title || '',
+                label: sec.label,
+              })) || []
+            ).filter(secTitle => secTitle !== null),
             sub_title: parsedData.metadata.sub_title || metadata.sub_title,
             alt_title: parsedData.metadata.alt_title || metadata.alt_title,
             chapter_number:
