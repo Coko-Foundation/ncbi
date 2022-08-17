@@ -355,12 +355,6 @@ export const validateFilesBulkupload = (
       file.errors.push('File Extension should be a .docx or .doc')
     }
 
-    if (filename.length > 20) {
-      file.errors.push(
-        'The filename is too long. Filenames are limited to 20 characters',
-      )
-    }
-
     if (whitespaceregex.test(filename)) {
       file.errors.push('Filenames must not contain spaces')
       file.status = 'inValid'
@@ -415,12 +409,6 @@ export const validateXMLFilesBulkupload = (
     if (workflow === 'xml' && !validExtensions(name, file)) {
       file.errors.push(
         'File Extension should be a .docx, .doc, .pdf , .xlsx, .xml',
-      )
-    }
-
-    if (filename.length > 20) {
-      file.errors.push(
-        'The filename is too long. Filenames are limited to 20 characters',
       )
     }
 
