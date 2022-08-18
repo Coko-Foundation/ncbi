@@ -32,6 +32,17 @@ const bookComponent = {
       ],
       status: 'tagging',
     },
+
+    {
+      by: [
+        'isOrgAdmin',
+        'isSysAdmin',
+        'userIsEditor',
+        'userIsAuthor',
+        'userIsFtp',
+      ],
+      status: 'tagging-errors',
+    },
     {
       by: [
         'isOrgAdmin',

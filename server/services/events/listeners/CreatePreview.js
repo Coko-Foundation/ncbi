@@ -15,8 +15,8 @@ const { getPubsub } = pubsubManager
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 const logger = getRawLogger()
 class CreatePreview {
-  async handle({ object, notification }) {
-    if (!notification.hasErrors()) {
+  async handle({ object, notification, hasError }) {
+    if (!hasError) {
       useTransaction(async transaction => {
         logger.info(`kafka Start Preview job id: ${notification.data.id}`)
 

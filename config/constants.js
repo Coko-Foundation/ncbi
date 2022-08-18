@@ -454,6 +454,7 @@ module.exports = {
     submissionErrors: 'Submission Errors',
     submitter: 'Submitter',
     tagging: 'Tagging',
+    taggingErrors: 'Tagging Errors',
     technicalReview: 'Technical Review',
     unpublished: 'Unpublished',
     vendor: 'Vendor queries',
