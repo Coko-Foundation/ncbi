@@ -8,6 +8,7 @@ const Publisher = require('./publisher')
 const Abstract = require('./abstract')
 const Permissions = require('./permissions')
 const { transformHTMLToXML } = require('./transform')
+const { replaceSpecialChars } = require('../../../_helpers')
 
 class BookMeta extends XmlBuilder {
   get isFragment() {
@@ -130,11 +131,13 @@ class BookMeta extends XmlBuilder {
     }
 
     if (this.data && this.data.edition !== '' && this.data.edition !== null) {
-      edition = `<edition>${this.data.edition}</edition>`
+      edition = `<edition>${replaceSpecialChars(this.data.edition)}</edition>`
     }
 
     if (this.data.metadata && this.data.metadata.volume !== '') {
-      volume = `<book-volume-number>${this.data.metadata.volume}</book-volume-number>`
+      volume = `<book-volume-number>${replaceSpecialChars(
+        this.data.metadata.volume,
+      )}</book-volume-number>`
     }
 
     if (
@@ -142,11 +145,11 @@ class BookMeta extends XmlBuilder {
       this.data.metadata.issn &&
       this.data.metadata.issn !== ''
     ) {
-      issn = `<issn>${this.data.metadata.issn}</issn>`
+      issn = `<issn>${replaceSpecialChars(this.data.metadata.issn)}</issn>`
     }
 
     if (this.data.metadata && this.data.metadata.isbn !== '') {
-      isbn = `<isbn>${this.data.metadata.isbn}</isbn>`
+      isbn = `<isbn>${replaceSpecialChars(this.data.metadata.isbn)}</isbn>`
     }
 
     // This is the book's metadata record of publication history
@@ -223,10 +226,12 @@ class BookMeta extends XmlBuilder {
 
     if (this.data.metadata.notes) {
       notesAuthorContent = this.data.metadata.notes.map(note => {
-        const noteTitle = note.title ? `<label>${note.title}</label>` : ''
+        const noteTitle = note.title
+          ? `<label>${replaceSpecialChars(note.title)}</label>`
+          : ''
 
         const noteDescription = note.description
-          ? transformHTMLToXML(note.description)
+          ? replaceSpecialChars(transformHTMLToXML(note.description))
           : ''
 
         switch (note.type) {
@@ -247,12 +252,17 @@ class BookMeta extends XmlBuilder {
       let mixedCitationId = 0
 
       notesContent = this.data.metadata.notes.map(note => {
-        const noteTitle = note.title ? `<title>${note.title}</title>` : ''
+        const noteTitle = note.title
+          ? `<title>${replaceSpecialChars(note.title)}</title>`
+          : ''
+
         // cant use <title> inside <mixed-citation>
-        const noteTitlePlain = note.title ? `${note.title}` : ''
+        const noteTitlePlain = note.title
+          ? `${replaceSpecialChars(note.title)}`
+          : ''
 
         const noteDescription = note.description
-          ? transformHTMLToXML(note.description)
+          ? replaceSpecialChars(transformHTMLToXML(note.description))
           : ''
 
         const noteDescriptionHTMLObject = cheerio.load(
@@ -285,8 +295,8 @@ class BookMeta extends XmlBuilder {
           // We need to massage all P tags for certain types of note : we cannot have P tags contained within another P tag.
           noteDescriptionHTMLObject('p').attr('content-type', contentTypeValue)
 
-          noteDescriptionStripped = transformHTMLToXML(
-            noteDescriptionHTMLObject.html(),
+          noteDescriptionStripped = replaceSpecialChars(
+            transformHTMLToXML(noteDescriptionHTMLObject.html()),
           )
 
           // For mixed citation, there are no P tags possible inside <mixed-citation>, just styled text
@@ -299,11 +309,17 @@ class BookMeta extends XmlBuilder {
 
         switch (note.type) {
           case 'disclaimer':
-            return `<notes notes-type='disclaimer'>${noteTitle}${noteDescription}</notes>`
+            return `<notes notes-type='disclaimer'>${noteTitle}${replaceSpecialChars(
+              noteDescription,
+            )}</notes>`
           case 'generic':
-            return `<notes>${noteTitle}${noteDescription}</notes>`
+            return `<notes>${noteTitle}${replaceSpecialChars(
+              noteDescription,
+            )}</notes>`
           case 'courtesy-note':
-            return `<notes notes-type='courtesy-note'>${noteTitle}${noteDescription}</notes>`
+            return `<notes notes-type='courtesy-note'>${noteTitle}${replaceSpecialChars(
+              noteDescription,
+            )}</notes>`
           case 'suggestedCitation':
             // eslint-disable-next-line no-plusplus
             mixedCitationId++
@@ -376,7 +392,9 @@ class BookMeta extends XmlBuilder {
     const pmcid = `<book-id book-id-type="pmcid">${this.data.domain}</book-id>`
 
     const doi = this.data.metadata.doi
-      ? `<book-id book-id-type="doi">${this.data.metadata.doi}</book-id>`
+      ? `<book-id book-id-type="doi">${replaceSpecialChars(
+          this.data.metadata.doi,
+        )}</book-id>`
       : ''
 
     return `${selectChaptersPI}${authorManuscriptPI}${pmcid}${doi}${content.join(

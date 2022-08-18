@@ -6,6 +6,7 @@ const {
 
 const { transformHTMLToXML } = require('./transform')
 const XmlBuilder = require('./xmlBuilder')
+const { replaceSpecialChars } = require('../../../_helpers')
 
 const logger = getRawLogger()
 
@@ -22,8 +23,8 @@ class Permissions extends XmlBuilder {
     const statement =
       this.data.metadata.copyrightStatement !== '' &&
       this.data.metadata.copyrightStatement !== null
-        ? `<copyright-statement>${transformHTMLToXML(
-            this.data.metadata.copyrightStatement,
+        ? `<copyright-statement>${replaceSpecialChars(
+            transformHTMLToXML(this.data.metadata.copyrightStatement),
           )}</copyright-statement>`
         : ''
 
@@ -58,8 +59,8 @@ class Permissions extends XmlBuilder {
       // Books use licenseStatement
       //
       const licenseP = this.data.metadata.licenseStatement
-        ? `<license-p>${transformHTMLToXML(
-            this.data.metadata.licenseStatement,
+        ? `<license-p>${replaceSpecialChars(
+            transformHTMLToXML(this.data.metadata.licenseStatement),
           )}</license-p>`
         : `<license-p>The license is${
             isOpenAccess ? '' : ' not'
@@ -106,7 +107,9 @@ class Permissions extends XmlBuilder {
       // Collections use licenseStatement
       //
       const licenseP = this.data.metadata.licenseStatement
-        ? `<p>${transformHTMLToXML(this.data.metadata.licenseStatement)}</p>`
+        ? `<p>${replaceSpecialChars(
+            transformHTMLToXML(this.data.metadata.licenseStatement),
+          )}</p>`
         : `<p>The license is${isOpenAccess ? '' : ' not'} open access</p>`
 
       const emitLicense =
