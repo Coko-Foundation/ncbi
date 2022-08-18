@@ -790,8 +790,6 @@ export const WordBulkUploadText = () => (
     <br />
     Document filenames: <br />
     <ul>
-      <li>are limited to 20 characters in length</li>
-
       <li>
         should only contain letters, numbers, hyphens, dashes, periods, and
         underscores
@@ -820,8 +818,6 @@ export const PDFBulkUploadText = () => (
     <br />
     Document filenames: <br />
     <ul>
-      <li>are limited to 20 characters in length</li>
-
       <li>
         should only contain letters, numbers, hyphens, dashes, periods, and
         underscores
@@ -846,8 +842,6 @@ export const XMLBulkUploadText = () => (
     <br />
     Document filenames: <br />
     <ul>
-      <li>are limited to 20 characters in length</li>
-
       <li>
         should only contain letters, numbers, hyphens, dashes, periods, and
         underscores
