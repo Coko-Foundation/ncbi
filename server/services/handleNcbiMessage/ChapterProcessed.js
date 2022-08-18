@@ -1,8 +1,8 @@
 /* eslint-disable no-return-await */
 const { BookComponent } = require('@pubsweet/models')
 
+const set = require('lodash/set')
 const bookPartWrapper = require('../xmlBaseModel/bookPartWrapper')
-
 const { Chapter } = require('..')
 
 class ChapterProcessed {
@@ -13,11 +13,34 @@ class ChapterProcessed {
     this.id = notification.notification.objectId
 
     this.parser = bookPartWrapper
+    this.hasTaggingError = false
   }
 
   get remoteFolderPath() {
     if (this.workflow.remoteFolderPath) return this.workflow.remoteFolderPath
     return `/convert/${this.workflow.type}/chapter/out`
+  }
+
+  setDataStatus(status) {
+    set(this.notification, 'notification.data.status', status)
+  }
+
+  async isTaggingError(transaction, convertedFileName) {
+    const latestBookFile = await BookComponent.latestComponentFiles(
+      { id: this.notification.notification.objectId },
+      'source',
+      transaction,
+    )
+
+    this.hasTaggingError = latestBookFile
+      .map(
+        file =>
+          file.file.name.replace(/\.[^/.]+$/, '') ===
+          convertedFileName.replace(/\.[^/.]+$/, ''),
+      )
+      .includes(false)
+
+    return this.hasTaggingError
   }
 
   async update(parsedData, status, transaction) {
@@ -31,6 +54,18 @@ class ChapterProcessed {
     } = await BookComponent.query(transaction)
       .findOne({ id: this.id })
       .throwIfNotFound()
+
+    const convertedFileName =
+      parsedData == null
+        ? ''
+        : parsedData.files.find(file => file.category === 'converted').name
+
+    let updatedStatus = status
+
+    if (this.isTaggingError(transaction, convertedFileName)) {
+      this.setDataStatus(3) // set error
+      updatedStatus = 'tagging-errors'
+    }
 
     const chapter = parsedData
       ? new Chapter({
@@ -84,7 +119,7 @@ class ChapterProcessed {
             editor: metadata.editor,
             hideInTOC: parsedData.hideInTOC || metadata.hideInTOC,
           },
-          status,
+          status: updatedStatus,
           title: parsedData.metadata.title,
         })
       : new Chapter({
@@ -100,6 +135,10 @@ class ChapterProcessed {
     const bc = await chapter.executeCommand('update')
 
     return bc
+  }
+
+  hasErrors() {
+    return this.notification.hasErrors() || this.hasTaggingError
   }
 }
 

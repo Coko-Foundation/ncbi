@@ -14,6 +14,7 @@ const FileService = require('../file/fileService')
 const logger = getRawLogger()
 
 const ConversionError = require('./error/ConversionError')
+const TaggingError = require('./error/TaggingError')
 
 const { getPubsub } = pubsubManager
 
@@ -40,7 +41,6 @@ class Conversion {
 
     try {
       const content = await FileService.getSourceToBuffer(id)
-
       parsedData = new ContentProcessing(content.toString())
 
       logger.info(`kafka Parsed File successfully - file id: ${id}`)
@@ -56,9 +56,7 @@ class Conversion {
     const status =
       this.contentProcessing.workflow.type === 'pdf' ? 'tagging' : 'converting'
 
-    return this.contentProcessing.notification.hasErrors()
-      ? 'conversion-errors'
-      : status
+    return this.contentProcessing.hasErrors() ? 'conversion-errors' : status
   }
 
   async applyCover(files, transaction) {
@@ -141,16 +139,23 @@ class Conversion {
       transaction,
     )
 
+    this.eventData = {
+      object: this.object,
+      notification: this.contentProcessing.notification,
+      hasError: this.contentProcessing.hasErrors(),
+    }
+
+    if (this.object.status === 'tagging-errors') {
+      const taggingError = new TaggingError(this.contentProcessing.notification)
+      await taggingError.handleError(this.object, transaction)
+      return
+    }
+
     await this.sendEvent(this.object)
 
     const appError = new ConversionError(this.contentProcessing.notification)
 
     await appError.handleError(this.object, transaction)
-
-    this.eventData = {
-      object: this.object,
-      notification: this.contentProcessing.notification,
-    }
 
     if (this.contentProcessing.workflow.type === 'pdf') {
       this.eventData = {
