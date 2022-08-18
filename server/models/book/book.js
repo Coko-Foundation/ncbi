@@ -793,7 +793,7 @@ class Book extends BaseModel {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async filterUUIDsByLatestPyublishedVersion(uuidx) {
+  async filterUUIDsByLatestPublishedVersion(uuidx) {
     const { model: BookComponent } = require('../bookComponent')
 
     const latestPublishedVersion = await BookComponent.query()
@@ -827,7 +827,7 @@ class Book extends BaseModel {
 
     bookComponentUUIDArray = await Promise.all(
       bookComponentUUIDArray.map(async uuidx => {
-        return this.filterUUIDsByLatestPyublishedVersion(uuidx)
+        return this.filterUUIDsByLatestPublishedVersion(uuidx)
       }),
     )
 
