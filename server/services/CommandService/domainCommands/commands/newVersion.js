@@ -66,7 +66,8 @@ class NewVersion {
       alias: await getNewAlias({ from: latestBookVersion.alias }),
     })
 
-    await this.removeOldVersionFromCollection(bookCurrVer)
+    await this.addNewVersionToCollection(bookNewVer, bookCurrVer)
+    // await this.removeOldVersionFromCollection(bookCurrVer) // keeping it here in case we need it in future
     await this.assignCurrentUserAsEditor(bookNewVer)
 
     return bookNewVer
@@ -88,6 +89,18 @@ class NewVersion {
           components: newComponents,
         })
         .where('id', collection.id)
+    }
+  }
+
+  async addNewVersionToCollection(newVersion, previousVersion) {
+    if (previousVersion.collectionId) {
+      await Collection.addBookToCollection(
+        {
+          collectionId: previousVersion.collectionId,
+          bookId: newVersion.id,
+        },
+        this.transaction,
+      )
     }
   }
 
