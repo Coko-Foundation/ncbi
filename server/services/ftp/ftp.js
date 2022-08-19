@@ -2,42 +2,8 @@
 const ftp = require('basic-ftp')
 const logger = require('@pubsweet/logger')
 
-class FtpAdapter {
-  constructor(config, isApex = false) {
-    this.config = isApex
-      ? { ...config.get('apex.ftp') }
-      : { ...config.get('ncbi.ftp') }
-
-    if (isApex) {
-      if (process.env.APEX_FTP_HOST) {
-        this.config.host = process.env.APEX_FTP_HOST
-
-        if (process.env.APEX_FTP_PASSWORD) {
-          this.config.password = process.env.APEX_FTP_PASSWORD
-        }
-
-        if (process.env.APEX_FTP_USER) {
-          this.config.user = process.env.APEX_FTP_USER
-        }
-      }
-    } else if (process.env.NCBI_FTP_HOST) {
-      this.config.host = process.env.NCBI_FTP_HOST
-
-      if (process.env.NCBI_FTP_PASSWORD) {
-        this.config.password = process.env.NCBI_FTP_PASSWORD
-      }
-
-      if (process.env.NCBI_FTP_USER) {
-        this.config.user = process.env.NCBI_FTP_USER
-      }
-    }
-  }
-
+class Ftp {
   async connection() {
-    if (process.env.DISABLE_FTP) {
-      return true
-    }
-
     this.client = new ftp.Client(300000)
     this.client.ftp.verbose = true
 
@@ -53,10 +19,6 @@ class FtpAdapter {
   }
 
   async send(localPath, remotePath) {
-    if (process.env.DISABLE_FTP) {
-      return true
-    }
-
     try {
       return await this.client.uploadFrom(localPath, remotePath)
     } catch (error) {
@@ -85,4 +47,4 @@ class FtpAdapter {
     return true
   }
 }
-module.exports = FtpAdapter
+module.exports = Ftp

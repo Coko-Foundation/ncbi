@@ -2,7 +2,6 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-restricted-syntax */
 
-const config = require('config')
 const Seven = require('node-7z')
 const { File } = require('@pubsweet/models')
 const path = require('path')
@@ -13,7 +12,6 @@ const {
 } = require('@coko/server')
 
 const NcbiService = require('../ncbiConnectionManager/ncbiService')
-const FtpAdapter = require('../ftp/ftpAdapter')
 const FileService = require('../file/fileService')
 
 const logger = getRawLogger()
@@ -23,8 +21,7 @@ class ExtractFiles {
     this.entity = entity
 
     // start ftp for download
-    const ftpAdapter = new FtpAdapter(config)
-    this.service = new NcbiService(ftpAdapter)
+    this.service = NcbiService.loadFtpAdapter()
 
     this.files = {}
     this.filesCategory = {}
