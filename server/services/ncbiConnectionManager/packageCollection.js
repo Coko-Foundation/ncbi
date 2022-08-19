@@ -5,13 +5,11 @@ const {
 } = require('@coko/server')
 
 const logger = getRawLogger()
-const config = require('config')
 const fs = require('fs')
 const { NcbiNotificationMessage, Errors } = require('@pubsweet/models')
 
 const PackageFactory = require('./packageFactory')
 
-const FtpAdapter = require('../ftp/ftpAdapter')
 const NcbiService = require('./ncbiService')
 const { LockService } = require('../lockService/lockService')
 
@@ -35,10 +33,7 @@ class PackageCollection {
       packageType === 'pdfConversion' ||
       packageType === 'wholeBookPdfConversion'
 
-    // Create FTP Adapter to sent Files
-    const ftpAdapter = new FtpAdapter(config, isApex)
-
-    this.service = new NcbiService(ftpAdapter)
+    this.service = NcbiService.loadFtpAdapter(isApex)
 
     await this.service.connection()
 
