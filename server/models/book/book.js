@@ -793,31 +793,34 @@ class Book extends BaseModel {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async filterUUIDsByLatestPublishedVersion(uuidx) {
+  async mapUUIDsToLatestPublishedVersion(uuidx) {
     const { model: BookComponent } = require('../bookComponent')
 
     const latestPublishedVersion = await BookComponent.query()
+      .joinRelated('files')
       .where({
-        status: 'published',
+        'files.category': 'converted',
+        'files.status': 'published',
       })
       .andWhere(builder => {
-        builder.orWhere({
-          id: uuidx,
-          parentId: null,
+        builder.where({
+          'book_component.id': uuidx,
         })
 
         builder.orWhere({
-          parentId: uuidx,
+          'book_component.parentId': uuidx,
         })
       })
-      .orderByRaw('book_component.version_name::int desc')
+      .orderByRaw(
+        'book_component.version_name::int desc, files.version_name::int desc',
+      )
       .limit(1)
 
     if (latestPublishedVersion && latestPublishedVersion.length === 1) {
       return latestPublishedVersion[0].id
     }
 
-    return uuidx
+    return false
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -827,8 +830,12 @@ class Book extends BaseModel {
 
     bookComponentUUIDArray = await Promise.all(
       bookComponentUUIDArray.map(async uuidx => {
-        return this.filterUUIDsByLatestPublishedVersion(uuidx)
+        return this.mapUUIDsToLatestPublishedVersion(uuidx)
       }),
+    )
+
+    bookComponentUUIDArray = bookComponentUUIDArray.filter(
+      uuidx => uuidx !== false,
     )
 
     let bcs = await BookComponent.query()
@@ -849,8 +856,16 @@ class Book extends BaseModel {
       (bcs || []).map(async bookComponent => {
         bookComponent.convertedFile = await BookComponent.getFiles()
           .where({ 'file_versions.category': 'converted' })
+          .andWhere(builder => {
+            const statusFilter = (options || {}).statusfilter
+
+            if ((statusFilter || []).length > 0) {
+              builder.orWhereIn('file_versions.status', statusFilter)
+            }
+          })
           .for(bookComponent.id)
           .orderByRaw('file_versions.version_name::int desc')
+          .first()
 
         return bookComponent
       }),

@@ -10,15 +10,13 @@ class XmlFactory {
     const book = await Book.query().findOne({ id })
     const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
-    const divisions = await book.getBookComponentsByDivision({
-      statusfilter: ['published'],
-      group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
-    })
-
     const xmlToc = new XmlToc(
       {
         ...bookWithAppliedValues,
-        divisions,
+        divisions: await book.getBookComponentsByDivision({
+          statusfilter: ['published'],
+          group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
+        }),
         collection: await Collection.query().findOne({ id: book.collectionId }),
         abstractGraphic: await File.query().findOne({ id: book.fileAbstract }),
       },
