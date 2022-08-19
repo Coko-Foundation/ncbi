@@ -7,8 +7,8 @@ import {
 
 describe('Test for PDF wholebooks', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
   })
 
   beforeEach(() => {
@@ -46,6 +46,11 @@ describe('Test for PDF wholebooks', () => {
       'Type$doc.docx',
       '1typedoc.docx',
       'Type document.docx',
+      'ack.docx',
+      'chapter_01.xml',
+      'appg-et1.xlsx',
+      'chapter.doc',
+      'app5-Table3.pdf',
     ])
 
     cy.get(
@@ -61,6 +66,13 @@ describe('Test for PDF wholebooks', () => {
       '[data-test-id="Type$doc.docx"]',
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
+
+    cy.contains('[data-test-id="1typedoc.docx"]', 'Ready for Upload')
+    cy.contains('[data-test-id="ack.docx"]', 'Ready for Upload')
+    cy.contains('[data-test-id="chapter_01.xml"]', 'Ready for Upload')
+    cy.contains('[data-test-id="appg-et1.xlsx"]', 'Ready for Upload')
+    cy.contains('[data-test-id="chapter.doc"]', 'Ready for Upload')
+    cy.contains('[data-test-id="app5-Table3.pdf"]', 'Ready for Upload')
 
     cy.get('[data-test-id="source-remove-btn"]').click()
     cy.contains('Source').click()
