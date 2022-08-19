@@ -12,7 +12,7 @@ class Affiliation extends XmlBuilder {
 
   get attributes() {
     return {
-      id: `${this.data.attributes.id.toLowerCase().replace(/\s/g, '')}`,
+      id: `${this.data.attributes.id.toLowerCase().replace(/[^A-Z0-9]/gi, '')}`,
     }
   }
 

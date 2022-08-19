@@ -8,7 +8,6 @@ const Publisher = require('./publisher')
 const Abstract = require('./abstract')
 const Permissions = require('./permissions')
 const { transformHTMLToXML } = require('./transform')
-const Affiliation = require('./affiliation')
 
 class BookMeta extends XmlBuilder {
   get isFragment() {
@@ -21,7 +20,6 @@ class BookMeta extends XmlBuilder {
 
   get children() {
     let contribGroup = ''
-    let affiliationsList = ''
     let bookTitleGroup = ''
     let pubDateStart = ''
     let pubDateEnd = ''
@@ -52,37 +50,6 @@ class BookMeta extends XmlBuilder {
         },
         this.context,
       )
-
-      let affiliations = []
-
-      if (this.data.metadata.author) {
-        this.data.metadata.author.forEach(author => {
-          author.affiliation.forEach(affiliation => {
-            affiliations = [...affiliations, affiliation]
-          })
-        })
-      }
-
-      if (this.data.metadata.editor) {
-        this.data.metadata.editor.forEach(editor => {
-          editor.affiliation.forEach(affiliation => {
-            affiliations = [...affiliations, affiliation]
-          })
-        })
-      }
-
-      if (affiliations) {
-        affiliationsList = Array.from(new Set(affiliations)).map(
-          (affiliation, index) =>
-            new Affiliation(
-              {
-                attributes: { id: affiliation },
-                affiliation,
-              },
-              this.context,
-            ),
-        )
-      }
     }
 
     if (this.data.title) {
@@ -367,7 +334,7 @@ class BookMeta extends XmlBuilder {
       })
     }
 
-    const childen = [
+    return [
       bookTitleGroup,
       contribGroup,
       `${notesAuthorContent.join('')}`,
@@ -384,8 +351,6 @@ class BookMeta extends XmlBuilder {
       customMetaWrap,
       `${notesContent.join('')}`,
     ]
-
-    return [...childen, ...affiliationsList]
   }
 
   contentHook(content) {

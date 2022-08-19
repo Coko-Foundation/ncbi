@@ -55,7 +55,7 @@ class Contrib extends XmlBuilder {
         value =>
           (affiliation += `<xref ref-type="aff" rid="${value
             .toLowerCase()
-            .replace(/\s/g, '')}"/>`),
+            .replace(/[^A-Z0-9]/gi, '')}"/>`),
       )
 
       if (this.data.user.email) {
