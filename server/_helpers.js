@@ -92,10 +92,15 @@ const getNewAlias = async ({ from = false, withVersion = true }) => {
 
 const getAliasWithoutVersion = () => getNewAlias({ withVersion: false })
 
+const replaceSpecialChars = str => {
+  return str.toString().replaceAll('&', '&amp;')
+}
+
 module.exports = {
   flattenKeys,
   makeRandomString,
   unflattenKeys,
   getNewAlias,
   getAliasWithoutVersion,
+  replaceSpecialChars,
 }

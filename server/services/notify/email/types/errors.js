@@ -50,6 +50,13 @@ const errorsEmail = async context => {
     if (PMCErrors.length > 0) {
       const PMCContent = createContent(PMCErrors)
       const PMCEmails = await getObjectEmailsByTeam(bookComponentId, 'sysAdmin')
+
+      if (type === 'tagging') {
+        PMCEmails.concat(
+          await getObjectEmailsByTeam(bookComponentId, 'pdf2xmlVendor'),
+        )
+      }
+
       if (PMCEmails.length === 0) return
 
       const PMCData = {

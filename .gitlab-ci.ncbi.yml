@@ -13,14 +13,14 @@ secret_detection:
 stages:
   - build-docker-images
   - test
-  - generate_manifest
+  - deploy
 
 include:
   - project: 'pd/do/ci/shared'
     ref: production
     file: 'default.gitlab-ci.yml'
-  - project: 'pd/do/ci/shared'
-    ref: production
+  - project: 'pd/do/cd_lib'
+    ref: ${DO_CD_LIB_BRANCH}
     file: 'Deploy.gitlab-ci.yml'
   - project: 'pd/do/ci/shared'
     ref: production

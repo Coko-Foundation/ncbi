@@ -122,6 +122,10 @@ class WholeBook {
 
     return book
   }
+
+  hasErrors() {
+    return this.notification.hasErrors()
+  }
 }
 
 module.exports = WholeBook
