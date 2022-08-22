@@ -39,10 +39,24 @@ class IngestToPMC {
   }
 
   async run() {
-    const files = await Book.latestComponentFiles(
+    const filesValue = await Book.latestComponentFiles(
       this.object,
       null,
       this.transaction,
+    )
+
+    const book = await Book.query(this.transaction).findOne({
+      id: this.object.id,
+    })
+
+    const files = filesValue.map(obj =>
+      obj.tag === 'book_pdf'
+        ? {
+            ...obj,
+            name: `${book.domain}.pdf`,
+            file: { ...obj.file, name: `${book.domain}.pdf` },
+          }
+        : obj,
     )
 
     this.convertedXml = files.find(file => file.category === 'converted')
@@ -52,10 +66,6 @@ class IngestToPMC {
         `There is no Converted File for Loading Preview. Book ${this.object.id}`,
       )
     }
-
-    const book = await Book.query(this.transaction).findOne({
-      id: this.object.id,
-    })
 
     const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
