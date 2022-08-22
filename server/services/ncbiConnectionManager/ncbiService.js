@@ -61,9 +61,9 @@ class NcbiService {
 
     if (process.env.DISABLE_FTP === 'true') {
       adapter = new MockTestAdapter()
+    } else {
+      adapter = isApex ? new ApexAdapter() : new NcbiAdapter()
     }
-
-    adapter = isApex ? new ApexAdapter() : new NcbiAdapter()
 
     return new NcbiService(adapter)
   }
