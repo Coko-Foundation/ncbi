@@ -16,6 +16,7 @@ import Button from '../../../components/common/Button'
 import FormSection from '../../../components/common/FormSection'
 import ConstantsContext from '../../../../app/constantsContext'
 import Granthub from '../../../components/Granthub/Granthub'
+import Note from '../../../components/common/Note'
 
 // #region styled
 const Wrapper = styled.div`
@@ -124,6 +125,7 @@ const BookComponentMetadataForm = props => {
 
           return (
             <Form noValidate>
+              <Note content="Fields containing metadata provided in source files for conversion and tagging are read-only and cannot be updated." />
               <FormSection label="Title Information">
                 <TextField
                   disabled

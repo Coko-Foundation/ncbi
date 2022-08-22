@@ -46,6 +46,7 @@ const Granthub = props => {
     onSearch,
     showApply,
     variant,
+    isWholeBook,
   } = props
 
   const applyMessage = `Turn the toggle on to apply that grant to all ${
@@ -56,7 +57,7 @@ const Granthub = props => {
     variant === 'book' ? 'collection' : 'book'
   } and set to be applied to all ${
     variant === 'book' ? 'books' : 'chapters'
-  } in that unit, it will not be editable.`
+  } in that ${isWholeBook ? 'collection' : 'unit'}, it will not be editable.`
 
   return (
     <FieldArray name={name}>
@@ -158,6 +159,7 @@ Granthub.propTypes = {
   disabled: PropTypes.bool,
   showApply: PropTypes.bool,
   variant: PropTypes.string,
+  isWholeBook: PropTypes.bool,
 }
 
 Granthub.defaultProps = {
@@ -165,6 +167,7 @@ Granthub.defaultProps = {
   disabled: false,
   showApply: false,
   variant: null,
+  isWholeBook: false,
 }
 
 export default Granthub
