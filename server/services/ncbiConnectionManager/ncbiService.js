@@ -1,7 +1,6 @@
 /* eslint-disable no-unsafe-finally */
 /* eslint-disable no-return-await */
 // const logger = require('@pubsweet/logger')
-const config = require('config')
 const { cloneDeep } = require('lodash')
 const WorkUnit = require('./WorkUnit')
 const NcbiAdapter = require('../ftp/ncbiAdapter')
@@ -61,10 +60,10 @@ class NcbiService {
     let adapter = null
 
     if (process.env.DISABLE_FTP === true) {
-      adapter = new MockTestAdapter(config)
+      adapter = new MockTestAdapter()
     }
 
-    adapter = isApex ? new ApexAdapter(config) : new NcbiAdapter(config)
+    adapter = isApex ? new ApexAdapter() : new NcbiAdapter()
 
     return new NcbiService(adapter)
   }

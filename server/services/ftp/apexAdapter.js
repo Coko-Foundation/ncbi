@@ -1,9 +1,9 @@
 const FtpAdapter = require('./ftp')
 
 class ApexAdapter extends FtpAdapter {
-  constructor(config) {
-    super(config)
-    this.config = { ...config.get('apex.ftp') }
+  constructor() {
+    super()
+    this.config = {}
 
     if (process.env.APEX_FTP_HOST) {
       this.config.host = process.env.APEX_FTP_HOST
