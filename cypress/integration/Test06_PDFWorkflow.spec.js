@@ -61,11 +61,6 @@ describe('Testing PDF workflow', () => {
       '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
     ).scrollIntoView()
 
-    cy.contains(
-      '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
-      'The filename is too long. Filenames are limited to 20 characters',
-    )
-
     cy.get('[data-test-id="Type document.docx"]').scrollIntoView()
 
     cy.contains(
