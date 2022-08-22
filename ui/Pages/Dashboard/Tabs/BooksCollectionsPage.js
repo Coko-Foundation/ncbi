@@ -96,6 +96,21 @@ const Secondary = styled.div`
   width: 100%;
 `
 
+const Title = styled.div`
+  display: flex;
+  flex-direction: column;
+`
+
+const MainTitle = styled.div`
+  font-weight: 600;
+`
+
+const Subtitles = styled.div`
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+`
+
 const VersionWrapper = styled.div`
   flex-basis: 40%;
 `
@@ -205,7 +220,16 @@ const BooksCollectionsPage = ({
       cellRenderer: () => ({ cellData, rowData }) => (
         <TitleWrap>
           {/* <DisplayInlineEditor content={cellData} /> breaking responsivity */}
-          <div dangerouslySetInnerHTML={{ __html: cellData }} />
+          <Title>
+            <MainTitle>
+              <div dangerouslySetInnerHTML={{ __html: cellData }} />
+            </MainTitle>
+            <Subtitles>
+              {(rowData.subTitle || []).map(sub => (
+                <div key={sub}>{sub}</div>
+              ))}
+            </Subtitles>
+          </Title>
           <Secondary>
             <VersionWrapper>
               {rowData.fundedContentType && (
