@@ -50,6 +50,7 @@ const GET_DASHBOARD = gql`
         ... on Book {
           id
           title
+          subTitle
           status
           workflow
           fundedContentType

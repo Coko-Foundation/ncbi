@@ -70,9 +70,9 @@ input CheckAllOrganizationUser {
 }
 
 enum NcbiCookieStatus {
-  loggedIn,
+  loggedIn
   loggedOut
-  newUser,
+  newUser
 }
 
 type NcbiLogin {

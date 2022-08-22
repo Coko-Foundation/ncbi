@@ -110,6 +110,7 @@ const Status = ({ status, hideText, ...props }) => {
     Vendor, // 34
     OpenIssues, // 35
     OldBookVersion, // 36
+    TaggingErrors, // 37
   ] = [
     ['new-version', 'status.newVersion'], // 0
     ['error', 'status.errors'], // 1
@@ -148,6 +149,7 @@ const Status = ({ status, hideText, ...props }) => {
     ['vendor-issues', 'status.vendor'], // 34
     ['open-issues', 'status.vendor'], // 35
     ['old-book-version', 'status.oldBookVersion'], // 36
+    ['tagging-errors', 'status.taggingErrors'], // 37
   ]
 
   switch (status) {
@@ -317,6 +319,10 @@ const Status = ({ status, hideText, ...props }) => {
 
       text = <small>{s(OldBookVersion[1])}</small>
 
+      break
+    case TaggingErrors[0]: // 36
+      icon = !icon ? <ErrorIcon /> : icon
+      text = s(TaggingErrors[1])
       break
     default:
       icon = ''
