@@ -56,7 +56,7 @@ class NcbiService {
     return this.ncbiInterface.close()
   }
 
-  static async loadFtpAdapter(isApex) {
+  static loadFtpAdapter(isApex) {
     let adapter = null
 
     if (process.env.DISABLE_FTP === true) {
