@@ -1,9 +1,9 @@
 const FtpAdapter = require('./ftp')
 
 class NcbiAdapter extends FtpAdapter {
-  constructor(config) {
-    super(config)
-    this.config = config.get('ncbi.ftp')
+  constructor() {
+    super()
+    this.config = {}
 
     this.config.host = process.env.NCBI_FTP_HOST
 
