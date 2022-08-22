@@ -73,6 +73,8 @@ const GET_COLLECTION = gql`
         books {
           id
           title
+          subTitle
+          fundedContentType
           organisation {
             name
             id
@@ -110,6 +112,8 @@ const GET_COLLECTION = gql`
       books {
         id
         title
+        subTitle
+        fundedContentType
         organisation {
           name
           id
@@ -238,6 +242,7 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
         books {
           id
           title
+          subTitle
           organisation {
             name
             id
@@ -276,6 +281,7 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
       books {
         id
         title
+        subTitle
         organisation {
           name
           id
@@ -284,6 +290,7 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
         status
         workflow
         updated
+        fundedContentType
         settings {
           chapterIndependently
         }
