@@ -59,7 +59,7 @@ class NcbiService {
   static loadFtpAdapter(isApex) {
     let adapter = null
 
-    if (process.env.DISABLE_FTP === true) {
+    if (process.env.DISABLE_FTP === 'true') {
       adapter = new MockTestAdapter()
     }
 
