@@ -7,8 +7,8 @@ import {
 
 describe('Testing XML workflow', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
   })
 
   beforeEach(() => {
@@ -43,11 +43,11 @@ describe('Testing XML workflow', () => {
       'Type document.docx',
       'Type_of_Document_You_Wish_to_Create.docx',
       'Type$doc.docx',
+      'chapter.doc',
+      'pdf-chap.pdf',
+      'appg-et1.xlsx',
+      'PB-0016-Bland.bxml',
     ])
-
-    cy.get(
-      '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
-    ).scrollIntoView()
 
     cy.get('[data-test-id="Type document.docx"]').scrollIntoView()
 
@@ -61,6 +61,13 @@ describe('Testing XML workflow', () => {
     cy.contains(
       '[data-test-id="Type$doc.docx"]',
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+    )
+
+    cy.get('[data-test-id="PB-0016-Bland.bxml"]').scrollIntoView()
+
+    cy.contains(
+      '[data-test-id="PB-0016-Bland.bxml"]',
+      'File Extension should be a .docx, .doc, .pdf , .xlsx, .xml',
     )
   })
 
@@ -249,29 +256,6 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.get('button[data-test-id="book-uplaod"]').click()
   })
 
-  it('Uploading Converted file', () => {
-    cy.contains(organisation.name).click()
-
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('[data-test-id="body"]').click()
-    cy.get('div[data-test-id="files-tab"]').click()
-
-    cy.get('[data-test-id="upload-converted-input"]').attachFile([
-      'introduction.docx',
-    ])
-
-    cy.contains('File extension should be .xml or .bxml')
-    cy.contains('Remove').click()
-
-    cy.get('[data-test-id="upload-converted-input"]').attachFile([
-      'PB-0016-Bland.bxml',
-    ])
-
-    // This needs checking
-    // cy.contains('Save').click()
-  })
-
   it('Uploading Bookshelf Display PDFs file', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
@@ -375,5 +359,81 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Images').click()
     cy.contains('Save').scrollIntoView().click()
+  })
+
+  it('Errors tab and help pannel', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.get('[data-test-id="body"]').click()
+    cy.get('[data-test-id="errors-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type('Message from Admin')
+    cy.get('[data-test-id="send-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+    )
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      'Message from Admin',
+    )
+  })
+
+  it('Preview tab and Review files', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.get('[data-test-id="body"]').click()
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type('Review from Admin')
+    cy.get('[data-test-id="send-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+    )
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      'Review from Admin',
+    )
+
+    // Attach a file to review
+    cy.get('[data-test-id="file-input-feedback"]').attachFile('chapter_01.docx')
+
+    cy.get('[data-test-id="send-feedback"]').click()
+
+    // Check if the file appears in Review section
+    cy.get('div[data-test-id="files-tab"]').click()
+    cy.contains('Review').click()
+    cy.contains('chapter_01.docx')
+  })
+
+  it('Uploading Converted file', () => {
+    cy.contains(organisation.name).click()
+
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('[data-test-id="body"]').click()
+    cy.get('div[data-test-id="files-tab"]').click()
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile([
+      'introduction.docx',
+    ])
+
+    cy.contains('File extension should be .xml or .bxml')
+    cy.contains('Remove').click()
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile([
+      'PB-0016-Bland.bxml',
+    ])
+
+    cy.contains('Save').click()
+
+    cy.contains(
+      'Innovations for Improving Access to Quality Health Care: The Prospects for Municipal Health Insurance in Guatemala',
+    )
   })
 })
