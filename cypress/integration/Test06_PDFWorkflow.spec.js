@@ -83,32 +83,32 @@ describe('Testing PDF workflow', () => {
     cy.contains('[data-test-id="app5-Table3.pdf"]', 'Ready for Upload')
   })
 
-  it('Book metadata updates', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="bookMetadata"]').click()
-    cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.get('[name="publisherName"]').scrollIntoView()
-    cy.contains('div', 'Publisher name is required')
-    cy.contains('div', 'Publisher location is required')
-    cy.contains('div', 'Publication date type is required')
-    cy.get('[data-test-id="ncbi-custom-metadata"]').scrollIntoView()
-    cy.contains('div', 'Book source type is required')
+  // it('Book metadata updates', () => {
+  //   cy.contains(organisation.name).click()
+  //   cy.contains(chapterProcessedBook.title).click()
+  //   cy.get('[data-test-id="bookMetadata"]').click()
+  //   cy.get('[data-test-id="save-book-metadata"]').click()
+  //   cy.get('[name="publisherName"]').scrollIntoView()
+  //   cy.contains('div', 'Publisher name is required')
+  //   cy.contains('div', 'Publisher location is required')
+  //   cy.contains('div', 'Publication date type is required')
+  //   cy.get('[data-test-id="ncbi-custom-metadata"]').scrollIntoView()
+  //   cy.contains('div', 'Book source type is required')
 
-    cy.updateChapterProcessedMetadata(
-      false,
-      organisation.name,
-      chapterProcessedBook.title,
-    )
-  })
+  //   cy.updateChapterProcessedMetadata(
+  //     false,
+  //     organisation.name,
+  //     chapterProcessedBook.title,
+  //   )
+  // })
 
-  it('Checking updated book metadata', () => {
-    cy.checkChapterProcessedMetadata(
-      false,
-      organisation.name,
-      chapterProcessedBook.title,
-    )
-  })
+  // it('Checking updated book metadata', () => {
+  //   cy.checkChapterProcessedMetadata(
+  //     false,
+  //     organisation.name,
+  //     chapterProcessedBook.title,
+  //   )
+  // })
 
   it('book settings update', () => {
     cy.updateChapterProcessedSettings(
@@ -118,13 +118,13 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  it('checking if the values are retained', () => {
-    cy.checkChapterProcessedSettings(
-      false,
-      organisation.name,
-      chapterProcessedBook.title,
-    )
-  })
+  // it('checking if the values are retained', () => {
+  //   cy.checkChapterProcessedSettings(
+  //     false,
+  //     organisation.name,
+  //     chapterProcessedBook.title,
+  //   )
+  // })
 
   it('checking files tab in book manager', () => {
     cy.contains(organisation.name).click()
@@ -315,15 +315,15 @@ describe('Testing PDF workflow', () => {
   })
 
   // it('nested part', () => {
-  //   cy.contains('TestOrganisation512').click()
-  //   cy.contains('chapterProcessedBook512').click()
+  //   cy.contains(organisation.name).click()
+  //   cy.contains(chapterProcessedBook.title).click()
   //   const dataTransfer = new DataTransfer()
 
-  //   cy.get('[data-test-id="part44-dnd"]').trigger('dragstart', {
+  //   cy.get('[data-test-id="chapter-title-Part32"]').trigger('dragstart', {
   //     dataTransfer,
   //   })
 
-  //   cy.get('[data-test-id="Part45-wrapper"]').trigger('drop', {
+  //   cy.get('[data-test-id="Part32-wrapper"]').trigger('drop', {
   //     dataTransfer,
   //   })
   // })
@@ -655,5 +655,46 @@ describe('User tests', () => {
     cy.get('[data-test-id="bookSettings"]').should('exist')
     cy.get('[data-test-id="bookTeams"]').should('exist')
     cy.get('[data-test-id="book-toc"]').should('exist')
+  })
+
+  it('Errors tab and help pannel', () => {
+    cy.login(admin)
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('eh0072_3dprinting.xml').click()
+    cy.get('[data-test-id="errors-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type(`hi @${generalUser.givenName}{enter}`)
+    cy.get('[data-test-id="send-feedback"]').click()
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type(`hi @${generalUser.givenName}{enter}`)
+    cy.get('[data-test-id="send-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+    )
+
+    cy.login(generalUser)
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('eh0072_3dprinting.xml').click()
+    cy.get('[data-test-id="errors-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      `hi @${generalUser.givenName} ${generalUser.surname}`,
+    )
+
+    cy.get('[data-test-id="send-feedback"]').click()
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      `hi @${generalUser.givenName} ${generalUser.surname}`,
+    )
   })
 })

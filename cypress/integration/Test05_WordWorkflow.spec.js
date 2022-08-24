@@ -72,32 +72,32 @@ describe('Testing word workflow', () => {
     )
   })
 
-  it('Book metadata modal updates', () => {
-    cy.contains('TestOrganisation').click()
-    cy.contains('chapterProcessedBook').click()
-    cy.get('[data-test-id="bookMetadata"]').click()
-    cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.get('[name="publisherName"]').scrollIntoView()
-    cy.contains('div', 'Publisher name is required')
-    cy.contains('div', 'Publisher location is required')
-    cy.contains('div', 'Publication date type is required')
-    cy.get('[data-test-id="ncbi-custom-metadata"]').scrollIntoView()
-    cy.contains('div', 'Book source type is required')
+  // it('Book metadata modal updates', () => {
+  //   cy.contains('TestOrganisation').click()
+  //   cy.contains('chapterProcessedBook').click()
+  //   cy.get('[data-test-id="bookMetadata"]').click()
+  //   cy.get('[data-test-id="save-book-metadata"]').click()
+  //   cy.get('[name="publisherName"]').scrollIntoView()
+  //   cy.contains('div', 'Publisher name is required')
+  //   cy.contains('div', 'Publisher location is required')
+  //   cy.contains('div', 'Publication date type is required')
+  //   cy.get('[data-test-id="ncbi-custom-metadata"]').scrollIntoView()
+  //   cy.contains('div', 'Book source type is required')
 
-    cy.updateChapterProcessedMetadata(
-      true,
-      organisation.name,
-      chapterProcessedBook.title,
-    )
-  })
+  //   cy.updateChapterProcessedMetadata(
+  //     true,
+  //     organisation.name,
+  //     chapterProcessedBook.title,
+  //   )
+  // })
 
-  it('Checking updated metadata of the book', () => {
-    cy.checkChapterProcessedMetadata(
-      true,
-      organisation.name,
-      chapterProcessedBook.title,
-    )
-  })
+  // it('Checking updated metadata of the book', () => {
+  //   cy.checkChapterProcessedMetadata(
+  //     true,
+  //     organisation.name,
+  //     chapterProcessedBook.title,
+  //   )
+  // })
 
   it('Checking files tab in book components page', () => {
     cy.contains(organisation.name).click()
@@ -191,13 +191,13 @@ describe('Testing word workflow', () => {
     )
   })
 
-  it('Checking if settings values are retained', () => {
-    cy.checkChapterProcessedSettings(
-      true,
-      organisation.name,
-      chapterProcessedBook.title,
-    )
-  })
+  // it('Checking if settings values are retained', () => {
+  //   cy.checkChapterProcessedSettings(
+  //     true,
+  //     organisation.name,
+  //     chapterProcessedBook.title,
+  //   )
+  // })
 
   it('Adding part', () => {
     cy.contains(organisation.name).click()
@@ -475,26 +475,6 @@ describe('Testing word workflow', () => {
       'wordwf/chapterProcessed/bgd-biotin.docx',
     )
   })
-
-  // it('Errors tab and help pannel', () => {
-  //   cy.contains(organisation.name).click()
-  //   cy.contains(chapterProcessedBook.title).click()
-  //   cy.contains('bgd-biotin.xml').click()
-  //   cy.get('[data-test-id="errors-tab"]').click()
-  //   cy.get('[data-test-id="show-feedback"]').click()
-  //   cy.get('.mentions__input').type('query 1')
-  //   cy.get('[data-test-id="send-feedback"]').click()
-
-  //   cy.contains(
-  //     '[data-test-id="feedback-container"] [data-test-id="author-name"]',
-  //     admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
-  //   )
-
-  //   cy.contains(
-  //     '[data-test-id="feedback-container"] [data-test-id="message-content"]',
-  //     'query 1',
-  //   )
-  // })
 })
 
 describe('User tests', () => {
@@ -593,5 +573,46 @@ describe('User tests', () => {
     cy.get('[data-test-id="bookSettings"]').should('exist')
     cy.get('[data-test-id="bookTeams"]').should('exist')
     cy.get('[data-test-id="book-toc"]').should('exist')
+  })
+
+  it('Errors tab and help pannel', () => {
+    cy.login(admin)
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('bgd-biotin.xml').click()
+    cy.get('[data-test-id="errors-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type(`hi @${generalUser.givenName}{enter}`)
+    cy.get('[data-test-id="send-feedback"]').click()
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type(`hi @${generalUser.givenName}{enter}`)
+    cy.get('[data-test-id="send-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+    )
+
+    cy.login(generalUser)
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('bgd-biotin.xml').click()
+    cy.get('[data-test-id="errors-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      `hi @${generalUser.givenName} ${generalUser.surname}`,
+    )
+
+    cy.get('[data-test-id="send-feedback"]').click()
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      `hi @${generalUser.givenName} ${generalUser.surname}`,
+    )
   })
 })
