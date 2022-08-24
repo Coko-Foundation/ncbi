@@ -39,13 +39,6 @@ describe('Testing XML workflow', () => {
   })
 
   it('Checking if the values are retained', () => {
-    // This needs fixing
-    /* cy.checkChapterProcessedSettings(
-      false,
-      organisation.name,
-      completeBook.title,
-    )
-    */
     cy.checkCompleteBookSettings(false, organisation.name, completeBook.title)
   })
 
@@ -68,27 +61,50 @@ describe('Files Tab Upload', () => {
 
     cy.get('[data-test-id="upload-source-input"]').attachFile([
       'Type document.docx',
-      '26119.xml',
+      'Type_of_Document_You_Wish_to_Create.docx',
       'Type$doc.docx',
+      'chapter.doc',
+      'chapter_01.docx',
+      'pdf-chap.pdf',
+      '26119.xml',
+      'appg-et1.xlsx',
+      'PB-0016-Bland.bxml',
+      'img12.png',
     ])
 
-    cy.get('[data-test-id="Type document.docx"]').scrollIntoView()
+    // cy.get('[data-test-id="Type document.docx"]').scrollIntoView()
 
     cy.contains(
       '[data-test-id="Type document.docx"]',
       'Filenames must not contain spaces',
     )
 
-    cy.get('[data-test-id="Type$doc.docx"]').scrollIntoView()
+    // The limit on the number of characters was removed
+    cy.contains(
+      '[data-test-id="Type_of_Document_You_Wish_to_Create.docx"]',
+      'Ready for Upload',
+    )
 
     cy.contains(
       '[data-test-id="Type$doc.docx"]',
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="26119.xml"]').scrollIntoView()
-
+    cy.contains('[data-test-id="chapter.doc"]', 'Ready for Upload')
+    cy.contains('[data-test-id="chapter_01.docx"]', 'Ready for Upload')
+    cy.contains('[data-test-id="pdf-chap.pdf"]', 'Ready for Upload')
     cy.contains('[data-test-id="26119.xml"]', 'Ready for Upload')
+    cy.contains('[data-test-id="appg-et1.xlsx"]', 'Ready for Upload')
+
+    cy.contains(
+      '[data-test-id="PB-0016-Bland.bxml"]',
+      'File extension should be a .docx, .doc, .pdf , .xlsx, .xml',
+    )
+
+    cy.contains(
+      '[data-test-id="img12.png"]',
+      'File extension should be a .docx, .doc, .pdf , .xlsx, .xml',
+    )
   })
 
   it('Uploading Source file', () => {
@@ -152,6 +168,7 @@ describe('Files Tab Upload', () => {
 
     cy.get('[data-test-id="files-tab"]').click()
 
+    // There are no validations for supplementary files
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
       'piroxicam.docx',
       'img12.png',
@@ -210,6 +227,17 @@ describe('Files Tab Upload', () => {
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile([
+      'chapter_01.docx',
+    ])
+
+    cy.contains(
+      '[data-test-id="chapter_01.docx"]',
+      'File extension should be .xml or .bxml',
+    )
+
+    cy.get('button[data-test-id="converted-remove-btn"]').click()
+
+    cy.get('[data-test-id="upload-converted-input"]').attachFile([
       'ukhta2501.bxml',
     ])
 
@@ -263,9 +291,17 @@ describe('Files Tab Upload', () => {
       '1',
     )
 
+    cy.get('[data-test-id="publication-date"] input[placeholder="DD"]').should(
+      'be.empty',
+    )
+
     cy.get(
       '[data-test-id="publication-date"] input[placeholder="YYYY"]',
     ).should('have.value', '2021')
+
+    // Permissions
+    // Must add data-test-ids for the fields in permissions
+    cy.get('input[name="openAccessLicense"]').should('have.value', 'false')
 
     cy.get('[data-test-id="back-link"]').click()
 
