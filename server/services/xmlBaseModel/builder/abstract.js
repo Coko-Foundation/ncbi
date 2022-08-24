@@ -5,6 +5,7 @@ const {
 
 const { transformHTMLToXML } = require('./transform')
 const XmlBuilder = require('./xmlBuilder')
+const { replaceSpecialChars } = require('../../../_helpers')
 
 const logger = getRawLogger()
 
@@ -19,11 +20,11 @@ class Abstract extends XmlBuilder {
 
   content() {
     const title = this.data.abstractTitle
-      ? `<title>${this.data.abstractTitle}</title>`
+      ? `<title>${replaceSpecialChars(this.data.abstractTitle)}</title>`
       : ''
 
     const content = this.data.abstract
-      ? transformHTMLToXML(this.data.abstract)
+      ? replaceSpecialChars(transformHTMLToXML(this.data.abstract))
       : ''
 
     // Graphic

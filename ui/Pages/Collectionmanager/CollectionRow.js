@@ -44,6 +44,35 @@ const Row = styled.div`
   text-align: left;
 `
 
+const BookRow = styled.div`
+  display: flex;
+  flex-direction: column;
+`
+
+const FirstRow = styled.div`
+  box-sizing: border-box;
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: start;
+  margin-left: 8px;
+  text-align: left;
+  width: 100%;
+`
+
+const SecondRow = styled.div`
+  box-sizing: border-box;
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: space-between;
+  padding-left: 50px;
+  text-align: left;
+  width: 100%;
+
+  div: {
+    flex: 0 1 auto;
+  }
+`
+
 const Flex = styled.div`
   align-items: center;
   display: flex;
@@ -79,31 +108,48 @@ const Label = styled.span`
     props.reverseColor ? th('colorTextReverse') : th('colorText')};
   display: flex;
   font-size: ${th('fontSizeBaseSmall')};
+  font-weight: 600;
   height: min-content;
   justify-content: center;
-  padding: 0 8px;
-
-  span {
-    font-weight: 600;
-    padding: 0 4px;
-  }
+  padding: 0 4px;
 `
 
 const ColumnTitle = styled.div`
   align-items: center;
   display: flex;
   flex: 1 1;
-  flex-direction: row;
+  flex-direction: column;
   font-weight: ${props => (props.type === 'customGroup' ? 700 : 400)};
   margin: 0px;
   text-align: left;
 `
 
-const Organiation = styled.div`
-  align-items: center;
+const GroupTitle = styled(ColumnTitle)`
+  flex-direction: row;
+  margin-left: ${grid(1)};
+`
+
+const Subtitles = styled.div`
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+`
+
+const VersionColumn = styled.div`
+  align-items: end;
+  display: flex;
+  justify-content: start;
+  min-width: 140px;
+`
+
+const Organisation = styled.div`
+  align-items: end;
   color: #000000;
   display: flex;
+  flex: 0 0 260px;
   font-size: 12px;
+  justify-content: end;
+  line-height: 12px;
   margin-right: 10px;
 `
 
@@ -131,17 +177,41 @@ const MoveIconContainer = styled.span`
 `
 
 const ColumnDates = styled.div`
-  align-items: center;
+  align-content: end;
+  align-items: end;
   display: flex;
-  flex: 0 0 230px;
+  flex: 0 0 260px;
+  flex-flow: row wrap;
   justify-content: flex-start;
 `
 
+const ColumnStatus = styled(ColumnDates)`
+  align-content: end;
+  align-items: end;
+  display: flex;
+  flex: 0 0 300px;
+  flex-flow: row wrap;
+  justify-content: space-between;
+`
+
 const ColumnLabel = styled.div`
+  align-content: end;
   align-items: center;
   display: flex;
   flex: 0 0 70px;
   justify-content: flex-start;
+`
+
+const Title = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  margin-left: ${grid(1)};
+  width: 100%;
+`
+
+const MainTitle = styled.div`
+  font-weight: 600;
 `
 // #endregion
 
@@ -161,10 +231,6 @@ const MoveIcon = forwardRef(
     )
   },
 )
-
-const Title = styled.div`
-  margin-left: ${grid(1)};
-`
 
 // eslint-disable-next-line no-unused-vars
 const publishedDate = row => {
@@ -312,7 +378,7 @@ const RowElement = React.forwardRef(
                   <MoveIcon ref={dragHandlerRef} />
                 )}
               </Flex>
-              <ColumnTitle>
+              <GroupTitle>
                 <DisplayInlineEditor
                   color={
                     isCollectionGroup && !collapsed
@@ -321,94 +387,100 @@ const RowElement = React.forwardRef(
                   }
                   content={row.title}
                 />
-              </ColumnTitle>
+              </GroupTitle>
             </Row>
           )}
 
           {!isCollectionGroup && (
-            <Row>
-              <Column>
-                <CenterSpan>
-                  <Checkbox
-                    checked={isChecked}
-                    data-test-id={`checkbox-${removeSpaces(row.title)}`}
-                    disabled={disableCheck}
-                    name="checkbox"
-                    onClick={e => {
-                      if (isChecked) {
-                        unCheck(row)
-                      } else {
-                        check(row)
+            <BookRow>
+              <FirstRow>
+                <Column>
+                  <CenterSpan>
+                    <Checkbox
+                      checked={isChecked}
+                      data-test-id={`checkbox-${removeSpaces(row.title)}`}
+                      disabled={disableCheck}
+                      name="checkbox"
+                      onClick={e => {
+                        if (isChecked) {
+                          unCheck(row)
+                        } else {
+                          check(row)
+                        }
+
+                        isChecked = !e.target.checked
+                      }}
+                    />
+                  </CenterSpan>{' '}
+                  <Flex>
+                    <SvgIcon
+                      name={
+                        row.chapterIndependently ||
+                        row.settings.chapterIndependently
+                          ? 'bookWithChapters'
+                          : 'book'
                       }
+                    />
+                  </Flex>
+                </Column>
 
-                      isChecked = !e.target.checked
-                    }}
-                  />
-                </CenterSpan>
-              </Column>
+                <ColumnTitle
+                  data-test-id="chapter-title"
+                  onClick={() => onRowClick(row)}
+                  type="collection"
+                >
+                  <Title>
+                    <>
+                      {orderSetting === 'volume' && (
+                        <Volume>{row.metadata.volume}</Volume>
+                      )}
+                      <MainTitle>
+                        <DisplayInlineEditor content={row.title} />
+                      </MainTitle>
+                    </>
+                    <Subtitles>
+                      {(row.subTitle || []).map(sub => (
+                        <div key={sub}>{sub}</div>
+                      ))}
+                    </Subtitles>
+                  </Title>
+                </ColumnTitle>
+              </FirstRow>
+              <SecondRow>
+                <VersionColumn>
+                  <Version>
+                    {row.fundedContentType &&
+                      `${getContentType(row.fundedContentType).value} V${
+                        row.version
+                      }`}
+                  </Version>
+                </VersionColumn>
+                <Organisation> {row.organisation?.name}</Organisation>
 
-              <ColumnTitle
-                data-test-id="chapter-title"
-                onClick={() => onRowClick(row)}
-                type="collection"
-              >
-                <Flex>
-                  <SvgIcon
-                    name={
-                      row.chapterIndependently ||
-                      row.settings.chapterIndependently
-                        ? 'bookWithChapters'
-                        : 'book'
-                    }
-                  />
-                </Flex>
-                {orderSetting === 'volume' && (
-                  <Volume>{row.metadata.volume}</Volume>
+                {orderSetting === 'date' && (
+                  <ColumnDates onClick={() => onRowClick(row)}>
+                    <Label>Publication Date:</Label>
+                    <span> {getPubDate(row.metadata.pubDate)}</span>
+                  </ColumnDates>
                 )}
 
-                <Title>
-                  <DisplayInlineEditor content={row.title} />
-                  {row.fundedContentType && (
-                    <Version>
-                      {getContentType(row.fundedContentType).value} V
-                      {row.version}
-                    </Version>
-                  )}
-                </Title>
-              </ColumnTitle>
-              <Organiation> {row.organisation?.name}</Organiation>
-              {orderSetting === 'date' && (
                 <ColumnDates onClick={() => onRowClick(row)}>
-                  <Label>
-                    <span>Publication Date:</span>
-                    {getPubDate(row.metadata.pubDate)}
-                  </Label>
+                  <Label>Last Updated:</Label>
+                  <span> {moment(row.updated).fromNow()}</span>
                 </ColumnDates>
-              )}
-
-              <ColumnDates onClick={() => onRowClick(row)}>
-                <Label>
-                  <span>Last Updated:</span>
-                  {moment(row.updated).fromNow()}
-                </Label>
-              </ColumnDates>
-
-              <ColumnDates onClick={() => onRowClick(row)}>
-                <Label>
-                  <span>Last Published:</span>
-                  {publishedDate(row)}
-                </Label>
-              </ColumnDates>
-              <ColumnDates onClick={() => onRowClick(row)}>
-                <Status status={row.status} />
-              </ColumnDates>
-              <ColumnDates onClick={() => onRowClick(row)}>
-                {hasOpenIssues ? <Status status="vendor-issues" /> : ''}
-              </ColumnDates>
-              <ColumnLabel>
-                <TOCLabel missing={showTOCLabel(row)} />
-              </ColumnLabel>
-            </Row>
+                <ColumnDates onClick={() => onRowClick(row)}>
+                  <Label>Last Published:</Label>
+                  <span> {publishedDate(row)}</span>
+                </ColumnDates>
+                <ColumnStatus onClick={() => onRowClick(row)}>
+                  <Status status={row.status} />
+                  {hasOpenIssues ? <Status status="vendor-issues" /> : ''}
+                </ColumnStatus>
+                <ColumnLabel>
+                  <TOCLabel missing={showTOCLabel(row)} />
+                </ColumnLabel>
+              </SecondRow>
+            </BookRow>
           )}
         </BookComponentStyled>
         {!collapsed ? children : null}

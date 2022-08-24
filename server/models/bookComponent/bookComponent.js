@@ -322,6 +322,7 @@ class BookComponent extends BaseModel {
             'new-upload',
             'converting',
             'tagging',
+            'tagging-errors',
             'failed',
             'conversion-errors',
             'loading-preview',

@@ -81,6 +81,9 @@ const COLLECTION_FIELDS = gql`
         }
         status
         title
+        subTitle
+        fundedContentType
+        version
         updated
         workflow
       }
@@ -189,6 +192,9 @@ const COLLECTION_FIELDS = gql`
     books {
       id
       title
+      subTitle
+      fundedContentType
+      version
       organisation {
         name
         id
@@ -197,8 +203,6 @@ const COLLECTION_FIELDS = gql`
       edition
       status
       workflow
-      fundedContentType
-      version
       updated
       settings {
         chapterIndependently

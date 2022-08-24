@@ -502,6 +502,7 @@ class Book extends BaseModel {
             'publish-failed',
             'error', // TODO deprecated after changing the errors
             'new-version',
+            'tagging-errors',
           ],
           ...string,
         },

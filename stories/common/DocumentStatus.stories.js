@@ -37,6 +37,7 @@ export const PublishFailed = () => <Status status="publish-failed" />
 export const LoadingErrors = () => <Status status="loading-errors" />
 export const NewCollection = () => <Status status="new-collection" />
 export const Unpublished = () => <Status status="unpublished" />
+export const TaggingErrors = () => <Status status="tagging-errors" />
 
 export default {
   component: Status,

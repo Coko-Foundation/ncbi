@@ -111,6 +111,7 @@ class FileVersion extends BaseModel {
             'publishing',
             'publish-failed',
             'error', // TODO deprecated after changing the errors
+            'tagging-errors',
           ],
           type: ['string', 'new-upload'],
         },
