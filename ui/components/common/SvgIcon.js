@@ -24,12 +24,12 @@ const Svg = styled.svg.attrs(() => ({
 /* END HELPERS */
 
 const Book = props => {
-  const { className, theme, dataTestId } = props
+  const { className, theme, testId } = props
 
   return (
     <Svg
       className={className}
-      data-test-id={dataTestId}
+      data-test-id={testId}
       height="51"
       viewBox="0 0 54 51"
       width="54"
@@ -46,18 +46,18 @@ const Book = props => {
 }
 
 Book.propTypes = {
-  dataTestId: PropTypes.string,
+  testId: PropTypes.string,
 }
 
-Book.defaultProps = { dataTestId: 'Book' }
+Book.defaultProps = { testId: 'Book' }
 
 const BookWithChapters = props => {
-  const { className, theme, dataTestId } = props
+  const { className, theme, testId } = props
 
   return (
     <Svg
       className={className}
-      data-test-id={dataTestId}
+      data-test-id={testId}
       height="71"
       viewBox="0 0 54 71"
       width="54"
@@ -74,18 +74,18 @@ const BookWithChapters = props => {
 }
 
 BookWithChapters.propTypes = {
-  dataTestId: PropTypes.string,
+  testId: PropTypes.string,
 }
 
-BookWithChapters.defaultProps = { dataTestId: 'BookWithChapters' }
+BookWithChapters.defaultProps = { testId: 'BookWithChapters' }
 
 const Collection = props => {
-  const { className, theme, dataTestId } = props
+  const { className, theme, testId } = props
 
   return (
     <Svg
       className={className}
-      data-test-id={dataTestId}
+      data-test-id={testId}
       height="71"
       viewBox="0 0 54 71"
       width="54"
@@ -102,18 +102,18 @@ const Collection = props => {
 }
 
 Collection.propTypes = {
-  dataTestId: PropTypes.string,
+  testId: PropTypes.string,
 }
 
-Collection.defaultProps = { dataTestId: 'collection' }
+Collection.defaultProps = { testId: 'collection' }
 
 const Organization = props => {
-  const { className, theme, reverse, dataTestId } = props
+  const { className, theme, reverse, testId } = props
 
   return (
     <Svg
       className={className}
-      data-test-id={dataTestId}
+      data-test-id={testId}
       fill={reverse ? theme.colorTextReverse : theme.colorPrimary}
       viewBox="0 0 24 24"
     >
@@ -125,18 +125,18 @@ const Organization = props => {
 
 Organization.propTypes = {
   reverse: PropTypes.bool,
-  dataTestId: PropTypes.string,
+  testId: PropTypes.string,
 }
 
-Organization.defaultProps = { reverse: false, dataTestId: 'organization' }
+Organization.defaultProps = { reverse: false, testId: 'organization' }
 
 export const MoveComponents = props => {
-  const { className, dataTestId } = props
+  const { className, testId } = props
 
   return (
     <Svg
       className={className}
-      data-test-id={dataTestId}
+      data-test-id={testId}
       fill="none"
       viewBox="0 0 43 43"
       xmlns="http://www.w3.org/2000/svg"
@@ -166,18 +166,18 @@ export const MoveComponents = props => {
 }
 
 MoveComponents.propTypes = {
-  dataTestId: PropTypes.string,
+  testId: PropTypes.string,
 }
 
-MoveComponents.defaultProps = { dataTestId: 'move' }
+MoveComponents.defaultProps = { testId: 'move' }
 
 export const RepeatComponents = props => {
-  const { className, dataTestId } = props
+  const { className, testId } = props
 
   return (
     <Svg
       className={className}
-      data-test-id={dataTestId}
+      data-test-id={testId}
       fill="none"
       viewBox="0 0 43 43"
       xmlns="http://www.w3.org/2000/svg"
@@ -207,10 +207,10 @@ export const RepeatComponents = props => {
 }
 
 RepeatComponents.propTypes = {
-  dataTestId: PropTypes.string,
+  testId: PropTypes.string,
 }
 
-RepeatComponents.defaultProps = { dataTestId: 'repeat' }
+RepeatComponents.defaultProps = { testId: 'repeat' }
 
 /* EXPORTED COMPONENT */
 
@@ -224,9 +224,7 @@ const mapper = {
 /** All different SVG icons used in NCBI */
 const SvgIcon = ({ className, name, theme, ...rest }) => {
   const Comp = mapper[name]
-  return (
-    <Comp className={className} theme={theme} {...rest} dataTestId={name} />
-  )
+  return <Comp className={className} theme={theme} {...rest} testId={name} />
 }
 
 SvgIcon.propTypes = {

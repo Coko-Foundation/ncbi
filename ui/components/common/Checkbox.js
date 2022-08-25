@@ -51,7 +51,7 @@ const Input = styled.input`
 const Checkbox = ({
   checked,
   className,
-  'data-test-id': dataTestId,
+  'data-test-id': testId,
   disabled,
   label,
   name,
@@ -59,7 +59,7 @@ const Checkbox = ({
 }) => (
   <Label
     className={className}
-    data-test-id={dataTestId}
+    data-test-id={testId}
     disabled={disabled}
     onClick={disabled ? null : onClick}
   >

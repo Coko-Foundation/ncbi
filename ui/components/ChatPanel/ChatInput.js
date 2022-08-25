@@ -309,7 +309,6 @@ export default ({
                 <PapperIcon
                   background="#eee"
                   color="#686868"
-                  dataTestId="file-feedback"
                   disabled={!!fileVersion}
                   size={3}
                 >

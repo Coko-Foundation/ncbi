@@ -292,8 +292,8 @@ export const ToggleComponent = ({
         checked={value}
         className={className}
         label={label}
-        lockTestId={`${label.toLowerCase().split(' ').join('-')}-lock`}
         onClick={handleClick}
+        testId={`${label.toLowerCase().split(' ').join('-')}-lock`}
         {...field}
         {...rest}
       />

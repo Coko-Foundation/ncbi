@@ -792,7 +792,6 @@ const BookManagerPage = () => {
             {canPublishBc && (
               <PermissionsGate scopes={['publish-book-component']}>
                 <Button
-                  dataTestId="book-comp-publish"
                   disabled={
                     selectedRows.length === 0 || publishing || disablePublishBtn
                   }
@@ -803,6 +802,7 @@ const BookManagerPage = () => {
                       : setConfirmIsOpen(true)
                   }}
                   status="primary"
+                  testId="book-comp-publish"
                 >
                   {publishing ? 'Publishing...' : 'Publish'}
                 </Button>

@@ -124,7 +124,6 @@ const FieldDescription = styled(UIFieldDescription)`
 const Toggle = ({
   checked,
   className,
-  'data-test-id': dataTestId,
   description,
   disabled,
   label,
@@ -136,7 +135,7 @@ const Toggle = ({
   note,
   onBlur,
   onClick,
-  lockTestId,
+  testId,
 }) => {
   const [isLocked, setLocked] = useState(locked)
 
@@ -146,7 +145,7 @@ const Toggle = ({
     lock = (
       <LockIcon
         color={isLocked ? 'black' : '#3d4446'}
-        data-test-id={lockTestId}
+        data-test-id={testId}
         onClick={e => {
           e.stopPropagation()
           setLocked(!isLocked)
@@ -160,9 +159,7 @@ const Toggle = ({
 
   const LabelPart = (
     <SideWrapper>
-      <Label data-test-id={`${dataTestId}-label`}>
-        {labelChecked && checked ? labelChecked : label}
-      </Label>
+      <Label>{labelChecked && checked ? labelChecked : label}</Label>
       {description && <FieldDescription content={description} />}
     </SideWrapper>
   )
@@ -182,11 +179,7 @@ const Toggle = ({
         <SideWrapper>
           {lockPosition === 'left' && lock}
 
-          <ToggleUI
-            checked={checked}
-            data-test-id={dataTestId}
-            disabled={disabled || isLocked}
-          >
+          <ToggleUI checked={checked} disabled={disabled || isLocked}>
             <Input name={name} type="checkbox" value={checked} />
             <ToggleButton checked={checked} disabled={disabled || isLocked}>
               {checked ? (
@@ -237,7 +230,7 @@ Toggle.propTypes = {
   /** Display a note about the toggle above it */
   note: PropTypes.string,
   /** provides value to data attribute **/
-  lockTestId: PropTypes.string,
+  testId: PropTypes.string,
 }
 
 Toggle.defaultProps = {
@@ -249,7 +242,7 @@ Toggle.defaultProps = {
   labelChecked: null,
   labelPosition: 'left',
   lockPosition: 'right',
-  lockTestId: null,
+  testId: null,
   name: null,
   note: null,
 }

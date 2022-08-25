@@ -96,11 +96,11 @@ export default ({
     <>
       <PermissionsGate scopes={['accept-reject-user']}>
         <Dropdown
-          dataTestId="bulk-update-accept"
           direction="up"
           disabled={selectedRows.length > 0 ? disabled : true}
           itemsList={options}
           primary
+          testId="bulk-update-accept"
         >
           {s('pages.button.acceptUser')}
         </Dropdown>
