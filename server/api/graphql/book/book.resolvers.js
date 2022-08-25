@@ -356,6 +356,10 @@ module.exports = {
         bookId: book.id,
         parentId: null,
       })
+      // const bookComponents = await BookComponent.query().whereIn(
+      //   'id',
+      //   book.bookComponents,
+      // )
 
       return bookComponents
     },
@@ -419,13 +423,7 @@ module.exports = {
       })
     },
     async teams(book, _, ctx) {
-      return await ctx.connectors.Team.fetchAll(
-        {
-          objectId: book.id,
-        },
-        ctx,
-        { eager: '[members.[user, alias]]' },
-      )
+      return ctx.loaders.TeamMember.teamsPerObject.load(book.id)
     },
     collection: getBookCollection,
   },

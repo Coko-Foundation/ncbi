@@ -809,18 +809,10 @@ module.exports = {
       return BookComponent.publishedVersions(bookComponent)
     },
     async teams(bookComponent, _, ctx) {
-      return ctx.connectors.Team.fetchAll(
-        {
-          objectId: bookComponent.id,
-        },
-        ctx,
-        { eager: '[members.[user, alias]]' },
-      )
+      return ctx.loaders.TeamMember.teamsPerObject.load(bookComponent.ownerId)
     },
-    async owner(bookComponent) {
-      return User.query().findOne({
-        id: bookComponent.ownerId,
-      })
+    async owner(bookComponent, _, ctx) {
+      return ctx.loaders.User.load(bookComponent.ownerId)
     },
     async reviewsFiles(bookComponent, _, ctx) {
       if (bookComponent.componentType === 'part') return []
