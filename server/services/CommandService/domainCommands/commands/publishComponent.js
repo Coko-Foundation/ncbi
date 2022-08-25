@@ -37,7 +37,7 @@ class PublishComponent {
 
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return 'Chapter/Book Publish Command'
+    return 'Book Publish Command'
   }
 
   async validate() {
@@ -63,11 +63,23 @@ class PublishComponent {
       )
 
       logger.info(`Loading Error Query result: ${loadingError}`)
+      if (!loadingError)
+        throw new Error(
+          `Validation Failure for command: ${this.title()}. Error occurred in Loading Error Query.`,
+        )
+
       return loadingError
     }
 
-    logger.info(`Loading Error Warning result: ${loadingError}`)
     loadingError = loadingErrors.every(error => error.severity === 'warning')
+
+    logger.info(`Loading Error Warning result: ${loadingError}`)
+
+    if (!loadingError)
+      throw new Error(
+        `Validation Failure for command: ${this.title()}. Error occurred in Loading Error Warning.`,
+      )
+
     return loadingError
   }
 

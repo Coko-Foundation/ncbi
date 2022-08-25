@@ -123,10 +123,12 @@ class NewVersion {
 
     if (requestedVersionExists) {
       logger.info(
-        `A book with the requested version already exist: ${requestedVersionExists.id}`,
+        `Validation Error: A book with the requested version already exist: ${requestedVersionExists.id}`,
       )
 
-      return false
+      throw new Error(
+        `Validation Error: A book with the requested version already exist!`,
+      )
     }
 
     return true

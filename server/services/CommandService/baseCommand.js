@@ -16,19 +16,19 @@ class BaseCommand {
 
     commandEntity = new this.commandPool[command](this.data)
 
-    if (commandEntity.validate && !(await commandEntity.validate())) {
-      throw new Error(
-        `Validation Failure for command: ${commandEntity.title()}`,
-      )
-    } else {
-      try {
-        logger.info(`Start execution of ${commandEntity.title()} - ${command}`)
+    let validated = false
 
-        response = await commandEntity.run()
-      } catch (e) {
-        logger.error(e)
-        throw new Error(`Running command: ${commandEntity.title()} Failed`)
-      }
+    try {
+      logger.info(`Start execution of ${commandEntity.title()} - ${command}`)
+
+      validated = !commandEntity.validate || (await commandEntity.validate())
+
+      response = await commandEntity.run()
+    } catch (e) {
+      logger.error(e)
+      if (!validated) throw new Error(e.message)
+
+      throw new Error(`Running command: ${commandEntity.title()} Failed`)
     }
 
     return response

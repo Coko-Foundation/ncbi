@@ -7,6 +7,7 @@ const {
   Book,
   BookComponent,
   Division,
+  Error,
   FileVersion,
   File,
   User,
@@ -116,6 +117,13 @@ const addSeedFactory = () => {
   })
 
   seeder.addFactory({
+    id: 'error',
+    tableName: Error,
+    dataProvider: data => data,
+    refs: [],
+  })
+
+  seeder.addFactory({
     id: 'book',
     tableName: Book,
     dataProvider: data => ({
@@ -204,6 +212,61 @@ const addSeedFactory = () => {
           category: 'source',
         },
       })
+
+      knex.raw('COMMIT')
+      return { bookComponent, book, user, fileVersion }
+    },
+  })
+
+  seeder.addScenario({
+    id: 'addBookComponentWithCustomStatus',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      const user = data.user || (await seeder.insert('user', {}))
+
+      const book = await seeder.insert('book', {
+        user,
+      })
+
+      const division = await seeder.insert('division', { book })
+
+      const bookComponent = await seeder.insert('bookComponent', {
+        ...data,
+        status: 'in-review',
+        book,
+        user,
+        division,
+      })
+
+      const fileVersion = await seeder.insert('fileVersion', {
+        ...data,
+        status: 'loading-preview',
+        bookComponentId: bookComponent.id,
+        user,
+        file: {
+          category: 'converted',
+        },
+      })
+
+      await seeder.insert('fileVersion', {
+        ...data,
+        status: 'loading-preview',
+        category: 'source',
+        bookComponentId: bookComponent.id,
+        user,
+        file: {
+          category: 'source',
+        },
+      })
+
+      // await seeder.insert('error', {
+      //   ...data,
+      //   objectId: bookComponent.id,
+      //   severity: 'warning'
+      // })
 
       knex.raw('COMMIT')
       return { bookComponent, book, user, fileVersion }

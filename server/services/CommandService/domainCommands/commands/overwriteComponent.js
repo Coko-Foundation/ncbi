@@ -30,7 +30,7 @@ class OverwriteCommand {
 
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return 'Chapter Overwrite Command'
+    return 'Book Overwrite Command'
   }
 
   async validate() {
@@ -46,13 +46,20 @@ class OverwriteCommand {
       this.transaction,
     )
 
-    return !(
+    const result = !(
       ((sourceFile && sourceFile.status === 'loading-preview') ||
         (sourceFile && sourceFile.status === 'converting') ||
         (convertedFile && convertedFile.status === 'loading-preview') ||
         (convertedFile && convertedFile.status === 'converting')) &&
       this.previousStatus === 'in-review'
     )
+
+    if (!result)
+      throw new Error(
+        `Validation Failure for command: ${this.title()}. Cannot overwrite the book as it is either processing or under review.`,
+      )
+
+    return result
   }
 
   async run() {
