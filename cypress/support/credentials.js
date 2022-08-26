@@ -9,6 +9,26 @@ const credentials = {
     username: 'admin',
     password: 'password',
   },
+  sysAdmin: {
+    username: 'sysAdminUser',
+    email: 'sysAdminUser@gmail.com',
+    password: 'Password@123',
+  },
+  orgAdmin: {
+    username: 'orgAdminUser',
+    email: 'orgAdminUser@gmail.com',
+    password: 'Password@123',
+  },
+  editor1: {
+    username: 'editor01',
+    email: 'editor01@gmail.com',
+    password: 'Password@123',
+  },
+  editor2: {
+    username: 'editor02',
+    email: 'editor02@gmail.com',
+    password: 'Password@123',
+  },
   user: {
     username: 'user',
     password: 'User123456',
@@ -20,8 +40,15 @@ const credentials = {
     username: `generaluser${randomNumber}`,
     password: 'User123456',
     email: `generaluser${randomNumber}@test.com`,
-    givenName: `name${randomNumber}`,
+    givenName: `user${randomNumber}`,
     surname: `surname${randomNumber}`,
+  },
+  seededUser: {
+    username: `seedUser${randomNumber}`,
+    password: 'Password@123',
+    email: `seedUser${randomNumber}@test.com`,
+    givenName: `seedUser`,
+    surname: `seed`,
   },
   testUserBookTeam: {
     username: 'generaluser123',

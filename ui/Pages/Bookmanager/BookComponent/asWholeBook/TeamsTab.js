@@ -113,6 +113,7 @@ const BookTeamsTab = ({ book }) => {
                       outlined
                       size="small"
                       status="primary"
+                      testId="removeTeam-btn"
                     >
                       Remove from team
                     </Button>

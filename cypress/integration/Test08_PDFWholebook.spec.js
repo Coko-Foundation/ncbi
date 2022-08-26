@@ -3,6 +3,7 @@ import {
   completeBook,
   organisation,
   workflows,
+  seededUser,
 } from '../support/credentials'
 
 describe('Test for PDF wholebooks', () => {
@@ -10,6 +11,8 @@ describe('Test for PDF wholebooks', () => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
     cy.exec(`node ./scripts/createOrg.js ${organisation.name}`)
+
+    cy.exec(`node ./scripts/seedUser.js create ${seededUser.email}`)
   })
 
   beforeEach(() => {
@@ -168,10 +171,11 @@ describe('Test for PDF wholebooks', () => {
     cy.get('[data-test-id="file-input-feedback"]').attachFile('ack.docx')
 
     // I commented out this part until chat is fixed because it crashes the app
-    /* cy.get('[data-test-id="send-feedback"]').click()
+    cy.get('[data-test-id="send-feedback"]').click()
     cy.get('[data-test-id="files-tab"]').click()
+    cy.reload()
     cy.contains('Review').click()
-    cy.contains('div', 'ack.docx') */
+    cy.contains('div', 'ack.docx')
   })
 
   it('Update settings', () => {
@@ -295,11 +299,11 @@ describe('Test for PDF wholebooks', () => {
     cy.wait('@waitForUpload1')
 
     cy.contains('button', 'Show all versions').click()
-    cy.contains('button', 'Show all versions').click()
+    // cy.contains('button', 'Show all versions').click()
 
     // This needs checking after the issue with File Versions is fixed
     cy.contains('[aria-rowindex="1"] [aria-colindex="4"]', 'V.2')
-    cy.contains('[aria-rowindex="2"] [aria-colindex="4"]', 'V.1')
+    // cy.contains('[aria-rowindex="2"] [aria-colindex="4"]', 'V.1')
 
     cy.get('[data-test-id="book-comp-delete"]').click()
     cy.contains('Current Version (V2)').click()
@@ -308,22 +312,53 @@ describe('Test for PDF wholebooks', () => {
     cy.contains('No files available')
   })
 
-  // it('Errors tab and help pannel', () => {
-  //   cy.contains(organisation.name).click()
-  //   cy.contains('Rethinking Moral Status').click()
-  //   cy.get('[data-test-id="errors-tab"]').click()
-  //   cy.get('[data-test-id="show-feedback"]').click()
-  //   cy.get('.mentions__input').type('query 1')
-  //   cy.get('[data-test-id="send-feedback"]').click()
+  it('Errors tab and help pannel', () => {
+    cy.contains(organisation.name).click()
+    cy.contains('Rethinking Moral Status').click()
 
-  //   cy.contains(
-  //     '[data-test-id="feedback-container"] [data-test-id="author-name"]',
-  //     admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
-  //   )
+    // eslint-disable-next-line jest/valid-expect-in-promise
+    cy.url().then(url => {
+      const orgId = url.split('/')[4]
+      const bookId = url.split('/')[6]
 
-  //   cy.contains(
-  //     '[data-test-id="feedback-container"] [data-test-id="message-content"]',
-  //     'query 1',
-  //   )
-  // })
+      cy.exec(
+        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${orgId} editor ${bookId} editor`,
+      )
+    })
+
+    cy.reload()
+    cy.get('[data-test-id="errors-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type(`hi @${seededUser.givenName}{enter}`)
+    cy.get('[data-test-id="send-feedback"]').click()
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type(`hi @${seededUser.givenName}{enter}`)
+    cy.get('[data-test-id="send-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+    )
+
+    cy.login(seededUser)
+    cy.contains(organisation.name).click()
+    cy.contains('Rethinking Moral Status').click()
+    cy.get('[data-test-id="errors-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      `hi @${seededUser.givenName} seed`,
+    )
+
+    cy.get('[data-test-id="send-feedback"]').click()
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      `hi @${seededUser.givenName} seed`,
+    )
+  })
 })

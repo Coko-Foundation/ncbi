@@ -157,6 +157,7 @@ const AppBar = ({
           <UserMenuItem
             itemsList={[{ id: 1, title: 'Log out', onClick: onLogoutClick }]}
             size="small"
+            testId="userMenu-btn"
           >
             {displayName}
             {isSysAdmin && <AdminLabel>NCBI Admin</AdminLabel>}

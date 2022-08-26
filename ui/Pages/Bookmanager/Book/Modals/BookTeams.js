@@ -115,6 +115,7 @@ export default ({ book }) => {
                       disabled={loading}
                       onClick={saveBookTeam}
                       status="primary"
+                      testId="save-book-team"
                     >
                       {loading ? 'Saving...' : 'Save'}
                     </Button>
@@ -138,6 +139,7 @@ export default ({ book }) => {
                     outlined
                     size="small"
                     status="primary"
+                    testId="removeTeam-btn"
                   >
                     Remove from team
                   </Button>

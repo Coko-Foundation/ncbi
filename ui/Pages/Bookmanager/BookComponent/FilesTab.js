@@ -556,6 +556,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                       }
                       onClick={handleReloadPreview}
                       primary
+                      testId="reload-preview-btn"
                     >
                       Reload Preview
                     </Button>
@@ -573,6 +574,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                       }
                       onClick={submitComponents}
                       primary
+                      testId="submit-btn"
                     >
                       Submit
                     </Button>
