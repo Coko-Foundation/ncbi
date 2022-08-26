@@ -1,11 +1,10 @@
 /*eslint-disable */
 
 const { logger } = require('@coko/server')
-const { User } = require('@pubsweet/models')
+const { User, Team } = require('@pubsweet/models')
 
 const addSeedFactory = require('../server/services/dbSeederFactory')
-const url =
-  'http://localhost:3020/organizations/757ef2a7-94e4-423e-9e4d-686482c98d7a/bookmanager/582a9ba8-6d02-4c88-8154-cfc1b820af6f'
+
 ;(async () => {
   try {
     const seeder = await addSeedFactory()
@@ -15,7 +14,6 @@ const url =
       const email = process.argv[3] || 'randomUser@gmail.com'
       const username = email.split('@')[0]
       const passwordHash = await User.hashPassword('Password@123')
-      // console.log(passwordHash)
       const data = {
         passwordHash,
         username,
@@ -24,33 +22,60 @@ const url =
         surname: 'seed',
       }
       const resp = await seeder.insert('user', data)
-      // console.log(resp)
-      // resp = JSON.parse(resp)
 
-      if (resp) console.log(JSON.stringify(resp))
+      // if (resp) console.log(JSON.stringify(resp))
+      if (resp)
+        logger.info(`[seedUser | ${operationType}]: User created successfully`)
       return true
     } else if (operationType == 'addToTeams') {
-      const userId = process.argv[3]
+      const username = process.argv[3]
       const orgId = process.argv[4]
       const bookId = process.argv[5]
-      console.log(`userId: ${userId}`)
-      console.log(`orgId: ${orgId}`)
-      console.log(`bookId: ${bookId}`)
-      const teamData = {
-        objectId: orgId,
-        objectType: 'Organisation',
-        type: 'team',
-        role: 'editor',
-        name: 'Editor',
-        global: false,
-      }
-      const team = await seeder.insert('team', teamData)
-      const teamMemberData = {
+      const user = await User.query()
+        .select('id', 'username')
+        .where('username', username)
+      teamEditor = await Team.query()
+        .where('object_id', orgId)
+        .where('role', 'editor')
+      teamUser = await Team.query()
+        .where('object_id', orgId)
+        .where('role', 'user')
+
+      const editorData = {
         status: 'enabled',
-        teamId: team.id,
-        userId: userId,
+        teamId: teamEditor[0].id,
+        userId: user[0].id,
       }
-      const team_members = await seeder.insert('teamMember', teamMemberData)
+      const userData = {
+        status: 'enabled',
+        teamId: teamUser[0].id,
+        userId: user[0].id,
+      }
+
+      const team_user = await seeder.insert('teamMember', userData)
+      const team_editor = await seeder.insert('teamMember', editorData)
+      if (team_user && team_editor) {
+        logger.info(
+          `[seedUser |  ${operationType}]:  User added to the organisation`,
+        )
+      }
+      if (bookId) {
+        console.log('here inside bookId')
+        bookEditor = await Team.query()
+          .where('object_id', bookId)
+          .where('role', 'editor')
+        const bookData = {
+          status: 'enabled',
+          teamId: bookEditor[0].id,
+          userId: user[0].id,
+        }
+        const book_editor = await seeder.insert('teamMember', bookData)
+        if (book_editor) {
+          logger.info(
+            `[seedUser |  ${operationType}]:  User added to the book team`,
+          )
+        }
+      }
     } else {
       throw new Error('Invalid Operation Type')
     }
