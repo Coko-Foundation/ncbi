@@ -17,7 +17,13 @@ Cypress.Commands.add('login', ({ username, password }) => {
 
   cy.get('input[name="username"]').type(username)
   cy.get('input[name="password"]').type(password)
+
+  cy.intercept({ url: 'http://localhost:3000/graphql', method: 'POST' }).as(
+    'waitForLogin',
+  )
+
   cy.get('button[type="submit"]').click()
+  cy.wait('@waitForLogin')
 
   // cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
 })
