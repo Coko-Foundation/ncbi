@@ -71,6 +71,7 @@ class BookComponentRow extends Component {
       allowedStatusesToMove,
       orderSetting,
       showTOCLabel,
+      style,
     } = this.props
 
     const workflow = book?.workflow
@@ -109,6 +110,7 @@ class BookComponentRow extends Component {
           setPartIsOpen={setPartIsOpen}
           setPartModalValues={setPartModalValues}
           showTOCLabel={showTOCLabel}
+          style={style}
           unCheck={this.unCheck}
           updateOrder={updateOrder}
         >

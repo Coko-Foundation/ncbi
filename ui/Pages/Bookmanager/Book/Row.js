@@ -232,6 +232,7 @@ const RowElement = React.forwardRef(
       setPartIsOpen,
       setPartModalValues,
       counter,
+      style,
     },
     ref,
   ) => {
@@ -328,6 +329,7 @@ const RowElement = React.forwardRef(
         hide={isDragging}
         index={index}
         ref={elementRef}
+        style={style}
       >
         <BookComponentStyled
           checked={isChecked}
