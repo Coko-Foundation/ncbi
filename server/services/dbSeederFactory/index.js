@@ -7,7 +7,7 @@ const {
   Book,
   BookComponent,
   Division,
-  Error,
+  Errors,
   FileVersion,
   File,
   User,
@@ -118,7 +118,7 @@ const addSeedFactory = () => {
 
   seeder.addFactory({
     id: 'error',
-    tableName: Error,
+    tableName: Errors,
     dataProvider: data => data,
     refs: [],
   })
@@ -262,11 +262,67 @@ const addSeedFactory = () => {
         },
       })
 
-      // await seeder.insert('error', {
-      //   ...data,
-      //   objectId: bookComponent.id,
-      //   severity: 'warning'
-      // })
+      await seeder.insert('error', {
+        objectId: bookComponent.id,
+        severity: 'error',
+        errorCategory: 'loading-errors',
+      })
+
+      knex.raw('COMMIT')
+      return { bookComponent, book, user, fileVersion }
+    },
+  })
+
+  seeder.addScenario({
+    id: 'addBookWithCustomStatus',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      const user = data.user || (await seeder.insert('user', {}))
+
+      const book = await seeder.insert('book', {
+        user,
+        status: 'in-review',
+      })
+
+      const division = await seeder.insert('division', { book })
+
+      const bookComponent = await seeder.insert('bookComponent', {
+        ...data,
+        status: 'in-review',
+        book,
+        user,
+        division,
+      })
+
+      const fileVersion = await seeder.insert('fileVersion', {
+        ...data,
+        status: 'loading-preview',
+        bookId: book.id,
+        user,
+        file: {
+          category: 'converted',
+        },
+      })
+
+      await seeder.insert('fileVersion', {
+        ...data,
+        status: 'loading-preview',
+        category: 'source',
+        bookId: book.id,
+        user,
+        file: {
+          category: 'source',
+        },
+      })
+
+      await seeder.insert('error', {
+        objectId: book.id,
+        severity: 'error',
+        errorCategory: 'loading-errors',
+      })
 
       knex.raw('COMMIT')
       return { bookComponent, book, user, fileVersion }

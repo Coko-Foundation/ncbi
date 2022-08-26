@@ -11,6 +11,9 @@ class OverwriteCommand {
     latestBookFile,
     transaction,
   }) {
+    // save this for the validation
+    this.previousStatus = object.status
+
     this.data = {
       ...object,
       metadata: {
@@ -22,7 +25,6 @@ class OverwriteCommand {
     }
 
     this.latestBookFile = latestBookFile
-
     this.oldFileId = object.metadata.fileId
 
     this.transaction = transaction

@@ -65,7 +65,8 @@ class PublishComponent {
       )
 
       logger.info(`Loading Error Query result: ${loadingError}`)
-      if (loadingError)
+
+      if (!loadingError)
         throw new Error(
           `Validation Failure for command: ${this.title()}. Error occurred in Loading Error Query.`,
         )
@@ -74,9 +75,10 @@ class PublishComponent {
     }
 
     loadingError = loadingErrors.every(error => error.severity === 'warning')
+
     logger.info(`Loading Error Warning result: ${loadingError}`)
 
-    if (loadingError)
+    if (!loadingError)
       throw new Error(
         `Validation Failure for command: ${this.title()}. Error occurred in Loading Error Warning.`,
       )
