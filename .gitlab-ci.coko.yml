@@ -129,7 +129,7 @@ deploy to develop server:
   script:
     - ssh ${DEVELOP_SSH_USER}@${DEVELOP_SSH_URL} -p ${DEVELOP_SSH_PORT} "docker pull cokoapps/ncbi-develop:latest && sudo systemctl restart ncbi.service"
   only:
-    - develop
+    - react-window-list
 
 deploy to staging server:
   image: debian:stable-slim
