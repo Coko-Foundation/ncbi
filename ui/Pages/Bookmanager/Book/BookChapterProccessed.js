@@ -101,7 +101,7 @@ const BookManagerPage = () => {
   const [modalValues, setModalValues] = useState({})
 
   const {
-    GET_BOOK_USERS,
+    GET_BOOK,
     GET_ORGANIZATION,
     SUBMIT_BOOK_COMPONENTS,
     BOOK_COMPONENT_PUBLISH,
@@ -112,7 +112,7 @@ const BookManagerPage = () => {
   } = query
 
   // #region  Tree and hande data change
-  const { data, loading, subscribeToMore } = useQuery(GET_BOOK_USERS, {
+  const { data, loading, subscribeToMore } = useQuery(GET_BOOK, {
     variables: {
       id: bookId,
       input: {
@@ -183,7 +183,7 @@ const BookManagerPage = () => {
 
   const publishBookcompFn = selectedBookComponents => {
     return publishBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: {
         bookComponent: selectedBookComponents
           .filter(sel => sel.checked)
@@ -268,7 +268,7 @@ const BookManagerPage = () => {
       })
 
       updateBookComponentOrder({
-        refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+        refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
         variables: {
           bookId: data.getBook.id,
           divisionId,
@@ -304,7 +304,7 @@ const BookManagerPage = () => {
 
   const handleReloadPreview = () => {
     reconvertBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: {
         ids: selectedRows.map(selected => selected.id),
       },
@@ -609,7 +609,7 @@ const BookManagerPage = () => {
     }
 
     return updateBookComponentOrder({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: finalPostObject,
     })
       .catch(res => {
@@ -634,7 +634,7 @@ const BookManagerPage = () => {
     }
 
     return repeatBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: finalPostObject,
     }).catch(res => {
       console.error(res)

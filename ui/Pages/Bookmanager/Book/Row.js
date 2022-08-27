@@ -12,8 +12,8 @@ import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox } from '../../../components'
 import { Icon, TOCLabel } from '../../../components/common'
-import { getLongDate } from '../../../common/utils'
 import PermissionsGate from '../../../common/PermissionsGate'
+import LastPublishedDate from './Row/LastPublishedDate'
 
 // #region  Styles
 const Wrapper = styled.div`
@@ -148,26 +148,6 @@ const MoveIcon = forwardRef(
     )
   },
 )
-
-const publishedDate = row => {
-  let publishedVersions = []
-
-  const Published = [...row.publishedVersions].reverse()
-
-  Published.forEach(published => {
-    publishedVersions = publishedVersions.concat(
-      published.convertedFile
-        .filter(fv => fv.status === 'published')
-        .map(fv => ({
-          ...fv,
-          publishedDate: published.publishedDate,
-          majorVersion: published.versionName || 1,
-        })),
-    )
-  })
-
-  return publishedVersions.length ? publishedVersions[0] : null
-}
 
 const getLatestFileStatus = (sourceFiles, convertedFiles) => {
   const sortedSource = sourceFiles.sort((a, b) => {
@@ -446,26 +426,7 @@ const RowElement = React.forwardRef(
                   </Label>
                 </Column>
                 <Column flexgrow={1} onClick={() => onRowClick(row)}>
-                  <CenterSpan>
-                    <Label>
-                      <span>Last Published:</span>
-                      <span
-                        title={
-                          publishedDate(row)
-                            ? getLongDate(publishedDate(row).publishedDate)
-                            : ''
-                        }
-                      >
-                        {publishedDate(row)
-                          ? `${moment(
-                              publishedDate(row).publishedDate,
-                            ).fromNow()} (V${publishedDate(row).majorVersion}.${
-                              publishedDate(row).versionName
-                            })`
-                          : '-'}
-                      </span>
-                    </Label>
-                  </CenterSpan>
+                  <LastPublishedDate row={row} />
                 </Column>
                 <Column flexgrow={2}>
                   <Label>
