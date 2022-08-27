@@ -96,7 +96,7 @@ build_develop_image:
     - docker push $IMAGE_ORG/ncbi-develop:$CI_COMMIT_SHA
     - docker push $IMAGE_ORG/ncbi-develop:latest
   only:
-    - develop
+    - react-window-list
 
 build_staging_image:
   stage: build_deploy_image
