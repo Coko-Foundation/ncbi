@@ -382,11 +382,11 @@ module.exports = {
           src => src.bookComponentId === bc.id,
         )
 
-        const convertedFiles = allConvertedFiles.filter(
+        const convertedFile = allConvertedFiles.filter(
           conv => conv.bookComponentId === bc.id,
         )
 
-        return { ...bc, teams, sourceFiles, convertedFiles }
+        return { ...bc, teams, sourceFiles, convertedFile }
       })
 
       return bookComponents
