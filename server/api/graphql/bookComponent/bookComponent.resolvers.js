@@ -831,6 +831,7 @@ module.exports = {
         .for([bookComponent.id])
     },
     async reviewsResponse(bookComponent) {
+      if (bookComponent.reviewsResponse) return bookComponent.reviewsResponse
       return (
         (await Review.query().where({
           objectId: bookComponent.id,
@@ -876,6 +877,8 @@ module.exports = {
         .orderByRaw('file_versions.version_name::int desc')
     },
     async errors(bookComponent, _, ctx) {
+      if (bookComponent.errors) return bookComponent.errors
+
       const errorslist = await Errors.query()
         .where({ objectId: bookComponent.id, history: false })
         .orderBy('created')
@@ -883,6 +886,8 @@ module.exports = {
       return errorslist
     },
     async issues(bookComponent, _, ctx) {
+      if (bookComponent.issues) return bookComponent.issues
+
       const issuesList = await Issue.query()
         .where({ objectId: bookComponent.id })
         .orderBy('created')

@@ -358,6 +358,26 @@ module.exports = {
         parentId: null,
       })
 
+      const allReviewsResponse = await Review.query().whereIn(
+        'objectId',
+        bookComponents.map(bc => bc.id),
+      )
+
+      const allIssues = await Issue.query()
+        .whereIn(
+          'objectId',
+          bookComponents.map(bc => bc.id),
+        )
+        .orderBy('created')
+
+      const allErrors = await Errors.query()
+        .whereIn(
+          'objectId',
+          bookComponents.map(bc => bc.id),
+        )
+        .andWhere({ history: false })
+        .orderBy('created')
+
       const allTeams = await Team.query()
         .whereIn(
           'objectId',
@@ -386,7 +406,22 @@ module.exports = {
           conv => conv.bookComponentId === bc.id,
         )
 
-        return { ...bc, teams, sourceFiles, convertedFile }
+        const errors = allErrors.filter(err => err.objectId === bc.id)
+
+        const issues = allIssues.filter(is => is.objectId === bc.id)
+
+        const reviewsResponse =
+          allReviewsResponse.filter(re => re.objectId === bc.id) || []
+
+        return {
+          ...bc,
+          teams,
+          sourceFiles,
+          convertedFile,
+          errors,
+          issues,
+          reviewsResponse,
+        }
       })
 
       return bookComponents
