@@ -6,6 +6,7 @@ const {
   Book,
   Channel,
   TeamMember,
+  Team,
   BookComponent,
   Errors,
   Division,
@@ -352,9 +353,40 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      const bookComponents = await BookComponent.query().where({
+      let bookComponents = await BookComponent.query().where({
         bookId: book.id,
         parentId: null,
+      })
+
+      const allTeams = await Team.query()
+        .whereIn(
+          'objectId',
+          bookComponents.map(bc => bc.id),
+        )
+        .eager('[members.[user, alias]]')
+
+      const allSourceFiles = await BookComponent.getFiles()
+        .where({ 'file_versions.category': 'source' })
+        .for(bookComponents.map(bc => bc.id))
+        .orderByRaw('file_versions.version_name::int desc')
+
+      const allConvertedFiles = await BookComponent.getFiles()
+        .where({ 'file_versions.category': 'converted' })
+        .for(bookComponents.map(bc => bc.id))
+        .orderByRaw('file_versions.version_name::int desc')
+
+      bookComponents = bookComponents.map(bc => {
+        const teams = allTeams.filter(tm => tm.objectId === bc.id)
+
+        const sourceFiles = allSourceFiles.filter(
+          src => src.bookComponentId === bc.id,
+        )
+
+        const convertedFiles = allConvertedFiles.filter(
+          conv => conv.bookComponentId === bc.id,
+        )
+
+        return { ...bc, teams, sourceFiles, convertedFiles }
       })
 
       return bookComponents
