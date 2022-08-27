@@ -3,7 +3,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { forwardRef, useImperativeHandle, useRef } from 'react'
+import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
 import { get, cloneDeep, uniq } from 'lodash'
@@ -213,7 +213,7 @@ const RowElement = React.forwardRef(
       divisionName,
       row,
       index,
-      selectedRows = [],
+      // selectedRows = [],
       check,
       unCheck,
       onRowClick,
@@ -235,12 +235,14 @@ const RowElement = React.forwardRef(
     },
     ref,
   ) => {
+    const [localCheck, setLocalChech] = useState(false)
     const elementRef = useRef(null)
     const dragHandlerRef = useRef(null)
 
-    let isChecked = !!(
-      selectedRows.length && selectedRows.find(x => x.id === row.id)
-    )
+    // let isChecked = !!(
+    //   selectedRows.length && selectedRows.find(x => x.id === row.id)
+    // )
+
     connectDragSource(dragHandlerRef)
     connectDragPreview(elementRef)
     connectDropTarget(elementRef)
@@ -330,7 +332,7 @@ const RowElement = React.forwardRef(
         ref={elementRef}
       >
         <BookComponentStyled
-          checked={isChecked}
+          checked={localCheck}
           marginChildren={marginChildren}
         >
           <Row
@@ -355,17 +357,19 @@ const RowElement = React.forwardRef(
               <CenterSpan>
                 {showRowDetails && (
                   <Checkbox
-                    checked={isChecked}
+                    checked={localCheck}
                     disabled={disableCheck}
                     name="checkbox"
                     onClick={e => {
-                      if (isChecked) {
+                      if (localCheck) {
                         unCheck(row)
+                        setLocalChech(false)
                       } else {
+                        setLocalChech(true)
                         check(row)
                       }
 
-                      isChecked = !e.target.checked
+                      // isChecked = !e.target.checked
                     }}
                   />
                 )}
