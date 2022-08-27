@@ -67,7 +67,7 @@ class BookComponentRow extends Component {
       divisionName,
       changeSection,
       listId,
-      selectedRows,
+      // selectedRows,
       allowedStatusesToMove,
       orderSetting,
       showTOCLabel,
@@ -105,7 +105,7 @@ class BookComponentRow extends Component {
           orderSetting={orderSetting}
           props={this.props}
           row={row}
-          selectedRows={selectedRows}
+          // selectedRows={selectedRows}
           setCollapsed={() => setCollapsed(row.id)}
           setPartIsOpen={setPartIsOpen}
           setPartModalValues={setPartModalValues}
@@ -147,7 +147,7 @@ class BookComponentRow extends Component {
                 orderSetting={orderSetting}
                 props={this.props}
                 row={rowL1}
-                selectedRows={selectedRows}
+                // selectedRows={selectedRows}
                 setCollapsed={() => setCollapsed(rowL1.id)}
                 setPartIsOpen={setPartIsOpen}
                 setPartModalValues={setPartModalValues}
@@ -189,7 +189,7 @@ class BookComponentRow extends Component {
                         orderSetting={orderSetting}
                         props={this.props}
                         row={rowL2}
-                        selectedRows={selectedRows}
+                        // selectedRows={selectedRows}
                         setCollapsed={() => setCollapsed(rowL2.id)}
                         showTOCLabel={showTOCLabel}
                         unCheck={this.unCheck}
