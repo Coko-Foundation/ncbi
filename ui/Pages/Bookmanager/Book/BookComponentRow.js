@@ -1,3 +1,4 @@
+/* eslint-disable react/prefer-stateless-function */
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
@@ -5,6 +6,7 @@ import { map } from 'lodash'
 import { countComponents } from '../bookManagerFunctions'
 // import Row from './Row'
 import PermissionsGate from '../../../common/PermissionsGate'
+import { SelectContext } from './SelectContext'
 
 const canDragComp = ({
   allowedStatusesToMove,
@@ -30,25 +32,14 @@ const disableCheck = comp => {
   return comp.__typename !== 'Book' && comp.status === 'converting'
 }
 
+const test = {}
+
 class BookComponentRow extends Component {
+  // eslint-disable-next-line react/static-property-placement
+  static contextType = SelectContext
   // eslint-disable-next-line no-useless-constructor
   constructor(props) {
     super(props)
-  }
-
-  check = selectedItem => {
-    this.props.setSelectedRows([...this.props.selectedRows, selectedItem])
-  }
-
-  unCheck = selectedItem => {
-    const selectedRows = [...this.props.selectedRows]
-
-    selectedRows.splice(
-      selectedRows.findIndex(x => x.id === selectedItem.id),
-      1,
-    )
-
-    this.props.setSelectedRows(selectedRows)
   }
 
   render() {
@@ -74,9 +65,14 @@ class BookComponentRow extends Component {
       style,
     } = this.props
 
+    test[row.id] = false
+
     const workflow = book?.workflow
-    return (
-      <PermissionsGate scopes={['view-book-component']}>
+
+    const that = this
+
+    const Row = React.memo(() => {
+      return (
         <RowComponent
           book={book}
           canDrag={canDragComp({
@@ -87,7 +83,6 @@ class BookComponentRow extends Component {
             allowedStatusesToMove,
           })}
           changeSection={changeSection}
-          check={this.check}
           collapsed={
             collapsedParts && collapsedParts.findIndex(x => x === row.id) > -1
           }
@@ -96,6 +91,7 @@ class BookComponentRow extends Component {
             id: row?.id,
             bookComponents: book?.bookComponents || [],
           })}
+          currentItem={that.context.currentItem}
           disableCheck={disableCheck(row)}
           divisionName={divisionName}
           index={index}
@@ -103,16 +99,16 @@ class BookComponentRow extends Component {
           listId={listId}
           onRowClick={onRowClick}
           orderSetting={orderSetting}
-          props={this.props}
+          props={that.props}
           row={row}
-          selectedRows={selectedRows}
+          selectedRows={that.context.selectedRows}
           setCollapsed={() => setCollapsed(row.id)}
           setPartIsOpen={setPartIsOpen}
           setPartModalValues={setPartModalValues}
           showTOCLabel={showTOCLabel}
           style={style}
-          unCheck={this.unCheck}
           updateOrder={updateOrder}
+          updateSelection={that.context.updateSelection}
         >
           {row.children &&
             map(row.children, (rowL1, keyL1) => (
@@ -126,7 +122,6 @@ class BookComponentRow extends Component {
                   workflow,
                 })}
                 changeSection={changeSection}
-                check={this.check}
                 collapsed={
                   collapsedParts &&
                   collapsedParts.findIndex(x => x === rowL1.id) > -1
@@ -145,14 +140,13 @@ class BookComponentRow extends Component {
                 marginChildren="30px"
                 onRowClick={onRowClick}
                 orderSetting={orderSetting}
-                props={this.props}
+                props={that.props}
                 row={rowL1}
                 selectedRows={selectedRows}
                 setCollapsed={() => setCollapsed(rowL1.id)}
                 setPartIsOpen={setPartIsOpen}
                 setPartModalValues={setPartModalValues}
                 showTOCLabel={showTOCLabel}
-                unCheck={this.unCheck}
                 updateOrder={updateOrder}
               >
                 {rowL1.children &&
@@ -168,7 +162,6 @@ class BookComponentRow extends Component {
                           workflow,
                         })}
                         changeSection={changeSection}
-                        check={this.check}
                         collapsed={
                           collapsedParts &&
                           collapsedParts.findIndex(x => x === rowL2.id) > -1
@@ -187,12 +180,11 @@ class BookComponentRow extends Component {
                         marginChildren="60px"
                         onRowClick={onRowClick}
                         orderSetting={orderSetting}
-                        props={this.props}
+                        props={that.props}
                         row={rowL2}
                         selectedRows={selectedRows}
                         setCollapsed={() => setCollapsed(rowL2.id)}
                         showTOCLabel={showTOCLabel}
-                        unCheck={this.unCheck}
                         updateOrder={updateOrder}
                       />
                     </div>
@@ -200,6 +192,20 @@ class BookComponentRow extends Component {
               </RowComponent>
             ))}
         </RowComponent>
+      )
+    }, [
+      (() => {
+        if (row.id === this.context.currentItem) {
+          test[row.id] = !test[row.id]
+        }
+
+        return test[row.id]
+      })(),
+    ])
+
+    return (
+      <PermissionsGate scopes={['view-book-component']}>
+        <Row key={5} />
       </PermissionsGate>
     )
   }

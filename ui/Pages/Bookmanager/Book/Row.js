@@ -193,9 +193,6 @@ const RowElement = React.forwardRef(
       divisionName,
       row,
       index,
-      selectedRows = [],
-      check,
-      unCheck,
       onRowClick,
       marginChildren,
       children,
@@ -204,18 +201,22 @@ const RowElement = React.forwardRef(
       disableCheck,
       isDragging,
       isOver,
-      isOverCurrent,
       connectDragPreview,
       connectDragSource,
       connectDropTarget,
       canDrag,
-      setPartIsOpen,
-      setPartModalValues,
       counter,
       style,
+      selectedRows,
+      currentItem,
+      updateSelection,
     },
     ref,
   ) => {
+    // const { selectedRows = [], updateSelection, currentItem } = useContext(
+    //   SelectContext,
+    // )
+
     const elementRef = useRef(null)
     const dragHandlerRef = useRef(null)
 
@@ -341,12 +342,7 @@ const RowElement = React.forwardRef(
                     disabled={disableCheck}
                     name="checkbox"
                     onClick={e => {
-                      if (isChecked) {
-                        unCheck(row)
-                      } else {
-                        check(row)
-                      }
-
+                      updateSelection(row, isChecked)
                       isChecked = !e.target.checked
                     }}
                   />
