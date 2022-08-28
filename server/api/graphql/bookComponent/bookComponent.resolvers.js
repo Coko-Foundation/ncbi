@@ -806,6 +806,8 @@ module.exports = {
       })
     },
     async publishedVersions(bookComponent, _, ctx) {
+      if (bookComponent.publishedVersions)
+        return bookComponent.publishedVersions
       return BookComponent.publishedVersions(bookComponent)
     },
     async teams(bookComponent, _, ctx) {

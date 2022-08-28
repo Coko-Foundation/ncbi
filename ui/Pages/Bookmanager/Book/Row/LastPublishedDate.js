@@ -3,8 +3,7 @@ import React from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
-import { useQuery } from '@apollo/client'
-import query from '../../graphql'
+
 import { getLongDate } from '../../../../common/utils'
 
 const Wrapper = styled.div`
@@ -58,17 +57,7 @@ const publishedDate = versions => {
   return publishedVersions.length ? publishedVersions[0] : null
 }
 
-const LastPublishedDate = props => {
-  const { row } = props
-
-  const { data, loading } = useQuery(query.GET_BOOK_COMPONENT_PUBLISHED, {
-    variables: { id: row.bookComponentVersionId },
-  })
-
-  if (loading || !row) return <span>Loading date...</span>
-
-  const { publishedVersions } = data.getBookComponent
-
+const LastPublishedDate = ({ row: { publishedVersions } }) => {
   const publishObject = publishedDate(publishedVersions)
   return (
     <Wrapper>

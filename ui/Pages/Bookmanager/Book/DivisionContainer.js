@@ -93,7 +93,7 @@ class Container extends Component {
       <div data-test-id={testId} style={{ ...style }}>
         <List
           className="List"
-          height={500}
+          height={Math.min(500, 89 * root.length)}
           itemCount={root.length}
           itemSize={89}
         >

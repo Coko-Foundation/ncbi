@@ -86,7 +86,7 @@ const PART = 'part'
 // eslint-disable-next-line no-unused-vars
 const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
-const BookManagerPage = () => {
+const BookManagerPage = ({ data, subscribeToMore }) => {
   const history = useHistory()
   const { bookId, organizationId } = useParams()
   const client = useApolloClient()
@@ -113,18 +113,6 @@ const BookManagerPage = () => {
     UPDATE_BOOK_COMPONENT_ORDER,
     REPEAT_BOOK_COMPONENT,
   } = query
-
-  // #region  Tree and hande data change
-  const { data, loading, subscribeToMore } = useQuery(GET_BOOK, {
-    variables: {
-      id: bookId,
-      input: {
-        skip: 0,
-        sort: { direction: 'asc', field: ['username'] },
-        take: 10,
-      },
-    },
-  })
 
   const tocComponent = data?.getBook.toc
 
@@ -627,7 +615,7 @@ const BookManagerPage = () => {
   }
 
   const canDragItemsInDivision =
-    data.getBook.settings?.toc?.order_chapters_by === 'manual'
+    data?.getBook?.settings?.toc?.order_chapters_by === 'manual'
 
   const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
     const finalPostObject = {
@@ -677,7 +665,7 @@ const BookManagerPage = () => {
     })
   }
 
-  if (loading || !treeList) return null
+  if (!treeList) return null
 
   return (
     <RootPage>
@@ -698,7 +686,7 @@ const BookManagerPage = () => {
               <BookSettings
                 book={data && data.getBook}
                 collectionOptions={collectionOptions}
-                loading={loading || organizationLoading}
+                loading={organizationLoading}
               />
             </PermissionsGate>
 

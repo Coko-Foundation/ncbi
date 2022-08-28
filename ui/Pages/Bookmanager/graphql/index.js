@@ -806,6 +806,9 @@ const GET_BOOK = gql`
           created
           updated
         }
+        publishedVersions {
+          ${publishedVersions}
+        }
         reviewsResponse {
           id
           messageId
@@ -1360,16 +1363,6 @@ const GET_BOOK_COMPONENT = gql`
       sourceFiles {
         ${bookComponentFile}
         relatedBookComponentFile
-      }
-    }
-  }
-`
-
-const GET_BOOK_COMPONENT_PUBLISHED = gql`
-  query getBookComponent($id: ID!) {
-    getBookComponent(id: $id) {
-      publishedVersions {
-        ${publishedVersions}
       }
     }
   }
@@ -2040,7 +2033,6 @@ export default {
   CHECKALL_BOOK,
   GET_BOOK_COMPONENTS,
   GET_BOOK_COMPONENT,
-  GET_BOOK_COMPONENT_PUBLISHED,
   UPDATE_BOOK_TEAM,
   UPLOAD_CONVERT_FILE,
   SUBMIT_BOOK_COMPONENTS,
