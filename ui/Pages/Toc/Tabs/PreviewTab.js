@@ -61,7 +61,12 @@ const Preview = ({
           <ButtonGroup>
             {!hideTocButton && (
               <Button
-                disabled={disablePublishToc || isUpdatingToc}
+                dataTestId="book-comp-publish"
+                disabled={
+                  disablePublishToc ||
+                  isUpdatingToc ||
+                  tocStatus === 'publishing'
+                }
                 loading={isUpdatingToc}
                 onClick={handleRepublishToc}
                 status="primary"
