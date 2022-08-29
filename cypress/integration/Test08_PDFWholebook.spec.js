@@ -180,6 +180,7 @@ describe('Test for PDF wholebooks', () => {
     // I commented out this part until chat is fixed because it crashes the app
     cy.get('[data-test-id="send-feedback"]').click()
     cy.get('[data-test-id="files-tab"]').click()
+    cy.reload()
     cy.contains('Review').click()
     cy.contains('div', 'ack.docx')
   })
