@@ -34,6 +34,7 @@ const ContributorsComponent = props => {
       multiple: true,
       isSearchable: true,
       options: affiliations,
+      testId: 'affiliation-select',
     },
     degrees: {
       label: 'Degrees',
@@ -154,6 +155,7 @@ const ContributorsComponent = props => {
             icon="plus"
             onClick={handleClickAdd}
             status="primary"
+            testId={`add-${name}`}
           >
             {s('form.add')}
           </Button>

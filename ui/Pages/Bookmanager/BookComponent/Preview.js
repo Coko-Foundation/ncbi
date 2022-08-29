@@ -331,7 +331,6 @@ const Preview = ({
                 ]}
               >
                 <Button
-                  dataTestId="book-comp-publish"
                   disabled={publishing || disablePublish()}
                   onClick={() => {
                     componentStatus === 'in-review'
@@ -339,6 +338,7 @@ const Preview = ({
                       : setConfirmIsOpen(true)
                   }}
                   status="primary"
+                  testId="book-comp-publish"
                 >
                   {publishing ? 'Publishing...' : 'Publish'}
                 </Button>

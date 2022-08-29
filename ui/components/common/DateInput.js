@@ -429,6 +429,7 @@ const DateInput = ({
         {isDateRange && (
           <>
             <TextFieldUI
+              data-test-id="start-month"
               disabled={disabled}
               onBlur={handleStartMonthBlur}
               onChange={handleStartMonthChange}
@@ -438,6 +439,7 @@ const DateInput = ({
             />{' '}
             <Separator>{separator}</Separator>
             <TextFieldUI
+              data-test-id="start-year"
               disabled={disabled}
               onChange={handleStartYearChange}
               placeholder="YYYY"
@@ -446,6 +448,7 @@ const DateInput = ({
             />
             <Separator>-</Separator>
             <TextFieldUI
+              data-test-id="end-month"
               disabled={disabled}
               onBlur={handleEndMonthBlur}
               onChange={handleEndMonthChange}
@@ -455,6 +458,7 @@ const DateInput = ({
             />{' '}
             <Separator>{separator}</Separator>
             <TextFieldUI
+              data-test-id="end-year"
               disabled={disabled}
               onChange={handleEndYearChange}
               placeholder="YYYY"
