@@ -83,32 +83,32 @@ describe('Testing PDF workflow', () => {
     cy.contains('[data-test-id="app5-Table3.pdf"]', 'Ready for Upload')
   })
 
-  // it('Book metadata updates', () => {
-  //   cy.contains(organisation.name).click()
-  //   cy.contains(chapterProcessedBook.title).click()
-  //   cy.get('[data-test-id="bookMetadata"]').click()
-  //   cy.get('[data-test-id="save-book-metadata"]').click()
-  //   cy.get('[name="publisherName"]').scrollIntoView()
-  //   cy.contains('div', 'Publisher name is required')
-  //   cy.contains('div', 'Publisher location is required')
-  //   cy.contains('div', 'Publication date type is required')
-  //   cy.get('[data-test-id="ncbi-custom-metadata"]').scrollIntoView()
-  //   cy.contains('div', 'Book source type is required')
+  it('Book metadata updates', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookMetadata"]').click()
+    cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.get('[name="publisherName"]').scrollIntoView()
+    cy.contains('div', 'Publisher name is required')
+    cy.contains('div', 'Publisher location is required')
+    cy.contains('div', 'Publication date type is required')
+    cy.get('[data-test-id="ncbi-custom-metadata"]').scrollIntoView()
+    cy.contains('div', 'Book source type is required')
 
-  //   cy.updateChapterProcessedMetadata(
-  //     false,
-  //     organisation.name,
-  //     chapterProcessedBook.title,
-  //   )
-  // })
+    cy.updateChapterProcessedMetadata(
+      false,
+      organisation.name,
+      chapterProcessedBook.title,
+    )
+  })
 
-  // it('Checking updated book metadata', () => {
-  //   cy.checkChapterProcessedMetadata(
-  //     false,
-  //     organisation.name,
-  //     chapterProcessedBook.title,
-  //   )
-  // })
+  it('Checking updated book metadata', () => {
+    cy.checkChapterProcessedMetadata(
+      false,
+      organisation.name,
+      chapterProcessedBook.title,
+    )
+  })
 
   it('book settings update', () => {
     cy.updateChapterProcessedSettings(
@@ -118,13 +118,13 @@ describe('Testing PDF workflow', () => {
     )
   })
 
-  // it('checking if the values are retained', () => {
-  //   cy.checkChapterProcessedSettings(
-  //     false,
-  //     organisation.name,
-  //     chapterProcessedBook.title,
-  //   )
-  // })
+  it('checking if the values are retained', () => {
+    cy.checkChapterProcessedSettings(
+      false,
+      organisation.name,
+      chapterProcessedBook.title,
+    )
+  })
 
   it('checking files tab in book manager', () => {
     cy.contains(organisation.name).click()
