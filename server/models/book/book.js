@@ -839,17 +839,19 @@ class Book extends BaseModel {
     )
 
     let bcs = await BookComponent.query()
+      .joinRelated('publishedFiles')
       .skipUndefined()
-      .whereIn('id', bookComponentUUIDArray)
+      .whereIn('book_component.id', bookComponentUUIDArray)
+      .whereNotNull('publishedFiles.id')
       .andWhere(builder => {
         if (partsOn) {
-          builder.orWhereIn('component_type', ['part'])
+          builder.orWhereIn('book_component.component_type', ['part'])
         }
       })
       .orderByRaw(
         `array_position(array['${bookComponentUUIDArray.join(
           "'::uuid,'",
-        )}'::uuid], id)`,
+        )}'::uuid], book_component.id)`,
       )
 
     return (bcs = await Promise.all(
