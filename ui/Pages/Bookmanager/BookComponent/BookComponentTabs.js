@@ -186,6 +186,9 @@ const BookComponentTabs = props => {
               workflow: book.workflow,
               chapterIndependently: book.settings.chapterIndependently,
               bookStatus: book.status,
+              sourceType: book.metadata.sourceType,
+              collectionSourceType:
+                book?.collection?.metadata?.chapterProcessedSourceType,
               ...bookComponent,
             }}
           />

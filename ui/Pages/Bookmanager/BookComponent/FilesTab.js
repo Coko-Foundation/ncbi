@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React from 'react'
+import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { th } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
@@ -20,6 +20,7 @@ import {
   Button,
   FixedLoader,
   Dropdown as uiDropdown,
+  Information,
 } from '../../../components'
 import query from '../graphql'
 
@@ -78,6 +79,8 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
     chapterIndependently,
     bookStatus,
     bookComponentVersionId,
+    sourceType,
+    collectionSourceType,
   } = values
 
   const {
@@ -155,21 +158,31 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
     RECONVERT_FILE,
   )
 
-  const handleReloadPreview = () =>
-    reconvertBookComponent({
-      refetchQueries: refetchQueriesFn({ force: 'book' }),
-      variables: {
-        ids: [id],
-      },
-    }).catch(res => {
-      console.error(res)
+  const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
 
-      Notification({
-        message: 'Could not reload preview',
-        type: 'danger',
-        title: 'Error',
+  const handleReloadPreview = () => {
+    // eslint-disable-next-line no-extra-boolean-cast
+    if (!!sourceType || !!collectionSourceType) {
+      setBookSourceTypeModalIsOpen(false)
+
+      reconvertBookComponent({
+        refetchQueries: refetchQueriesFn({ both: true }),
+        variables: {
+          ids: [id],
+        },
+      }).catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not reload preview',
+          type: 'danger',
+          title: 'Error',
+        })
       })
-    })
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
+  }
 
   // #region sourcefiles
 
@@ -268,18 +281,25 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
   )
 
   const submitComponents = () => {
-    submitComponentsFn({
-      refetchQueries: refetchQueriesFn({}),
-      variables: {
-        bookComponents: [id],
-      },
-    }).catch(e => {
-      Notification({
-        title: 'Error happened while submitting',
-        message: e.message,
-        type: 'danger',
+    // eslint-disable-next-line no-extra-boolean-cast
+    if (!!sourceType || !!collectionSourceType) {
+      setBookSourceTypeModalIsOpen(false)
+
+      submitComponentsFn({
+        refetchQueries: refetchQueriesFn({ both: true }),
+        variables: {
+          bookComponents: [id],
+        },
+      }).catch(e => {
+        Notification({
+          title: 'Error happened while submitting',
+          message: e.message,
+          type: 'danger',
+        })
       })
-    })
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
   }
 
   const getSourceFileMatch = name => {
@@ -500,6 +520,13 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
             {reconvertingBc && <FixedLoader title=" Reloading preview..." />}
             {loadingTagUpdate && <FixedLoader title=" Updating tags ..." />}
             {deletingFile && <FixedLoader title=" Deleting file ..." />}
+
+            <Information
+              hideModal={() => setBookSourceTypeModalIsOpen(false)}
+              isOpen={bookSourceTypeModal}
+              title="Complete the required 'Book Source type' field in the Book Metadata, and then come back to this action."
+              type="warning"
+            />
             <ActionBar
               leftComponent={[
                 <>
