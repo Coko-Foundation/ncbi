@@ -1,6 +1,7 @@
 /* eslint-disable class-methods-use-this */
 const XmlBuilder = require('./xmlBuilder')
 const Contrib = require('./contrib')
+const Affiliation = require('./affiliation')
 
 class ContribGroup extends XmlBuilder {
   get isFragment() {
@@ -15,6 +16,38 @@ class ContribGroup extends XmlBuilder {
     let authors = []
     let editors = []
     let collabAuthors = []
+
+    let affiliations = []
+    let affiliationsList = []
+
+    if (this.data.author) {
+      this.data.author.forEach(author => {
+        author.affiliation.forEach(affiliation => {
+          affiliations = [...affiliations, affiliation]
+        })
+      })
+    }
+
+    if (this.data.editor) {
+      this.data.editor.forEach(editor => {
+        editor.affiliation.forEach(affiliation => {
+          affiliations = [...affiliations, affiliation]
+        })
+      })
+    }
+
+    if (affiliations) {
+      affiliationsList = Array.from(new Set(affiliations)).map(
+        (affiliation, index) =>
+          new Affiliation(
+            {
+              attributes: { id: affiliation },
+              affiliation,
+            },
+            this.context,
+          ),
+      )
+    }
 
     if (this.data.author) {
       authors = this.data.author
@@ -70,7 +103,7 @@ class ContribGroup extends XmlBuilder {
         )
     }
 
-    return [...authors, ...editors, ...collabAuthors]
+    return [...authors, ...editors, ...collabAuthors, ...affiliationsList]
   }
 
   static contribGroupData(metadata, context) {
