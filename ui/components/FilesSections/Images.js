@@ -212,6 +212,7 @@ const Images = ({
       showMoreFn={() => {
         setImageFiles({ files: image.files, more: true })
       }}
+      testId="image-files"
       title="Images"
       uploadingFiles={fileList || []}
     />

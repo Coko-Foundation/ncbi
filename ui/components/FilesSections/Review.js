@@ -19,6 +19,7 @@ const Review = ({ files, selectedRows, setSelectedRows, checkboxColumn }) => {
       }}
       selectedRows={selectedRows}
       setSelectedRows={setSelectedRows}
+      testId="review-files"
       title="Review"
     />
   )

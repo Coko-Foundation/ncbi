@@ -172,6 +172,7 @@ const Support = ({
       setSelectedRows={setSelectedRows}
       showLessFn={() => setSupportFiles({ files: support.files, more: false })}
       showMoreFn={() => setSupportFiles({ files: support.files, more: true })}
+      testId="support-files"
       title="Support"
       uploadingFiles={fileList || []}
     />

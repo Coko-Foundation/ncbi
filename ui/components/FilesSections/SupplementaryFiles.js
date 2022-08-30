@@ -262,6 +262,11 @@ const SupplementaryFiles = ({
       showMoreFn={() =>
         setSupplementaryFiles({ files: supplementary.files, more: true })
       }
+      testId={
+        title === 'Bookshelf Display PDFs'
+          ? 'display-pdfs'
+          : 'supplementary-files'
+      }
       title={title}
       uploadingFiles={fileList || []}
     />
