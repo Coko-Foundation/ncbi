@@ -7,13 +7,38 @@ const addSeedFactory = require('../server/services/dbSeederFactory')
 
 ;(async () => {
   try {
+    console.log(process.argv)
     const seeder = await addSeedFactory()
+    const bookRoles = ['author', 'editor', 'previewer']
+    const orgRoles = ['editor', 'orgAdmin']
+    const globalRoles = ['sysAdmin', 'pdf2xmlVendor']
     const operationType = process.argv[2]
+    const checkRoles = (type, role) => {
+      let index = -1
+      if (type === 'book') {
+        index = bookRoles.findIndex(
+          fn => fn.toLowerCase() === role.toLowerCase(),
+        )
+      } else if (type === 'org') {
+        index = orgRoles.findIndex(
+          fn => fn.toLowerCase() === role.toLowerCase(),
+        )
+      } else if ((type = 'global')) {
+        index = globalRoles.findIndex(
+          fn => fn.toLowerCase() === role.toLowerCase(),
+        )
+      }
+      return {
+        index,
+        isTrue: index >= 0,
+      }
+    }
 
     if (operationType == 'create') {
       const email = process.argv[3] || 'randomUser@gmail.com'
       const username = email.split('@')[0]
       const passwordHash = await User.hashPassword('Password@123')
+      const globalRole = process.argv[4] || ''
       const data = {
         passwordHash,
         username,
@@ -21,29 +46,63 @@ const addSeedFactory = require('../server/services/dbSeederFactory')
         givenName: username,
         surname: 'seed',
       }
-      const resp = await seeder.insert('user', data)
+      const userResp = await seeder.insert('user', data)
+      if (userResp)
+        logger.info(`[seedUser | ${operationType}]: User created successfully`)
+      const { index: globalRoleIndex, isTrue: isGlobalRoleTrue } = checkRoles(
+        'global',
+        globalRole,
+      )
+      if (isGlobalRoleTrue) {
+        const selectedGlobalRole = isGlobalRoleTrue
+          ? globalRoles[globalRoleIndex]
+          : globalRoles[0]
+        teamData = await Team.query().where('role', selectedGlobalRole)
+        teamMemberData = {
+          status: 'enabled',
+          teamId: teamData[0].id,
+          userId: userResp.id,
+        }
+        let globalTeamResp = await seeder.insert('teamMember', teamMemberData)
+        // console.log(globalTeamResp)
+        if (globalTeamResp)
+          logger.info(
+            `[seedUser | ${operationType}]: User made ${selectedGlobalRole} successfully`,
+          )
+      }
 
       // if (resp) console.log(JSON.stringify(resp))
-      if (resp)
-        logger.info(`[seedUser | ${operationType}]: User created successfully`)
+
       return true
     } else if (operationType == 'addToTeams') {
       const username = process.argv[3]
       const orgId = process.argv[4]
-      const bookId = process.argv[5]
+      const orgRole = process.argv[5] || 'editor'
+      const bookId = process.argv[6] || 'editor'
+      const bookRole = process.argv[7]
       const user = await User.query()
         .select('id', 'username')
         .where('username', username)
-      teamEditor = await Team.query()
+      const { index: orgRoleIndex, isTrue: isOrgRoleTrue } = checkRoles(
+        'org',
+        orgRole,
+      )
+      console.log('OrgRoleIndex and isOrgRoleTrue:')
+      console.log(orgRoleIndex, isOrgRoleTrue)
+      const selectedOrgRole = isOrgRoleTrue
+        ? orgRoles[orgRoleIndex]
+        : orgRoles[0]
+
+      teamRole = await Team.query()
         .where('object_id', orgId)
-        .where('role', 'editor')
+        .where('role', selectedOrgRole)
       teamUser = await Team.query()
         .where('object_id', orgId)
         .where('role', 'user')
 
       const editorData = {
         status: 'enabled',
-        teamId: teamEditor[0].id,
+        teamId: teamRole[0].id,
         userId: user[0].id,
       }
       const userData = {
@@ -60,13 +119,20 @@ const addSeedFactory = require('../server/services/dbSeederFactory')
         )
       }
       if (bookId) {
-        console.log('here inside bookId')
-        bookEditor = await Team.query()
+        console.log('in book')
+        const { index: bookRoleIndex, isTrue: isBookRoleTrue } = checkRoles(
+          'book',
+          bookRole,
+        )
+        const selectedBookRole = isBookRoleTrue
+          ? bookRoles[bookRoleIndex]
+          : bookRoles[1]
+        bookTeamRole = await Team.query()
           .where('object_id', bookId)
-          .where('role', 'editor')
+          .where('role', selectedBookRole)
         const bookData = {
           status: 'enabled',
-          teamId: bookEditor[0].id,
+          teamId: bookTeamRole[0].id,
           userId: user[0].id,
         }
         const book_editor = await seeder.insert('teamMember', bookData)
