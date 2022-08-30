@@ -329,7 +329,7 @@ describe('Test for PDF wholebooks', () => {
       const bookId = url.split('/')[6]
 
       cy.exec(
-        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${orgId} ${bookId}`,
+        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${orgId} editor ${bookId} editor`,
       )
     })
 
