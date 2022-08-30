@@ -155,7 +155,12 @@ const WholeBookTabs = ({
               workflow: book.workflow,
               chapterIndependently: book.settings.chapterIndependently,
               bookStatus: book.status,
+              sourceType: book.metadata.sourceType,
+              collectionSourceType:
+                book?.collection?.metadata.wholeBookSourceType,
               ...book,
+              bookComponentVersionId:
+                book?.bookComponents[0]?.bookComponentVersionId,
             }}
           />
         </PermissionsGate>
