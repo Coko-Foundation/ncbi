@@ -166,6 +166,7 @@ const ConvertedFiles = ({
         setDisplayFiles({ files: displayFiles.files, more: true })
       }
       startExpanded
+      testId="converted-files"
       title="Converted"
       uploadingFiles={fileList || []}
     />

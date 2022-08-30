@@ -78,7 +78,6 @@ export default ({
             <br />
             <div>Search or select group</div>
             <Select
-              data-test-id="group-select"
               menuPortalTarget={document.body}
               name="group-select"
               onChange={selected => {

@@ -180,6 +180,7 @@ const Source = ({
         setDisplayFiles({ files: displayFiles.files, more: true })
       }
       startExpanded
+      testId="source-files"
       title="Source"
       uploadingFiles={fileList || []}
     />

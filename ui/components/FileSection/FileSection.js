@@ -35,6 +35,7 @@ const Footer = styled.div`
 
 const FileSection = ({
   title,
+  testId,
   data = [],
   columns,
   startExpanded = false,
@@ -53,7 +54,7 @@ const FileSection = ({
   const showFooterButton = showMoreFn && showLessFn
 
   return (
-    <>
+    <div data-test-id={testId}>
       <Accordion
         headerRightComponent={headerRightComponent}
         label={title}
@@ -112,7 +113,7 @@ const FileSection = ({
       </Accordion>
 
       <Line />
-    </>
+    </div>
   )
 }
 

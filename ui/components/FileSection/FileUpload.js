@@ -122,7 +122,7 @@ const FileUpload = ({
           onClick={() => saveuploadFileFn()}
           outlined
           status="primary"
-          testId={`${sectionLabel.toLowerCase().split(' ').join('-')}-save-btn`}
+          testId="save-btn"
         >
           {isUploading ? `Saving...` : 'Save'}
         </Button>
