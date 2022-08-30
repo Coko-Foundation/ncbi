@@ -21,6 +21,7 @@ const FileService = require('../../../file/fileService')
 const notify = require('../../../notify')
 
 const OrderService = require('../../../orderService/orderService')
+const NCBIError = require('../../../NCBIError')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -161,14 +162,14 @@ class UpdateCommand {
     }
 
     if (status === 401) {
-      throw new Error('Unathorized Access')
+      throw new NCBIError('Unathorized Access')
     }
 
     if (status === 500) {
-      throw new Error('Creating ncbi Book Request failed ', data.body)
+      throw new NCBIError('Creating ncbi Book Request failed ', data.body)
     }
 
-    throw new Error('Could not update Book domain')
+    throw new NCBIError('Could not update Book domain')
   }
 
   async update(ncbiBook) {

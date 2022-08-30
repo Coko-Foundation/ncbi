@@ -4,6 +4,7 @@ const { UserInputError } = require('apollo-server-express')
 
 const { pick } = require('lodash')
 const { publisherRequest } = require('../../../axiosService')
+const NCBIError = require('../../../NCBIError')
 
 class CreateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -60,7 +61,10 @@ class CreateCommand {
     }
 
     if (status === 500) {
-      throw new Error('Creating ncbi Organization Request failed ', data.body)
+      throw new NCBIError(
+        'Creating ncbi Organization Request failed ',
+        data.body,
+      )
     }
 
     return false

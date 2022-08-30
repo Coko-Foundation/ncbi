@@ -10,6 +10,7 @@ const logger = getRawLogger()
 const crypto = require('crypto')
 
 const { agreementRequest } = require('../../../axiosService')
+const NCBIError = require('../../../NCBIError')
 
 const UNIQUE_ACCEPTABLE_AGGREMENTS = [
   'Works of the U.S. Government',
@@ -196,7 +197,7 @@ class PublishComponent {
       )
 
       if (bookMainAgreements.length > 1) {
-        throw new Error(ERROR_MESSAGE)
+        throw new NCBIError(ERROR_MESSAGE)
       }
 
       let collection = null
@@ -223,7 +224,7 @@ class PublishComponent {
         )
 
         if (collectionMainAgreements.length > 1) {
-          throw new Error(ERROR_MESSAGE)
+          throw new NCBIError(ERROR_MESSAGE)
         }
       }
 
@@ -231,14 +232,14 @@ class PublishComponent {
         bookMainAgreements.length === 0 &&
         collectionMainAgreements.length === 0
       ) {
-        throw new Error(ERROR_MESSAGE)
+        throw new NCBIError(ERROR_MESSAGE)
       }
 
       return true
     }
 
     if (agreement.status === 401) {
-      throw new Error('Unathorized Access')
+      throw new NCBIError('Unathorized Access')
     }
 
     if (agreement.status === 404) {
@@ -246,10 +247,10 @@ class PublishComponent {
     }
 
     if (agreement.status === 500) {
-      throw new Error('Get ncbi Agreement Request failed')
+      throw new NCBIError('Get ncbi Agreement Request failed')
     }
 
-    throw new Error('An Error occurred failed')
+    throw new NCBIError('An Error occurred failed')
   }
 
   async openAccessMatchesPmcBook() {

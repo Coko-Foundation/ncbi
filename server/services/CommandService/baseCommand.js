@@ -1,6 +1,10 @@
+const { UserInputError } = require('apollo-server-express')
+
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
+
+const NCBIError = require('../NCBIError')
 
 const logger = getRawLogger()
 
@@ -28,7 +32,14 @@ class BaseCommand {
       logger.error(e)
       if (!validated) throw new Error(e.message)
 
-      throw new Error(`Running command: ${commandEntity.title()} Failed`)
+      if (e instanceof UserInputError || e instanceof NCBIError) {
+        throw new Error(
+          `Running command: ${commandEntity.title()} Failed. Message: `,
+          e.message,
+        )
+      } else {
+        throw new Error(`Running command: ${commandEntity.title()} Failed`)
+      }
     }
 
     return response

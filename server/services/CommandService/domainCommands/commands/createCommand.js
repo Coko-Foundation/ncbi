@@ -21,6 +21,7 @@ const { domainRequest } = require('../../../axiosService')
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 const notify = require('../../../notify')
 const { makeRandomString, getNewAlias } = require('../../../../_helpers')
+const NCBIError = require('../../../NCBIError')
 
 class CreateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -129,7 +130,7 @@ class CreateCommand {
 
       if (domainStatus >= 400) {
         logger.error(detailsData.body)
-        throw new Error('Get domain details request failed')
+        throw new NCBIError('Get domain details request failed')
       }
 
       const domainData = detailsData.body
@@ -183,7 +184,7 @@ class CreateCommand {
 
         if (patchStatus >= 400) {
           logger.error(updatedData.body)
-          throw new Error('Update domain request failed')
+          throw new NCBIError('Update domain request failed')
         }
       }
 
@@ -263,10 +264,10 @@ class CreateCommand {
 
     if (status >= 500) {
       logger.error(JSON.stringify(data.body))
-      throw new Error('Creating ncbi Book Request failed ', data.body)
+      throw new NCBIError('Creating ncbi Book Request failed ', data.body)
     }
 
-    throw new Error('Could not create domain')
+    throw new NCBIError('Could not create domain')
   }
 }
 

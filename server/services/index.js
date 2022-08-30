@@ -16,6 +16,7 @@ const Publisher = require('./CommandService/publisherCommands/publisher')
 const Notify = require('./notify')
 const StatusService = require('./statusService/statusService')
 const ContentProccess = require('./ContentProccess')
+const NCBIError = require('./NCBIError')
 
 module.exports = {
   StatusService,
@@ -28,6 +29,7 @@ module.exports = {
   DivisionService,
   Domain,
   FileService,
+  NCBIError,
   Notify,
   ParseMessage,
   Publisher,

@@ -13,6 +13,7 @@ const XmlFactory = require('../../../xmlBaseModel/xmlFactory')
 
 const FileService = require('../../../file/fileService')
 const StatusService = require('../../../statusService/statusService')
+const NCBIError = require('../../../NCBIError')
 
 class IngestToPMC {
   constructor(data) {
@@ -58,7 +59,7 @@ class IngestToPMC {
     this.convertedXml = files.find(file => file.category === 'converted')
 
     if (!this.convertedXml) {
-      throw Error(
+      throw NCBIError(
         `There is no Converted File for Loading Preview. BookComponent ${this.object.id}`,
       )
     }
@@ -117,7 +118,7 @@ class IngestToPMC {
       const data = msg.value
 
       if (data.error) {
-        throw new Error(data.error)
+        throw new NCBIError(data.error)
       }
 
       data.objectId = this.object.id
