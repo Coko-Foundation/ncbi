@@ -725,13 +725,13 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
   // eslint-disable-next-line no-plusplus
   for (let i = 0, len = bookComponent.length; i < len; i++) {
-    const { command: Command } = await ContentProccess.findBestContent(
+    const { command: Command, object } = await ContentProccess.findBestContent(
       bookComponent[i],
     )
 
     await useTransaction(async transaction => {
       const command = new Command({
-        id: bookComponent[i],
+        id: object.id,
         userId: ctx.user,
         transaction,
       })

@@ -159,6 +159,7 @@ export const CreatableSelectComponent = ({
   multiple,
   onChange,
   options,
+  testId,
   hideSelectedOptions,
   ...rest
 }) => {
@@ -208,6 +209,7 @@ export const CreatableSelectComponent = ({
           x => hideSelectedOptions && !(value || []).includes(x.value),
         )}
         {...rest}
+        testId={testId}
         value={selectValue.filter(x => !!x)}
       />
 
@@ -272,6 +274,7 @@ export const ToggleComponent = ({
   field,
   form,
   onClick,
+  label,
   ...rest
 }) => {
   const { name, value } = field
@@ -288,7 +291,9 @@ export const ToggleComponent = ({
       <Toggle
         checked={value}
         className={className}
+        label={label}
         onClick={handleClick}
+        testId={`${label.toLowerCase().split(' ').join('-')}-lock`}
         {...field}
         {...rest}
       />
@@ -342,7 +347,7 @@ export const TextAreaFieldComponent = ({ field, form, ...props }) => {
 }
 
 export const DateInputComponent = props => {
-  const { field, form, ...rest } = props
+  const { field, form, testId, ...rest } = props
 
   const { name, value } = field
   const { setFieldTouched, setFieldValue } = form
@@ -353,7 +358,7 @@ export const DateInputComponent = props => {
 
   const validationStatus = showThisError ? 'error' : 'default'
   return (
-    <div>
+    <div data-test-id={testId}>
       <DateInput
         name={name}
         onBlur={handleBlur}
@@ -448,7 +453,10 @@ export const EditorComponent = props => {
   )
 
   return (
-    <EditorWrapper disabled={disabled}>
+    <EditorWrapper
+      data-test-id={label.toLowerCase().split(' ').join('_')}
+      disabled={disabled}
+    >
       <Label name={name} required={required} value={label} />
       {Wax}
       <ErrorMessage component={Error} name={name} />

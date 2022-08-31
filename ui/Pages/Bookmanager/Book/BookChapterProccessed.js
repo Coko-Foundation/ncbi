@@ -52,6 +52,8 @@ import MoveComponents from '../../../components/MoveComponents'
 import PermissionsGate from '../../../common/PermissionsGate'
 import useGetCollections from '../../../common/useGetCollectionsList'
 
+import Information from '../../../components/Information'
+
 const Root = styled.div`
   box-sizing: border-box;
   display: flex;
@@ -99,6 +101,7 @@ const BookManagerPage = () => {
   const [treeList, setTreeList] = useState()
   const [modalPartIsOpen, setPartIsOpen] = useState(false)
   const [modalValues, setModalValues] = useState({})
+  const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
 
   const {
     GET_BOOK_USERS,
@@ -124,6 +127,10 @@ const BookManagerPage = () => {
   })
 
   const tocComponent = data?.getBook.toc
+
+  const chapterProcessedSourceType = data?.getBook?.collection
+    ? !!data?.getBook?.collection?.metadata?.chapterProcessedSourceType
+    : !!data?.getBook?.metadata?.sourceType
 
   const { data: organizationData, loading: organizationLoading } = useQuery(
     GET_ORGANIZATION,
@@ -303,12 +310,35 @@ const BookManagerPage = () => {
   }
 
   const handleReloadPreview = () => {
-    reconvertBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
-      variables: {
-        ids: selectedRows.map(selected => selected.id),
-      },
-    })
+    if (chapterProcessedSourceType) {
+      reconvertBookComponent({
+        refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+        variables: {
+          ids: selectedRows.map(selected => selected.id),
+        },
+      })
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
+  }
+
+  const handleSubmit = () => {
+    if (chapterProcessedSourceType) {
+      submitComponents()
+      setSelectedRows([])
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
+  }
+
+  const handlePublish = () => {
+    if (chapterProcessedSourceType) {
+      data?.getBook.settings.approvalPreviewer
+        ? setReviewConfirmIsOpen(true)
+        : setConfirmIsOpen(true)
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
   }
 
   const body = data?.getBook.divisions.find(div => div.label === 'body')
@@ -792,22 +822,26 @@ const BookManagerPage = () => {
             {canPublishBc && (
               <PermissionsGate scopes={['publish-book-component']}>
                 <Button
-                  dataTestId="book-comp-publish"
                   disabled={
                     selectedRows.length === 0 || publishing || disablePublishBtn
                   }
                   loading={publishing}
-                  onClick={() => {
-                    data?.getBook.settings.approvalPreviewer
-                      ? setReviewConfirmIsOpen(true)
-                      : setConfirmIsOpen(true)
-                  }}
+                  onClick={handlePublish}
                   status="primary"
+                  testId="book-comp-publish"
                 >
                   {publishing ? 'Publishing...' : 'Publish'}
                 </Button>
               </PermissionsGate>
             )}
+
+            <Information
+              hideModal={() => setBookSourceTypeModalIsOpen(false)}
+              isOpen={bookSourceTypeModal}
+              title="Complete the required 'Book Source type' field in the Book Metadata, and then come back to this action."
+              type="warning"
+            />
+
             <PermissionsGate scopes={['book-reload-preview']}>
               <Button
                 data-test-id="reload-preview-book-components"
@@ -827,10 +861,7 @@ const BookManagerPage = () => {
                 disabled={isDisabledSubmit}
                 key="submit-book-component"
                 loading={isSubmitting}
-                onClick={() => {
-                  submitComponents()
-                  setSelectedRows([])
-                }}
+                onClick={() => handleSubmit()}
                 primary
               >
                 Submit

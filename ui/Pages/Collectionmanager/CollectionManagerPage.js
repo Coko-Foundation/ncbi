@@ -368,7 +368,6 @@ const CollectionManagerPage = props => {
           <ButtonGroup>
             <PermissionsGate scopes={['publish-whole-books']}>
               <Button
-                dataTestId="book-comp-publish"
                 disabled={
                   areChapterProcessedBooks() ||
                   disablePublish(getWholeBookComponent) ||
@@ -385,6 +384,7 @@ const CollectionManagerPage = props => {
                 }}
                 publishBooks
                 status="primary"
+                testId="book-comp-publish"
               >
                 Publish
               </Button>

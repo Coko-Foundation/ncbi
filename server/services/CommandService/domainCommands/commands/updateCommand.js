@@ -85,22 +85,27 @@ class UpdateCommand {
         'fileAbstract',
       )
 
+      const patchData = {
+        ...this.data,
+        settings: merge(cloneDeep(book.settings), this.data.settings),
+        metadata: mergeWith(
+          {},
+          book.metadata,
+          this.data.metadata,
+          // merge objects, but replace arrays with incoming
+          (_, newValue) => (Array.isArray(newValue) ? newValue : undefined),
+        ),
+      }
+
+      if (this.data.publishedDate) {
+        patchData.publishedDate = this.data.publishedDate
+          ? new Date(this.data.publishedDate).toISOString()
+          : null
+      }
+
       const updatedBook = await Book.query(this.transaction).patchAndFetchById(
         this.id,
-        {
-          ...this.data,
-          publishedDate: this.data.publishedDate
-            ? new Date(this.data.publishedDate).toISOString()
-            : null,
-          settings: merge(cloneDeep(book.settings), this.data.settings),
-          metadata: mergeWith(
-            {},
-            book.metadata,
-            this.data.metadata,
-            // merge objects, but replace arrays with incoming
-            (_, newValue) => (Array.isArray(newValue) ? newValue : undefined),
-          ),
-        },
+        patchData,
       )
 
       // handle book belonging to collection

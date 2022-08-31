@@ -14,6 +14,86 @@ import { getNcbiCookie } from '../../ui/common/cookie'
 import { AppBar } from '../../ui/components'
 import AccessModal from '../../ui/Pages/Dashboard/Organization/AccessModal'
 
+const getUrlMatch = ({ currentPath }) => {
+  const bookManagerMatch = matchPath(currentPath, {
+    path: '/organizations/:organizationId/bookmanager/:bookId',
+    exact: true,
+  })
+
+  const tocMatch = matchPath(currentPath, {
+    path:
+      '/organizations/:organizationId/bookmanager/:bookId/toc/:bookComponentId',
+    exact: true,
+  })
+
+  const tocCollectionMatch = matchPath(currentPath, {
+    path:
+      '/organizations/:organizationId/collectionmanager/:collectionId/toc/:id',
+    exact: true,
+  })
+
+  const collectionManagerMatch = matchPath(currentPath, {
+    path: '/organizations/:organizationId/collectionmanager/:collectionId',
+    exact: true,
+  })
+
+  const bookComponentMatch = matchPath(currentPath, {
+    path: '/organizations/:organizationId/bookmanager/:bookId/:bookComponentId',
+    exact: true,
+  })
+
+  const partMatch = matchPath(currentPath, {
+    path:
+      '/organizations/:organizationId/bookmanager/:bookId/part/:partId/:bookComponentId',
+    exact: true,
+  })
+
+  const collectionBookComponentMatch = matchPath(currentPath, {
+    path: '/organizations/:organizationId/collectionmanager/:collectionId',
+    exact: true,
+  })
+
+  const isOneMatch =
+    !!bookManagerMatch ||
+    !!tocMatch ||
+    !!tocCollectionMatch ||
+    !!collectionManagerMatch ||
+    !!bookComponentMatch ||
+    !!partMatch ||
+    !!collectionBookComponentMatch
+
+  let path = ''
+
+  const matches = [
+    bookManagerMatch,
+    tocMatch,
+    tocCollectionMatch,
+    collectionManagerMatch,
+    bookComponentMatch,
+    partMatch,
+    collectionBookComponentMatch,
+  ]
+
+  matches.forEach(item => {
+    if (item) {
+      path = item.path
+    }
+  })
+
+  return {
+    bookManagerMatch,
+    tocMatch,
+    tocCollectionMatch,
+    collectionManagerMatch,
+    bookComponentMatch,
+    partMatch,
+    collectionBookComponentMatch,
+    isBookComponent: !!bookComponentMatch || !!partMatch,
+    isOneMatch,
+    path,
+  }
+}
+
 const Navigation = () => {
   const location = useLocation()
   const { pathname } = location
@@ -25,9 +105,21 @@ const Navigation = () => {
     JSON.parse(sessionStorage.getItem('history') || '[]') || []
 
   if (localHistory?.length === 0 || localHistory[0] !== pathname) {
-    localHistory.unshift(pathname)
-    localHistory.length >= 5 && localHistory.pop()
-    sessionStorage.setItem(`history`, JSON.stringify(localHistory))
+    const currentMatches = getUrlMatch({ currentPath: pathname })
+
+    const lastItemMatches = getUrlMatch({
+      currentPath: localHistory[0],
+    })
+
+    if (currentMatches.path !== lastItemMatches.path) {
+      if (
+        !(currentMatches.isBookComponent && lastItemMatches.isBookComponent)
+      ) {
+        localHistory.unshift(pathname)
+        localHistory.length >= 20 && localHistory.pop()
+        sessionStorage.setItem(`history`, JSON.stringify(localHistory))
+      }
+    }
   }
 
   /**
@@ -39,33 +131,25 @@ const Navigation = () => {
     path: '/organizations/:organizationId',
   })
 
-  const bookManagerMatch = matchPath(currentPath, {
-    path: '/organizations/:organizationId/bookmanager/',
+  const generalBookMatch = matchPath(currentPath, {
+    path: '/organizations/:organizationId/bookmanager/:bookId',
   })
 
-  const tocMatch = matchPath(currentPath, {
-    path:
-      '/organizations/:organizationId/bookmanager/:bookId/toc/:bookComponentId',
-  })
+  const {
+    bookManagerMatch,
+    tocMatch,
+    tocCollectionMatch,
+    collectionManagerMatch,
+    bookComponentMatch,
+    partMatch,
+  } = getUrlMatch({ currentPath })
 
-  const tocCollectionMatch = matchPath(currentPath, {
-    path:
-      '/organizations/:organizationId/collectionmanager/:collectionId/toc/:id',
-  })
-
-  const collectionManagerMatch = matchPath(currentPath, {
-    path: '/organizations/:organizationId/collectionmanager/',
-  })
-
-  const bookComponentMatch = matchPath(currentPath, {
-    path: '/organizations/:organizationId/bookmanager/:bookId/:bookComponentId',
-  })
-
-  const collectionBookComponentMatch = matchPath(localHistory[1], {
-    path: '/organizations/:organizationId/collectionmanager/:collectionId',
+  const { collectionBookComponentMatch } = getUrlMatch({
+    currentPath: localHistory[1],
   })
 
   const isBookManager = !!bookManagerMatch
+  const isBookComponentManager = !!bookComponentMatch || !!partMatch
   const isTocManager = !!tocMatch
   const isTocCollectionManager = !!tocCollectionMatch
   const isCollectionManager = !!collectionManagerMatch
@@ -74,7 +158,7 @@ const Navigation = () => {
     organizationMatch && organizationMatch.params.organizationId
 
   const bookId =
-    (bookComponentMatch && bookComponentMatch.params.bookId) ||
+    (generalBookMatch && generalBookMatch.params.bookId) ||
     (tocMatch && tocMatch.params.bookId)
 
   const { data: organizationData } = useQuery(NAVIGATION_ORGANIZATION, {
@@ -116,19 +200,19 @@ const Navigation = () => {
   let collectionName = null
   let collectionUrl = null
 
-  const chapterIndependently =
-    bookData?.getBook && bookData.getBook.settings.chapterIndependently
-
   if (organizationData?.getOrganisation) {
     organizationName = organizationData.getOrganisation.name
     organizationUrl = `/organizations/${organizationId}`
 
-    if (isTocCollectionManager || collectionBookComponentMatch) {
+    if (
+      (isTocCollectionManager && collectionBookComponentMatch) ||
+      (isBookManager && collectionBookComponentMatch)
+    ) {
       showBackToCollection = true
       collectionName = collectionData?.getCollection.title
       // eslint-disable-next-line prefer-destructuring
       collectionUrl = localHistory[1]
-    } else if (isTocManager || chapterIndependently) {
+    } else if (isTocManager || isBookComponentManager) {
       showBackToBook = true
       bookName = bookData?.getBook.title
       bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}`

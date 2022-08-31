@@ -174,6 +174,7 @@ const Images = ({
             })}
           >
             <input
+              data-test-id="upload-images-input"
               {...getInputProps({ multiple: true })}
               disabled={disableUploadButton}
             />

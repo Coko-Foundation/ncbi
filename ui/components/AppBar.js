@@ -97,9 +97,20 @@ const AppBar = ({
   organizationId,
 }) => {
   const userExists = !!displayName
+
+  const removeHistoryItem = () => {
+    const localHistory =
+      JSON.parse(sessionStorage.getItem('history') || '[]') || []
+
+    if (localHistory?.length >= 0) {
+      localHistory.splice(0, 1)
+      sessionStorage.setItem(`history`, JSON.stringify(localHistory))
+    }
+  }
+
   return (
     <Root>
-      <Side>
+      <Side onClick={removeHistoryItem}>
         <LogoLink to="/">
           <TopLogo src={Logo} />
         </LogoLink>
@@ -132,7 +143,11 @@ const AppBar = ({
       <Side>
         {canViewOrganizationAccess && (
           <PermissionsGate scopes={['view-organization-access-tab']}>
-            <Button onClick={onClickOrganizationAccess} outlined>
+            <Button
+              onClick={onClickOrganizationAccess}
+              outlined
+              testId="org-access-btn"
+            >
               Organization Access
             </Button>
           </PermissionsGate>

@@ -3,6 +3,9 @@
 // const logger = require('@pubsweet/logger')
 const { cloneDeep } = require('lodash')
 const WorkUnit = require('./WorkUnit')
+const NcbiAdapter = require('../ftp/ncbiAdapter')
+const ApexAdapter = require('../ftp/apexAdapter')
+const MockTestAdapter = require('../ftp/mockTestAdapter')
 
 class NcbiService {
   constructor(ncbiInterface) {
@@ -51,6 +54,18 @@ class NcbiService {
 
   async close() {
     return this.ncbiInterface.close()
+  }
+
+  static loadFtpAdapter(isApex) {
+    let adapter = null
+
+    if (process.env.DISABLE_FTP === 'true') {
+      adapter = new MockTestAdapter()
+    } else {
+      adapter = isApex ? new ApexAdapter() : new NcbiAdapter()
+    }
+
+    return new NcbiService(adapter)
   }
 }
 

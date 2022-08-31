@@ -420,7 +420,7 @@ class BookComponent extends BaseModel {
 
   async addFile(file, category, status = null, transaction = null) {
     const { model: FileVersion } = require('../fileVersion')
-    const matchOnlyNameCategories = ['source', 'image']
+    const matchOnlyNameCategories = ['source', 'image', 'supplement', 'support']
 
     const bookComponentQuery = FileVersion.query(transaction)
       .alias('bookComponentFile')

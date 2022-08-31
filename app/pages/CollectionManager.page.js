@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useState, useContext } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
@@ -29,7 +29,7 @@ import {
   collectionAPIToCollectionMetadata,
   collectionMetadataToCollectionAPI,
 } from './_helpers/collectionSettingsToApiConverter'
-import { Notification } from '../../ui/components'
+import { Notification, Information } from '../../ui/components'
 import PermissionsGate from '../../ui/common/PermissionsGate'
 
 import {
@@ -44,6 +44,11 @@ import { canPublishMultiple } from '../../ui/common/userRights'
 const PAGE = 'collectionManager'
 
 const CollectionManager = () => {
+  const [
+    collectionSourceTypeModal,
+    setCollectionSourceTypeModalIsOpen,
+  ] = useState(false)
+
   const { currentUser } = useContext(UserContext)
   const { collectionId, organizationId } = useParams()
 
@@ -256,17 +261,28 @@ const CollectionManager = () => {
   )
 
   const submitComponents = selectedRows => {
-    return submitComponentsFn({
-      variables: {
-        bookComponents: selectedRows.map(selected => selected.id),
-      },
-    }).catch(e => {
-      Notification({
-        title: 'Error happened while submiting',
-        message: e.message,
-        type: 'danger',
+    // eslint-disable-next-line no-extra-boolean-cast
+    if (
+      collectionMetadata?.sourceType &&
+      collectionMetadata?.wholeBookSourceType &&
+      collectionMetadata?.chapterProcessedSourceType
+    ) {
+      setCollectionSourceTypeModalIsOpen(false)
+
+      submitComponentsFn({
+        variables: {
+          bookComponents: selectedRows.map(selected => selected.id),
+        },
+      }).catch(e => {
+        Notification({
+          title: 'Error happened while submiting',
+          message: e.message,
+          type: 'danger',
+        })
       })
-    })
+    } else {
+      setCollectionSourceTypeModalIsOpen(true)
+    }
   }
 
   const publishBookcompFn = selectedRows => {
@@ -295,14 +311,25 @@ const CollectionManager = () => {
   }
 
   const handleReloadPreview = selectedRows => {
-    return reconvertBookComponent({
-      refetchQueries: [
-        { query: GET_COLLECTION, variables: { id: collectionId } },
-      ],
-      variables: {
-        ids: selectedRows.map(selected => selected.id),
-      },
-    })
+    // eslint-disable-next-line no-extra-boolean-cast
+    if (
+      collectionMetadata?.sourceType &&
+      collectionMetadata?.wholeBookSourceType &&
+      collectionMetadata?.chapterProcessedSourceType
+    ) {
+      setCollectionSourceTypeModalIsOpen(false)
+
+      reconvertBookComponent({
+        refetchQueries: [
+          { query: GET_COLLECTION, variables: { id: collectionId } },
+        ],
+        variables: {
+          ids: selectedRows.map(selected => selected.id),
+        },
+      })
+    } else {
+      setCollectionSourceTypeModalIsOpen(true)
+    }
   }
 
   // #endregion MUTATIONS
@@ -424,6 +451,12 @@ const CollectionManager = () => {
         updateCollectionMetadata={saveCollectionMetadata}
         updateCollectionOrder={updateCollectionOrderFn}
         updateTemplate={updateTemplateFn}
+      />
+      <Information
+        hideModal={() => setCollectionSourceTypeModalIsOpen(false)}
+        isOpen={collectionSourceTypeModal}
+        title="Complete the required 'Book Source type' field in the Book Metadata, and then come back to this action."
+        type="warning"
       />
     </PermissionsGate>
   )

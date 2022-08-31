@@ -30,7 +30,6 @@ const OrganisationInput = ({
       cacheOptions
       className="basic-single"
       classNamePrefix="select"
-      dataTestId="selectOrganization"
       defaultOptions
       isClearable
       isMulti={props.isMulti}

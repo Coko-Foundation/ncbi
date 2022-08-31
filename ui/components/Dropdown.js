@@ -121,7 +121,7 @@ const Dropdown = ({
   primary,
   size,
   variant,
-  dataTestId,
+  testId,
   color,
   outlined,
   status,
@@ -147,7 +147,7 @@ const Dropdown = ({
   return (
     <StyledDropdown isDropdown size={size}>
       <DropdownTitle
-        data-test-id={dataTestId}
+        data-test-id={testId}
         disabled={disabled}
         onBlur={() => setMenuIsOpen(false)}
         onClick={() => setMenuIsOpen(!menuIsOpen)}
@@ -192,7 +192,7 @@ const Dropdown = ({
               }
             }}
             {...item.props}
-            data-test-id={item.dataTestId}
+            data-test-id={item.testId}
             disabled={item.disabled}
             onMouseDown={e => e.preventDefault()}
           >
@@ -207,7 +207,7 @@ const Dropdown = ({
 Dropdown.propTypes = {
   /** Content of the button of the dropdown */
   children: PropTypes.node.isRequired,
-  dataTestId: PropTypes.string,
+  testId: PropTypes.string,
 
   /** Dropdow direction */
   direction: PropTypes.oneOf(['up', 'down']),
@@ -247,7 +247,7 @@ Dropdown.defaultProps = {
   primary: false,
   size: '',
   variant: '',
-  dataTestId: '',
+  testId: '',
 }
 
 export default Dropdown

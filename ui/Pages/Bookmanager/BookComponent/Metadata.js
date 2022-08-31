@@ -184,6 +184,7 @@ const BookComponentMetadataForm = props => {
                   }}
                   form={formProps}
                   label={s('form.dateOfPublication')}
+                  testId="date-of-publication"
                 />
               </FormSection>
 
@@ -196,6 +197,7 @@ const BookComponentMetadataForm = props => {
                   }}
                   form={formProps}
                   label={s('form.dateCreated')}
+                  testId="date-created"
                 />
 
                 <DateInput
@@ -206,6 +208,7 @@ const BookComponentMetadataForm = props => {
                   }}
                   form={formProps}
                   label={s('form.dateUpdated')}
+                  testId="date-updated"
                 />
 
                 <DateInput
@@ -216,6 +219,7 @@ const BookComponentMetadataForm = props => {
                   }}
                   form={formProps}
                   label={s('form.dateRevised')}
+                  testId="date-revised"
                 />
               </FormSection>
 
