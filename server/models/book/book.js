@@ -838,7 +838,12 @@ class Book extends BaseModel {
       uuidx => uuidx !== false,
     )
 
+    if (bookComponentUUIDArray.length < 1) {
+      return []
+    }
+
     let bcs = await BookComponent.query()
+      .select('book_component.*', 'publishedFiles.*')
       .joinRelated('publishedFiles')
       .skipUndefined()
       .whereIn('book_component.id', bookComponentUUIDArray)
