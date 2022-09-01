@@ -15,11 +15,6 @@ const {
 } = require('../_helpers/types')
 
 class PublishedFileVersion extends BaseModel {
-  constructor(properties) {
-    super(properties)
-    this.type = 'publishedFileVersion'
-  }
-
   static get tableName() {
     return 'published_file_versions'
   }
@@ -67,7 +62,6 @@ class PublishedFileVersion extends BaseModel {
         fileVersionId: id,
         bookComponentVersionName: stringNullable,
         fileVersionName: stringNullable,
-        bookVersionName: stringNullable,
         bookMetadata: {
           type: 'object',
           additionalProperties: false,

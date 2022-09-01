@@ -61,9 +61,11 @@ class UpdateStatus {
       .findOne({ id: this.object.id })
       .returning('*')
 
-    await FileVersion.query(this.transaction)
-      .patch({ status: this.status })
-      .whereIn('id', filesUpdate)
+    if (filesUpdate.length > 0) {
+      await FileVersion.query(this.transaction)
+        .patch({ status: this.status })
+        .whereIn('id', filesUpdate)
+    }
 
     logger.info(
       `Toc ${this.object.id} has been updated successfully with status: ${this.status}`,
