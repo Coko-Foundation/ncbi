@@ -36,13 +36,13 @@ const {
     },
   }
 
-  const bookData = {
+  let bookData = {
     title: 'chapBook1354',
-    workflow: 'word',
+    workflow: 'pdf',
     organisationId: '',
     collectionId: null,
     settings: {
-      chapterIndependently: true,
+      chapterIndependently: false,
       // publisher: null,
       publisher: '',
     },
@@ -77,7 +77,7 @@ const {
     referenceListStyle: 'decimal',
     questionAnswerStyle: 'normal',
     alternateVersionsPdf: true,
-    chapterIndependently: true,
+    chapterIndependently: false,
     indexChaptersInPubmed: false,
     approvalOrgAdminEditor: true,
     bookLevelLinksMarkdown: '',
@@ -163,7 +163,7 @@ const {
     }
   }
 
-  const createBook = async (orgId, bookName) => {
+  const createBook = async (orgId, bookName, isWholeBook) => {
     try {
       if (!bookName) bookName = 'newBook11112'
       bookData['settings']['publisher'] = orgId
@@ -177,7 +177,11 @@ const {
       })
       const updateBook = await Book.query().patchAndFetchById(book.id, {
         ...bookData,
-        settings: { ...settingUpdate, publisher: orgId },
+        settings: {
+          ...settingUpdate,
+          publisher: orgId,
+          chapterIndependently: isWholeBook,
+        },
         metadata: metadataUpdate,
       })
       return updateBook
@@ -188,7 +192,12 @@ const {
 
   if (process.argv[2] && process.argv[3]) {
     const org = await createOrg(process.argv[2])
-    const book = await createBook(org.id, process.argv[3])
+    const bookWorkflow = process.argv[4] || 'word'
+    const submissionType = process.argv[5] || 'chapterProcessed'
+    const isWholeBook = submissionType !== 'wholebook'
+    bookData = { ...bookData, workflow: bookWorkflow }
+    console.log(bookData.settings)
+    const book = await createBook(org.id, process.argv[3], isWholeBook)
     console.log(
       `organisation ${org.name} and book ${book.title} created successfully`,
     )
