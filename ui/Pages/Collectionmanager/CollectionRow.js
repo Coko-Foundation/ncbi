@@ -369,7 +369,11 @@ const RowElement = React.forwardRef(
             >
               <Flex>
                 {isCollectionGroup && (
-                  <Icon color={th('colorText')} onClick={() => setCollapsed()}>
+                  <Icon
+                    color={th('colorText')}
+                    onClick={() => setCollapsed()}
+                    testId="collapse-icon"
+                  >
                     {collapsed ? 'chevron-right' : 'chevron-down'}
                   </Icon>
                 )}
