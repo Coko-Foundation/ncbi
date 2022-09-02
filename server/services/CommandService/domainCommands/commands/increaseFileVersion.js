@@ -87,13 +87,7 @@ class IncreaseFileVersionCommand {
         .findOne({ id: book.id })
     }
 
-    if (book.collectionId) {
-      const { collection } = await book
-        .$query(this.transaction)
-        .joinEager('collection')
-
-      await collection.updateCollectionStatus(this.transaction)
-    }
+    await book.updateStatus(this.transaction)
 
     return book
   }
