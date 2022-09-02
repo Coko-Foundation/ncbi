@@ -109,6 +109,7 @@ class Domain extends BaseCommand {
       } else {
         const domain = new Domain({
           ...book,
+          status: 'new-upload',
           ownerId: data.ownerId,
           currentUser: data.ownerId,
           metadata: {
