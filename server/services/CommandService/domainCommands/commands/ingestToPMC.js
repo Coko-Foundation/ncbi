@@ -150,13 +150,7 @@ class IngestToPMC {
       .patch({ status })
       .whereIn('id', filesUpdate)
 
-    if (book.collectionId) {
-      const { collection } = await book
-        .$query(this.optionstransaction)
-        .joinEager('collection')
-
-      await collection.updateCollectionStatus(this.transaction)
-    }
+    await book.updateStatus(this.transaction)
 
     return book
   }
