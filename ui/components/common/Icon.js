@@ -5,7 +5,7 @@ import { withTheme } from 'styled-components'
 import { Icon } from '@pubsweet/ui'
 
 const ExtendedIcon = props => {
-  const { className, children, color, theme, ...rest } = props
+  const { className, children, color, theme, testId, ...rest } = props
 
   let appliedColor = color
 
@@ -17,7 +17,7 @@ const ExtendedIcon = props => {
     <Icon
       className={className}
       color={appliedColor}
-      data-test-id={`extended-icon-${children}`}
+      data-test-id={testId}
       {...rest}
     >
       {children}
@@ -27,10 +27,12 @@ const ExtendedIcon = props => {
 
 ExtendedIcon.propTypes = {
   color: PropTypes.string,
+  testId: PropTypes.string,
 }
 
 ExtendedIcon.defaultProps = {
   color: null,
+  testId: null,
 }
 
 export default withTheme(ExtendedIcon)
