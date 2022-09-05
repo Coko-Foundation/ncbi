@@ -26,7 +26,7 @@ import query from '../../graphql'
 const PAGE = 'bookManager'
 
 export default ({ book }) => {
-  const [modalIsOpen, setIsOpen] = useState(false)
+  const [modalIsOpen, setIsOpen] = useState(true)
   const formRef = useRef(null)
   const [updateBookMetadata, { loading }] = useMutation(query.UPDATE_BOOK, {})
 

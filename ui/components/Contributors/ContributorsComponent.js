@@ -1,15 +1,23 @@
 import React, { useContext } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { ErrorMessage } from 'formik'
+import { ErrorMessage, Field } from 'formik'
 
+import {
+  TextFieldComponent as TextField,
+  Error,
+} from '../FormElements/FormikElements'
 import ConstantsContext from '../../../app/constantsContext'
 import Accordion from '../common/Accordion'
 import Button from '../common/Button'
-import { Error } from '../FormElements/FormikElements'
+
 import ContributorsContainer from './ContributorsContainer'
 
 const Wrapper = styled.div``
+
+const Inline = styled.div`
+  display: flex;
+`
 
 const ContributorsComponent = props => {
   const {
@@ -21,6 +29,7 @@ const ContributorsComponent = props => {
     variant,
     affiliations,
     setAffiliations,
+    hasGroups,
   } = props
 
   const { s } = useContext(ConstantsContext)
@@ -97,22 +106,31 @@ const ContributorsComponent = props => {
   const variants = {
     collaborativeAuthors: {
       label: 'Collaborative authors',
+      labelSingular: 'collaborative author',
       columns: [authorName],
     },
     seriesEditors: {
       label: 'Series editors',
+
       columns: [surname, givenName, role, degrees],
     },
     authors: {
       label: 'Authors',
+      labelSingular: 'author',
       columns: authorEditorColumns,
+      hasGroups,
+      groups: [''],
     },
     editors: {
       label: 'Editors',
+      labelSingular: 'editor',
       columns: authorEditorColumns,
+      hasGroups,
+      groups: [''],
     },
     componentEditors: {
       label: 'Editors',
+      labelSingular: 'editor',
       columns: [surname, givenName, suffix],
     },
   }
@@ -131,9 +149,23 @@ const ContributorsComponent = props => {
     return emptyRow
   }
 
-  const handleClickAdd = e => {
+  const handleClickAdd = e => group => {
     e.stopPropagation()
+    // console.log(group)
+
+    if (group) {
+      value.forEach(
+        x => x.group === group && x.items.push(makeEmptyRow(variant)),
+      )
+    }
+
     const newValue = [...value, makeEmptyRow(variant)]
+    onChange(newValue)
+  }
+
+  const handleClickAddGroup = e => {
+    e.stopPropagation()
+    const newValue = [...value, { group: '', items: [makeEmptyRow(variant)] }]
     onChange(newValue)
   }
 
@@ -150,26 +182,65 @@ const ContributorsComponent = props => {
     <Wrapper className={className}>
       <Accordion
         headerRightComponent={
-          <Button
-            disabled={disabled}
-            icon="plus"
-            onClick={handleClickAdd}
-            status="primary"
-            testId={`add-${name}`}
-          >
-            {s('form.add')}
-          </Button>
+          variants[variant].hasGroups && (
+            <Button
+              disabled={disabled}
+              icon="plus"
+              onClick={handleClickAddGroup}
+              status="primary"
+              testId={`add-group-${name}`}
+            >
+              {s('form.add')} contributor group
+            </Button>
+          )
         }
         label={variants[variant].label}
         startExpanded
       >
-        <ContributorsContainer
-          addOption={addOption}
-          columns={variants[variant].columns}
-          contributors={value}
-          disabled={disabled}
-          name={name}
-        />
+        {/* {console.log(value)} */}
+        {variants[variant].hasGroups ? (
+          value.map(item => {
+            return (
+              <>
+                <Inline>
+                  Contributor group{' '}
+                  <Button
+                    disabled={disabled}
+                    icon="plus"
+                    onClick={() => handleClickAdd(item.group)}
+                    status="primary"
+                    testId={`add-${name}`}
+                  >
+                    {`${s('form.add')} ${variants[variant].labelSingular}`} to
+                    contributor group
+                  </Button>
+                </Inline>
+                <Field
+                  component={TextField}
+                  // key={gr}
+                  label="Contributor group role"
+                  name={name}
+                  value={item.group}
+                />{' '}
+                <ContributorsContainer
+                  addOption={addOption}
+                  columns={variants[variant].columns}
+                  contributors={item.items}
+                  disabled={disabled}
+                  name={name}
+                />
+              </>
+            )
+          })
+        ) : (
+          <ContributorsContainer
+            addOption={addOption}
+            columns={variants[variant].columns}
+            contributors={value}
+            disabled={disabled}
+            name={name}
+          />
+        )}
 
         <ErrorMessage component={Error} name={name} />
       </Accordion>
@@ -194,6 +265,7 @@ ContributorsComponent.propTypes = {
   affiliations: PropTypes.arrayOf(PropTypes.shape(affiliationShape)),
   setAffiliations: PropTypes.func,
   disabled: PropTypes.bool,
+  hasGroups: PropTypes.bool,
   name: PropTypes.string.isRequired,
   onChange: PropTypes.func,
   value: PropTypes.arrayOf(PropTypes.shape(contributorShape)),
@@ -210,6 +282,7 @@ ContributorsComponent.defaultProps = {
   affiliations: [],
   setAffiliations: () => {},
   disabled: false,
+  hasGroups: true,
   onChange: () => {},
   value: [],
 }
