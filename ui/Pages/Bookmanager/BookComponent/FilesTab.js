@@ -81,6 +81,8 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
     bookComponentVersionId,
     sourceType,
     collectionSourceType,
+    isLatestVersion,
+    enableUpload,
   } = values
 
   const {
@@ -368,9 +370,15 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                   <SourceFiles
                     canUpload
                     checkboxColumn={checkboxColumn}
-                    disableUploadButton={disableUploadSource(
-                      statusActionObject,
-                    )}
+                    disableUploadButton={
+                      disableUploadSource(statusActionObject) ||
+                      // eslint-disable-next-line no-nested-ternary
+                      (chapterIndependently
+                        ? false
+                        : !isLatestVersion
+                        ? enableUpload
+                        : '')
+                    }
                     files={sourceFiles}
                     isUploading={isUploading}
                     refetchQueries={refetchQueriesFn({ both: true })}
@@ -392,9 +400,15 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                     canUpload
                     checkboxColumn={checkboxColumn}
                     conversionWorkflow={conversionWorkflow}
-                    disableUploadButton={disableUploadConverted(
-                      statusActionObject,
-                    )}
+                    disableUploadButton={
+                      disableUploadConverted(statusActionObject) ||
+                      // eslint-disable-next-line no-nested-ternary
+                      (chapterIndependently
+                        ? false
+                        : !isLatestVersion
+                        ? enableUpload
+                        : '')
+                    }
                     files={convertedFile}
                     isUploading={isLoadingConv}
                     refetchQueries={refetchQueriesFn({ both: true })}

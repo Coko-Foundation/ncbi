@@ -62,6 +62,7 @@ export const SCOPES = {
   canDownloadBook: 'download-bok',
   canArchiveBook: 'archive-book',
   canDeleteBook: 'delete-book',
+  enableUpload: 'enable-upload',
 
   canArchiveCollection: 'archive-collection',
   canDeleteCollection: 'delete-collection',
