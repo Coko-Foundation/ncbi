@@ -75,9 +75,13 @@ const reconvertBookComponent = async (_, { ids }, ctx) => {
 }
 
 const updateTagFile = async (_, { id, tag }, ctx) => {
-  const { bookComponentId } = await FileVersion.query().findOne({ id })
+  const { bookComponentId, bookId } = await FileVersion.query().findOne({ id })
 
-  await FileVersion.query().patch({ tag: null }).where({ bookComponentId, tag })
+  const objectClause = bookComponentId ? { bookComponentId } : { bookId }
+
+  await FileVersion.query()
+    .patch({ tag: null })
+    .where({ ...objectClause, tag })
 
   return FileVersion.query().patch({ tag }).findOne({ id }).returning('*')
 }
