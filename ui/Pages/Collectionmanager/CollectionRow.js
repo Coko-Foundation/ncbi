@@ -440,7 +440,11 @@ const RowElement = React.forwardRef(
                     </>
                     <Subtitles>
                       {(row.subTitle || []).map(sub => (
-                        <div key={sub}>{sub}</div>
+                        <div
+                          // eslint-disable-next-line react/no-danger
+                          dangerouslySetInnerHTML={{ __html: sub }}
+                          key={sub}
+                        />
                       ))}
                     </Subtitles>
                   </Title>

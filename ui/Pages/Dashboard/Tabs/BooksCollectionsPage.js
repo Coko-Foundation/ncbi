@@ -1,3 +1,4 @@
+/* eslint-disable react/no-danger */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable react/prop-types */
 
@@ -226,7 +227,7 @@ const BooksCollectionsPage = ({
             </MainTitle>
             <Subtitles>
               {(rowData.subTitle || []).map(sub => (
-                <div key={sub}>{sub}</div>
+                <div dangerouslySetInnerHTML={{ __html: sub }} key={sub} />
               ))}
             </Subtitles>
           </Title>
