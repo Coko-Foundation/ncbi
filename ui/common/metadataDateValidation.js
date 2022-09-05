@@ -264,9 +264,7 @@ export function EndMonthRequiredValidation(val, parent) {
   return isValid
 }
 
-export function publicationDateRequiredValidation(val, parent) {
-  const { publicationDateType } = parent
-  const isDateRange = publicationDateType?.split('-')[0] === 'pubr'
+export function publicationDateRequiredValidation(val, isDateRange) {
   let inValid = false
 
   if (isDateRange) {
@@ -354,4 +352,272 @@ export function publicationDateRequiredValidation(val, parent) {
   inValid = moment(results.join('-'), datePattern.join('-'), true).isValid()
 
   return results.length > 0 ? inValid : !inValid
+}
+
+export function isEmptyPublicationDate(val, isDateRange) {
+  if (isDateRange) {
+    const { endMonth, endYear, startMonth, startYear } = val
+
+    if (!!startMonth || !!startYear || !!endMonth || !!endYear) {
+      return false
+    }
+
+    return 'Date of publication is required'
+  }
+
+  const { day, month, year } = val
+
+  if (!!day || !!month || !!year) return false
+  return 'Date of publication is required'
+}
+
+export const dateValidations = value => {
+  const { day, month, year } = value
+  const [hasDay, hasMonth, hasYear] = [!!day, !!month, !!year]
+
+  // null/null/YEAR
+  if (!hasMonth && !hasDay && hasYear) {
+    if (!ValidDateCheck({ year })) return 'Not a valid year'
+    return false
+  }
+
+  // MM/null/YEAR	-	Yes
+  if (hasMonth && !hasDay && hasYear) {
+    if (!ValidDateCheck({ month, year })) return 'Not a valid date'
+    return false
+  }
+
+  // MM/DD/YEAR	-	Yes
+  if (hasMonth && hasDay && hasYear) {
+    if (!ValidDateCheck({ day, month, year })) return "This date doesn't exist"
+    return false
+  }
+
+  // null/DD/null
+  if (!hasMonth && hasDay && !hasYear)
+    return 'If day is provided, month and year must be provided too'
+  // null/DD/YEAR
+  if (!hasMonth && hasDay && hasYear)
+    return 'If day is provided, month must be provided too'
+  // MM/null/null
+  if (!hasMonth && !hasDay && !hasYear)
+    return 'If month is provided, year must be provided too'
+  // MM/DD/null
+  if (hasMonth && hasDay && !hasYear) return 'Year of publication is required'
+
+  return false
+}
+
+export const dateRangeValidations = value => {
+  const { startDay, startMonth, startYear, endDay, endMonth, endYear } = value
+
+  const [hasStartDay, hasStartMonth, hasStartYear] = [
+    !!startDay,
+    !!startMonth,
+    !!startYear,
+  ]
+
+  const [hasEndDay, hasEndMonth, hasEndYear] = [!!endDay, !!endMonth, !!endYear]
+
+  // null/null/YEAR-null/null/null	-	Yes
+  if (
+    !hasStartDay &&
+    !hasStartMonth &&
+    hasStartYear &&
+    !hasEndDay &&
+    !hasEndMonth &&
+    !hasEndYear
+  ) {
+    if (!ValidDateCheck({ year: startYear })) return 'Not a valid year'
+    return false
+  }
+
+  // MM/null/YEAR-null/null/null	-	Yes
+  if (
+    !hasStartDay &&
+    hasStartMonth &&
+    hasStartYear &&
+    !hasEndDay &&
+    !hasEndMonth &&
+    !hasEndYear
+  ) {
+    if (!ValidDateCheck({ month: startMonth, year: startYear }))
+      return 'Not a valid date'
+    return false
+  }
+
+  // MM/DD/YEAR-null/null/null	-	Yes
+  if (
+    hasStartDay &&
+    hasStartMonth &&
+    hasStartYear &&
+    !hasEndDay &&
+    !hasEndMonth &&
+    !hasEndYear
+  ) {
+    if (!ValidDateCheck({ day: startDay, month: startMonth, year: startYear }))
+      return "This date doesn't exist"
+    return false
+  }
+
+  // null/null/YEAR-MM/null/YEAR
+  if (!hasStartMonth && hasStartYear && hasEndMonth && hasEndYear) {
+    return 'If a closing month for the range is provided, a start month must be provided too'
+  }
+
+  // null/null/YEAR-MM/null/null
+  if (!hasStartMonth && hasStartYear && hasEndMonth && !hasEndYear) {
+    return 'If month is provided, year must be provided too'
+  }
+
+  // null/null/null-MM/null/null
+  if (!hasStartMonth && !hasStartYear && hasEndMonth && !hasEndYear) {
+    return 'Year of publication is required'
+  }
+
+  // MM/null/null-null/null/YEAR
+  if (hasStartMonth && !hasStartYear && !hasEndMonth && hasEndYear) {
+    return 'If month is provided, year must be provided too'
+  }
+
+  // MM/null/null-MM/null/null
+  if (hasStartMonth && !hasStartYear && hasEndMonth && !hasEndYear) {
+    return 'Year of publication is required'
+  }
+
+  // MM/null/null-MM/null/YEAR
+  if (hasStartMonth && !hasStartYear && hasEndMonth && hasEndYear) {
+    return 'If month is provided, year must be provided too'
+  }
+
+  // MM/null/YYYY-MM/null/null
+  if (hasStartMonth && hasStartYear && hasEndMonth && !hasEndYear) {
+    return 'If month is provided, year must be provided too'
+  }
+
+  // MM/null/YEAR-null/null/YEAR	 	No
+  if (hasStartMonth && hasStartYear && !hasEndMonth && hasEndYear) {
+    return 'If a start month for the range is provided, a closing month must be provided too'
+  }
+
+  if (!hasStartYear) {
+    return 'The year the publication range starts is required'
+  }
+
+  if (
+    !hasStartDay &&
+    hasStartMonth &&
+    hasStartYear &&
+    !hasStartDay &&
+    hasEndMonth &&
+    hasEndYear
+  ) {
+    if (!ValidDateCheck({ month: startMonth, year: startYear })) {
+      return `Start date does not exist`
+    }
+
+    if (!ValidDateCheck({ month: endMonth, year: endYear })) {
+      return `End date does not exist`
+    }
+
+    if (
+      moment(`${startYear}-${startMonth}`).isAfter(`${endYear}-${endMonth}`)
+    ) {
+      return `Start date should be earlier than end date`
+    }
+
+    return false
+  }
+
+  if (
+    hasStartDay &&
+    hasStartMonth &&
+    hasStartYear &&
+    hasStartDay &&
+    hasEndMonth &&
+    hasEndYear
+  ) {
+    if (
+      !ValidDateCheck({ day: startDay, month: startMonth, year: startYear })
+    ) {
+      return `Start date does not exist`
+    }
+
+    if (!ValidDateCheck({ day: endDay, month: endMonth, year: endYear })) {
+      return `End date does not exist`
+    }
+
+    if (
+      moment(`${startYear}-${startMonth}-${startDay}`).isAfter(
+        `${endYear}-${endMonth}-${endDay}`,
+      )
+    ) {
+      return `Start date should be earlier than end date`
+    }
+
+    return false
+  }
+
+  if (
+    !hasStartDay &&
+    !hasStartMonth &&
+    hasStartYear &&
+    !hasStartDay &&
+    !hasEndMonth &&
+    hasEndYear
+  ) {
+    if (!ValidDateCheck({ year: startYear })) return 'Not a valid start year'
+    if (!ValidDateCheck({ year: endYear })) return 'Not a valid end year'
+
+    if (startYear > endYear)
+      return 'End date should be larger or equal with start date '
+
+    return false
+  }
+
+  if (!hasStartMonth && hasStartYear && !hasEndMonth && hasEndYear) return false
+
+  if (hasStartMonth && hasStartYear && hasEndMonth && hasEndYear) return false
+
+  return 'Not a valid date range'
+}
+
+export const validatePublicationDate = (
+  value,
+  { parent, createError, path },
+) => {
+  const { publicationDateType } = parent
+
+  const isDateRange = publicationDateType
+    ? publicationDateType?.split('-')[0] === 'pubr'
+    : true
+
+  const emptyPublicationDate = isEmptyPublicationDate(value, isDateRange)
+
+  if (emptyPublicationDate) {
+    return createError({
+      path,
+      message: emptyPublicationDate,
+    })
+  }
+
+  const singleDateValidations = !isDateRange && dateValidations(value)
+
+  if (singleDateValidations) {
+    return createError({
+      path,
+      message: singleDateValidations,
+    })
+  }
+
+  const rangeDateValidations = isDateRange && dateRangeValidations(value)
+
+  if (rangeDateValidations) {
+    return createError({
+      path,
+      message: rangeDateValidations,
+    })
+  }
+
+  return true
 }

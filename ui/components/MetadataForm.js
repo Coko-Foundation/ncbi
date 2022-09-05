@@ -11,14 +11,7 @@ import {
   DayValidation,
   MonthValidation,
   DayYearValidation,
-  DateOfPublication,
-  PublicationMonthYearValidation,
-  PublicationStartRangeValidation,
-  PublicationYearValidation,
-  YearRequiredValidation,
-  publicationDateRequiredValidation,
-  StartMonthRequiredValidation,
-  EndMonthRequiredValidation,
+  validatePublicationDate,
 } from '../common/metadataDateValidation'
 
 import {
@@ -457,86 +450,16 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
           endMonth: yup.string().nullable(),
           endYear: yup.string().nullable(),
         })
-        .test(
-          'date-required',
-          'Date of publication is required',
+        .test('validator-custom', (value, { parent, createError, path }) => {
+          const customValidation = validatePublicationDate(value, {
+            parent,
+            createError,
+            path,
+          })
 
-          (val, { parent }) => DateOfPublication(val, parent),
-        )
-        .test('date-valid', 'Enter a valid date', (val, { parent }) =>
-          publicationDateRequiredValidation(val, parent),
-        )
-        .test(
-          'date-day-validation',
-          'If day is provided, month and year must be provided too.',
-          function validateDayOfPublication(val, { parent }) {
-            const { publicationDateType } = parent
-            if (!publicationDateType) return false
-
-            const type = publicationDateType.split('-')[0]
-            const isDate = type === 'pub'
-            let isValid = false
-
-            if (isDate) {
-              isValid = DayValidation(val)
-            } else {
-              isValid = true
-            }
-
-            return isValid
-          },
-        )
-        .test(
-          'date-day-validation',
-          'If day is provided, month must be provided too.',
-          function validateDayOfPublication(val, { parent }) {
-            const { publicationDateType } = parent
-            if (!publicationDateType) return false
-
-            const type = publicationDateType.split('-')[0]
-            const isDate = type === 'pub'
-            let isValid = false
-
-            if (isDate) {
-              isValid = DayYearValidation(val)
-            } else {
-              isValid = true
-            }
-
-            return isValid
-          },
-        )
-        .test(
-          'date-month-year-validation',
-          'If month is provided, year must be provided too.',
-          (val, { parent }) => PublicationMonthYearValidation(val, parent),
-        )
-        .test(
-          'start-year-validation',
-          'The year the publication range starts is required.',
-          (val, { parent }) => PublicationStartRangeValidation(val, parent),
-        )
-        .test(
-          'start-end-month-validation',
-          'Year of publication is required.',
-          (val, { parent }) => PublicationYearValidation(val, parent),
-        )
-        .test(
-          'start-month-end-month-validation',
-          'If month is provided, year must be provided too.',
-          (val, { parent }) => YearRequiredValidation(val, parent),
-        )
-        .test(
-          'start-month-validation',
-          'If a closing month for the range is provided, a start month must be provided too. ',
-          (val, { parent }) => StartMonthRequiredValidation(val, parent),
-        )
-        .test(
-          'end-month-validation',
-          'If a start month for the range is provided, a closing month must be provided too.  ',
-          (val, { parent }) => EndMonthRequiredValidation(val, parent),
-        ),
-
+          if (customValidation) return customValidation
+          return true
+        }),
     bookSourceType:
       (isChapterProcessed || isWholeBook) &&
       yup.string().nullable().required('Book source type is required'),
