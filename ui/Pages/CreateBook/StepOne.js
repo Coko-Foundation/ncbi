@@ -227,12 +227,6 @@ const StepOne = props => {
               }
             }
 
-            if (option?.value === 'authorManuscript') {
-              setFieldValue('conversionWorkflow', 'pdf')
-              setWorkflowKey(uuid())
-              setWordBook(true)
-            }
-
             if (option?.value === 'finalFullText') {
               setFieldValue('conversionWorkflow', null)
               setWorkflowKey(uuid())
