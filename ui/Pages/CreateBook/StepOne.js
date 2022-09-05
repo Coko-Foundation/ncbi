@@ -55,6 +55,8 @@ const StepOne = props => {
   const [workflowKey, setWorkflowKey] = useState(uuid())
   const [wholeBookType, setWholeBookType] = useState(false)
   const [wordBook, setWordBook] = useState(false)
+  const [contentType, setContentType] = useState(false)
+  const [submission, setSubmission] = useState()
 
   const initialFormValues = {
     collection: null,
@@ -125,14 +127,17 @@ const StepOne = props => {
             {
               label: 'Published PDF',
               value: 'publishedPDF',
+              isDisabled: contentType,
             },
             {
               label: 'Prepublication draft',
               value: 'prepublicationDraft',
+              isDisabled: contentType,
             },
             {
               label: 'Final full-text',
               value: 'finalFullText',
+              isDisabled: contentType,
             },
           ]
 
@@ -152,9 +157,7 @@ const StepOne = props => {
             {
               label: 'XML',
               value: 'xml',
-              disabled:
-                !acceptedWorkflows.includes('xml') ||
-                fundedContentType === 'authorManuscript',
+              disabled: !acceptedWorkflows.includes('xml'),
             },
           ]
 
@@ -197,12 +200,17 @@ const StepOne = props => {
           }
 
           const handleWorkflowChange = v => {
+            setSubmission(v)
             if (v === 'word') {
               setWordBook(false)
               // setFieldValue('submissionType', 'individualChapters')
               // HACK bypass pubsweet radio group not being a controlled component
               setSubmissionTypeKey(uuid())
             } else setWordBook(true)
+            if (v === 'xml' && wholeBookType) {
+              setFieldValue('fundedContentType', 'authorManuscript')
+              setContentType(true)
+            } else setContentType(false)
           }
 
           const handleFundedContentTypeChange = option => {
@@ -238,6 +246,16 @@ const StepOne = props => {
 
           const getDescription = key =>
             s(`fieldDescriptions.bookSettingsForm.${key}`)
+
+          const handleSubmissionChange = value => {
+            if (value === 'wholeBook' && submission === 'xml') {
+              setFieldValue('fundedContentType', 'authorManuscript')
+              setWholeBookType(true)
+              setContentType(true)
+            } else {
+              setWholeBookType(false)
+            }
+          }
 
           return (
             <Form noValidate>
@@ -275,22 +293,20 @@ const StepOne = props => {
                   testId="collection-select"
                 />
 
-                <Select
+                <Radio
                   description={s(
-                    'fieldDescriptions.bookSettingsForm.contentType',
+                    'fieldDescriptions.bookSettingsForm.submissionType',
                   )}
                   field={{
-                    name: 'fundedContentType',
-                    value: fundedContentType,
+                    name: 'submissionType',
+                    value: submissionType,
                   }}
                   form={formProps}
-                  isClearable
-                  isSearchable={false}
-                  label="Content type"
-                  onChange={handleFundedContentTypeChange}
-                  options={fundedContentTypeOptions}
+                  key={submissionTypeKey}
+                  label="Submission type"
+                  onChange={handleSubmissionChange}
+                  options={submissionTypeOptions}
                   required
-                  testId="contentType-select"
                 />
 
                 <Radio
@@ -308,26 +324,25 @@ const StepOne = props => {
                   options={conversionWorkflowOptions}
                   required
                 />
-
-                <Radio
-                  description={s(
-                    'fieldDescriptions.bookSettingsForm.submissionType',
-                  )}
-                  field={{
-                    name: 'submissionType',
-                    value: submissionType,
-                  }}
-                  form={formProps}
-                  key={submissionTypeKey}
-                  label="Submission type"
-                  onChange={value => {
-                    value === 'wholeBook'
-                      ? setWholeBookType(true)
-                      : setWholeBookType(false)
-                  }}
-                  options={submissionTypeOptions}
-                  required
-                />
+                {wholeBookType && wordBook && (
+                  <Select
+                    description={s(
+                      'fieldDescriptions.bookSettingsForm.contentType',
+                    )}
+                    field={{
+                      name: 'fundedContentType',
+                      value: fundedContentType,
+                    }}
+                    form={formProps}
+                    isClearable
+                    isSearchable={false}
+                    label="Content type"
+                    onChange={handleFundedContentTypeChange}
+                    options={fundedContentTypeOptions}
+                    required
+                    testId="contentType-select"
+                  />
+                )}
                 {wholeBookType && wordBook && (
                   <NumberInput
                     description={s(
