@@ -85,10 +85,10 @@ const StepOne = props => {
       .nullable()
       .required('Submission type is required'),
     title: yup.string().required('Title is required'),
-    fundedContentType: yup
-      .string()
-      .nullable()
-      .required('Content type is required'),
+    fundedContentType:
+      submission !== 'word' &&
+      wholeBookType &&
+      yup.string().nullable().required('Content type is required'),
     version:
       wholeBookType &&
       wordBook &&
@@ -248,12 +248,13 @@ const StepOne = props => {
             s(`fieldDescriptions.bookSettingsForm.${key}`)
 
           const handleSubmissionChange = value => {
-            if (value === 'wholeBook' && submission === 'xml') {
+            value === 'wholeBook'
+              ? setWholeBookType(true)
+              : setWholeBookType(false)
+
+            if (submission === 'xml') {
               setFieldValue('fundedContentType', 'authorManuscript')
-              setWholeBookType(true)
               setContentType(true)
-            } else {
-              setWholeBookType(false)
             }
           }
 
