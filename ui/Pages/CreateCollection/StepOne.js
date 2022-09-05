@@ -3,7 +3,6 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Formik, Form } from 'formik'
 import * as yup from 'yup'
-import moment from 'moment'
 
 import { grid } from '@pubsweet/ui-toolkit'
 
@@ -16,6 +15,7 @@ import {
 } from '../../components/FormElements/FormikElements'
 import { Button } from '../../components/common'
 import FormSection from '../../components/common/FormSection'
+import { validatePublicationDate } from '../../common/metadataDateValidation'
 
 // #region styled
 const Wrapper = styled.div`
@@ -59,34 +59,16 @@ const validations = yup.object().shape({
       startYear: yup.string().nullable(),
       endYear: yup.string().nullable(),
     })
-    .test(
-      'date-required',
-      'Date of publication is required',
-      function validateDateOfPublication(val) {
-        const { startYear, endYear } = val
+    .test('validator-custom', (value, { parent, createError, path }) => {
+      const customValidation = validatePublicationDate(value, {
+        parent,
+        createError,
+        path,
+      })
 
-        let isValid = false
-
-        if (endYear) {
-          isValid =
-            moment(startYear, 'YYYY', true).isValid() &&
-            moment(endYear, 'YYYY', true).isValid()
-        } else {
-          isValid = moment(startYear, 'YYYY', true).isValid()
-        }
-
-        return isValid
-      },
-    )
-    .test(
-      'date-range-valid',
-      'End year should be the same or later than start year',
-      function validateDateOfPublication(val) {
-        const { startYear, endYear } = val
-        const isValid = endYear ? startYear <= endYear : true
-        return isValid
-      },
-    ),
+      if (customValidation) return customValidation
+      return true
+    }),
   chapterProcessedSourceType: yup
     .string()
     .nullable()
