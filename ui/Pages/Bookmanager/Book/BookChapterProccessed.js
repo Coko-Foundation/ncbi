@@ -84,7 +84,7 @@ const PART = 'part'
 // eslint-disable-next-line no-unused-vars
 const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
-const BookManagerPage = () => {
+const BookManagerPage = ({ data, subscribeToMore }) => {
   const history = useHistory()
   const { bookId, organizationId } = useParams()
   const client = useApolloClient()
@@ -101,7 +101,7 @@ const BookManagerPage = () => {
   const [modalValues, setModalValues] = useState({})
 
   const {
-    GET_BOOK_USERS,
+    GET_BOOK,
     GET_ORGANIZATION,
     SUBMIT_BOOK_COMPONENTS,
     BOOK_COMPONENT_PUBLISH,
@@ -110,18 +110,6 @@ const BookManagerPage = () => {
     UPDATE_BOOK_COMPONENT_ORDER,
     REPEAT_BOOK_COMPONENT,
   } = query
-
-  // #region  Tree and hande data change
-  const { data, loading, subscribeToMore } = useQuery(GET_BOOK_USERS, {
-    variables: {
-      id: bookId,
-      input: {
-        skip: 0,
-        sort: { direction: 'asc', field: ['username'] },
-        take: 10,
-      },
-    },
-  })
 
   const tocComponent = data?.getBook.toc
 
@@ -183,7 +171,7 @@ const BookManagerPage = () => {
 
   const publishBookcompFn = selectedBookComponents => {
     return publishBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: {
         bookComponent: selectedBookComponents
           .filter(sel => sel.checked)
@@ -268,7 +256,7 @@ const BookManagerPage = () => {
       })
 
       updateBookComponentOrder({
-        refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+        refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
         variables: {
           bookId: data.getBook.id,
           divisionId,
@@ -304,7 +292,7 @@ const BookManagerPage = () => {
 
   const handleReloadPreview = () => {
     reconvertBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: {
         ids: selectedRows.map(selected => selected.id),
       },
@@ -597,7 +585,7 @@ const BookManagerPage = () => {
   }
 
   const canDragItemsInDivision =
-    data.getBook.settings?.toc?.order_chapters_by === 'manual'
+    data?.getBook?.settings?.toc?.order_chapters_by === 'manual'
 
   const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
     const finalPostObject = {
@@ -609,7 +597,7 @@ const BookManagerPage = () => {
     }
 
     return updateBookComponentOrder({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: finalPostObject,
     })
       .catch(res => {
@@ -634,7 +622,7 @@ const BookManagerPage = () => {
     }
 
     return repeatBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: finalPostObject,
     }).catch(res => {
       console.error(res)
@@ -647,7 +635,7 @@ const BookManagerPage = () => {
     })
   }
 
-  if (loading || !treeList) return null
+  if (!treeList) return null
 
   return (
     <RootPage>
@@ -668,7 +656,7 @@ const BookManagerPage = () => {
               <BookSettings
                 book={data && data.getBook}
                 collectionOptions={collectionOptions}
-                loading={loading || organizationLoading}
+                loading={organizationLoading}
               />
             </PermissionsGate>
 

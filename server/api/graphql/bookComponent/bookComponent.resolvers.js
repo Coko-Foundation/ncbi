@@ -806,9 +806,14 @@ module.exports = {
       })
     },
     async publishedVersions(bookComponent, _, ctx) {
+      if (bookComponent.publishedVersions)
+        return bookComponent.publishedVersions
       return BookComponent.publishedVersions(bookComponent)
     },
     async teams(bookComponent, _, ctx) {
+      // if it is loaded from Book Resolver
+      if (bookComponent.teams) return bookComponent.teams
+
       return ctx.connectors.Team.fetchAll(
         {
           objectId: bookComponent.id,
@@ -817,10 +822,8 @@ module.exports = {
         { eager: '[members.[user, alias]]' },
       )
     },
-    async owner(bookComponent) {
-      return User.query().findOne({
-        id: bookComponent.ownerId,
-      })
+    async owner(bookComponent, _, ctx) {
+      return ctx.loaders.User.load(bookComponent.ownerId)
     },
     async reviewsFiles(bookComponent, _, ctx) {
       if (bookComponent.componentType === 'part') return []
@@ -830,6 +833,7 @@ module.exports = {
         .for([bookComponent.id])
     },
     async reviewsResponse(bookComponent) {
+      if (bookComponent.reviewsResponse) return bookComponent.reviewsResponse
       return (
         (await Review.query().where({
           objectId: bookComponent.id,
@@ -861,18 +865,22 @@ module.exports = {
         .orderByRaw('file_versions.version_name::int desc')
     },
     async convertedFile(bookComponent) {
+      if (bookComponent.convertedFile) return bookComponent.convertedFile
       return await BookComponent.getFiles()
         .where({ 'file_versions.category': 'converted' })
         .for(bookComponent.id)
         .orderByRaw('file_versions.version_name::int desc')
     },
     async sourceFiles(bookComponent, _, ctx) {
+      if (bookComponent.sourceFiles) return bookComponent.sourceFiles
       return await BookComponent.getFiles()
         .where({ 'file_versions.category': 'source' })
         .for(bookComponent)
         .orderByRaw('file_versions.version_name::int desc')
     },
     async errors(bookComponent, _, ctx) {
+      if (bookComponent.errors) return bookComponent.errors
+
       const errorslist = await Errors.query()
         .where({ objectId: bookComponent.id, history: false })
         .orderBy('created')
@@ -880,6 +888,8 @@ module.exports = {
       return errorslist
     },
     async issues(bookComponent, _, ctx) {
+      if (bookComponent.issues) return bookComponent.issues
+
       const issuesList = await Issue.query()
         .where({ objectId: bookComponent.id })
         .orderBy('created')

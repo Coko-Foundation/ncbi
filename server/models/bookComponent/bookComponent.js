@@ -403,6 +403,7 @@ class BookComponent extends BaseModel {
       'file_versions.copied',
       'file_versions.tag',
       'file_versions.version_name',
+      'file_versions.bookComponentId',
       'file_versions.id as bcfId',
       'file_versions.parentId',
       'file_versions.status',

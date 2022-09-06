@@ -96,7 +96,7 @@ build_develop_image:
     - docker push $IMAGE_ORG/ncbi-develop:$CI_COMMIT_SHA
     - docker push $IMAGE_ORG/ncbi-develop:latest
   only:
-    - develop
+    - react-window-list
 
 build_staging_image:
   stage: build_deploy_image
@@ -129,7 +129,7 @@ deploy to develop server:
   script:
     - ssh ${DEVELOP_SSH_USER}@${DEVELOP_SSH_URL} -p ${DEVELOP_SSH_PORT} "docker pull cokoapps/ncbi-develop:latest && sudo systemctl restart ncbi.service"
   only:
-    - develop
+    - react-window-list
 
 deploy to staging server:
   image: debian:stable-slim
