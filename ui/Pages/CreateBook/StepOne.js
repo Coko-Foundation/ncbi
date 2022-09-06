@@ -123,6 +123,7 @@ const StepOne = props => {
             {
               label: 'Author manuscript',
               value: 'authorManuscript',
+              isDisabled: contentType,
             },
             {
               label: 'Published PDF',
@@ -137,7 +138,6 @@ const StepOne = props => {
             {
               label: 'Final full-text',
               value: 'finalFullText',
-              isDisabled: contentType,
             },
           ]
 
@@ -208,7 +208,7 @@ const StepOne = props => {
               setSubmissionTypeKey(uuid())
             } else setWordBook(true)
             if (v === 'xml' && wholeBookType) {
-              setFieldValue('fundedContentType', 'authorManuscript')
+              setFieldValue('fundedContentType', 'finalFullText')
               setContentType(true)
             } else setContentType(false)
           }
@@ -247,7 +247,7 @@ const StepOne = props => {
               : setWholeBookType(false)
 
             if (submission === 'xml') {
-              setFieldValue('fundedContentType', 'authorManuscript')
+              setFieldValue('fundedContentType', 'finalFullText')
               setContentType(true)
             }
           }
