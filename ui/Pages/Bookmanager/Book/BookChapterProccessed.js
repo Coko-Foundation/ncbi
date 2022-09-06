@@ -103,6 +103,9 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const [modalValues, setModalValues] = useState({})
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
 
+  const [indexes, setIndexes] = useState(null)
+  const [currentIndex, setCurrentIndex] = useState(null)
+
   const {
     GET_BOOK,
     GET_ORGANIZATION,
@@ -502,6 +505,12 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   }
 
   useEffect(() => {
+    if (indexes && indexes.length > 0) {
+      setCurrentIndex(indexes[0])
+    }
+  }, [JSON.stringify(indexes)])
+
+  useEffect(() => {
     if (collapseAll) {
       setCollapsed(
         cloneDeep(
@@ -771,6 +780,38 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                   />
                 </SelectAll>
               )}
+              <a
+                onClick={() => {
+                  const inx = indexes.findIndex(i => i === currentIndex)
+                  setCurrentIndex(indexes[inx - 1])
+                }}
+              >
+                &gt;
+              </a>
+              <SearchBar
+                onChange={e => {
+                  setIndexes(
+                    getTreeList(section.bookComponents, treeList)
+                      .map((el, i) => {
+                        if (JSON.stringify(el).includes(e.target.value)) {
+                          return i
+                        }
+
+                        return null
+                      })
+                      .filter(x => x),
+                  )
+                }}
+              />
+              <a
+                onClick={() => {
+                  const inx = indexes.findIndex(i => i === currentIndex)
+                  setCurrentIndex(indexes[inx + 1])
+                }}
+              >
+                &lt;
+              </a>
+
               <DivisionContainer
                 allowedStatusesToMove={allowedStatusesToMove}
                 book={data && data.getBook}
@@ -781,6 +822,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 divisionName={section.label}
                 dragComponent={handleDragComponent}
                 id={section.id}
+                index={currentIndex}
                 key={`division${section.id}`}
                 onRowClick={item => handleRowClick(item)}
                 rootComponents={getTreeList(section.bookComponents, treeList)}
@@ -910,3 +952,15 @@ export default props => (
     <BookManagerPage {...props} />
   </DragAndDrop>
 )
+
+const SearchBar = ({ onChange }) => {
+  return (
+    <input
+      id="header-search"
+      name=""
+      onChange={onChange}
+      placeholder="Search"
+      type="text"
+    />
+  )
+}

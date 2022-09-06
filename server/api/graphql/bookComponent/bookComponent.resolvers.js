@@ -823,6 +823,7 @@ module.exports = {
       )
     },
     async owner(bookComponent, _, ctx) {
+      if (!bookComponent.ownerId) return null
       return ctx.loaders.User.load(bookComponent.ownerId)
     },
     async reviewsFiles(bookComponent, _, ctx) {

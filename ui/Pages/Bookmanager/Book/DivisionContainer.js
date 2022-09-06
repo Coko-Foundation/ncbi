@@ -3,12 +3,18 @@
 import React, { Component } from 'react'
 import { DropTarget } from 'react-dnd'
 import { FixedSizeList as List } from 'react-window'
+import c from 'config'
 import BookComponentRow from './BookComponentRow'
 import { Notification } from '../../../components'
 
 import Row from './Row'
 
 class Container extends Component {
+  constructor(props) {
+    super(props)
+    this.inputField = React.createRef()
+  }
+
   render() {
     const {
       connectDropTarget,
@@ -16,6 +22,7 @@ class Container extends Component {
       book,
       setPartIsOpen,
       setPartModalValues,
+      index,
     } = this.props
 
     let style = {
@@ -52,6 +59,11 @@ class Container extends Component {
     }
 
     const root = rootComponents.filter(r => r)
+
+    if (index) {
+      console.log(index)
+      this.inputField.current.scrollToItem(index, 'center')
+    }
 
     // eslint-disable-next-line no-shadow
     const Rows = ({ index, style }) => {
@@ -96,6 +108,7 @@ class Container extends Component {
           height={Math.min(500, 89 * root.length)}
           itemCount={root.length}
           itemSize={89}
+          ref={this.inputField}
         >
           {Rows}
         </List>
