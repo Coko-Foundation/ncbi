@@ -151,9 +151,87 @@ describe('System Admin pages (Organisation)', () => {
       cy.contains('span', 'XML').should('not.have.attr', 'disabled')
     }
 
+    const wfs = [workflows[wfIndex1].name, workflows[wfIndex2].name]
+
+    wfs.forEach(wf => {
+      cy.log(`this is the workflow ${wf}`)
+
+      if (wf === 'PDF') {
+        cy.contains('span', 'Complete books and documents').click()
+        cy.contains('span', wf).click()
+        cy.get('[data-test-id="contentType-select"]').click()
+
+        cy.contains('.select__option', 'Author manuscript').should(
+          'not.have.class',
+          'select__option--is-disabled',
+        )
+
+        cy.contains('.select__option', 'Published PDF').should(
+          'not.have.class',
+          'select__option--is-disabled',
+        )
+
+        cy.contains('.select__option', 'Prepublication draft').should(
+          'not.have.class',
+          'select__option--is-disabled',
+        )
+
+        cy.contains('.select__option', 'Final full-text').should(
+          'not.have.class',
+          'select__option--is-disabled',
+        )
+
+        cy.contains('span.sc-jKJlTe', 'Individual chapters').click().click()
+
+        cy.get('[name="version"]').should('not.exist')
+        cy.get('[data-test-id="contentType-select"]').should('not.exist')
+      }
+
+      if (wf === 'XML') {
+        cy.contains('span', 'Complete books and documents').click()
+        cy.contains('span', wf).click()
+        cy.contains('.select__single-value', 'Final full-text')
+        cy.get('.select__clear-indicator').click()
+        cy.get('[data-test-id="contentType-select"]').click()
+
+        cy.contains('.select__option', 'Author manuscript').should(
+          'have.class',
+          'select__option--is-disabled',
+        )
+
+        cy.contains('.select__option', 'Published PDF').should(
+          'have.class',
+          'select__option--is-disabled',
+        )
+
+        cy.contains('.select__option', 'Prepublication draft').should(
+          'have.class',
+          'select__option--is-disabled',
+        )
+
+        cy.contains('.select__option', 'Final full-text').should(
+          'not.have.class',
+          'select__option--is-disabled',
+        )
+
+        cy.contains('span', 'Individual chapters').click().click()
+        cy.get('[name="version"]').should('not.exist')
+        cy.get('[data-test-id="contentType-select"]').should('not.exist')
+      }
+
+      if (wf === 'Word') {
+        cy.contains('span', wf)
+        cy.get('[name="version"]').should('not.exist')
+        cy.get('[data-test-id="contentType-select"]').should('not.exist')
+      }
+    })
+
+    // cy.get('[data-test-id="contentType-select"]').click()
+    cy.reload()
     cy.contains('button', 'Next').click()
-    cy.contains('div', 'Conversion workflow is required')
+    cy.contains('div', 'Title is required')
     cy.contains('div', 'Submission type is required')
+    cy.contains('div', 'Conversion workflow is required')
   })
 
   it('creating a complete book', () => {
