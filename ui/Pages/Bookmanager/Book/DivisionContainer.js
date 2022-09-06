@@ -3,7 +3,6 @@
 import React, { Component } from 'react'
 import { DropTarget } from 'react-dnd'
 import { FixedSizeList as List } from 'react-window'
-import c from 'config'
 import BookComponentRow from './BookComponentRow'
 import { Notification } from '../../../components'
 
@@ -61,7 +60,6 @@ class Container extends Component {
     const root = rootComponents.filter(r => r)
 
     if (index) {
-      console.log(index)
       this.inputField.current.scrollToItem(index, 'center')
     }
 
