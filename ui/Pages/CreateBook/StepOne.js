@@ -226,16 +226,6 @@ const StepOne = props => {
                 setWorkflowKey(uuid())
               }
             }
-
-            if (option?.value === 'finalFullText') {
-              setFieldValue('conversionWorkflow', null)
-              setWorkflowKey(uuid())
-            }
-
-            if (option?.value === 'finalFullText') {
-              setFieldValue('conversionWorkflow', null)
-              setWorkflowKey(uuid())
-            }
           }
 
           const getDescription = key =>
