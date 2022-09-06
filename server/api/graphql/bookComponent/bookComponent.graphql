@@ -154,6 +154,7 @@ enum PublishType {
 
 extend type Query {
   getChaptersOverview(input: SearchModelInput): BookComponentOverviewOutput!
+  getNextPreviousBookComponent(id: ID!): [BookComponent]
   getBookComponents(bookId: ID!): [BookComponent!]
   getBookComponent(id: ID!): BookComponent!
 }

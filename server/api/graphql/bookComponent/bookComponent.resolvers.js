@@ -795,6 +795,60 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
   return createdBookComponent
 }
 
+const getNextPreviousBookComponent = async (_, { id }, ctx) => {
+  const { divisionId } = await BookComponent.query().findOne({
+    bookComponentVersionId: id,
+  })
+
+  const { bookComponents } = await Division.query().findOne({
+    id: divisionId,
+  })
+
+  const searchChildren = async arrayId => {
+    const nestBookComponents = await BookComponent.query().whereIn(
+      'id',
+      arrayId,
+    )
+
+    const localList = []
+
+    // eslint-disable-next-line no-plusplus
+    for (let i; i < nestBookComponents.length; i++) {
+      localList.push(nestBookComponents[i])
+
+      if (nestBookComponents[i].bookComponents.length > 0) {
+        localList.concat(await searchChildren(bookComponents[i].bookComponents))
+      }
+    }
+
+    return localList
+  }
+
+  const flatBookComponents = await searchChildren(bookComponents)
+
+  const itemsReturn = flatBookComponents.map(x => ({
+    id: x.id,
+    title: x.title,
+    bookComponentVersionId: x.bookComponentVersionId,
+    metadata: {
+      filename: x.metadata?.filename,
+    },
+  }))
+
+  let nextComp = null
+  let prevComp = null
+
+  const index = itemsReturn?.findIndex(x => x.id === id)
+
+  const currentComp = itemsReturn[index]
+
+  nextComp = index + 1 < itemsReturn.length ? itemsReturn[index + 1] : null
+
+  prevComp = index - 1 > -1 ? itemsReturn[index - 1] : null
+
+  return [prevComp, currentComp, nextComp]
+}
+
 module.exports = {
   BookComponent: {
     async alias(bookComponent) {
@@ -823,6 +877,7 @@ module.exports = {
       )
     },
     async owner(bookComponent, _, ctx) {
+      if (!bookComponent.ownerId) return null
       return ctx.loaders.User.load(bookComponent.ownerId)
     },
     async reviewsFiles(bookComponent, _, ctx) {
@@ -915,6 +970,7 @@ module.exports = {
     getBookComponent,
     getBookComponents,
     getChaptersOverview,
+    getNextPreviousBookComponent,
   },
   Subscription: {
     conversionCompleted: {
