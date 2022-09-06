@@ -86,20 +86,28 @@ Cypress.Commands.add(
   (
     bookTitle,
     wfName1,
-    bookType,
+    submissionType,
     contentType = 'Final full-text',
     collectionName = '',
   ) => {
     cy.get('[data-test-id="create-new-book"]').click()
     cy.get('[name="title"]').type(bookTitle)
-    cy.get('[data-test-id="contentType-select"]').type(`${contentType} {enter}`)
+    cy.contains('span', submissionType).click()
 
     cy.contains('span', wfName1).click({ force: true })
-    cy.contains('span', bookType).click()
 
     cy.get('[data-test-id="collection-select"]').type(
       `${collectionName} {enter}`,
     )
+
+    if (
+      wfName1 === 'PDF' &&
+      submissionType === 'Complete books and documents'
+    ) {
+      cy.get('[data-test-id="contentType-select"]').type(
+        `${contentType} {enter}`,
+      )
+    }
 
     cy.get('[data-test-id="next-step"]').click({ force: true })
 
