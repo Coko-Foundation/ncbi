@@ -5,13 +5,34 @@ const {
   Team,
   User,
   Book,
-  TeamMember,
+  Collection,
 } = require('@pubsweet/models')
+
+/** 
+@dev :cmd arguements
+      [2] - organisation name [can be existing or new],
+      [3] - book name [new book name],
+      [4] - workflow [word,pdf,xml],
+      [5] - Submission type [wholebook, chapterProcessed]
+      [6] - Existing collection id
+*/
 
 ;(async () => {
   const user = await User.findByField('username', 'admin').then(
     users => users[0],
   )
+  const allowedWorkflows = ['word', 'pdf', 'xml']
+  const validateWorflow = workflow => {
+    let workflowIndex = -1
+    workflowIndex = allowedWorkflows.findIndex(
+      wf => wf.toLowerCase() === workflow.toLowerCase(),
+    )
+    return {
+      isTrue: workflowIndex >= 0,
+      workflowIndex,
+    }
+  }
+
   // const orgName = process.argv[2] ? process.argv[2] : 'newTestOrg1326'
   const orgData = {
     name: '',
@@ -130,12 +151,17 @@ const {
   const createOrg = async orgName => {
     try {
       if (!orgName) orgName = 'newTestOrg1113'
-      const org = await Organisation.create({
-        ...orgData,
-        name: orgName,
-        abbreviation: orgName,
-        publisherId: null,
-      })
+      let org
+
+      org = await Organisation.query().findOne({ name: orgName })
+      if (!org) {
+        org = await Organisation.create({
+          ...orgData,
+          name: orgName,
+          abbreviation: orgName,
+          publisherId: null,
+        })
+      }
 
       if (orgData.teams && org) {
         await Promise.all(
@@ -190,17 +216,50 @@ const {
     }
   }
 
+  const updateCollection = async (collectionId, bookId) => {
+    try {
+      const collection = await Collection.query().findOne({ id: collectionId })
+      if (collection) {
+        const { components } = collection
+        if (components) {
+          components.push(bookId)
+          const updateCollection = await Collection.query().patchAndFetchById(
+            collectionId,
+            collection,
+          )
+          return updateCollection
+        }
+      }
+    } catch (err) {
+      console.log(err)
+    }
+  }
+  updateCollection(process.argv[6], 'c5f466cc-6636-4375-997d-8ae8bff4774f')
+
   if (process.argv[2] && process.argv[3]) {
     const org = await createOrg(process.argv[2])
-    const bookWorkflow = process.argv[4] || 'word'
-    const submissionType = process.argv[5] || 'chapterProcessed'
-    const isWholeBook = submissionType !== 'wholebook'
-    bookData = { ...bookData, workflow: bookWorkflow }
-    console.log(bookData.settings)
-    const book = await createBook(org.id, process.argv[3], isWholeBook)
-    console.log(
-      `organisation ${org.name} and book ${book.title} created successfully`,
+    console.log(`organisation ${org.name} created`)
+    const { isTrue: isWorkflowTrue, workflowIndex } = validateWorflow(
+      process.argv[4],
     )
+    const selectedWorkflow = isWorkflowTrue
+      ? allowedWorkflows[workflowIndex]
+      : allowedWorkflows[1]
+    const submissionType = process.argv[5] || 'chapterProcessed'
+    const collectionId = process.argv[6] || null
+    const isWholeBook = submissionType !== 'wholebook'
+    bookData = { ...bookData, workflow: selectedWorkflow, collectionId }
+    const book = await createBook(org.id, process.argv[3], isWholeBook)
+    if (book) {
+      console.log(` book ${book.title} created successfully`)
+    }
+    if (collectionId) {
+      const updatedCollection = await updateCollection(collectionId, book.id)
+      if (updatedCollection)
+        console.log(
+          `${book.title} added to ${updateCollection.name} successfully`,
+        )
+    }
   } else {
     const org = await createOrg(process.argv[2])
     console.log(`organisation ${org.name} created`)
