@@ -73,6 +73,10 @@ const WholeBookTabs = ({
     bookTeams: book.teams,
   })
 
+  const enableUpload = !PermissionsGate({
+    scopes: ['enable-upload'],
+  })
+
   const inReviewConverting = () => {
     if (book.status === 'in-review') {
       return (
@@ -125,8 +129,10 @@ const WholeBookTabs = ({
           componentStatus={book.status}
           componentTitle={book.title}
           convertedFile={book.convertedFile}
+          enableUpload={enableUpload}
           FeedBack={FeedBackUI}
           groupChaptersInParts={false}
+          isLatestVersion={isLatestVersion}
           isWholeBook
           listOfPartsOfBook={[]}
           parentPartsOfComponent={[]}
@@ -158,6 +164,8 @@ const WholeBookTabs = ({
               sourceType: book.metadata.sourceType,
               collectionSourceType:
                 book?.collection?.metadata.wholeBookSourceType,
+              isLatestVersion,
+              enableUpload,
               ...book,
               bookComponentVersionId:
                 book?.bookComponents[0]?.bookComponentVersionId,

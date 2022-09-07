@@ -52,11 +52,11 @@ describe('User permissions', () => {
 
   it('user without role permissions ', () => {
     cy.login(generalUser)
+    cy.get('[data-test-id="books-and collections-tab"]').should('exist')
     cy.contains('div', organisation.name).click()
     cy.get('[data-test-id="create-new-book"]').should('not.exist')
     cy.get('[data-test-id="users-tab"]').should('not.exist')
     cy.get('[data-test-id="create-new-collection"]').should('not.exist')
-    cy.get('[data-test-id="books-and collections-tab"]').should('exist')
     cy.contains('div', chapterProcessedBook.title).click()
     cy.contains('div', "You don't have sufficient permissions")
     cy.get('[data-test-id="bookMetadata"]').should('not.exist')

@@ -72,9 +72,10 @@ const Preview = ({
   parentPartsOfComponent,
   FeedBack, // component
   isWholeBook = false,
+  isLatestVersion,
+  enableUpload,
 }) => {
   const [previewLink, setLink] = useState(null)
-
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
   const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
 
@@ -276,6 +277,13 @@ const Preview = ({
 
   let previewContent = <NoPreviewNote>{previewTabText}</NoPreviewNote>
 
+  const latestVersion = (
+    <NoPreviewNote>
+      {' '}
+      Previews are only supported for the latest version
+    </NoPreviewNote>
+  )
+
   const disablePublish = () => {
     // if we have preview link
     if (hasPreviewLink) {
@@ -320,7 +328,16 @@ const Preview = ({
 
   return (
     <Wrapper>
-      <PreviewWrapper>{previewContent}</PreviewWrapper>
+      <PreviewWrapper>
+        {
+          // eslint-disable-next-line no-nested-ternary
+          !isWholeBook
+            ? previewContent
+            : isLatestVersion
+            ? previewContent
+            : latestVersion
+        }
+      </PreviewWrapper>
       <ActionBar
         leftComponent={
           <ButtonGroup>
@@ -331,7 +348,17 @@ const Preview = ({
                 ]}
               >
                 <Button
-                  disabled={publishing || disablePublish()}
+                  dataTestId="book-comp-publish"
+                  disabled={
+                    publishing ||
+                    disablePublish() ||
+                    // eslint-disable-next-line no-nested-ternary
+                    (!isWholeBook
+                      ? false
+                      : !isLatestVersion
+                      ? enableUpload
+                      : '')
+                  }
                   onClick={() => {
                     componentStatus === 'in-review'
                       ? setReviewConfirmIsOpen(true)
