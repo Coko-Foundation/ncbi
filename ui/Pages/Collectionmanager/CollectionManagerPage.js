@@ -6,7 +6,7 @@ import { useHistory } from 'react-router-dom'
 
 import { grid } from '@pubsweet/ui-toolkit'
 
-import DivisionContainer from '../Bookmanager/Book/DivisionContainer'
+import DivisionContainer from './DivisionContainer'
 import {
   ActionBar,
   BookHeader,
