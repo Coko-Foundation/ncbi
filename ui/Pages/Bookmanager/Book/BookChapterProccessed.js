@@ -1,3 +1,6 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
@@ -507,6 +510,8 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   useEffect(() => {
     if (indexes && indexes.length > 0) {
       setCurrentIndex(indexes[0])
+    } else {
+      setCurrentIndex(null)
     }
   }, [JSON.stringify(indexes)])
 
@@ -790,17 +795,21 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
               </a>
               <SearchBar
                 onChange={e => {
-                  setIndexes(
-                    getTreeList(section.bookComponents, treeList)
-                      .map((el, i) => {
-                        if (JSON.stringify(el).includes(e.target.value)) {
-                          return i
-                        }
+                  if (e.target.value === '') {
+                    setIndexes([])
+                  } else {
+                    setIndexes(
+                      getTreeList(section.bookComponents, treeList)
+                        .map((el, i) => {
+                          if (JSON.stringify(el).includes(e.target.value)) {
+                            return i
+                          }
 
-                        return null
-                      })
-                      .filter(x => x),
-                  )
+                          return null
+                        })
+                        .filter(x => x),
+                    )
+                  }
                 }}
               />
               <a

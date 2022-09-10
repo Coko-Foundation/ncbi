@@ -72,6 +72,7 @@ class BookComponentRow extends Component {
       orderSetting,
       showTOCLabel,
       style,
+      highlight,
     } = this.props
 
     const workflow = book?.workflow
@@ -98,6 +99,7 @@ class BookComponentRow extends Component {
           })}
           disableCheck={disableCheck(row)}
           divisionName={divisionName}
+          highlight={highlight === index}
           index={index}
           key={`l0${row.id}`}
           listId={listId}

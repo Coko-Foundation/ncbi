@@ -17,6 +17,7 @@ import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region  Styles
 const Wrapper = styled.div`
+  background: ${props => (props.highlight ? '#eee' : 'transparent')};
   opacity: ${props => (props.hide ? 0 : 1)};
 `
 
@@ -239,6 +240,7 @@ const RowElement = React.forwardRef(
       setPartModalValues,
       counter,
       style,
+      highlight,
     },
     ref,
   ) => {
@@ -273,7 +275,7 @@ const RowElement = React.forwardRef(
     }
 
     const showRowDetails =
-      row.componentType !== 'part' || !!row.metadata.filename
+      row.componentType !== 'part' || !!row?.metadata?.filename || ''
 
     const getErrorAsignees = errors => {
       const asignes = errors
@@ -334,6 +336,7 @@ const RowElement = React.forwardRef(
         data-test-id={`${row.title}-wrapper`}
         data-type={row.componentType}
         hide={isDragging}
+        highlight={highlight}
         index={index}
         ref={elementRef}
         style={style}

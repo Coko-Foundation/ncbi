@@ -1,8 +1,8 @@
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/prop-types */
-import React, { Component } from 'react'
+import React, { Component, memo } from 'react'
 import { DropTarget } from 'react-dnd'
-import { FixedSizeList as List } from 'react-window'
+import { FixedSizeList as List, areEqual } from 'react-window'
 import BookComponentRow from './BookComponentRow'
 import { Notification } from '../../../components'
 
@@ -60,14 +60,15 @@ class Container extends Component {
     const root = rootComponents.filter(r => r)
 
     if (index) {
-      this.inputField.current.scrollToItem(index, 'center')
+      this.inputField.current.scrollToItem(index, 'start')
     }
 
     // eslint-disable-next-line no-shadow
-    const Rows = ({ index, style }) => {
-      const bookComponent = root[index]
+    const Rows = memo(({ index: innerIndex, style }) => {
+      const bookComponent = root[innerIndex]
       return (
         <BookComponentRow
+          active={bookComponent.isActive ? 'active' : 'inactive'}
           allowedStatusesToMove={allowedStatusesToMove}
           book={book}
           canDragItemsInDivision={canDragItemsInDivision}
@@ -75,7 +76,8 @@ class Container extends Component {
           collapsedParts={collapsed}
           divisionName={divisionName}
           dragComponent={dragComponent}
-          index={index}
+          highlight={index}
+          index={innerIndex}
           key={`BookComponentRow${bookComponent.id}`}
           listId={divisionId}
           moveCard={moveCard}
@@ -97,7 +99,7 @@ class Container extends Component {
           updateOrder={updateOrder}
         />
       )
-    }
+    }, areEqual)
 
     return connectDropTarget(
       <div data-test-id={testId} style={{ ...style }}>
