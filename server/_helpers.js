@@ -1,5 +1,6 @@
 const { cloneDeep, set } = require('lodash')
 const db = require('@pubsweet/db-manager/src/db')
+const sax = require('sax')
 
 /**
  * Flattens the keys of an object
@@ -96,6 +97,21 @@ const replaceSpecialChars = str => {
   return str.toString().replaceAll('&', '&amp;')
 }
 
+const getAllProcessingInstructions = content => {
+  const strict = true
+  const parser = sax.parser(strict)
+
+  const processingInstructions = []
+
+  parser.onprocessinginstruction = attr => {
+    processingInstructions.push(attr.name)
+  }
+
+  parser.write(content)
+
+  return processingInstructions
+}
+
 module.exports = {
   flattenKeys,
   makeRandomString,
@@ -103,4 +119,5 @@ module.exports = {
   getNewAlias,
   getAliasWithoutVersion,
   replaceSpecialChars,
+  getAllProcessingInstructions,
 }

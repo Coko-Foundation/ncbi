@@ -64,6 +64,7 @@ class XmlFactory {
       { isCollection: false },
     )
 
+    bookMeta.setProcessingInstructions(content) // setting the processing instructions here as the we are loosing them later when we parse the content.
     const bookMetaXml = bookMeta.build()
 
     const tocXml = await XmlFactory.createTocXml(book.id)

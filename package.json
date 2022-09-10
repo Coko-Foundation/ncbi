@@ -127,6 +127,7 @@
     "readable-stream": "^3.6.0",
     "recompose": "^0.30.0",
     "regenerator-runtime": "^0.13.3",
+    "sax": "^1.2.4",
     "sanitize-html": "^1.27.0",
     "scroll-to-element": "^2.0.3",
     "string-replace-loader": "^2.1.1",
