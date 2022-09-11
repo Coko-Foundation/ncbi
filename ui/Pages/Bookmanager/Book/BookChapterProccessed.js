@@ -340,6 +340,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const { currentUser } = useContext(CurrentUserContext)
 
   const allowedStatusesToMove = [
+    'new-upload', // todo: remove this line
     'loading-preview',
     'loading-errors',
     'preview',
@@ -834,7 +835,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 index={currentIndex}
                 key={`division${section.id}`}
                 onRowClick={item => handleRowClick(item)}
-                rootComponents={getTreeList(section.bookComponents, treeList)}
+                rootComponents={getTreeList(
+                  section.bookComponents,
+                  treeList,
+                ).filter(r => r)}
                 selectedRows={selectedRows}
                 setCollapsedPart={setCollapsedPart}
                 setPartIsOpen={setPartIsOpen}
