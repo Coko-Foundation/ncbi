@@ -19,6 +19,27 @@ describe('User permissions', () => {
     cy.exec(`node ./scripts/seedUser.js create sysAdminUser@gmail.com sysAdmin`)
   })
 
+  it('Fails if required fields not filled in', () => {
+    cy.visit('/signup')
+    cy.get('input[name="username"]').focus().blur()
+    cy.get('input[name="email"]').focus().blur()
+    cy.get('input[name="password"]').focus().blur()
+    cy.get('button[type="submit"]').should('be.disabled')
+    cy.get('button[type="submit"]').click({ force: true })
+    cy.contains('Register')
+  })
+
+  it('Doesn`t logs in the user with wrong credentials', () => {
+    cy.visit('/login')
+
+    cy.get('input[name="username"]').type(admin.username)
+    cy.get('input[name="password"]').type(`-----`)
+    cy.get('button[type="submit"]').click()
+
+    cy.url().should('eq', `${Cypress.config().baseUrl}/login`)
+    cy.contains('Something went wrong')
+  })
+
   it('Register a user', () => {
     cy.addUser(generalUser)
   })
@@ -41,6 +62,14 @@ describe('User permissions', () => {
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.contains(organisation.name).click()
     cy.get('[data-test-id="users-tab"]').click()
+
+    cy.get('[data-test-id="search"]').type(generalUser.username, {
+      force: true,
+    })
+
+    cy.contains('[aria-colindex="7"]', 'Pending')
+    cy.get('[data-test-id="search"]').clear()
+
     cy.contains('div', generalUser.username).click()
 
     cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
@@ -49,6 +78,13 @@ describe('User permissions', () => {
 
     cy.get('[data-test-id="accept-user-modal"]').click()
     cy.wait('@waitForReq')
+    cy.get('[data-test-id="close-modal"]').click({ force: true })
+
+    cy.get('[data-test-id="search"]').type(generalUser.username, {
+      force: true,
+    })
+
+    cy.contains('[aria-colindex="7"]', 'Accepted')
   })
 
   it('user without role permissions ', () => {
@@ -74,6 +110,13 @@ describe('User permissions', () => {
     cy.get('[data-test-id="saveUserModal"]').click()
     cy.contains('div', 'Success')
     cy.contains('div', `User ${generalUser.givenName} modified succesfully`)
+    cy.get('[data-test-id="close-modal"]').click({ force: true })
+
+    cy.get('[data-test-id="search"]').type(generalUser.username, {
+      force: true,
+    })
+
+    cy.contains('[aria-colindex="6"]', 'Editor')
   })
 
   it('user with editor privelages', () => {
