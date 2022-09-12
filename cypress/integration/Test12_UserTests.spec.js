@@ -129,6 +129,9 @@ describe('User permissions', () => {
     cy.get('[data-test-id="book-templates-tab"]').should('not.exist')
     cy.get('[data-test-id="metadata-content-tab"]').should('not.exist')
     cy.get('[data-test-id="users-tab"]').should('exist')
+    cy.addBook('Editors book', 'PDF', 'Complete books and documents')
+    cy.get('[data-test-id="team-tab"]').click()
+    cy.contains('div', `${generalUser.givenName} ${generalUser.surname}`)
     // cy.contains(collection.title).click()
     // cy.contains('You do not have sufficient permissions to access this page')
   })
@@ -145,7 +148,7 @@ describe('User permissions', () => {
 
   it('loging in as member of the book', () => {
     cy.login(generalUser)
-    cy.contains('div', organisation.name).click()
+    // cy.contains('div', organisation.name).click()
     cy.contains('div', chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookMetadata"]').should('exist')
     cy.get('[data-test-id="bookSettings"]').should('exist')
@@ -155,7 +158,7 @@ describe('User permissions', () => {
 
   it('Checking grants section for different roles', () => {
     const checkGrants = disabled => {
-      cy.contains(organisation.name).click()
+      // cy.contains(organisation.name).click()
       const shoudlBe = disabled ? '' : 'not.'
       cy.contains(chapterProcessedBook.title).click()
       cy.get('[data-test-id="bookMetadata"]').click()
