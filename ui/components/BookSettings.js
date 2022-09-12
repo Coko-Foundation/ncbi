@@ -168,12 +168,6 @@ const handleShow = (
 
   const isWordWorkflow = workflow === 'word'
 
-  const isAuthorManuscript =
-    inCollection &&
-    inFundedCollection &&
-    (formValues.contentType === 'authorManuscript' ||
-      contentType === 'authorManuscript')
-
   // show nothing in templates before you select one
   // if (isTemplate && !appliedType && key !== 'template') return false
 
@@ -190,18 +184,11 @@ const handleShow = (
     collection: isBookSettings,
     contentType: isBookSettings && inCollection && inFundedCollection,
     conversionWorkflow: isBookSettings,
-    createBookLevelPdf:
-      isBookSettings &&
-      (isChapterProcessed || isWordWorkflow) &&
-      (isWordWorkflow || isAuthorManuscript),
-    createChapterLevelPdf:
-      isBookSettings &&
-      isChapterProcessed &&
-      (isWordWorkflow || isAuthorManuscript),
+    createBookLevelPdf: isBookSettings && workflow !== 'xml',
+    createChapterLevelPdf: isBookSettings && workflow !== 'xml',
     createVersionLink: isBookSettings && isWholeBook,
     displayBookLevelPdf: isBookSettings,
-    displayChapterLevelPdf:
-      isBookSettings && (isWordWorkflow ? isChapterProcessed : true),
+    displayChapterLevelPdf: isBookSettings,
     displayHeadingLevel: true,
     displayObjectsLocation: isTemplate || isBookSettings,
     footnotesDecimal: isTemplate || isBookSettings,
