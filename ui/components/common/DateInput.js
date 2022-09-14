@@ -475,6 +475,7 @@ const DateInput = ({
               onClick={handleSetToday}
               onKeyDown={handleOnKeyDownToday}
               tabIndex={0}
+              testId="today-date-icon"
               title="Today Date"
             >
               crosshair
