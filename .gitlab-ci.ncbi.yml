@@ -20,7 +20,7 @@ include:
     ref: production
     file: 'default.gitlab-ci.yml'
   - project: 'pd/do/cd_lib'
-    ref: ${DO_CD_LIB_BRANCH}
+    ref: production
     file: 'Deploy.gitlab-ci.yml'
   - project: 'pd/do/ci/shared'
     ref: production
