@@ -102,6 +102,7 @@ export default ({ book, values = {} }) => {
                 onClick={() => setIsOpen(false)}
                 outlined
                 status="danger"
+                testId="removeTeam-btn"
               >
                 Remove from team
               </Button>
