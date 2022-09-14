@@ -369,6 +369,7 @@ const Basic = ({
                   value: x.id,
                 }))}
                 placeholder="Select organizations"
+                testId="orgAccess-select"
               />
             ) : null}
           </Column>
