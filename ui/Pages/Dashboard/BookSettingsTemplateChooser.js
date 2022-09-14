@@ -167,6 +167,7 @@ const BookSettingsTemplateChooser = props => {
         onChange={handleTemplateChange}
         options={templateOptions}
         placeholder="Choose a type of template"
+        testId="template-select"
       />
 
       {templateType && (
