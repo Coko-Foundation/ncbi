@@ -220,6 +220,7 @@ const Basic = ({
             }
             placeholder={s('form.selectUsers')}
             secondaryLabel={s('form.username')}
+            testId="systemAdmins-select"
           />
         </Column>
         <Column />
