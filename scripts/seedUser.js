@@ -5,9 +5,25 @@ const { User, Team } = require('@pubsweet/models')
 
 const addSeedFactory = require('../server/services/dbSeederFactory')
 
+/**
+ * @dev CMD arguements
+ *      [2] operationType - [create,addToTeams] (required)
+ *
+ *      --> when [2] = create
+ *               [3] - user email (required)
+ *               [4] - global role [sysAdmin,pdf2xmlVendor]
+ *
+ *      --> when [2] = addToTeams
+ *               [3] - username (required)
+ *               [4] - organisation Id (required)
+ *               [5] - organisation role [editor, orgAdmin] (default : editor)
+ *               [6] - book id
+ *               [7] - book role (default: editor)
+ *
+ */
+
 ;(async () => {
   try {
-    console.log(process.argv)
     const seeder = await addSeedFactory()
     const bookRoles = ['author', 'editor', 'previewer']
     const orgRoles = ['editor', 'orgAdmin']
@@ -78,7 +94,7 @@ const addSeedFactory = require('../server/services/dbSeederFactory')
       const username = process.argv[3]
       const orgId = process.argv[4]
       const orgRole = process.argv[5] || 'editor'
-      const bookId = process.argv[6] || 'editor'
+      const bookId = process.argv[6] || ''
       const bookRole = process.argv[7]
       const user = await User.query()
         .select('id', 'username')
@@ -87,8 +103,7 @@ const addSeedFactory = require('../server/services/dbSeederFactory')
         'org',
         orgRole,
       )
-      console.log('OrgRoleIndex and isOrgRoleTrue:')
-      console.log(orgRoleIndex, isOrgRoleTrue)
+
       const selectedOrgRole = isOrgRoleTrue
         ? orgRoles[orgRoleIndex]
         : orgRoles[0]
@@ -119,7 +134,6 @@ const addSeedFactory = require('../server/services/dbSeederFactory')
         )
       }
       if (bookId) {
-        console.log('in book')
         const { index: bookRoleIndex, isTrue: isBookRoleTrue } = checkRoles(
           'book',
           bookRole,
