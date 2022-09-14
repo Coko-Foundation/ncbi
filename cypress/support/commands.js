@@ -12,8 +12,8 @@ import 'cypress-file-upload'
 //
 //
 // -- This is a parent command --
-Cypress.Commands.add('login', ({ username, password }) => {
-  cy.visit('/login')
+Cypress.Commands.add('login', ({ username, password, navigateTo }) => {
+  cy.visit(navigateTo || '/login')
 
   cy.get('input[name="username"]').type(username)
   cy.get('input[name="password"]').type(password)
@@ -197,7 +197,7 @@ Cypress.Commands.add(
 
     cy.get('[data-test-id="ncbi-custom-metadata"]').scrollIntoView()
     cy.get('[data-test-id="bookSourceType-select"]').type('Book {enter}')
-    cy.get('[data-test-id="extended-icon-crosshair"]').click({ multiple: true })
+    cy.get('[data-test-id="today-date-icon"]').click({ multiple: true })
     cy.get('[data-test-id="license_statement"]').scrollIntoView()
 
     cy.get('[data-test-id="copyright_statement"] div.ProseMirror').type(
@@ -315,7 +315,7 @@ Cypress.Commands.add(
       'Book',
     )
 
-    cy.get('[data-test-id="extended-icon-crosshair"]').click({ multiple: true })
+    cy.get('[data-test-id="today-date-icon"]').click({ multiple: true })
     cy.get('[data-test-id="license_statement"]').scrollIntoView()
 
     cy.contains(
@@ -808,3 +808,10 @@ Cypress.Commands.add(
     cy.contains(sectionName).click()
   },
 )
+
+Cypress.Commands.add('checkGrantSection', disabled => {
+  // cy.contains(organisation.name).click()
+  const shoudlBe = disabled ? '' : 'not.'
+  cy.get('[data-test-id="funding"]').scrollIntoView()
+  cy.get('[data-test-id="add-grant"]').should(`${shoudlBe}be.disabled`)
+})
