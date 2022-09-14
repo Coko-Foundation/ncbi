@@ -32,6 +32,7 @@ import NotesContainer from './Note'
 import Note from './common/Note'
 import ScrollToFieldError from './common/ScrollToFieldError'
 import PermissionsGate from '../common/PermissionsGate'
+import Checkbox from './common/Checkbox'
 
 // #region styled
 const Wrapper = styled.div`
@@ -68,6 +69,11 @@ const Tag = styled.div`
   line-height: ${th('lineHeightBaseSmall')};
   padding: ${grid(0.25)} ${grid(0.5)};
 `
+
+const StyledCheckbox = styled(Checkbox)`
+  margin-right: ${grid(2)};
+`
+
 // #endregion styled
 
 // #region display & permissions
@@ -198,6 +204,8 @@ const handleShow = (
     edition: isBook,
     editors: isChapterProcessed,
     funding: isCollection || isBook,
+    processinginstruction: isWord,
+    pdfprocessinginstruction: isPdf && isChapterProcessed,
     isbn: isChapterProcessed,
     issn: isChapterProcessed || isCollection,
     eissn: isCollection,
@@ -334,6 +342,7 @@ const defaultInitialValues = {
   licenseType: null,
   // nlmId: '',
   notes: [],
+  processinginstructions: [],
   openAccessLicense: false,
   publicationDateType: null,
   publisherBookSeriesTitle: '',
@@ -824,6 +833,26 @@ const CollectionMetadataForm = props => {
             }
 
             setFieldValue('notes', [...values.notes, emptyNote])
+          }
+
+          const handleProcessingInstructions = value => {
+            const isExist = values.processinginstructions.includes(value)
+
+            if (isExist) {
+              values.processinginstructions.splice(
+                values.processinginstructions.indexOf(value),
+                1,
+              )
+
+              setFieldValue('processinginstructions', [
+                ...values.processinginstructions,
+              ])
+            } else {
+              setFieldValue('processinginstructions', [
+                ...values.processinginstructions,
+                value,
+              ])
+            }
           }
 
           return (
@@ -1480,6 +1509,83 @@ const CollectionMetadataForm = props => {
                 </FormSection>
               )}
 
+              {show('processinginstruction') && (
+                <FormSection label="Processing instructions">
+                  <PermissionsGate
+                    errorProps={{ disabled: true }}
+                    scopes={['processing-instructions']}
+                  >
+                    <StyledCheckbox
+                      checked={values.processinginstructions.includes(
+                        '<?create-gtr-links?>',
+                      )}
+                      label="<?create-gtr-links?>"
+                      name="<?create-gtr-links?>"
+                      onClick={() =>
+                        handleProcessingInstructions('<?create-gtr-links?>')
+                      }
+                    />
+                    <StyledCheckbox
+                      checked={values.processinginstructions.includes(
+                        '<?pdfbuild-skip-alt-title-as-rhead?>',
+                      )}
+                      label="<?pdfbuild-skip-alt-title-as-rhead?>"
+                      name="<?pdfbuild-skip-alt-title-as-rhead?>"
+                      onClick={() =>
+                        handleProcessingInstructions(
+                          '<?pdfbuild-skip-alt-title-as-rhead?>',
+                        )
+                      }
+                    />
+                    <StyledCheckbox
+                      checked={values.processinginstructions.includes(
+                        '<?get-external-navigation-xml related?>',
+                      )}
+                      label="<?get-external-navigation-xml related?>"
+                      name="<?get-external-navigation-xml related?>"
+                      onClick={() =>
+                        handleProcessingInstructions(
+                          '<?get-external-navigation-xml related?>',
+                        )
+                      }
+                    />
+                    <StyledCheckbox
+                      checked={values.processinginstructions.includes(
+                        '<?external-xml-source-base /pmcdata/bookshelf/gene/external-xml/ready/?> and <?external-xml-source-name .molgene.db.xml?>',
+                      )}
+                      label="<?external-xml-source-base /pmcdata/bookshelf/gene/external-xml/ready/?> and <?external-xml-source-name .molgene.db.xml?>"
+                      name="<?external-xml-source-base /pmcdata/bookshelf/gene/external-xml/ready/?> and <?external-xml-source-name .molgene.db.xml?>"
+                      onClick={() =>
+                        handleProcessingInstructions(
+                          '<?external-xml-source-base /pmcdata/bookshelf/gene/external-xml/ready/?> and <?external-xml-source-name .molgene.db.xml?>',
+                        )
+                      }
+                    />
+                  </PermissionsGate>
+                </FormSection>
+              )}
+
+              {show('pdfprocessinginstruction') && (
+                <FormSection label="Processing instructions">
+                  <PermissionsGate
+                    errorProps={{ disabled: true }}
+                    scopes={['processing-instructions']}
+                  >
+                    <StyledCheckbox
+                      checked={values.processinginstructions.includes(
+                        '<?pdfbuild-skip-alt-title-as-rhead?>',
+                      )}
+                      label="<?pdfbuild-skip-alt-title-as-rhead?>"
+                      name="<?pdfbuild-skip-alt-title-as-rhead?>"
+                      onClick={() =>
+                        handleProcessingInstructions(
+                          '<?pdfbuild-skip-alt-title-as-rhead?>',
+                        )
+                      }
+                    />
+                  </PermissionsGate>
+                </FormSection>
+              )}
               {showSubmitButton && (
                 <ButtonWrapper>
                   <Button

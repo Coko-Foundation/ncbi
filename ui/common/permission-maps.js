@@ -83,6 +83,7 @@ export const SCOPES = {
   canViewCollectionToc: 'view-collection-toc',
   canPublishCollectionToc: 'publish-collection-toc',
   canGranthubMetadatamodal: 'granthub-metadata-modal',
+  canProcessingInstructions: 'processing-instructions',
   canEditCollectionMetaData: 'edit-collection-metadata',
   canEditCollectionSetting: 'edit-collection-setting',
 
