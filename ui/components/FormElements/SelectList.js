@@ -55,6 +55,7 @@ const SelectList = ({
   onChange,
   defaultSelection,
   disabled,
+  testId,
   ...props
 }) => {
   const [selectedOpt, setSelectedOpt] = useState(defaultSelection || [])
@@ -88,6 +89,7 @@ const SelectList = ({
         options={selectOptions}
         placeholder={placeholder}
         props={props}
+        testId={testId}
         value={[]}
       />
 
