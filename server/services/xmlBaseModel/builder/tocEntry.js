@@ -2,6 +2,7 @@
 const dateFormat = require('dateformat')
 const XmlBuilder = require('./xmlBuilder')
 const ContribGroup = require('./contribGroup')
+const { replaceSpecialChars } = require('../../../_helpers')
 
 class TocEntry extends XmlBuilder {
   get isFragment() {
@@ -62,11 +63,15 @@ class TocEntry extends XmlBuilder {
     }
 
     if (this.data.toc.metadata.alt_title) {
-      altTitle = `<subtitle content-type="alt-title">${this.data.toc.metadata.alt_title}</subtitle>`
+      altTitle = `<subtitle content-type="alt-title">${replaceSpecialChars(
+        this.data.toc.metadata.alt_title,
+      )}</subtitle>`
     }
 
     if (this.data.toc.metadata.sub_title) {
-      subTitle = `<subtitle>${this.data.toc.metadata.sub_title}</subtitle>`
+      subTitle = `<subtitle>${replaceSpecialChars(
+        this.data.toc.metadata.sub_title,
+      )}</subtitle>`
     }
 
     let datePublicationFormatToken = 'ppub'
@@ -118,9 +123,9 @@ class TocEntry extends XmlBuilder {
     `
 
     if (this.data.toc.metadata.abstractTitle) {
-      abstractTocEntry = `<toc-entry><title>${(
-        this.data.toc.metadata.abstractTitle || ''
-      ).replace(/<[^>]+>/g, '')}</title>
+      abstractTocEntry = `<toc-entry><title>${replaceSpecialChars(
+        (this.data.toc.metadata.abstractTitle || '').replace(/<[^>]+>/g, ''),
+      )}</title>
           <nav-pointer>
           <related-object document-id="${
             this.data.toc.metadata.book_component_id || ''
@@ -141,7 +146,9 @@ class TocEntry extends XmlBuilder {
 
         return `<toc-entry>
         ${secLabel}
-        <title>${(sec.title || 'Untitled').replace(/<[^>]+>/g, '')}</title>
+        <title>${replaceSpecialChars(
+          (sec.title || 'Untitled').replace(/<[^>]+>/g, ''),
+        )}</title>
         <nav-pointer>
         <related-object document-id="${
           this.data.toc.metadata.book_component_id || ''
@@ -153,7 +160,7 @@ class TocEntry extends XmlBuilder {
 
     return `
     ${label}
-    <title>${this.data.toc.title}</title>
+    <title>${replaceSpecialChars(this.data.toc.title)}</title>
     ${altTitle}
     ${subTitle}
     ${chapterLevelDates}
