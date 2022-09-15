@@ -746,6 +746,8 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
           </PermissionsGate>
           {data.getBook.divisions.map((section, sectionIndex) => [
             <Accordion
+              currentIndex={currentIndex}
+              getTreeList={getTreeList}
               headerRightComponent={
                 showHeaderRightComponent(section) && (
                   <ButtonGroup>
@@ -771,9 +773,14 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                   </ButtonGroup>
                 )
               }
+              indexes={indexes}
               key="acc_1"
               label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+              section={section}
+              setCurrentIndex={setCurrentIndex}
+              setIndexes={setIndexes}
               startExpanded
+              treeList={treeList}
             >
               {section.label === 'body' && (
                 <SelectAll>

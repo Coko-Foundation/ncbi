@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Accordion as AccordionUI, Icon } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
+import { Button } from '..'
 
 const Header = styled.div`
   align-items: center;
@@ -25,6 +26,17 @@ const Label = styled.span`
   text-transform: capitalize;
 `
 
+const Section = styled.div`
+  align-items: center;
+  display: flex;
+`
+
+const Container = styled.div`
+  input {
+    height: 36px;
+  }
+`
+
 /* eslint-disable react/prop-types */
 const AccordionHeader = ({
   label,
@@ -32,16 +44,68 @@ const AccordionHeader = ({
   expanded,
   icon,
   toggle,
+  indexes,
+  currentIndex,
+  setCurrentIndex,
+  setIndexes,
+  getTreeList,
+  section,
+  treeList,
 }) => (
-  <Header onClick={toggle}>
-    <HeaderIcon color="#205493" isExpanded={expanded}>
-      {icon}
-    </HeaderIcon>
+  <Section>
+    <Header onClick={toggle}>
+      <HeaderIcon color="#205493" isExpanded={expanded}>
+        {icon}
+      </HeaderIcon>
+      <Label>{label}</Label>
+      {headerRightComponent}
+    </Header>
+    {section && (
+      <Container>
+        <Button
+          onClick={() => {
+            const inx = indexes.findIndex(i => i === currentIndex)
+            setCurrentIndex(indexes[inx - 1])
+          }}
+          outline
+          status="primary"
+        >
+          {'<'}
+        </Button>
 
-    <Label>{label}</Label>
+        <SearchBar
+          onChange={e => {
+            if (e.target.value === '') {
+              setIndexes([])
+            } else {
+              setIndexes(
+                getTreeList(section.bookComponents, treeList)
+                  .map((el, i) => {
+                    if (JSON.stringify(el).includes(e.target.value)) {
+                      return i
+                    }
 
-    {headerRightComponent}
-  </Header>
+                    return null
+                  })
+                  .filter(x => x),
+              )
+            }
+          }}
+        />
+
+        <Button
+          onClick={() => {
+            const inx = indexes.findIndex(i => i === currentIndex)
+            setCurrentIndex(indexes[inx + 1])
+          }}
+          outline
+          status="primary"
+        >
+          {'>'}
+        </Button>
+      </Container>
+    )}
+  </Section>
 )
 /* eslint-enable react/prop-types */
 
@@ -51,17 +115,44 @@ const Accordion = ({
   startExpanded,
   children,
   icon,
+  indexes,
+  currentIndex,
+  setCurrentIndex,
+  setIndexes,
+  getTreeList,
+  section,
+  treeList,
 }) => {
   return (
     <AccordionUI
+      currentIndex={currentIndex}
+      getTreeList={getTreeList}
       header={AccordionHeader}
       headerRightComponent={headerRightComponent}
       icon={icon}
+      indexes={indexes}
       label={label}
+      section={section}
+      setCurrentIndex={setCurrentIndex}
+      setIndexes={setIndexes}
       startExpanded={startExpanded}
+      treeList={treeList}
     >
       {children}
     </AccordionUI>
+  )
+}
+
+// eslint-disable-next-line react/prop-types
+const SearchBar = ({ onChange }) => {
+  return (
+    <input
+      id="header-search"
+      name=""
+      onChange={onChange}
+      placeholder="Search"
+      type="text"
+    />
   )
 }
 
@@ -74,12 +165,26 @@ Accordion.propTypes = {
   label: PropTypes.string.isRequired,
   /** Expands accordion content */
   startExpanded: PropTypes.bool,
+  indexes: PropTypes.string,
+  treeList: PropTypes.string,
+  section: PropTypes.arrayOf(PropTypes.string),
+  currentIndex: PropTypes.string,
+  setCurrentIndex: PropTypes.string,
+  setIndexes: PropTypes.string,
+  getTreeList: PropTypes.string,
 }
 
 Accordion.defaultProps = {
   headerRightComponent: null,
   icon: 'chevron-down',
   startExpanded: false,
+  indexes: null,
+  treeList: null,
+  section: null,
+  currentIndex: null,
+  setCurrentIndex: null,
+  setIndexes: null,
+  getTreeList: null,
 }
 
 export default Accordion
