@@ -125,6 +125,7 @@ const handlePermissions = (
     funding: true,
     isbn: true,
     issn: true,
+    eissn: true,
     licenseStatement: !applyPermissionsFromParent,
     licenseType: !applyPermissionsFromParent,
     notes: true,
@@ -198,6 +199,7 @@ const handleShow = (
     funding: isCollection || isBook,
     isbn: isChapterProcessed,
     issn: isChapterProcessed || isCollection,
+    eissn: isCollection,
     licenseStatement: isCollection || isChapterProcessed || isXML || isPdf,
     licenseType: isCollection || isChapterProcessed || isXML || isPdf,
     notes: isCollection || isChapterProcessed,
@@ -324,6 +326,7 @@ const defaultInitialValues = {
   funding: [],
   isbn: '',
   issn: '',
+  eissn: '',
   // language: '',
   licenseStatement: '',
   licenseType: null,
@@ -372,6 +375,8 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
     if (missing) return false
     return true
   }
+
+  const regMatchISSN = /^\d{4}(-)\d{4}$/
 
   const possibleValidations = {
     title: yup.string().required('Title is required'),
@@ -565,6 +570,30 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
           return !(deduped.size < numbers.length)
         },
       ),
+
+    issn:
+      isCollection &&
+      yup
+        .string()
+        .matches(
+          regMatchISSN,
+          'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
+        )
+        .required(
+          'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
+        ),
+
+    eissn:
+      isCollection &&
+      yup
+        .string()
+        .matches(
+          regMatchISSN,
+          'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
+        )
+        .required(
+          'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
+        ),
   }
 
   const relevantValidations = Object.keys(possibleValidations)
@@ -997,7 +1026,20 @@ const CollectionMetadataForm = props => {
                       disabled={!allow('issn')}
                       field={{ name: 'issn', value: values.issn }}
                       form={formProps}
-                      label={s('form.issn')}
+                      label={
+                        variant === 'collection'
+                          ? s('form.collectionIssn')
+                          : s('form.issn')
+                      }
+                    />
+                  )}
+
+                  {show('eissn') && (
+                    <TextField
+                      disabled={!allow('eissn')}
+                      field={{ name: 'eissn', value: values.eissn }}
+                      form={formProps}
+                      label={s('form.eissn')}
                     />
                   )}
 

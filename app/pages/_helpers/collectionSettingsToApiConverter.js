@@ -21,6 +21,7 @@ const metadataMapper = {
   domain: 'domain',
   funding: 'metadata.grants',
   issn: 'metadata.issn',
+  eissn: 'metadata.eissn',
   licenseStatement: 'metadata.licenseStatement',
   licenseType: 'metadata.licenseType',
   notes: 'metadata.notes',

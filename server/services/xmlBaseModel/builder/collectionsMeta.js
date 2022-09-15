@@ -33,6 +33,10 @@ class CollectionsMeta extends XmlBuilder {
       ? `<?issn ${this.data.metadata.issn}?>`
       : ''
 
+    const eissn = this.data.metadata.eissn
+      ? `<?eissn ${this.data.metadata.eissn}?>`
+      : ''
+
     // pubDate
     let pubDateStart = ''
     let pubDateEnd = ''
@@ -177,6 +181,7 @@ class CollectionsMeta extends XmlBuilder {
       `${notesAuthorContent.join('')}`,
       publisher,
       `${issn}`,
+      `${eissn}`,
       pubDateStart,
       pubDateEnd,
       permissions,
