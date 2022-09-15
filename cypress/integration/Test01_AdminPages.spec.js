@@ -108,14 +108,18 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('input[name="settings.type.publisher"]').should('have.value', 'true')
   })
 
-  // it("Select and Delete all",()=>{
+  // it('Select and Delete all', () => {
   //   cy.get('div[data-test-id="select-all"]').click()
   //   cy.get('[data-test-id="bulk-delete-organisations"]').click()
-  //   cy.contains("h4","Are you sure you want to delete organizations?");
-  //   cy.get('[data-test-id="confirmation-confirm"]').click();
-  //   cy.contains(".notification-title","Success")
-  //   cy.contains(".notification-container-top-right","Organizations were deleted");
-  // });
+  //   cy.contains('h4', 'Are you sure you want to delete organizations?')
+  //   cy.get('[data-test-id="confirmation-confirm"]').click()
+  //   cy.contains('.notification-title', 'Success')
+
+  //   cy.contains(
+  //     '.notification-container-top-right',
+  //     'Organizations were deleted',
+  //   )
+  // })
 
   it('validating create book form', () => {
     cy.contains(organisation.name).click()
@@ -360,50 +364,81 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains(chapterProcessedBook.title).should('not.exist')
   })
 
-  it('creating book 1', () => {
+  it('Creating 3 books', () => {
     cy.contains(organisation.name).click()
 
     cy.addBook(
-      'Book123w12',
-      workflows[wfIndex2].name,
+      'Book B',
+      workflows[wfIndex1].name,
       'Complete books and documents',
       'Final full-text',
       collection.title,
     )
-  })
 
-  it('creating book 2', () => {
-    cy.contains(organisation.name).click()
+    cy.contains('Back to TestOrganisation').click()
 
     cy.addBook(
-      'Book312ad4',
-      workflows[wfIndex1].name,
+      'Book C',
+      workflows[wfIndex2].name,
       'Individual chapters',
       'Final full-text',
       collection.title,
     )
-  })
 
-  it('creating book 3', () => {
-    cy.contains(organisation.name).click()
+    cy.updateBookMetadata(organisation.name, 'Book C', '15', '18', '02', '2012')
+
+    cy.contains('Back to TestOrganisation').click()
 
     cy.addBook(
-      'Book2ddr42',
-      workflows[wfIndex1].name,
+      'Book A',
+      workflows[wfIndex2].name,
       'Individual chapters',
       'Final full-text',
       collection.title,
     )
+
+    cy.updateBookMetadata(organisation.name, 'Book A', '24', '08', '02', '2012')
+  })
+})
+
+describe('Testing Collection Order', () => {
+  beforeEach(() => {
+    cy.login(admin)
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('getOrganisations')
+
+    cy.get('[data-test-id="organizations-tab"]').click()
+    cy.wait('@getOrganisations')
   })
 
-  it('Order by Title', () => {
+  it('Validate Order by Title', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(collection.title).click()
+
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
+      'Book A',
+    )
+
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
+      'Book B',
+    )
+
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(2)').contains(
+      'Book C',
+    )
+  })
+
+  it('Order by Volume', () => {
     cy.contains(organisation.name).click()
     cy.contains(collection.title).click()
     cy.contains('Settings').click()
 
-    cy.get(
-      ':nth-child(3) > :nth-child(3) > .Select__Wrapper-figd2c-0 > .Select__SelectWrapper-figd2c-1 > .css-2b097c-container > .select__control > .select__value-container',
-    ).type('Title{enter}')
+    cy.get('[data-test-id="order-books-by"]')
+      .click({ force: true })
+      .type('Volume{enter}')
 
     cy.intercept({
       method: 'POST',
@@ -416,20 +451,86 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains('div', 'Cancel').click()
   })
 
-  it('Validate Order by Title', () => {
+  it('Validate Order by Volume', () => {
     cy.contains(organisation.name).click()
     cy.contains(collection.title).click()
 
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
-      'Book1',
+      'Book B',
     )
 
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
-      'Book2',
+      'Book A',
     )
 
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(2)').contains(
-      'Book3',
+      'Book C',
+    )
+  })
+
+  it('Order by Publication Date', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(collection.title).click()
+    cy.contains('Settings').click()
+
+    cy.get('[data-test-id="order-books-by"]')
+      .click({ force: true })
+      .type('date{enter}')
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForSave')
+
+    cy.get('[data-test-id="save-collection-settings"]').click()
+    cy.wait('@waitForSave')
+
+    cy.contains('div', 'Cancel').click()
+  })
+
+  it('Validate Order by Publication Date', () => {
+    cy.contains(organisation.name).click()
+    cy.contains(collection.title).click()
+
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
+      'Book B',
+    )
+
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
+      'Book C',
+    )
+
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(2)').contains(
+      'Book A',
     )
   })
 })
+
+Cypress.Commands.add(
+  'updateBookMetadata',
+  (orgName, bookTitle, volume, pubMonth, pubDate, pubYear) => {
+    cy.contains(orgName).click()
+    cy.contains(bookTitle).click()
+    cy.contains('Metadata').click()
+    cy.get('input[name="volume"]').type(volume)
+    cy.get('input[name="publisherName"]').type('Pub Name')
+    cy.get('input[name="publisherLocation"]').type('Pub Location')
+
+    cy.get('[data-test-id="publication-date-type-select"]').type(
+      'Print publication {enter}',
+    )
+
+    cy.get('[data-test-id="publication-date"] [placeholder="MM"]')
+      .click()
+      .type(pubMonth)
+
+    cy.get('[data-test-id="publication-date"] [placeholder="DD"]').type(pubDate)
+
+    cy.get('[data-test-id="publication-date"] [placeholder="YYYY"]').type(
+      pubYear,
+    )
+
+    cy.get('button[data-test-id="save-book-metadata"]').click()
+    cy.get('button[data-test-id="cancel-book-metadata"]').click()
+  },
+)
