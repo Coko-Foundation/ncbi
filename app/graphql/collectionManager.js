@@ -128,6 +128,7 @@ const COLLECTION_FIELDS = gql`
         number
       }
       issn
+      eissn
       licenseStatement
       licenseType
       nlmId

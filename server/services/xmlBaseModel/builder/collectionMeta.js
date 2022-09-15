@@ -36,6 +36,10 @@ class CollectionMeta extends XmlBuilder {
       ? `<?issn ${this.data.metadata.issn}?>`
       : ''
 
+    const eissn = this.data.metadata.eissn
+      ? `<?eissn ${this.data.metadata.eissn}?>`
+      : ''
+
     let { title } = this.data
 
     if (
@@ -59,7 +63,7 @@ class CollectionMeta extends XmlBuilder {
       title,
     )}</title></title-group>`
 
-    return `${collectionId}${collectionTitle}${issn}`
+    return `${collectionId}${collectionTitle}${issn}${eissn}`
   }
 }
 
