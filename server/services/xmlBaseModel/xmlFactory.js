@@ -27,7 +27,19 @@ class XmlFactory {
       },
     )
 
-    return xmlToc.build()
+    const tocXml = xmlToc.build()
+
+    const tocObject = cheerio.load(tocXml, {
+      xmlMode: true,
+      decodeEntities: false,
+      xml: {
+        decodeEntities: false,
+      },
+    })
+
+    tocObject('*').find('xref').remove()
+
+    return tocObject.html()
   }
 
   static async createCollectionXml(collection) {
