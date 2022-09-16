@@ -7,19 +7,16 @@ import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
-import { th, grid } from '@pubsweet/ui-toolkit'
+import { grid } from '@pubsweet/ui-toolkit'
 
 import { canPublishMultiple } from '../../../common/userRights'
-import DivisionContainer from './DivisionContainer'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import {
-  Accordion,
   ActionBar as uiActionBar,
   BookHeader,
   Button,
   ButtonGroup,
-  Checkbox,
   DragAndDrop,
   FixedLoader,
   Line,
@@ -43,7 +40,6 @@ import {
   BookPartModal,
 } from './Modals'
 import {
-  getTreeList,
   dragComponentFn,
   bcListFlat,
   // casheUpdate,
@@ -54,7 +50,7 @@ import {
 import MoveComponents from '../../../components/MoveComponents'
 import PermissionsGate from '../../../common/PermissionsGate'
 import useGetCollections from '../../../common/useGetCollectionsList'
-
+import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
 
 const Root = styled.div`
@@ -79,12 +75,6 @@ const Space = styled.br`
 
 const ActionBar = styled(uiActionBar)``
 
-const SelectAll = styled.div`
-  border-bottom: 1px solid ${th('colorGreyLight')};
-  padding: ${th('gridUnit')};
-  padding-left: calc(${th('gridUnit')}*2);
-`
-
 const PART = 'part'
 // eslint-disable-next-line no-unused-vars
 const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
@@ -103,11 +93,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
   const [modalPartIsOpen, setPartIsOpen] = useState(false)
+  const [isMoved, setIsMoved] = useState(0)
+
   const [modalValues, setModalValues] = useState({})
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
-
-  const [indexes, setIndexes] = useState(null)
-  const [currentIndex, setCurrentIndex] = useState(null)
 
   const {
     GET_BOOK,
@@ -514,14 +503,6 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   }
 
   useEffect(() => {
-    if (indexes && indexes.length > 0) {
-      setCurrentIndex(indexes[0])
-    } else {
-      setCurrentIndex(null)
-    }
-  }, [JSON.stringify(indexes)])
-
-  useEffect(() => {
     if (collapseAll) {
       setCollapsed(
         cloneDeep(
@@ -750,81 +731,30 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
             </div>
           </PermissionsGate>
           {data.getBook.divisions.map((section, sectionIndex) => [
-            <Accordion
-              currentIndex={currentIndex}
-              getTreeList={getTreeList}
-              headerRightComponent={
-                showHeaderRightComponent(section) && (
-                  <ButtonGroup>
-                    <PermissionsGate scopes={['add-part']}>
-                      <Button
-                        data-test-id="addBookPart"
-                        icon="plus"
-                        onClick={addPartFn}
-                        primary
-                        size="small"
-                      >
-                        Add Part
-                      </Button>
-                    </PermissionsGate>
-                    <Button
-                      color="colorPrimaryDarker"
-                      onClick={handleCollapseAll}
-                      outline
-                      size="small"
-                    >
-                      {collapseAll ? 'Expand all' : 'Collapse all'}
-                    </Button>
-                  </ButtonGroup>
-                )
-              }
-              indexes={indexes}
-              key="acc_1"
-              label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+            <DivisionWrapper
+              addPartFn={addPartFn}
+              allowedStatusesToMove={allowedStatusesToMove}
+              book={data?.getBook}
+              canDragItemsInDivision={canDragItemsInDivision}
+              collapseAll={collapseAll}
+              collapsed={collapsed}
+              handleCollapseAll={handleCollapseAll}
+              handleDragComponent={handleDragComponent}
+              handleRowClick={handleRowClick}
+              handleUpdateOrder={handleUpdateOrder}
+              isMoved={isMoved}
+              key={section.id}
               section={section}
-              setCurrentIndex={setCurrentIndex}
-              setIndexes={setIndexes}
-              startExpanded
+              selectAll={selectAll}
+              selectedRows={selectedRows}
+              setCollapsedPart={setCollapsedPart}
+              setModalValues={setModalValues}
+              setPartIsOpen={setPartIsOpen}
+              setSelectAll={setSelectAll}
+              setSelectedRows={setSelectedRows}
+              showHeaderRightComponent={showHeaderRightComponent}
               treeList={treeList}
-            >
-              {section.label === 'body' && (
-                <SelectAll>
-                  <Checkbox
-                    checked={selectAll}
-                    label="Select all"
-                    name="selectAll"
-                    onClick={() => setSelectAll(!selectAll)}
-                    value={selectAll}
-                  />
-                </SelectAll>
-              )}
-
-              <DivisionContainer
-                allowedStatusesToMove={allowedStatusesToMove}
-                book={data && data.getBook}
-                bookComponents={getTreeList(section.bookComponents, treeList)}
-                canDragItemsInDivision={canDragItemsInDivision}
-                collapsed={collapsed}
-                divisionId={section.id}
-                divisionName={section.label}
-                dragComponent={handleDragComponent}
-                id={section.id}
-                index={currentIndex}
-                key={`division${section.id}`}
-                onRowClick={item => handleRowClick(item)}
-                rootComponents={getTreeList(
-                  section.bookComponents,
-                  treeList,
-                ).filter(r => r)}
-                selectedRows={selectedRows}
-                setCollapsedPart={setCollapsedPart}
-                setPartIsOpen={setPartIsOpen}
-                setPartModalValues={setModalValues}
-                setSelectedRows={setSelectedRows}
-                testId={section.label}
-                updateOrder={handleUpdateOrder}
-              />
-            </Accordion>,
+            />,
             sectionIndex !== 2 ? <Line key="line" /> : '',
           ])}
           <Space />
@@ -897,7 +827,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                   key="move-book-component"
                   listOfParts={partsList}
                   selectedBookComponents={selectedRows}
-                  updatePlacement={updatePlacement}
+                  updatePlacement={params => {
+                    updatePlacement(params)
+                    setIsMoved(isMoved + 1)
+                  }}
                 />
               </PermissionsGate>
             )}
@@ -910,7 +843,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                   listOfParts={partsList}
                   repeatChapters
                   selectedBookComponents={selectedRows}
-                  updatePlacement={repeatChapters}
+                  updatePlacement={params => {
+                    repeatChapters(params)
+                    setIsMoved(isMoved + 1)
+                  }}
                 />
               </PermissionsGate>
             )}

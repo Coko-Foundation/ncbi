@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/prop-types */
@@ -11,12 +12,15 @@ import BookComponentRow from './BookComponentRow'
 function countBookComponents(object, collapsed = []) {
   const clonedObj = cloneDeep(object)
   let total = 1
+  let rowHeights = clonedObj.componentType === 'part' ? 50 : 89
 
   clonedObj.children.forEach(child => {
     const isCollapsedChild = collapsed.includes(child.id)
 
     if (!isCollapsedChild) {
       let totalL1 = 1
+      const rowHeightL1 = child.componentType === 'part' ? 50 : 89
+      rowHeights += rowHeightL1
 
       child.children.forEach(childL1 => {
         const isCollapsedChildL1 = collapsed.includes(childL1.id)
@@ -24,13 +28,16 @@ function countBookComponents(object, collapsed = []) {
         if (isCollapsedChildL1) {
           childL1.childrenTotal = 1
           totalL1 += 1
+          // rowHeightL1 = rowHeightL1
         } else {
           const totalL2 = Number(childL1.children?.length) || 1
 
           totalL1 += totalL2
 
           childL1.childrenTotal = totalL1
-          childL1.rootHeight = totalL1 * 89
+
+          const rowHeightL2 = childL1.componentType === 'part' ? 50 : 89
+          rowHeights += rowHeightL2
         }
       })
 
@@ -41,12 +48,10 @@ function countBookComponents(object, collapsed = []) {
       child.childrenTotal += 1
       total += 1
     }
-
-    child.rootHeight = child.childrenTotal * 89
   })
 
   clonedObj.childrenTotal = collapsed.includes(object.id) ? 1 : total
-  clonedObj.rootHeight = clonedObj.childrenTotal * 89
+  clonedObj.rootHeight = rowHeights
   return clonedObj
 }
 
@@ -67,7 +72,7 @@ class Container extends Component {
       setPartIsOpen,
       setPartModalValues,
       index,
-
+      isMoved,
       isOver,
       testId,
       canDragItemsInDivision,
@@ -96,16 +101,13 @@ class Container extends Component {
     }
 
     if (index) {
-      this.inputField.current.scrollToItem(index, 'start')
+      this.inputField?.current?.scrollToItem(index, 'center')
     }
 
     const countedObject = root.map(el => countBookComponents(el, collapsed))
 
     const rowHeights = countedObject.map(x => {
-      const rootHeight = 89 // todo: dynamic rows height
-      return (collapsed || []).includes(x.id)
-        ? rootHeight
-        : (x.childrenTotal || 1) * rootHeight
+      return x.rootHeight
     })
 
     const getItemSize = itemIndex => {
@@ -115,6 +117,8 @@ class Container extends Component {
     const heightChangedHandle = thisIndex => {
       this.inputField.current.resetAfterIndex(thisIndex)
     }
+
+    isMoved && this.inputField.current.resetAfterIndex(index)
 
     // eslint-disable-next-line no-shadow
     const Rows = ({ index: innerIndex, style }) => {
@@ -131,7 +135,7 @@ class Container extends Component {
           dragComponent={dragComponent}
           highlight={index}
           index={innerIndex}
-          key={`BookComponentRow${bookComponent.id}`}
+          key={`BookComponentRow-${bookComponent.id}`}
           listId={divisionId}
           moveCard={moveCard}
           onRowClick={onRowClick}
@@ -151,7 +155,10 @@ class Container extends Component {
           setSelectedRows={setSelectedRows}
           showTOCLabel={showTOCLabel}
           style={style}
-          updateOrder={updateOrder}
+          updateOrder={itm => {
+            heightChangedHandle(innerIndex)
+            updateOrder(itm)
+          }}
         />
       )
     }

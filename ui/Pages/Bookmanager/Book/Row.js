@@ -18,13 +18,14 @@ import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region  Styles
 const Wrapper = styled.div`
-  background: ${props => (props.highlight ? '#eee' : 'transparent')};
   opacity: ${props => (props.hide ? 0 : 1)};
 `
 
 const BookComponentStyled = styled.div`
   background-color: ${props =>
-    props.checked ? th('colorTextPlaceholder') : 'none'};
+    props.checked || props.highlight ? th('colorTextPlaceholder') : 'none'};
+  /* background: ${props => (props.highlight ? '#eee' : 'transparent')}; */
+
   border-bottom: 1px solid ${th('colorTextPlaceholder')};
   display: flex;
   flex-direction: column;
@@ -160,19 +161,21 @@ const MoveIcon = forwardRef(
 const publishedDate = row => {
   let publishedVersions = []
 
-  const Published = [...row.publishedVersions].reverse()
+  if (row.publishedVersions) {
+    const Published = [...row.publishedVersions].reverse()
 
-  Published.forEach(published => {
-    publishedVersions = publishedVersions.concat(
-      published.convertedFile
-        .filter(fv => fv.status === 'published')
-        .map(fv => ({
-          ...fv,
-          publishedDate: published.publishedDate,
-          majorVersion: published.versionName || 1,
-        })),
-    )
-  })
+    Published.forEach(published => {
+      publishedVersions = publishedVersions.concat(
+        published.convertedFile
+          .filter(fv => fv.status === 'published')
+          .map(fv => ({
+            ...fv,
+            publishedDate: published.publishedDate,
+            majorVersion: published.versionName || 1,
+          })),
+      )
+    })
+  }
 
   return publishedVersions.length ? publishedVersions[0] : null
 }
@@ -497,12 +500,15 @@ const RowElement = ({
       data-test-id={`${row.title}-wrapper`}
       data-type={row.componentType}
       hide={isDragging}
-      highlight={highlight}
       index={index}
       ref={elementRef}
       style={style}
     >
-      <BookComponentStyled checked={isChecked} marginChildren={marginChildren}>
+      <BookComponentStyled
+        checked={isChecked}
+        highlight={highlight}
+        marginChildren={marginChildren}
+      >
         <Row
           style={{
             background:
@@ -542,8 +548,8 @@ const RowElement = ({
             </CenterSpan>
           </Flex>
           <ChapterNumber>
-            {row.metadata.chapter_number
-              ? `${row.metadata.chapter_number}`
+            {row.metadata?.chapter_number
+              ? `${row.metadata?.chapter_number}`
               : ''}
           </ChapterNumber>
           <ColumnTitle
@@ -555,7 +561,7 @@ const RowElement = ({
             <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
           </ColumnTitle>
           {counter > 1 && <TOCLabel dublicate />}
-          <TOCLabel excluded={row.metadata.hideInTOC} missing={showTOCLabel} />
+          <TOCLabel excluded={row.metadata?.hideInTOC} missing={showTOCLabel} />
         </Row>
         {showRowDetails && (
           <Row onClick={() => onRowClick(row)}>
@@ -597,7 +603,7 @@ const RowElement = ({
             <RightAlign>
               <Column flexgrow={1}>
                 <Label>
-                  {row.issues.length > 0 ? (
+                  {row.issues?.length > 0 ? (
                     <Status status="vendor-issues" />
                   ) : (
                     ''

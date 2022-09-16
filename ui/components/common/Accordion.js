@@ -1,9 +1,8 @@
-import React, { useState } from 'react'
+import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Accordion as AccordionUI, Icon } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
-import { Button } from '..'
 
 const Header = styled.div`
   align-items: center;
@@ -31,18 +30,6 @@ const Section = styled.div`
   display: flex;
 `
 
-const Container = styled.div`
-  input {
-    height: 25px;
-    margin-left: 2px;
-    margin-right: 2px;
-  }
-
-  button {
-    height: 25px;
-  }
-`
-
 /* eslint-disable react/prop-types */
 const AccordionHeader = ({
   label,
@@ -50,17 +37,7 @@ const AccordionHeader = ({
   expanded,
   icon,
   toggle,
-  indexes,
-  currentIndex,
-  setCurrentIndex,
-  setIndexes,
-  getTreeList,
-  section,
-  treeList,
 }) => {
-  const [selectedValue, setSelectedValue] = useState('')
-  const [foundValue, setFoundValue] = useState(false)
-
   return (
     <Section>
       <Header onClick={toggle}>
@@ -70,58 +47,6 @@ const AccordionHeader = ({
         <Label>{label}</Label>
         {headerRightComponent}
       </Header>
-      {section && (
-        <Container>
-          {selectedValue !== '' && foundValue && (
-            <Button
-              onClick={() => {
-                const inx = indexes.findIndex(i => i === currentIndex)
-                setCurrentIndex(indexes[inx - 1])
-              }}
-              outline
-              status="primary"
-            >
-              Previous
-            </Button>
-          )}
-
-          <SearchBar
-            onChange={e => {
-              if (e.target.value === '') {
-                setIndexes([])
-              } else {
-                setIndexes(
-                  getTreeList(section.bookComponents, treeList)
-                    .map((el, i) => {
-                      if (JSON.stringify(el).includes(e.target.value)) {
-                        setSelectedValue(i)
-                        setFoundValue(true)
-                        return i
-                      }
-
-                      setFoundValue(false)
-                      return null
-                    })
-                    .filter(x => x),
-                )
-              }
-            }}
-          />
-
-          {selectedValue !== '' && foundValue && (
-            <Button
-              onClick={() => {
-                const inx = indexes.findIndex(i => i === currentIndex)
-                setCurrentIndex(indexes[inx + 1])
-              }}
-              outline
-              status="primary"
-            >
-              Next
-            </Button>
-          )}
-        </Container>
-      )}
     </Section>
   )
 }
@@ -158,19 +83,6 @@ const Accordion = ({
     >
       {children}
     </AccordionUI>
-  )
-}
-
-// eslint-disable-next-line react/prop-types
-const SearchBar = ({ onChange }) => {
-  return (
-    <input
-      id="header-search"
-      name=""
-      onChange={onChange}
-      placeholder="Search"
-      type="text"
-    />
   )
 }
 
