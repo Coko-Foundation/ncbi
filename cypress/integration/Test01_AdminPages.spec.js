@@ -11,8 +11,8 @@ const {
 
 describe('System Admin pages (Organisation)', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
   })
 
   const wfIndex1 = Math.floor(Math.random() * (2 - 0 + 1)) + 0
@@ -412,12 +412,12 @@ describe('Testing Collection Order', () => {
 
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.wait('@getOrganisations')
+
+    cy.contains(organisation.name).click()
+    cy.contains(collection.title).click()
   })
 
   it('Validate Order by Title', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
-
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
       'Book A',
     )
@@ -432,8 +432,6 @@ describe('Testing Collection Order', () => {
   })
 
   it('Order by Volume', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
     cy.contains('Settings').click()
 
     cy.get('[data-test-id="order-books-by"]')
@@ -452,11 +450,12 @@ describe('Testing Collection Order', () => {
   })
 
   it('Validate Order by Volume', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
-
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
       'Book B',
+    )
+
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
+      'TOC ?',
     )
 
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
@@ -469,8 +468,6 @@ describe('Testing Collection Order', () => {
   })
 
   it('Order by Publication Date', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
     cy.contains('Settings').click()
 
     cy.get('[data-test-id="order-books-by"]')
@@ -489,11 +486,12 @@ describe('Testing Collection Order', () => {
   })
 
   it('Validate Order by Publication Date', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
-
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
       'Book B',
+    )
+
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
+      'TOC ?',
     )
 
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
