@@ -58,7 +58,9 @@ const AccordionHeader = ({
   section,
   treeList,
 }) => {
-  const [selectedValue, setSelectedValue] = useState()
+  const [selectedValue, setSelectedValue] = useState('')
+  const [foundValue, setFoundValue] = useState(false)
+
   return (
     <Section>
       <Header onClick={toggle}>
@@ -70,7 +72,7 @@ const AccordionHeader = ({
       </Header>
       {section && (
         <Container>
-          {selectedValue && (
+          {selectedValue !== '' && foundValue && (
             <Button
               onClick={() => {
                 const inx = indexes.findIndex(i => i === currentIndex)
@@ -93,9 +95,11 @@ const AccordionHeader = ({
                     .map((el, i) => {
                       if (JSON.stringify(el).includes(e.target.value)) {
                         setSelectedValue(i)
+                        setFoundValue(true)
                         return i
                       }
 
+                      setFoundValue(false)
                       return null
                     })
                     .filter(x => x),
@@ -104,7 +108,7 @@ const AccordionHeader = ({
             }}
           />
 
-          {selectedValue && (
+          {selectedValue !== '' && foundValue && (
             <Button
               onClick={() => {
                 const inx = indexes.findIndex(i => i === currentIndex)
