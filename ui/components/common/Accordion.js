@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Accordion as AccordionUI, Icon } from '@pubsweet/ui'
@@ -33,7 +33,13 @@ const Section = styled.div`
 
 const Container = styled.div`
   input {
-    height: 36px;
+    height: 25px;
+    margin-left: 2px;
+    margin-right: 2px;
+  }
+
+  button {
+    height: 25px;
   }
 `
 
@@ -51,62 +57,70 @@ const AccordionHeader = ({
   getTreeList,
   section,
   treeList,
-}) => (
-  <Section>
-    <Header onClick={toggle}>
-      <HeaderIcon color="#205493" isExpanded={expanded}>
-        {icon}
-      </HeaderIcon>
-      <Label>{label}</Label>
-      {headerRightComponent}
-    </Header>
-    {section && (
-      <Container>
-        <Button
-          onClick={() => {
-            const inx = indexes.findIndex(i => i === currentIndex)
-            setCurrentIndex(indexes[inx - 1])
-          }}
-          outline
-          status="primary"
-        >
-          {'<'}
-        </Button>
+}) => {
+  const [selectedValue, setSelectedValue] = useState()
+  return (
+    <Section>
+      <Header onClick={toggle}>
+        <HeaderIcon color="#205493" isExpanded={expanded}>
+          {icon}
+        </HeaderIcon>
+        <Label>{label}</Label>
+        {headerRightComponent}
+      </Header>
+      {section && (
+        <Container>
+          {selectedValue && (
+            <Button
+              onClick={() => {
+                const inx = indexes.findIndex(i => i === currentIndex)
+                setCurrentIndex(indexes[inx - 1])
+              }}
+              outline
+              status="primary"
+            >
+              Previous
+            </Button>
+          )}
 
-        <SearchBar
-          onChange={e => {
-            if (e.target.value === '') {
-              setIndexes([])
-            } else {
-              setIndexes(
-                getTreeList(section.bookComponents, treeList)
-                  .map((el, i) => {
-                    if (JSON.stringify(el).includes(e.target.value)) {
-                      return i
-                    }
+          <SearchBar
+            onChange={e => {
+              if (e.target.value === '') {
+                setIndexes([])
+              } else {
+                setIndexes(
+                  getTreeList(section.bookComponents, treeList)
+                    .map((el, i) => {
+                      if (JSON.stringify(el).includes(e.target.value)) {
+                        setSelectedValue(i)
+                        return i
+                      }
 
-                    return null
-                  })
-                  .filter(x => x),
-              )
-            }
-          }}
-        />
+                      return null
+                    })
+                    .filter(x => x),
+                )
+              }
+            }}
+          />
 
-        <Button
-          onClick={() => {
-            const inx = indexes.findIndex(i => i === currentIndex)
-            setCurrentIndex(indexes[inx + 1])
-          }}
-          outline
-          status="primary"
-        >
-          {'>'}
-        </Button>
-      </Container>
-    )}
-  </Section>
-)
+          {selectedValue && (
+            <Button
+              onClick={() => {
+                const inx = indexes.findIndex(i => i === currentIndex)
+                setCurrentIndex(indexes[inx + 1])
+              }}
+              outline
+              status="primary"
+            >
+              Next
+            </Button>
+          )}
+        </Container>
+      )}
+    </Section>
+  )
+}
 /* eslint-enable react/prop-types */
 
 const Accordion = ({
