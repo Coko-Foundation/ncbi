@@ -29,8 +29,9 @@ Cypress.Commands.add('login', ({ username, password, navigateTo }) => {
 })
 
 Cypress.Commands.add('logout', () => {
-  cy.get('.sc-kGXeez').contains('Logout').click()
-  //   cy.url().contains(`${Cypress.config().baseUrl}/login`)
+  cy.get('[data-test-id="userMenu-btn"]').click()
+  cy.contains('Log out').click()
+  // cy.url().contains(`${Cypress.config().baseUrl}/login`)
 })
 
 Cypress.Commands.add('addUser', user => {
@@ -815,3 +816,35 @@ Cypress.Commands.add('checkGrantSection', disabled => {
   cy.get('[data-test-id="funding"]').scrollIntoView()
   cy.get('[data-test-id="add-grant"]').should(`${shoudlBe}be.disabled`)
 })
+
+Cypress.Commands.add(
+  'addDeleteSection',
+  ({
+    sectionName,
+    uploadField,
+    uploadFilePath,
+    saveBtn,
+    hasDeletePermission,
+  }) => {
+    cy.contains(sectionName).click()
+    cy.get(uploadField).attachFile(uploadFilePath)
+
+    cy.intercept({ method: 'POST', url: 'http://locahost:3000/graphql' }).as(
+      'waitForReq',
+    )
+
+    cy.get(saveBtn).click()
+    cy.wait('@waitForReq')
+
+    if (hasDeletePermission) {
+      cy.get('[data-test-id="book-comp-delete"]').click()
+      cy.get('.react-select__value-container').click()
+      cy.contains('All Versions').click()
+      cy.get('[data-test-id="confirm"]').click()
+    } else {
+      cy.get('[data-test-id="book-comp-delete"]').should('not.exist')
+    }
+
+    cy.contains('Images').click()
+  },
+)
