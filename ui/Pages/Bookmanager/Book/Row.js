@@ -3,11 +3,12 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { forwardRef, useImperativeHandle, useRef } from 'react'
+import React, { forwardRef, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
 import { get, cloneDeep, uniq } from 'lodash'
-import { DragSource, DropTarget } from 'react-dnd'
+import { useDrag, useDrop } from 'react-dnd'
+// import { DragSource, DropTarget } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox } from '../../../components'
@@ -213,450 +214,438 @@ const getLatestFileStatus = (sourceFiles, convertedFiles) => {
   return ''
 }
 
-const RowElement = React.forwardRef(
-  (
-    {
-      book,
-      divisionName,
-      row,
-      index,
-      selectedRows = [],
-      check,
-      unCheck,
-      onRowClick,
-      marginChildren,
-      children,
-      collapsed,
-      setCollapsed,
-      disableCheck,
-      isDragging,
-      isOver,
-      isOverCurrent,
-      connectDragPreview,
-      connectDragSource,
-      connectDropTarget,
-      canDrag,
-      setPartIsOpen,
-      setPartModalValues,
-      counter,
-      style,
-      highlight,
+const RowElement = ({
+  book,
+  divisionName,
+  row,
+  index,
+  selectedRows = [],
+  check,
+  unCheck,
+  onRowClick,
+  marginChildren,
+  children,
+  collapsed,
+  setCollapsed,
+  disableCheck,
+  isOver,
+  isOverCurrent,
+  connectDragPreview,
+  connectDragSource,
+  connectDropTarget,
+  canDrag,
+  setPartIsOpen,
+  setPartModalValues,
+  counter,
+  style,
+  highlight,
+  updateOrder,
+}) => {
+  const elementRef = useRef(null)
+  const dragHandlerRef = useRef(null)
+
+  let isChecked = !!(
+    selectedRows.length && selectedRows.find(x => x.id === row.id)
+  )
+
+  // connectDragSource(dragHandlerRef)
+  // connectDragPreview(elementRef)
+  // connectDropTarget(elementRef)
+
+  const [{ isDragging }, connectDrag, preview] = useDrag({
+    type: 'BOOK_COMPONENT',
+    item: { id: row.id },
+    collect(props, monitor, component) {
+      console.log(index)
+      return {
+        index,
+        listId: row.divisionId,
+        row: cloneDeep(row),
+        sorceParentType: elementRef.current?.parentNode?.dataset?.type,
+        sourceType: elementRef.current?.dataset?.type,
+      }
     },
-    ref,
-  ) => {
-    const elementRef = useRef(null)
-    const dragHandlerRef = useRef(null)
+    canDrag(props, monitor) {
+      return canDrag
+    },
+  })
 
-    let isChecked = !!(
-      selectedRows.length && selectedRows.find(x => x.id === row.id)
-    )
-    connectDragSource(dragHandlerRef)
-    connectDragPreview(elementRef)
-    connectDropTarget(elementRef)
+  const [, connectDrop] = useDrop({
+    accept: 'BOOK_COMPONENT',
+    drop(props, monitor, component) {
+      console.log('drop')
 
-    useImperativeHandle(ref, () => ({
-      getNode: () => elementRef.current,
-    }))
+      if (!monitor.didDrop()) {
+        // const sourceObj = monitor.getItem()
 
-    let reviewData = {}
-
-    if (row.status === 'in-review') {
-      if (row.reviewsResponse) {
-        const approved = row.reviewsResponse.filter(
-          item => item.decision === 'approve',
-        ).length
-
-        const revise = row.reviewsResponse.filter(
-          item => item.decision === 'requestChanges',
-        ).length
-
-        reviewData = { approved, revise }
-      }
-    }
-
-    const showRowDetails =
-      row.componentType !== 'part' || !!row?.metadata?.filename || ''
-
-    const getErrorAsignees = errors => {
-      const asignes = errors
-        .filter(x => x.severity === 'error')
-        .map(err => err.assignee)
-        .sort()
-
-      const unique = (uniq(asignes) || []).filter(
-        x => x.toLowerCase() !== 'unknown',
-      )
-
-      if (unique.length) {
-        return (
-          <>
-            <Separator /> {unique.join(' | ')}
-          </>
-        )
-      }
-
-      return ''
-    }
-
-    const getWarnings = errors => {
-      const warnings = errors.filter(err => err.severity === 'query')
-
-      return warnings.length ? <Status status="query" /> : ''
-    }
-
-    let showTOCLabel = false
-
-    const tocStatusShow = [
-      'conversion-errors',
-      'loading-preview',
-      'loading-errors',
-      'tagging-errors',
-      'preview',
-      'published',
-    ].includes(row.status)
-
-    if (divisionName === 'body' && tocStatusShow) {
-      if (book?.settings?.toc?.order_chapters_by === 'title') {
-        showTOCLabel = get(row, 'title') === 'Untitled'
-      } else if (
-        book?.settings?.toc?.order_chapters_by !== 'manual' &&
-        row.componentType !== 'part'
-      ) {
-        // To get here, the order_chpaters_by === 'number'
-        // so we need to check the existence of the chapter_number
-        // in metadata
-        showTOCLabel = !get(row, 'metadata.chapter_number')
-      }
-    }
-
-    // console.log(counter > 0 ? { counter, t: row.title, id: row.id } : null)
-
-    return (
-      <Wrapper
-        data-test-id={`${row.title}-wrapper`}
-        data-type={row.componentType}
-        hide={isDragging}
-        highlight={highlight}
-        index={index}
-        ref={elementRef}
-        style={style}
-      >
-        <BookComponentStyled
-          checked={isChecked}
-          marginChildren={marginChildren}
-        >
-          <Row
-            style={{
-              background:
-                isOver && row.componentType === 'part' ? '#efeaea8a' : 'none',
-            }}
-          >
-            <Flex>
-              {row.componentType === 'part' && (
-                <Icon color="colorText" onClick={() => setCollapsed()}>
-                  {collapsed ? 'chevron-right' : 'chevron-down'}
-                </Icon>
-              )}
-
-              {canDrag && (
-                <PermissionsGate scopes={['order-by-drag-drop']}>
-                  <MoveIcon ref={dragHandlerRef} testId={`${row?.title}-dnd`} />
-                </PermissionsGate>
-              )}
-
-              <CenterSpan>
-                {showRowDetails && (
-                  <Checkbox
-                    checked={isChecked}
-                    disabled={disableCheck}
-                    name="checkbox"
-                    onClick={e => {
-                      if (isChecked) {
-                        unCheck(row)
-                      } else {
-                        check(row)
-                      }
-
-                      isChecked = !e.target.checked
-                    }}
-                  />
-                )}
-              </CenterSpan>
-            </Flex>
-            <ChapterNumber>
-              {row.metadata.chapter_number
-                ? `${row.metadata.chapter_number}`
-                : ''}
-            </ChapterNumber>
-            <ColumnTitle
-              data-test-id={`chapter-title-${row.title}`}
-              onClick={() => onRowClick(row)}
-              type={row.componentType}
-            >
-              {/* eslint-disable-next-line react/no-danger */}
-              <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
-            </ColumnTitle>
-            {counter > 1 && <TOCLabel dublicate />}
-            <TOCLabel
-              excluded={row.metadata.hideInTOC}
-              missing={showTOCLabel}
-            />
-          </Row>
-          {showRowDetails && (
-            <Row onClick={() => onRowClick(row)}>
-              <LeftAlign>
-                {row.componentType === 'part' && <EmptySpace />}
-                <Column flexgrow={0}>
-                  <Version>V{row.versionName}</Version>{' '}
-                </Column>
-                <Column flexgrow={1}>
-                  <Status
-                    approved={reviewData?.approved}
-                    revise={reviewData?.revise}
-                    status={row.status}
-                  />{' '}
-                  {[
-                    'error',
-                    'submission-errors',
-                    'conversion-errors',
-                    'loading-errors',
-                  ].includes(row.status) && getErrorAsignees(row.errors)}
-                  {['preview', 'pre-published', 'published'].includes(
-                    row.status,
-                  ) && getWarnings(row.errors)}
-                </Column>
-
-                {row.status === 'in-review' &&
-                getLatestFileStatus(row.sourceFiles, row.convertedFile) !==
-                  row.status ? (
-                  <Column flexgrow={1}>
-                    <Status
-                      status={getLatestFileStatus(
-                        row.sourceFiles,
-                        row.convertedFile,
-                      )}
-                    />{' '}
-                  </Column>
-                ) : null}
-              </LeftAlign>
-              <RightAlign>
-                <Column flexgrow={1}>
-                  <Label>
-                    {row.issues.length > 0 ? (
-                      <Status status="vendor-issues" />
-                    ) : (
-                      ''
-                    )}
-                  </Label>
-                </Column>
-                <Column flexgrow={1}>
-                  <Label>
-                    <span>Last Updated:</span>
-                    {moment(row.updated).fromNow()}
-                  </Label>
-                </Column>
-                <Column flexgrow={1} onClick={() => onRowClick(row)}>
-                  <CenterSpan>
-                    <Label>
-                      <span>Last Published:</span>
-                      <span
-                        title={
-                          publishedDate(row)
-                            ? getLongDate(publishedDate(row).publishedDate)
-                            : ''
-                        }
-                      >
-                        {publishedDate(row)
-                          ? `${moment(
-                              publishedDate(row).publishedDate,
-                            ).fromNow()} (V${publishedDate(row).majorVersion}.${
-                              publishedDate(row).versionName
-                            })`
-                          : '-'}
-                      </span>
-                    </Label>
-                  </CenterSpan>
-                </Column>
-                <Column flexgrow={2}>
-                  <Label>
-                    <span> File Name: </span>
-                    {row.metadata?.filename}
-                  </Label>
-                </Column>
-              </RightAlign>
-            </Row>
-          )}
-        </BookComponentStyled>
-        {!collapsed ? children : null}
-      </Wrapper>
-    )
-  },
-)
-
-const cardSource = {
-  beginDrag(props, monitor, component) {
-    return {
-      index: props.index,
-      listId: props.listId,
-      row: cloneDeep(props.row),
-      sorceParentType: component.getNode().parentNode?.dataset?.type,
-      sourceType: component.getNode().dataset?.type,
-    }
-  },
-  canDrag(props, monitor) {
-    return props.canDrag
-  },
-}
-
-const cardTarget = {
-  drop(props, monitor, component) {
-    if (!monitor.didDrop()) {
-      const sourceObj = monitor.getItem()
-
-      if (sourceObj.listId === component.props.divisionId) {
+        // if (sourceObj.listId === component.props.divisionId) {
         // eslint-disable-next-line no-param-reassign
         monitor.getItem().index = monitor.index
-        props.props.updateOrder(monitor.getItem())
+        console.log(props)
+        updateOrder(monitor.getItem())
+        // }
       }
-    }
-  },
-  async hover(props, monitor, component) {
-    try {
-      const item = monitor.getItem()
-      const targetRow = props?.row
-      const source = item.row
-      const dragIndex = item.index
-      const hoverIndex = props.index
+    },
+    async hover(props, monitor, component) {
+      try {
+        const item = monitor.getItem()
+        const targetRow = props?.row
+        const source = item.row
+        const dragIndex = item.index
+        const hoverIndex = props.index
 
-      // if (props.row.id === monitor.getItem().row.id) {
-      //   return
-      // }
-      // if (props.index === item.index) return
+        // if (props.row.id === monitor.getItem().row.id) {
+        //   return
+        // }
+        // if (props.index === item.index) return
 
-      // item type we are draging  and its parent type
-      const { sorceParentType, sourceType } = item
+        // item type we are draging  and its parent type
+        const { sorceParentType, sourceType } = item
 
-      const [targetType, targetParentType, moveCordinates] = [
-        component.getNode().dataset?.type,
-        component.getNode().parentNode?.dataset?.type,
-        monitor.getDifferenceFromInitialOffset(),
-      ]
+        const [targetType, targetParentType, moveCordinates] = [
+          elementRef.current?.dataset?.type,
+          elementRef.current?.parentNode?.dataset?.type,
+          monitor.getDifferenceFromInitialOffset(),
+        ]
 
-      let CASE = ''
-      // let updateIndex
+        let CASE = ''
+        // let updateIndex
 
-      if (
-        sourceType === 'part' &&
-        sorceParentType === 'part' &&
-        targetType === 'part'
-      ) {
-        CASE = 'moveCard'
-      }
-
-      // 1.  when drop target and source are both PARTS
-      if (sourceType === 'part' && targetType === 'part') {
-        // if the part being draged contains other parts inside
         if (
-          source.children.filter(x => x.componentType === 'part').length > 0
+          sourceType === 'part' &&
+          sorceParentType === 'part' &&
+          targetType === 'part'
         ) {
           CASE = 'moveCard'
         }
 
-        if (
-          targetRow.parentid === source.parentid &&
-          (moveCordinates.x > -40 || moveCordinates.x < 40) &&
-          moveCordinates.y !== 0
-        ) {
-          //   both have same parent id &&   x in [-40, 40]  , y != 0 => reorder
-          CASE = 'moveCard'
-        }
-
-        if (
-          moveCordinates.x < -20 &&
-          (moveCordinates.y < -20 || moveCordinates.y > 20)
-        ) {
-          //  x  out of [-40 , 40] , y [-20, 20] => push one level up
-          CASE = 'pushOneLevelUp'
-        }
-
-        if (moveCordinates.x > 40 && moveCordinates.y !== 0) {
-          //   x > 40  , y != 0 => put element as child (if not possible, reorder)
-          if (targetParentType === 'part') {
-            CASE = 'nest3Levels'
-            return
+        // 1.  when drop target and source are both PARTS
+        if (sourceType === 'part' && targetType === 'part') {
+          // if the part being draged contains other parts inside
+          if (
+            source.children.filter(x => x.componentType === 'part').length > 0
+          ) {
+            CASE = 'moveCard'
           }
 
-          CASE = 'setCardChild'
+          if (
+            targetRow.parentid === source.parentid &&
+            (moveCordinates.x > -40 || moveCordinates.x < 40) &&
+            moveCordinates.y !== 0
+          ) {
+            //   both have same parent id &&   x in [-40, 40]  , y != 0 => reorder
+            CASE = 'moveCard'
+          }
+
+          if (
+            moveCordinates.x < -20 &&
+            (moveCordinates.y < -20 || moveCordinates.y > 20)
+          ) {
+            //  x  out of [-40 , 40] , y [-20, 20] => push one level up
+            CASE = 'pushOneLevelUp'
+          }
+
+          if (moveCordinates.x > 40 && moveCordinates.y !== 0) {
+            //   x > 40  , y != 0 => put element as child (if not possible, reorder)
+            if (targetParentType === 'part') {
+              CASE = 'nest3Levels'
+              return
+            }
+
+            CASE = 'setCardChild'
+          }
         }
-      }
 
-      // 2 source chapter or apendix , target Part => put element as child
-      if (sourceType !== 'part' && targetType === 'part') {
-        if (
-          (moveCordinates.x === moveCordinates.y && moveCordinates.x === 0) ||
-          (moveCordinates.x < -5 &&
-            (moveCordinates.y > -30 || moveCordinates.y < 30))
-        ) {
-          //  x  out of [-40 , 40] , y [-20, 20] => push one level up
-          CASE = 'pushOneLevelUp'
-        } else {
-          CASE = 'setCardChild'
-        }
-      }
-
-      // 3 source hapter or apendix , target chapter or apendix => reorder
-      if (sourceType !== 'part' && targetType !== 'part') {
-        CASE = 'moveCard'
-      }
-
-      if (!CASE) {
-        if (targetRow.parentid !== monitor.getItem().parentid) {
-          // eslint-disable-next-line no-param-reassign
-          monitor.getItem().parentid = targetRow.parentid
+        // 2 source chapter or apendix , target Part => put element as child
+        if (sourceType !== 'part' && targetType === 'part') {
+          if (
+            (moveCordinates.x === moveCordinates.y && moveCordinates.x === 0) ||
+            (moveCordinates.x < -5 &&
+              (moveCordinates.y > -30 || moveCordinates.y < 30))
+          ) {
+            //  x  out of [-40 , 40] , y [-20, 20] => push one level up
+            CASE = 'pushOneLevelUp'
+          } else {
+            CASE = 'setCardChild'
+          }
         }
 
-        CASE = 'moveCard'
+        // 3 source hapter or apendix , target chapter or apendix => reorder
+        if (sourceType !== 'part' && targetType !== 'part') {
+          CASE = 'moveCard'
+        }
+
+        if (!CASE) {
+          if (targetRow.parentid !== monitor.getItem().parentid) {
+            // eslint-disable-next-line no-param-reassign
+            monitor.getItem().parentid = targetRow.parentid
+          }
+
+          CASE = 'moveCard'
+        }
+
+        const { dragComponent } = props
+
+        if (props.row.id !== monitor.getItem().row.id) {
+          const sourceChanged = await dragComponent({
+            operation: CASE,
+            monitor,
+            targetRow,
+            updateIndex: hoverIndex,
+            dragIndex,
+            moveIndex: hoverIndex,
+          })
+
+          item.row.partId = sourceChanged.row.parentid
+          // Note: we're mutating the monitor item here!
+          // Generally it's better to avoid mutations,
+          // but it's good here for the sake of performance
+          // to avoid expensive index searches.
+          monitor.index = hoverIndex // sourceChanged.index
+          monitor.getItem().index = sourceChanged.index
+        }
+
+        return
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.error(e)
       }
+    },
+  })
 
-      const { dragComponent } = props.props
+  connectDrag(dragHandlerRef)
+  connectDrop(preview(elementRef))
 
-      if (props.row.id !== monitor.getItem().row.id) {
-        const sourceChanged = await dragComponent({
-          operation: CASE,
-          monitor,
-          targetRow,
-          updateIndex: hoverIndex,
-          dragIndex,
-          moveIndex: hoverIndex,
-        })
+  // useImperativeHandle(ref, () => ({
+  //   getNode: () => elementRef.current,
+  // }))
 
-        item.row.partId = sourceChanged.row.parentid
-        // Note: we're mutating the monitor item here!
-        // Generally it's better to avoid mutations,
-        // but it's good here for the sake of performance
-        // to avoid expensive index searches.
-        monitor.index = hoverIndex // sourceChanged.index
-        monitor.getItem().index = sourceChanged.index
-      }
+  let reviewData = {}
 
-      return
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error(e)
+  if (row.status === 'in-review') {
+    if (row.reviewsResponse) {
+      const approved = row.reviewsResponse.filter(
+        item => item.decision === 'approve',
+      ).length
+
+      const revise = row.reviewsResponse.filter(
+        item => item.decision === 'requestChanges',
+      ).length
+
+      reviewData = { approved, revise }
     }
-  },
+  }
+
+  const showRowDetails =
+    row.componentType !== 'part' || !!row?.metadata?.filename || ''
+
+  const getErrorAsignees = errors => {
+    const asignes = errors
+      .filter(x => x.severity === 'error')
+      .map(err => err.assignee)
+      .sort()
+
+    const unique = (uniq(asignes) || []).filter(
+      x => x.toLowerCase() !== 'unknown',
+    )
+
+    if (unique.length) {
+      return (
+        <>
+          <Separator /> {unique.join(' | ')}
+        </>
+      )
+    }
+
+    return ''
+  }
+
+  const getWarnings = errors => {
+    const warnings = errors.filter(err => err.severity === 'query')
+
+    return warnings.length ? <Status status="query" /> : ''
+  }
+
+  let showTOCLabel = false
+
+  const tocStatusShow = [
+    'conversion-errors',
+    'loading-preview',
+    'loading-errors',
+    'tagging-errors',
+    'preview',
+    'published',
+  ].includes(row.status)
+
+  if (divisionName === 'body' && tocStatusShow) {
+    if (book?.settings?.toc?.order_chapters_by === 'title') {
+      showTOCLabel = get(row, 'title') === 'Untitled'
+    } else if (
+      book?.settings?.toc?.order_chapters_by !== 'manual' &&
+      row.componentType !== 'part'
+    ) {
+      // To get here, the order_chpaters_by === 'number'
+      // so we need to check the existence of the chapter_number
+      // in metadata
+      showTOCLabel = !get(row, 'metadata.chapter_number')
+    }
+  }
+
+  // console.log(counter > 0 ? { counter, t: row.title, id: row.id } : null)
+
+  return (
+    <Wrapper
+      data-test-id={`${row.title}-wrapper`}
+      data-type={row.componentType}
+      hide={isDragging}
+      highlight={highlight}
+      index={index}
+      ref={elementRef}
+      style={style}
+    >
+      <BookComponentStyled checked={isChecked} marginChildren={marginChildren}>
+        <Row
+          style={{
+            background:
+              isOver && row.componentType === 'part' ? '#efeaea8a' : 'none',
+          }}
+        >
+          <Flex>
+            {row.componentType === 'part' && (
+              <Icon color="colorText" onClick={() => setCollapsed()}>
+                {collapsed ? 'chevron-right' : 'chevron-down'}
+              </Icon>
+            )}
+
+            {canDrag && (
+              <PermissionsGate scopes={['order-by-drag-drop']}>
+                <MoveIcon ref={dragHandlerRef} testId={`${row?.title}-dnd`} />
+              </PermissionsGate>
+            )}
+
+            <CenterSpan>
+              {showRowDetails && (
+                <Checkbox
+                  checked={isChecked}
+                  disabled={disableCheck}
+                  name="checkbox"
+                  onClick={e => {
+                    if (isChecked) {
+                      unCheck(row)
+                    } else {
+                      check(row)
+                    }
+
+                    isChecked = !e.target.checked
+                  }}
+                />
+              )}
+            </CenterSpan>
+          </Flex>
+          <ChapterNumber>
+            {row.metadata.chapter_number
+              ? `${row.metadata.chapter_number}`
+              : ''}
+          </ChapterNumber>
+          <ColumnTitle
+            data-test-id={`chapter-title-${row.title}`}
+            onClick={() => onRowClick(row)}
+            type={row.componentType}
+          >
+            {/* eslint-disable-next-line react/no-danger */}
+            <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
+          </ColumnTitle>
+          {counter > 1 && <TOCLabel dublicate />}
+          <TOCLabel excluded={row.metadata.hideInTOC} missing={showTOCLabel} />
+        </Row>
+        {showRowDetails && (
+          <Row onClick={() => onRowClick(row)}>
+            <LeftAlign>
+              {row.componentType === 'part' && <EmptySpace />}
+              <Column flexgrow={0}>
+                <Version>V{row.versionName}</Version>{' '}
+              </Column>
+              <Column flexgrow={1}>
+                <Status
+                  approved={reviewData?.approved}
+                  revise={reviewData?.revise}
+                  status={row.status}
+                />{' '}
+                {[
+                  'error',
+                  'submission-errors',
+                  'conversion-errors',
+                  'loading-errors',
+                ].includes(row.status) && getErrorAsignees(row.errors)}
+                {['preview', 'pre-published', 'published'].includes(
+                  row.status,
+                ) && getWarnings(row.errors)}
+              </Column>
+
+              {row.status === 'in-review' &&
+              getLatestFileStatus(row.sourceFiles, row.convertedFile) !==
+                row.status ? (
+                <Column flexgrow={1}>
+                  <Status
+                    status={getLatestFileStatus(
+                      row.sourceFiles,
+                      row.convertedFile,
+                    )}
+                  />{' '}
+                </Column>
+              ) : null}
+            </LeftAlign>
+            <RightAlign>
+              <Column flexgrow={1}>
+                <Label>
+                  {row.issues.length > 0 ? (
+                    <Status status="vendor-issues" />
+                  ) : (
+                    ''
+                  )}
+                </Label>
+              </Column>
+              <Column flexgrow={1}>
+                <Label>
+                  <span>Last Updated:</span>
+                  {moment(row.updated).fromNow()}
+                </Label>
+              </Column>
+              <Column flexgrow={1} onClick={() => onRowClick(row)}>
+                <CenterSpan>
+                  <Label>
+                    <span>Last Published:</span>
+                    <span
+                      title={
+                        publishedDate(row)
+                          ? getLongDate(publishedDate(row).publishedDate)
+                          : ''
+                      }
+                    >
+                      {publishedDate(row)
+                        ? `${moment(
+                            publishedDate(row).publishedDate,
+                          ).fromNow()} (V${publishedDate(row).majorVersion}.${
+                            publishedDate(row).versionName
+                          })`
+                        : '-'}
+                    </span>
+                  </Label>
+                </CenterSpan>
+              </Column>
+              <Column flexgrow={2}>
+                <Label>
+                  <span> File Name: </span>
+                  {row.metadata?.filename}
+                </Label>
+              </Column>
+            </RightAlign>
+          </Row>
+        )}
+      </BookComponentStyled>
+      {!collapsed ? children : null}
+    </Wrapper>
+  )
 }
 
-export default DropTarget('BOOK_COMPONENT', cardTarget, (connect, monitor) => ({
-  connectDropTarget: connect.dropTarget(),
-  isOver: monitor.isOver({ shallow: false }),
-  isOverCurrent: monitor.isOver({ shallow: false }),
-}))(
-  DragSource('BOOK_COMPONENT', cardSource, (connect, monitor) => ({
-    connectDragPreview: connect.dragPreview(),
-    connectDragSource: connect.dragSource(),
-    isDragging: monitor.isDragging(),
-    borderTop: monitor.borderTop,
-    borderBottom: monitor.borderBottom,
-  }))(RowElement),
-)
+export default RowElement

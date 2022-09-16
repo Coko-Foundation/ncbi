@@ -1,7 +1,6 @@
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
-import { DropTarget } from 'react-dnd'
 import BookComponentRow from '../Bookmanager/Book/BookComponentRow'
 import { Notification } from '../../components'
 
@@ -105,12 +104,14 @@ const bookComponentTarget = {
   },
 }
 
-export default DropTarget(
-  'BOOK_COMPONENT',
-  bookComponentTarget,
-  (connect, monitor) => ({
-    canDrop: monitor.canDrop(),
-    connectDropTarget: connect.dropTarget(),
-    isOver: monitor.isOver(),
-  }),
-)(Container)
+export default Container
+
+// export default DropTarget(
+//   'BOOK_COMPONENT',
+//   bookComponentTarget,
+//   (connect, monitor) => ({
+//     canDrop: monitor.canDrop(),
+//     connectDropTarget: connect.dropTarget(),
+//     isOver: monitor.isOver(),
+//   }),
+// )(Container)

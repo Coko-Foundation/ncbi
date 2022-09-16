@@ -6,7 +6,7 @@ import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { cloneDeep } from 'lodash'
-import { DragSource, DropTarget } from 'react-dnd'
+// import { DragSource, DropTarget } from 'react-dnd'
 import { Checkbox, Icon } from '../../components'
 
 // #region styled-components
@@ -210,16 +210,18 @@ const cardTarget = {
   },
 }
 
-export default DropTarget('BOOK_COMPONENT', cardTarget, (connect, monitor) => ({
-  connectDropTarget: connect.dropTarget(),
-  isOver: monitor.isOver(),
-  isOverCurrent: monitor.isOver({ shallow: true }),
-}))(
-  DragSource('BOOK_COMPONENT', cardSource, (connect, monitor) => ({
-    connectDragPreview: connect.dragPreview(),
-    connectDragSource: connect.dragSource(),
-    isDragging: monitor.isDragging(),
-    borderTop: monitor.borderTop,
-    borderBottom: monitor.borderBottom,
-  }))(RowElement),
-)
+export default RowElement
+
+// export default DropTarget('BOOK_COMPONENT', cardTarget, (connect, monitor) => ({
+//   connectDropTarget: connect.dropTarget(),
+//   isOver: monitor.isOver(),
+//   isOverCurrent: monitor.isOver({ shallow: true }),
+// }))(
+//   DragSource('BOOK_COMPONENT', cardSource, (connect, monitor) => ({
+//     connectDragPreview: connect.dragPreview(),
+//     connectDragSource: connect.dragSource(),
+//     isDragging: monitor.isDragging(),
+//     borderTop: monitor.borderTop,
+//     borderBottom: monitor.borderBottom,
+//   }))(RowElement),
+// )

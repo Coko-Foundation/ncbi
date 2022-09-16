@@ -1,14 +1,12 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/prop-types */
-import React, { Component, memo } from 'react'
+import React, { Component } from 'react'
 import { DropTarget } from 'react-dnd'
-import { VariableSizeList as List, areEqual } from 'react-window'
+import { VariableSizeList as List } from 'react-window'
 import { cloneDeep } from 'lodash'
 import BookComponentRow from './BookComponentRow'
 import { Notification } from '../../../components'
-
-import Row from './Row'
 
 function countBookComponents(object, collapsed = []) {
   const clonedObj = cloneDeep(object)
@@ -64,7 +62,6 @@ class Container extends Component {
     }
 
     const {
-      connectDropTarget,
       rootComponents: root,
       book,
       setPartIsOpen,
@@ -89,7 +86,6 @@ class Container extends Component {
       setCollapsedPart,
       setSelectedRows,
       updateOrder,
-      rowComponent = Row,
       allowedStatusesToMove,
       orderSetting,
       showTOCLabel,
@@ -121,7 +117,7 @@ class Container extends Component {
     }
 
     // eslint-disable-next-line no-shadow
-    const Rows = memo(({ index: innerIndex, style }) => {
+    const Rows = ({ index: innerIndex, style }) => {
       const bookComponent = root[innerIndex]
       return (
         <BookComponentRow
@@ -144,7 +140,6 @@ class Container extends Component {
           removeCard={removeCard}
           reorderPartComponent={reorderPartComponent}
           row={bookComponent}
-          rowComponent={rowComponent}
           selectedRows={selectedRows}
           setCardChild={setCardChild}
           setCollapsed={itm => {
@@ -159,9 +154,9 @@ class Container extends Component {
           updateOrder={updateOrder}
         />
       )
-    }, areEqual)
+    }
 
-    return connectDropTarget(
+    return (
       <div data-test-id={testId} style={{ ...style }}>
         <List
           className="List"
@@ -177,7 +172,7 @@ class Container extends Component {
         >
           {Rows}
         </List>
-      </div>,
+      </div>
     )
   }
 }
@@ -197,12 +192,4 @@ const bookComponentTarget = {
   },
 }
 
-export default DropTarget(
-  'BOOK_COMPONENT',
-  bookComponentTarget,
-  (connect, monitor) => ({
-    canDrop: monitor.canDrop(),
-    connectDropTarget: connect.dropTarget(),
-    isOver: monitor.isOver(),
-  }),
-)(Container)
+export default Container

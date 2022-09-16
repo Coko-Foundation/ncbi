@@ -7,7 +7,7 @@ import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
 import { cloneDeep, isEmpty } from 'lodash'
-import { DragSource, DropTarget } from 'react-dnd'
+// import { DragSource, DropTarget } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox } from '../../components'
@@ -536,16 +536,18 @@ const cardTarget = {
   },
 }
 
-export default DropTarget('COLLECTION', cardTarget, (connect, monitor) => ({
-  connectDropTarget: connect.dropTarget(),
-  isOver: monitor.isOver({ shallow: false }),
-  isOverCurrent: monitor.isOver({ shallow: false }),
-}))(
-  DragSource('COLLECTION', cardSource, (connect, monitor) => ({
-    connectDragPreview: connect.dragPreview(),
-    connectDragSource: connect.dragSource(),
-    isDragging: monitor.isDragging(),
-    borderTop: monitor.borderTop,
-    borderBottom: monitor.borderBottom,
-  }))(RowElement),
-)
+export default RowElement
+
+// export default DropTarget('COLLECTION', cardTarget, (connect, monitor) => ({
+//   connectDropTarget: connect.dropTarget(),
+//   isOver: monitor.isOver({ shallow: false }),
+//   isOverCurrent: monitor.isOver({ shallow: false }),
+// }))(
+//   DragSource('COLLECTION', cardSource, (connect, monitor) => ({
+//     connectDragPreview: connect.dragPreview(),
+//     connectDragSource: connect.dragSource(),
+//     isDragging: monitor.isDragging(),
+//     borderTop: monitor.borderTop,
+//     borderBottom: monitor.borderBottom,
+//   }))(RowElement),
+// )
