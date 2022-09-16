@@ -19,9 +19,14 @@ const credentials = {
     email: 'orgAdminUser@gmail.com',
     password: 'Password@123',
   },
-  editor: {
+  editor1: {
     username: 'editor01',
     email: 'editor01@gmail.com',
+    password: 'Password@123',
+  },
+  editor2: {
+    username: 'editor02',
+    email: 'editor02@gmail.com',
     password: 'Password@123',
   },
   user: {
