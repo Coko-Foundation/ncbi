@@ -2,11 +2,11 @@
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
-import { DropTarget } from 'react-dnd'
+// import { DropTarget } from 'react-dnd'
 import { VariableSizeList as List } from 'react-window'
 import { cloneDeep } from 'lodash'
 import BookComponentRow from './BookComponentRow'
-import { Notification } from '../../../components'
+// import { Notification } from '../../../components'
 
 function countBookComponents(object, collapsed = []) {
   const clonedObj = cloneDeep(object)
@@ -177,19 +177,19 @@ class Container extends Component {
   }
 }
 
-const bookComponentTarget = {
-  drop(props, monitor, component) {
-    const sourceObj = monitor.getItem()
+// const bookComponentTarget = {
+//   drop(props, monitor, component) {
+//     const sourceObj = monitor.getItem()
 
-    if (sourceObj.listId !== component.props.divisionId) {
-      Notification({
-        type: 'danger',
-        message: "Can't change divisions",
-      })
-    } else {
-      props.updateOrder(sourceObj)
-    }
-  },
-}
+//     if (sourceObj.listId !== component.props.divisionId) {
+//       Notification({
+//         type: 'danger',
+//         message: "Can't change divisions",
+//       })
+//     } else {
+//       props.updateOrder(sourceObj)
+//     }
+//   },
+// }
 
 export default Container

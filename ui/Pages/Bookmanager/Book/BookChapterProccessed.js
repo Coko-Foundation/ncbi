@@ -46,7 +46,7 @@ import {
   getTreeList,
   dragComponentFn,
   bcListFlat,
-  casheUpdate,
+  // casheUpdate,
   bodyPartsList,
   selectedParentParts,
 } from '../bookManagerFunctions'
@@ -211,9 +211,9 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   // eslint-disable-next-line no-unused-vars
   const handleUpdateOrder = ({
-    listId: divisionId,
+    // listId: divisionId,
     index,
-    row: { id, partId },
+    row: { id, partId, divisionId },
   }) => {
     const correctDivision =
       divisionId &&
@@ -233,45 +233,45 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     }
 
     if (correctDivision && correctPart) {
-      const dataUpdate = cloneDeep(
-        client.readQuery({
-          query: query.GET_BOOK_USERS,
-          variables: {
-            id: data.getBook.id,
-            input: {
-              skip: 0,
-              sort: { direction: 'asc', field: ['username'] },
-              take: 10,
-            },
-          },
-        }),
-      )
+      // const dataUpdate = cloneDeep(
+      //   client.readQuery({
+      //     query: query.GET_BOOK_USERS,
+      //     variables: {
+      //       id: data.getBook.id,
+      //       input: {
+      //         skip: 0,
+      //         sort: { direction: 'asc', field: ['username'] },
+      //         take: 10,
+      //       },
+      //     },
+      //   }),
+      // )
 
-      const updatedData = casheUpdate({
-        dataUpdate: dataUpdate.getBook,
-        divisionId,
-        id,
-        index: index < 0 ? 0 : index,
-        partId: partId || null,
-      })
+      // const updatedData = casheUpdate({
+      //   dataUpdate: dataUpdate.getBook,
+      //   divisionId,
+      //   id,
+      //   index: index < 0 ? 0 : index,
+      //   partId: partId || null,
+      // })
 
-      client.writeQuery({
-        data: cloneDeep({ getBook: updatedData }),
-        query: query.GET_BOOK_USERS,
-        variables: {
-          id: data.getBook.id,
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['username'] },
-            take: 10,
-          },
-        },
-      })
+      // client.writeQuery({
+      //   data: cloneDeep({ getBook: updatedData }),
+      //   query: query.GET_BOOK_USERS,
+      //   variables: {
+      //     id: data.getBook.id,
+      //     input: {
+      //       skip: 0,
+      //       sort: { direction: 'asc', field: ['username'] },
+      //       take: 10,
+      //     },
+      //   },
+      // })
 
       updateBookComponentOrder({
         refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
         variables: {
-          bookId: data.getBook.id,
+          bookId,
           divisionId,
           ids: [id],
           index,

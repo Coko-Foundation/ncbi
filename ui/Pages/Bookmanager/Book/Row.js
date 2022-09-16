@@ -254,9 +254,9 @@ const RowElement = ({
 
   const [{ isDragging }, connectDrag, preview] = useDrag({
     type: 'BOOK_COMPONENT',
-    item: { id: row.id },
+    item: { id: row.id, row },
     collect(props, monitor, component) {
-      console.log(index)
+      // console.log(index)
       return {
         index,
         listId: row.divisionId,
@@ -272,8 +272,8 @@ const RowElement = ({
 
   const [, connectDrop] = useDrop({
     accept: 'BOOK_COMPONENT',
-    drop(props, monitor, component) {
-      console.log('drop')
+    drop(props, monitor) {
+      // console.log('drop', props, monitor)
 
       if (!monitor.didDrop()) {
         // const sourceObj = monitor.getItem()
@@ -281,7 +281,7 @@ const RowElement = ({
         // if (sourceObj.listId === component.props.divisionId) {
         // eslint-disable-next-line no-param-reassign
         monitor.getItem().index = monitor.index
-        console.log(props)
+        // console.log(props)
         updateOrder(monitor.getItem())
         // }
       }
@@ -293,7 +293,7 @@ const RowElement = ({
         const source = item.row
         const dragIndex = item.index
         const hoverIndex = props.index
-
+        // console.log('hover', props)
         // if (props.row.id === monitor.getItem().row.id) {
         //   return
         // }
