@@ -80,6 +80,11 @@ const getBook = async (_, args, ctx) => {
   return { ...book, bookComponents }
 }
 
+const getBookComponentsOnly = async (_, { ids }, ctx) => {
+  const { bookId } = await BookComponent.query().findOne({ id: ids[0] })
+  return { id: bookId, bookComponents: ids }
+}
+
 const getSettingsPublisher = async settings => {
   const publisherId = settings.publisher
   return await Organisation.query().findById(publisherId).throwIfNotFound()
@@ -354,10 +359,18 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      let bookComponents = await BookComponent.query().where({
-        bookId: book.id,
-        parentId: null,
-      })
+      // let bookComponents = await BookComponent.query().where({
+      //   bookId: book.id,
+      //   parentId: null,
+      // })
+
+      let bookComponents = await BookComponent.query()
+        .whereIn('id', book.bookComponents)
+        .orderByRaw(
+          `array_position(array['${book.bookComponents.join(
+            "'::uuid,'",
+          )}'::uuid], id)`,
+        )
 
       const AllPublishedBookComponent = await BookComponent.query()
         .where({
@@ -527,6 +540,7 @@ module.exports = {
   },
   Query: {
     getBook,
+    getBookComponentsOnly,
     getBookDivisions,
     getBooks,
     getBookVersions,

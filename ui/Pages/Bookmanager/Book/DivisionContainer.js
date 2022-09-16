@@ -30,6 +30,7 @@ function countBookComponents(object, collapsed = []) {
           totalL1 += totalL2
 
           childL1.childrenTotal = totalL1
+
           childL1.rootHeight = totalL1 * 89
         }
       })
@@ -99,16 +100,16 @@ class Container extends Component {
       this.inputField.current.scrollToItem(index, 'start')
     }
 
-    const countedObject = root.map(el => countBookComponents(el, collapsed))
-
-    const rowHeights = countedObject.map(x => {
-      const rootHeight = 89 // todo: dynamic rows height
-      return (collapsed || []).includes(x.id)
-        ? rootHeight
-        : (x.childrenTotal || 1) * rootHeight
-    })
-
     const getItemSize = itemIndex => {
+      const countedObject = root.map(el => countBookComponents(el, collapsed))
+
+      const rowHeights = countedObject.map(x => {
+        const rootHeight = 89 // todo: dynamic rows height
+        return (collapsed || []).includes(x.id)
+          ? rootHeight
+          : (x.childrenTotal || 1) * rootHeight
+      })
+
       return rowHeights[itemIndex]
     }
 
@@ -119,6 +120,7 @@ class Container extends Component {
     // eslint-disable-next-line no-shadow
     const Rows = ({ index: innerIndex, style }) => {
       const bookComponent = root[innerIndex]
+
       return (
         <BookComponentRow
           active={bookComponent.isActive ? 'active' : 'inactive'}
@@ -155,6 +157,8 @@ class Container extends Component {
         />
       )
     }
+
+    // if (root.length === 0) return null
 
     return (
       <div data-test-id={testId} style={{ ...style }}>

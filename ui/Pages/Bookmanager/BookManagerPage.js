@@ -1,10 +1,14 @@
 /* eslint-disable react/prop-types */
-import React from 'react'
-import { useQuery } from '@apollo/client'
+import React, { useState } from 'react'
+import { useQuery, useLazyQuery } from '@apollo/client'
+import { cloneDeep } from 'lodash'
 import query from './graphql'
 import { Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
 import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
+
+let nextIds = 0
+let lock = true
 
 const BookManagerPage = ({
   history,
@@ -12,6 +16,8 @@ const BookManagerPage = ({
     params: { bookId, organizationId },
   },
 }) => {
+  const [bookComponents, setBookComponents] = useState([])
+
   const { data, loading, subscribeToMore } = useQuery(query.GET_BOOK, {
     variables: {
       id: bookId,
@@ -23,13 +29,58 @@ const BookManagerPage = ({
     },
   })
 
+  const tempData = cloneDeep(data)
+
+  // console.log(tempData, 'rerender')
+
+  const [nextBookComponents] = useLazyQuery(
+    query.GET_BOOKCOMPONENTS_PARTIALLY,
+    {
+      onCompleted: res => {
+        // console.log('setBookComponents')
+        lock = true
+
+        setBookComponents(
+          bookComponents.concat(res.getBookComponentsOnly.bookComponents),
+        )
+      },
+    },
+  )
+
   if (loading) return <Spinner label="Loading data..." pageLoader />
 
-  const chapterIndependently = data?.getBook.settings.chapterIndependently
+  if (lock) {
+    lock = false
+
+    const body = tempData?.getBook?.divisions.find(div => div.label === 'body')
+
+    // console.log(
+    //   body.bookComponents.slice(nextIds, nextIds + 100).length,
+    //   length,
+    // )
+
+    if (body.bookComponents.slice(nextIds, nextIds + 100).length > 0) {
+      nextBookComponents({
+        variables: {
+          ids: body.bookComponents.slice(nextIds, nextIds + 100),
+        },
+      })
+
+      nextIds += 100
+      // console.log(nextIds)
+    }
+  }
+
+  tempData.getBook.bookComponents = bookComponents
+
+  const chapterIndependently = tempData?.getBook.settings.chapterIndependently
 
   if (chapterIndependently)
     return (
-      <BookChapterProccessed data={data} subscribeToMore={subscribeToMore} />
+      <BookChapterProccessed
+        data={tempData}
+        subscribeToMore={subscribeToMore}
+      />
     )
 
   if (!chapterIndependently) {

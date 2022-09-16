@@ -746,97 +746,6 @@ const GET_BOOK = gql`
           name
         }
       }
-      bookComponents {
-        id
-        bookId
-        bookComponents
-        bookComponentVersionId
-        title
-        componentType
-        updated
-        created
-        publishedDate
-        abstract
-        divisionId
-        versionName
-        status
-        issues {
-          id
-          status
-          title
-        }
-        errors {
-          id
-          noticeTypeName
-          severity
-          assignee
-          message
-          objectId
-        }
-        teams {
-          id
-          role
-          members {
-            id
-            user {
-              username
-              givenName
-              surname
-              id
-            }
-            status
-          }
-          object {
-            objectId
-            objectType
-          }
-          name
-        }
-        sourceFiles {
-          id
-          status
-          id
-          created
-          updated
-        }
-        convertedFile {
-          id
-          status
-          id
-          created
-          updated
-        }
-        publishedVersions {
-          ${publishedVersions}
-        }
-        reviewsResponse {
-          id
-          messageId
-          bookComponentVersionId
-          userId
-          decision
-        }
-        metadata {
-          author {
-            ${editorAuthor}
-          }
-          chapter_number
-          book_component_id
-          language
-          alt_title
-          sub_title
-          date_created
-          date_updated
-          section_titles
-          filename
-          url
-          hideInTOC
-        }
-        owner{
-          id
-          username
-        }
-      }
       toc {
         id
         updated
@@ -1099,6 +1008,104 @@ const UPDATE_BOOK = gql`
       }
     }
   }
+`
+
+const GET_BOOKCOMPONENTS_PARTIALLY = gql`
+query getBookComponentsOnly($ids: [ID!]) {
+  getBookComponentsOnly(ids: $ids) {
+    bookComponents {
+     id
+     bookId
+     bookComponents
+     bookComponentVersionId
+     title
+     componentType
+     updated
+     created
+     publishedDate
+     abstract
+     divisionId
+     versionName
+     status
+     issues {
+       id
+       status
+       title
+     }
+     errors {
+       id
+       noticeTypeName
+       severity
+       assignee
+       message
+       objectId
+     }
+     teams {
+       id
+       role
+       members {
+         id
+         user {
+           username
+           givenName
+           surname
+           id
+         }
+         status
+       }
+       object {
+         objectId
+         objectType
+       }
+       name
+     }
+     sourceFiles {
+       id
+       status
+       id
+       created
+       updated
+     }
+     convertedFile {
+       id
+       status
+       id
+       created
+       updated
+     }
+     publishedVersions {
+       ${publishedVersions}
+     }
+     reviewsResponse {
+       id
+       messageId
+       bookComponentVersionId
+       userId
+       decision
+     }
+     metadata {
+       author {
+         ${editorAuthor}
+       }
+       chapter_number
+       book_component_id
+       language
+       alt_title
+       sub_title
+       date_created
+       date_updated
+       section_titles
+       filename
+       url
+       hideInTOC
+     }
+     owner{
+       id
+       username
+     }
+    }
+  }
+}
 `
 
 const UPDATE_COLLECTION = gql`
@@ -2027,6 +2034,7 @@ export default {
   GET_BOOK_COMPONENT_ERRORS,
   GET_BOOK_USERS,
   GET_BOOK,
+  GET_BOOKCOMPONENTS_PARTIALLY,
   GET_BOOK_DIVISIONS,
   GET_ORGANISATION_USERS,
   DELETE_BOOKS,

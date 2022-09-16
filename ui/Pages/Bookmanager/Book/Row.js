@@ -160,6 +160,8 @@ const MoveIcon = forwardRef(
 const publishedDate = row => {
   let publishedVersions = []
 
+  if (!row.publishedVersions) return null
+
   const Published = [...row.publishedVersions].reverse()
 
   Published.forEach(published => {
@@ -542,7 +544,7 @@ const RowElement = ({
             </CenterSpan>
           </Flex>
           <ChapterNumber>
-            {row.metadata.chapter_number
+            {row.metadata?.chapter_number
               ? `${row.metadata.chapter_number}`
               : ''}
           </ChapterNumber>
@@ -555,7 +557,7 @@ const RowElement = ({
             <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
           </ColumnTitle>
           {counter > 1 && <TOCLabel dublicate />}
-          <TOCLabel excluded={row.metadata.hideInTOC} missing={showTOCLabel} />
+          <TOCLabel excluded={row.metadata?.hideInTOC} missing={showTOCLabel} />
         </Row>
         {showRowDetails && (
           <Row onClick={() => onRowClick(row)}>
@@ -597,7 +599,7 @@ const RowElement = ({
             <RightAlign>
               <Column flexgrow={1}>
                 <Label>
-                  {row.issues.length > 0 ? (
+                  {(row.issues || []).length > 0 ? (
                     <Status status="vendor-issues" />
                   ) : (
                     ''

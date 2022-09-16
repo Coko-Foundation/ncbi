@@ -29,6 +29,8 @@ export const arrayMove = (array, oldIndex, newIndex) => {
 const getSubList = (list, allList, parentNode) => {
   const subList = []
 
+  if (allList.length === 0) return []
+
   _.forEach(list, node => {
     subList.push({
       ...allList.find(x => x.id === node),
@@ -42,6 +44,8 @@ const getSubList = (list, allList, parentNode) => {
 
 export const getTreeList = (list, allList) => {
   const newTree = []
+
+  if (allList.length === 0) return []
 
   // build the list
   _.forEach(list, node => {
@@ -400,9 +404,12 @@ export const dragComponentFn = async ({
 }
 
 export const bcListFlat = data => {
+  if (!data.getBook.bookComponents) return []
   const bcFullList = cloneDeep([...data?.getBook.bookComponents])
   const bcFullList1 = cloneDeep([...data?.getBook.bookComponents])
   const returnArr = []
+
+  // console.log(bcFullList, bcFullList.length)
 
   _.forEach(bcFullList, item => {
     const returnItem = { ...item, parentid: null }

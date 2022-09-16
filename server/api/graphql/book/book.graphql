@@ -343,6 +343,7 @@ type BookOutput {
 
 extend type Query {
   getBook(id: ID!, limit: Int, before: ID): Book!
+  getBookComponentsOnly(ids: [ID!]): Book!
   getBooks(input: SearchModelInput): BookOutput!
   getBookDivisions(bookId: ID!): [Division!]
   getBookVersions(bookId: ID!): [Book!]
