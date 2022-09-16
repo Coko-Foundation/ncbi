@@ -12,8 +12,8 @@ const {
 
 describe('System Admin pages (Organisation)', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
   })
 
   const wfIndex1 = Math.floor(Math.random() * (2 - 0 + 1)) + 0
