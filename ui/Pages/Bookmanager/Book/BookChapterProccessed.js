@@ -793,41 +793,6 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                   />
                 </SelectAll>
               )}
-              <a
-                onClick={() => {
-                  const inx = indexes.findIndex(i => i === currentIndex)
-                  setCurrentIndex(indexes[inx - 1])
-                }}
-              >
-                &gt;
-              </a>
-              <SearchBar
-                onChange={e => {
-                  if (e.target.value === '') {
-                    setIndexes([])
-                  } else {
-                    setIndexes(
-                      getTreeList(section.bookComponents, treeList)
-                        .map((el, i) => {
-                          if (JSON.stringify(el).includes(e.target.value)) {
-                            return i
-                          }
-
-                          return null
-                        })
-                        .filter(x => x),
-                    )
-                  }
-                }}
-              />
-              <a
-                onClick={() => {
-                  const inx = indexes.findIndex(i => i === currentIndex)
-                  setCurrentIndex(indexes[inx + 1])
-                }}
-              >
-                &lt;
-              </a>
 
               <DivisionContainer
                 allowedStatusesToMove={allowedStatusesToMove}
@@ -972,15 +937,3 @@ export default props => (
     <BookManagerPage {...props} />
   </DragAndDrop>
 )
-
-const SearchBar = ({ onChange }) => {
-  return (
-    <input
-      id="header-search"
-      name=""
-      onChange={onChange}
-      placeholder="Search"
-      type="text"
-    />
-  )
-}
