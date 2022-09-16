@@ -71,7 +71,8 @@ const Tag = styled.div`
 `
 
 const StyledCheckbox = styled(Checkbox)`
-  margin-right: ${grid(2)};
+  display: flex;
+  margin: 10px ${grid(2)} 0px 0px;
 `
 
 // #endregion styled
@@ -792,6 +793,13 @@ const CollectionMetadataForm = props => {
 
   const [affiliations, setAffiliations] = useState(getAffiliationsList())
 
+  const [processingInstruction] = useState([
+    ' <?create-gtr-links?>',
+    '<?pdfbuild-skip-alt-title-as-rhead?>',
+    '<?get-external-navigation-xml related?>',
+    '<?external-xml-source-base /pmcdata/bookshelf/gene/external-xml/ready/?> and <?external-xml-source-name .molgene.db.xml?>',
+  ])
+
   return (
     <Wrapper className={className}>
       <Formik
@@ -1511,57 +1519,24 @@ const CollectionMetadataForm = props => {
 
               {show('processinginstruction') && (
                 <FormSection label="Processing instructions">
-                  <PermissionsGate
-                    errorProps={{ disabled: true }}
-                    scopes={['processing-instructions']}
-                  >
-                    <StyledCheckbox
-                      checked={values.processinginstructions.includes(
-                        '<?create-gtr-links?>',
-                      )}
-                      label="<?create-gtr-links?>"
-                      name="<?create-gtr-links?>"
-                      onClick={() =>
-                        handleProcessingInstructions('<?create-gtr-links?>')
-                      }
-                    />
-                    <StyledCheckbox
-                      checked={values.processinginstructions.includes(
-                        '<?pdfbuild-skip-alt-title-as-rhead?>',
-                      )}
-                      label="<?pdfbuild-skip-alt-title-as-rhead?>"
-                      name="<?pdfbuild-skip-alt-title-as-rhead?>"
-                      onClick={() =>
-                        handleProcessingInstructions(
-                          '<?pdfbuild-skip-alt-title-as-rhead?>',
-                        )
-                      }
-                    />
-                    <StyledCheckbox
-                      checked={values.processinginstructions.includes(
-                        '<?get-external-navigation-xml related?>',
-                      )}
-                      label="<?get-external-navigation-xml related?>"
-                      name="<?get-external-navigation-xml related?>"
-                      onClick={() =>
-                        handleProcessingInstructions(
-                          '<?get-external-navigation-xml related?>',
-                        )
-                      }
-                    />
-                    <StyledCheckbox
-                      checked={values.processinginstructions.includes(
-                        '<?external-xml-source-base /pmcdata/bookshelf/gene/external-xml/ready/?> and <?external-xml-source-name .molgene.db.xml?>',
-                      )}
-                      label="<?external-xml-source-base /pmcdata/bookshelf/gene/external-xml/ready/?> and <?external-xml-source-name .molgene.db.xml?>"
-                      name="<?external-xml-source-base /pmcdata/bookshelf/gene/external-xml/ready/?> and <?external-xml-source-name .molgene.db.xml?>"
-                      onClick={() =>
-                        handleProcessingInstructions(
-                          '<?external-xml-source-base /pmcdata/bookshelf/gene/external-xml/ready/?> and <?external-xml-source-name .molgene.db.xml?>',
-                        )
-                      }
-                    />
-                  </PermissionsGate>
+                  {processingInstruction.map(instruction => (
+                    <PermissionsGate
+                      errorProps={{ disabled: true }}
+                      key={instruction}
+                      scopes={['processing-instructions']}
+                    >
+                      <StyledCheckbox
+                        checked={values.processinginstructions.includes(
+                          instruction,
+                        )}
+                        label={instruction}
+                        name={instruction}
+                        onClick={() =>
+                          handleProcessingInstructions(instruction)
+                        }
+                      />
+                    </PermissionsGate>
+                  ))}
                 </FormSection>
               )}
 
