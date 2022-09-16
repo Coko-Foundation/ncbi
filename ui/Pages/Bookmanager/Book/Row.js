@@ -239,6 +239,7 @@ const RowElement = ({
   const elementRef = useRef(null)
   const dragHandlerRef = useRef(null)
   const targetRow = row
+  const targetIndex = index
 
   let isChecked = !!(
     selectedRows.length && selectedRows.find(x => x.id === row.id)
@@ -295,7 +296,7 @@ const RowElement = ({
         // const targetRow = props?.row
         const source = item.row
         const dragIndex = item.index
-        const hoverIndex = props.index
+        const hoverIndex = targetIndex
         // item type we are draging  and its parent type
         const { sorceParentType, componentType: sourceType } = item.row
 

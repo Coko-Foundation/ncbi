@@ -269,7 +269,12 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       // })
 
       updateBookComponentOrder({
-        refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
+        refetchQueries: [
+          {
+            query: GET_BOOK,
+            variables: { id: bookId },
+          },
+        ],
         variables: {
           bookId,
           divisionId,
@@ -852,13 +857,13 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
           ])}
           <Space />
 
-          {publishing && <FixedLoader title="Publishing in progress..." />}
-          {isSubmitting && <FixedLoader title="Submitting Files..." />}
-          {updatingOrder && <FixedLoader title="Updating order" />}
-          {reconvertingBc && <FixedLoader title="Reloading preview..." />}
           {/*  todo: should we remove this?  */}
         </Root>
-      </PermissionsGate>
+      </PermissionsGate>{' '}
+      {publishing && <FixedLoader title="Publishing in progress..." />}
+      {isSubmitting && <FixedLoader title="Submitting Files..." />}
+      {updatingOrder && <FixedLoader title="Updating order" />}
+      {reconvertingBc && <FixedLoader title="Reloading preview..." />}
       <ActionBar
         leftComponent={
           <ButtonGroup>
@@ -940,7 +945,6 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
           </ButtonGroup>
         }
       />
-
       <ConfirmReviewPublish
         data={getReviewData() || []}
         hasTitle
