@@ -190,37 +190,22 @@ export const dragComponentFn = async ({
   monitor,
   targetRow,
   moveIndex,
-  client,
-  data,
+  // client,
+  // data,
   bookData,
 }) => {
+  const dataUpdate = cloneDeep(bookData)
   const source = monitor.getItem()
   const sourceRow = source.row
   const returnObj = source
-
-  // get old data from main query
-  const dataUpdate =
-    cloneDeep(
-      client.readQuery({
-        query: query.GET_BOOK_USERS,
-        variables: {
-          id: data.getBook.id,
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['username'] },
-            take: 10,
-          },
-        },
-      }),
-    ) || bookData
 
   if (!moveIndex) {
     moveIndex = 0
   }
 
-  const divisions = cloneDeep(dataUpdate.getBook.divisions)
-  const parts = cloneDeep(dataUpdate.getBook.parts)
-  const partBc = dataUpdate.getBook.parts.find(x => x.id === targetRow.parentid)
+  const divisions = cloneDeep(dataUpdate.divisions)
+  const parts = cloneDeep(dataUpdate.parts)
+  const partBc = dataUpdate.parts.find(x => x.id === targetRow.parentid)
 
   switch (operation) {
     case 'moveCard':
@@ -241,7 +226,7 @@ export const dragComponentFn = async ({
             newIndex,
           )
 
-          await dataUpdate.getBook.parts.map(i => {
+          await dataUpdate.parts.map(i => {
             if (i.id === partBc.id) {
               return partBc
             }
@@ -252,7 +237,7 @@ export const dragComponentFn = async ({
       }
 
       // move book component insede  division (first level)
-      dataUpdate.getBook.divisions = divisions.map(div => {
+      dataUpdate.divisions = divisions.map(div => {
         if (div.id === targetRow.divisionId) {
           const dIndex = div.bookComponents.findIndex(x => x === sourceRow.id)
           const mIndex = div.bookComponents.findIndex(x => x === targetRow.id)
@@ -269,7 +254,7 @@ export const dragComponentFn = async ({
       break
     case 'setCardChild':
       // 1.set book component id in target part
-      dataUpdate.getBook.parts = await cloneDeep(
+      dataUpdate.parts = await cloneDeep(
         parts.map(p => {
           const bc = cloneDeep(p.bookComponents)
 
@@ -295,8 +280,8 @@ export const dragComponentFn = async ({
       )
 
       // 2. update book component part id
-      dataUpdate.getBook.bookComponents = cloneDeep(
-        dataUpdate.getBook.bookComponents.map(itm => {
+      dataUpdate.bookComponents = cloneDeep(
+        dataUpdate.bookComponents.map(itm => {
           if (itm.id === sourceRow.id) {
             itm.parentid = targetRow.id
           }
@@ -316,7 +301,7 @@ export const dragComponentFn = async ({
       let parentIndex
 
       const myFirstPromise = new Promise((resolve, reject) => {
-        dataUpdate.getBook.parts = cloneDeep(
+        dataUpdate.parts = cloneDeep(
           parts.map((p, partIndex) => {
             const bc = cloneDeep(p.bookComponents)
 
@@ -330,10 +315,9 @@ export const dragComponentFn = async ({
                 p.bookComponents = bc?.length ? bc : []
 
                 if (
-                  dataUpdate.getBook.bookComponents.find(x => x.id === p.id)
-                    .parentid
+                  dataUpdate.bookComponents.find(x => x.id === p.id).parentid
                 ) {
-                  parentPart = dataUpdate.getBook.bookComponents.find(
+                  parentPart = dataUpdate.bookComponents.find(
                     x => x.id === p.id,
                   ).parentid
                 }
@@ -359,8 +343,8 @@ export const dragComponentFn = async ({
         const prevParentId = sourceRow.parentid
 
         // remove item from parent book camponents
-        dataUpdate.getBook.bookComponents = cloneDeep(
-          dataUpdate.getBook.bookComponents.map(itm => {
+        dataUpdate.bookComponents = cloneDeep(
+          dataUpdate.bookComponents.map(itm => {
             if (itm.id === prevParentId) {
               const index = itm.bookComponents.findIndex(
                 x => x === sourceRow.id,
@@ -386,8 +370,8 @@ export const dragComponentFn = async ({
           }),
         )
 
-        dataUpdate.getBook.bookComponents = cloneDeep(
-          dataUpdate.getBook.bookComponents.map(itm => {
+        dataUpdate.bookComponents = cloneDeep(
+          dataUpdate.bookComponents.map(itm => {
             if (itm.id === sourceRow.id) {
               itm.parentid = parentPart
               return itm
@@ -397,7 +381,7 @@ export const dragComponentFn = async ({
           }),
         )
 
-        const partslength = dataUpdate.getBook.bookComponents.filter(
+        const partslength = dataUpdate.bookComponents.filter(
           x => x.componentType === PART,
         )
 

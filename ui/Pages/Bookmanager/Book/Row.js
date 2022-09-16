@@ -229,28 +229,20 @@ const RowElement = ({
   setCollapsed,
   disableCheck,
   isOver,
-  isOverCurrent,
-  connectDragPreview,
-  connectDragSource,
-  connectDropTarget,
   canDrag,
-  setPartIsOpen,
-  setPartModalValues,
   counter,
   style,
   highlight,
   updateOrder,
+  dragComponent,
 }) => {
   const elementRef = useRef(null)
   const dragHandlerRef = useRef(null)
+  const targetRow = row
 
   let isChecked = !!(
     selectedRows.length && selectedRows.find(x => x.id === row.id)
   )
-
-  // connectDragSource(dragHandlerRef)
-  // connectDragPreview(elementRef)
-  // connectDropTarget(elementRef)
 
   const [{ isDragging }, connectDrag, preview] = useDrag({
     type: 'BOOK_COMPONENT',
@@ -272,8 +264,15 @@ const RowElement = ({
 
   const [, connectDrop] = useDrop({
     accept: 'BOOK_COMPONENT',
+    // collect(props, monitor, component) {
+    //   // console.log(index)
+    //   // return {
+    //   //   highlighted: monitor.canDrop(),
+    //   //   hovered: monitor.isOver(),
+    //   // }
+    // },
     drop(props, monitor) {
-      // console.log('drop', props, monitor)
+      // console.log('drop', props, monitor.getDropResult())
 
       if (!monitor.didDrop()) {
         // const sourceObj = monitor.getItem()
@@ -286,21 +285,19 @@ const RowElement = ({
         // }
       }
     },
-    async hover(props, monitor, component) {
+    async hover(
+      props,
+
+      monitor,
+    ) {
       try {
         const item = monitor.getItem()
-        const targetRow = props?.row
+        // const targetRow = props?.row
         const source = item.row
         const dragIndex = item.index
         const hoverIndex = props.index
-        // console.log('hover', props)
-        // if (props.row.id === monitor.getItem().row.id) {
-        //   return
-        // }
-        // if (props.index === item.index) return
-
         // item type we are draging  and its parent type
-        const { sorceParentType, sourceType } = item
+        const { sorceParentType, componentType: sourceType } = item.row
 
         const [targetType, targetParentType, moveCordinates] = [
           elementRef.current?.dataset?.type,
@@ -376,7 +373,7 @@ const RowElement = ({
         }
 
         if (!CASE) {
-          if (targetRow.parentid !== monitor.getItem().parentid) {
+          if (targetRow.parentid !== source.parentid) {
             // eslint-disable-next-line no-param-reassign
             monitor.getItem().parentid = targetRow.parentid
           }
@@ -384,9 +381,9 @@ const RowElement = ({
           CASE = 'moveCard'
         }
 
-        const { dragComponent } = props
+        // const { dragComponent } = props
 
-        if (props.row.id !== monitor.getItem().row.id) {
+        if (source.id !== targetRow.id) {
           const sourceChanged = await dragComponent({
             operation: CASE,
             monitor,
@@ -394,6 +391,7 @@ const RowElement = ({
             updateIndex: hoverIndex,
             dragIndex,
             moveIndex: hoverIndex,
+            bookData: { getBook: book },
           })
 
           item.row.partId = sourceChanged.row.parentid
@@ -402,7 +400,7 @@ const RowElement = ({
           // but it's good here for the sake of performance
           // to avoid expensive index searches.
           monitor.index = hoverIndex // sourceChanged.index
-          monitor.getItem().index = sourceChanged.index
+          // monitor.getItem()?.index = sourceChanged.index
         }
 
         return
