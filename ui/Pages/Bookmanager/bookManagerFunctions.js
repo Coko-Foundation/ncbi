@@ -199,20 +199,7 @@ export const dragComponentFn = async ({
   const returnObj = source
 
   // get old data from main query
-  const dataUpdate =
-    cloneDeep(
-      client.readQuery({
-        query: query.GET_BOOK_USERS,
-        variables: {
-          id: data.getBook.id,
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['username'] },
-            take: 10,
-          },
-        },
-      }),
-    ) || bookData
+  const dataUpdate = cloneDeep({ getBook: bookData })
 
   if (!moveIndex) {
     moveIndex = 0

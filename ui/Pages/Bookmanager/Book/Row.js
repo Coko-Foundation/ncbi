@@ -19,6 +19,7 @@ import PermissionsGate from '../../../common/PermissionsGate'
 const Wrapper = styled.div`
   background: ${props => (props.highlight ? '#eee' : 'transparent')};
   opacity: ${props => (props.hide ? 0 : 1)};
+  margin-left: ${props => props.space};
 `
 
 const BookComponentStyled = styled.div`
@@ -159,19 +160,21 @@ const MoveIcon = forwardRef(
 const publishedDate = row => {
   let publishedVersions = []
 
-  const Published = [...row.publishedVersions].reverse()
+  if (row?.publishedVersions) {
+    const Published = [...row?.publishedVersions].reverse()
 
-  Published.forEach(published => {
-    publishedVersions = publishedVersions.concat(
-      published.convertedFile
-        .filter(fv => fv.status === 'published')
-        .map(fv => ({
-          ...fv,
-          publishedDate: published.publishedDate,
-          majorVersion: published.versionName || 1,
-        })),
-    )
-  })
+    Published.forEach(published => {
+      publishedVersions = publishedVersions.concat(
+        published.convertedFile
+          .filter(fv => fv.status === 'published')
+          .map(fv => ({
+            ...fv,
+            publishedDate: published.publishedDate,
+            majorVersion: published.versionName || 1,
+          })),
+      )
+    })
+  }
 
   return publishedVersions.length ? publishedVersions[0] : null
 }
@@ -247,12 +250,13 @@ const RowElement = React.forwardRef(
     const elementRef = useRef(null)
     const dragHandlerRef = useRef(null)
 
-    let isChecked = !!(
-      selectedRows.length && selectedRows.find(x => x.id === row.id)
-    )
     connectDragSource(dragHandlerRef)
     connectDragPreview(elementRef)
     connectDropTarget(elementRef)
+
+    let isChecked = !!(
+      selectedRows.length && selectedRows.find(x => x.id === row.id)
+    )
 
     useImperativeHandle(ref, () => ({
       getNode: () => elementRef.current,
@@ -329,7 +333,13 @@ const RowElement = React.forwardRef(
       }
     }
 
-    // console.log(counter > 0 ? { counter, t: row.title, id: row.id } : null)
+    let space = ''
+
+    if (row.level === 1) {
+      space = '33px'
+    } else if (row.level === 2) {
+      space = '65px'
+    }
 
     return (
       <Wrapper
@@ -339,6 +349,7 @@ const RowElement = React.forwardRef(
         highlight={highlight}
         index={index}
         ref={elementRef}
+        space={space}
         style={style}
       >
         <BookComponentStyled
@@ -384,8 +395,8 @@ const RowElement = React.forwardRef(
               </CenterSpan>
             </Flex>
             <ChapterNumber>
-              {row.metadata.chapter_number
-                ? `${row.metadata.chapter_number}`
+              {row.metadata?.chapter_number
+                ? `${row.metadata?.chapter_number}`
                 : ''}
             </ChapterNumber>
             <ColumnTitle
@@ -398,7 +409,7 @@ const RowElement = React.forwardRef(
             </ColumnTitle>
             {counter > 1 && <TOCLabel dublicate />}
             <TOCLabel
-              excluded={row.metadata.hideInTOC}
+              excluded={row.metadata?.hideInTOC}
               missing={showTOCLabel}
             />
           </Row>
@@ -442,7 +453,7 @@ const RowElement = React.forwardRef(
               <RightAlign>
                 <Column flexgrow={1}>
                   <Label>
-                    {row.issues.length > 0 ? (
+                    {row.issues?.length > 0 ? (
                       <Status status="vendor-issues" />
                     ) : (
                       ''
@@ -462,7 +473,7 @@ const RowElement = React.forwardRef(
                       <span
                         title={
                           publishedDate(row)
-                            ? getLongDate(publishedDate(row).publishedDate)
+                            ? getLongDate(publishedDate(row)?.publishedDate)
                             : ''
                         }
                       >
@@ -495,6 +506,8 @@ const RowElement = React.forwardRef(
 
 const cardSource = {
   beginDrag(props, monitor, component) {
+    // console.log('drag', monitor, component)
+
     return {
       index: props.index,
       listId: props.listId,
@@ -510,14 +523,16 @@ const cardSource = {
 
 const cardTarget = {
   drop(props, monitor, component) {
-    if (!monitor.didDrop()) {
-      const sourceObj = monitor.getItem()
+    // console.log('drop', { monitor, component, didDrop: !monitor.didDrop() })
 
-      if (sourceObj.listId === component.props.divisionId) {
-        // eslint-disable-next-line no-param-reassign
-        monitor.getItem().index = monitor.index
-        props.props.updateOrder(monitor.getItem())
-      }
+    if (!monitor.didDrop()) {
+      // const sourceObj = monitor.getItem()
+
+      // if (sourceObj.listId === component.props.divisionId) {
+      // eslint-disable-next-line no-param-reassign
+      monitor.getItem().index = monitor.index
+      props.updateOrder(monitor.getItem())
+      // }
     }
   },
   async hover(props, monitor, component) {
@@ -618,7 +633,7 @@ const cardTarget = {
         CASE = 'moveCard'
       }
 
-      const { dragComponent } = props.props
+      const { dragComponent } = props
 
       if (props.row.id !== monitor.getItem().row.id) {
         const sourceChanged = await dragComponent({
