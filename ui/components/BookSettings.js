@@ -630,6 +630,7 @@ const BookSettings = props => {
                           value: 'finalFullText',
                         },
                       ]}
+                      testId="contentType-select"
                     />
                   }
                   {show('conversionWorkflow') && (
@@ -657,6 +658,7 @@ const BookSettings = props => {
                           label: s('book.conversionWorkflow.pdf'),
                         },
                       ]}
+                      testId="conversionWf-select"
                     />
                   )}
 
@@ -678,6 +680,7 @@ const BookSettings = props => {
                           label: s('book.submissionType.chapterProcessed'),
                         },
                       ]}
+                      testId="submissionType-select"
                     />
                   )}
 
@@ -703,6 +706,7 @@ const BookSettings = props => {
                           label: s('book.contentType.prepublicationDraft'),
                         },
                       ]}
+                      testId="contentType-select"
                     />
                   )}
                 </FormSection>
@@ -763,6 +767,7 @@ const BookSettings = props => {
                       isSearchable={false}
                       label="Publisher"
                       options={publisherOptions}
+                      testId="publisher-select"
                     />
                   )}
 
