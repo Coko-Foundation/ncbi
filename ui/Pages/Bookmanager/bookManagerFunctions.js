@@ -40,9 +40,22 @@ const getSubList = (list, allList, parentNode) => {
   return subList
 }
 
+const getChildren = (rootEl, fulllist) => {
+  return (
+    rootEl.bookComponents.map(bc => {
+      const el = fulllist.find(x => x.id === bc)
+
+      const { id, title, bookComponents, componentType } = el
+
+      return { id, title, bookComponents, componentType }
+    }) || []
+  )
+}
+
 export const getDivisionFlatOrderedList = ({
   division,
   fullBookComponents,
+  collapsed = [],
 }) => {
   const flatObj = []
 
@@ -54,6 +67,9 @@ export const getDivisionFlatOrderedList = ({
       level: 0,
       ...{
         parentId: division.id,
+        parentComponentType: 'division',
+        childrenLevel: getChildren(rootEl, fullBookComponents),
+        // collapsed: collapsed.includes(item),
         ...rootEl,
       },
     })
@@ -66,6 +82,9 @@ export const getDivisionFlatOrderedList = ({
           level: 1,
           ...{
             parentId: item,
+            parentComponentType: rootEl.componentType,
+            collapsed: collapsed.includes(item),
+            childrenLevel: getChildren(elementLevel1, fullBookComponents),
             ...elementLevel1,
           },
         })
@@ -74,6 +93,10 @@ export const getDivisionFlatOrderedList = ({
           flatObj.push(
             ...elementLevel1.bookComponents.map(bcL3 => ({
               level: 2,
+              parentComponentType: elementLevel1.componentType,
+              parentId: elementLevel1.id,
+              collapsed: collapsed.includes(item1) || collapsed.includes(item),
+              childrenLevel: [],
               ...fullBookComponents.find(x => x.id === bcL3),
             })),
           )

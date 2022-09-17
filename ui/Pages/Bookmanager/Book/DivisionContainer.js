@@ -107,6 +107,8 @@ class Container extends Component {
     // const countedObject = root.map(el => countBookComponents(el, collapsed))
 
     const rowHeights = root.map(x => {
+      if (x.collapsed) return 0
+
       return x.componentType === 'part' ? 50 : 89
     })
 
@@ -115,14 +117,15 @@ class Container extends Component {
     }
 
     const heightChangedHandle = thisIndex => {
-      this.inputField.current.resetAfterIndex(thisIndex)
+      this.inputField?.current?.resetAfterIndex(thisIndex)
     }
 
-    isMoved && this.inputField.current.resetAfterIndex(index)
+    isMoved && this.inputField?.current?.resetAfterIndex(index)
 
     // eslint-disable-next-line no-shadow
     const Rows = ({ index: innerIndex, style }) => {
       const bookComponent = root[innerIndex]
+      if (bookComponent.collapsed) return null
       return (
         <BookComponentRow
           active={bookComponent.isActive ? 'active' : 'inactive'}

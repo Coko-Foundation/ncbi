@@ -305,8 +305,8 @@ const RowElement = ({
         const { sorceParentType, componentType: sourceType } = item.row
 
         const [targetType, targetParentType, moveCordinates] = [
-          elementRef.current?.dataset?.type,
-          elementRef.current?.parentNode?.dataset?.type,
+          targetRow.componentType,
+          targetRow.parentComponentType,
           monitor.getDifferenceFromInitialOffset(),
         ]
 
@@ -324,11 +324,12 @@ const RowElement = ({
         // 1.  when drop target and source are both PARTS
         if (sourceType === 'part' && targetType === 'part') {
           // if the part being draged contains other parts inside
-          // if (
-          //   source.children.filter(x => x.componentType === 'part').length > 0
-          // ) {
-          CASE = 'moveCard'
-          // }
+          if (
+            source.childrenLevel.filter(x => x.componentType === 'part')
+              .length > 0
+          ) {
+            CASE = 'moveCard'
+          }
 
           if (
             targetRow.parentid === source.parentid &&

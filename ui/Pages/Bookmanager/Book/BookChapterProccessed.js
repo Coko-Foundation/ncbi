@@ -42,7 +42,7 @@ import {
 import {
   dragComponentFn,
   bcListFlat,
-  // casheUpdate,
+  casheUpdate,
   bodyPartsList,
   selectedParentParts,
 } from '../bookManagerFunctions'
@@ -222,40 +222,34 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     }
 
     if (correctDivision && correctPart) {
-      // const dataUpdate = cloneDeep(
-      //   client.readQuery({
-      //     query: query.GET_BOOK_USERS,
-      //     variables: {
-      //       id: data.getBook.id,
-      //       input: {
-      //         skip: 0,
-      //         sort: { direction: 'asc', field: ['username'] },
-      //         take: 10,
-      //       },
-      //     },
-      //   }),
-      // )
+      try {
+        const dataUpdate = cloneDeep(data)
 
-      // const updatedData = casheUpdate({
-      //   dataUpdate: dataUpdate.getBook,
-      //   divisionId,
-      //   id,
-      //   index: index < 0 ? 0 : index,
-      //   partId: partId || null,
-      // })
+        const updatedData = casheUpdate({
+          dataUpdate: dataUpdate.getBook,
+          divisionId,
+          id,
+          index: index < 0 ? 0 : index,
+          partId: partId || null,
+        })
 
-      // client.writeQuery({
-      //   data: cloneDeep({ getBook: updatedData }),
-      //   query: query.GET_BOOK_USERS,
-      //   variables: {
-      //     id: data.getBook.id,
-      //     input: {
-      //       skip: 0,
-      //       sort: { direction: 'asc', field: ['username'] },
-      //       take: 10,
-      //     },
-      //   },
-      // })
+        client.writeQuery({
+          data: cloneDeep({ getBook: updatedData }),
+          query: query.GET_BOOK_USERS,
+          variables: {
+            id: data.getBook.id,
+            input: {
+              skip: 0,
+              sort: { direction: 'asc', field: ['username'] },
+              take: 10,
+            },
+          },
+        })
+      } catch (error) {
+        console.error(error)
+        // expected output: ReferenceError: nonExistentFunction is not defined
+        // Note - error messages will vary depending on browser
+      }
 
       updateBookComponentOrder({
         refetchQueries: [
@@ -271,15 +265,19 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
           index,
           partId: idPart,
         },
-      }).catch(res => {
-        console.error(res)
-
-        Notification({
-          message: 'Could not update order',
-          type: 'danger',
-          title: 'Error',
-        })
       })
+        .catch(res => {
+          console.error(res)
+
+          Notification({
+            message: 'Could not update order',
+            type: 'danger',
+            title: 'Error',
+          })
+        })
+        .finally(() => {
+          setIsMoved(isMoved + 1)
+        })
     } else {
       if (!correctDivision) {
         Notification({

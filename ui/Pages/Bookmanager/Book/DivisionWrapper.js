@@ -6,14 +6,12 @@ import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import debounce from 'lodash/debounce'
+
 import DivisionContainer from './DivisionContainer'
 import { Accordion, Button, ButtonGroup, Checkbox } from '../../../components'
 import Search from '../../../components/common/Search'
 
-import {
-  //   getTreeList,
-  getDivisionFlatOrderedList,
-} from '../bookManagerFunctions'
+import { getDivisionFlatOrderedList } from '../bookManagerFunctions'
 
 import PermissionsGate from '../../../common/PermissionsGate'
 
@@ -62,28 +60,28 @@ const DivisionWrapper = ({
   collapsed,
   handleRowClick,
   setPartIsOpen,
-  treeList,
   isMoved,
 }) => {
   const [selectedValue, setSelectedValue] = useState('')
   const [indexes, setIndexes] = useState([])
-  const [isSearching, setIsSearching] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(null)
 
-  //   const treeListDivision = getTreeList(section.bookComponents, treeList) || []
+  const rootComponentsList = React.useMemo(
+    () =>
+      getDivisionFlatOrderedList({
+        division: section,
+        fullBookComponents: book.bookComponents,
+        collapsed,
+      }).filter(x => !x.collapsed),
+    [
+      JSON.stringify(collapsed),
+      JSON.stringify(book.bookComponents),
+      JSON.stringify(section),
+    ],
+  )
 
-  const rootComponentsList = getDivisionFlatOrderedList({
-    division: section,
-    fullBookComponents: book.bookComponents,
-  })
-
-  const handleSearchDivision = e => {
-    setSelectedValue(e)
-
-    if (e === '') {
-      setIndexes([])
-    } else {
-      setIsSearching(true)
+  const handlesSearchCallback = React.useCallback(
+    e => {
       const indx = []
 
       rootComponentsList.forEach((el, i) => {
@@ -101,8 +99,17 @@ const DivisionWrapper = ({
       })
 
       setIndexes(indx.filter(x => x === 0 || !!x))
+    },
+    [selectedValue, rootComponentsList],
+  )
 
-      setIsSearching(false)
+  const handleSearchDivision = e => {
+    setSelectedValue(e)
+
+    if (e === '') {
+      setIndexes([])
+    } else {
+      handlesSearchCallback(e)
     }
   }
 
@@ -113,6 +120,10 @@ const DivisionWrapper = ({
       setCurrentIndex(null)
     }
   }, [JSON.stringify(indexes)])
+
+  useEffect(() => {
+    selectedValue !== '' && handlesSearchCallback(selectedValue)
+  }, [JSON.stringify(collapsed)])
 
   return (
     <Accordion
@@ -146,12 +157,13 @@ const DivisionWrapper = ({
             <Search
               id="header-search"
               name=""
-              //   onChange={debounce(v => handleSearchDivision(v, section), 1000)}
               placeholder="Search"
+              //   onChange={debounce(v => handleSearchDivision(v, section), 1000)}
               triggerSearch={debounce(v => {
                 handleSearchDivision(v, section)
               }, 700)}
               type="text"
+              value={selectedValue}
             />
 
             {selectedValue !== '' && (
@@ -188,7 +200,6 @@ const DivisionWrapper = ({
                 Next
               </Button>
             )}
-            {isSearching && 'Searching'}
             {selectedValue !== '' && indexes.length === 0 && (
               <small>
                 <i>No results found</i>
@@ -233,7 +244,7 @@ const DivisionWrapper = ({
         isMoved={isMoved}
         key={`division${section.id}`}
         onRowClick={item => handleRowClick(item)}
-        rootComponents={rootComponentsList}
+        rootComponents={rootComponentsList.filter(x => !x.collapsed)}
         selectedRows={selectedRows}
         setCollapsedPart={setCollapsedPart}
         setPartIsOpen={setPartIsOpen}
