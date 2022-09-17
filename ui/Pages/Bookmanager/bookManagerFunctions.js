@@ -40,6 +40,51 @@ const getSubList = (list, allList, parentNode) => {
   return subList
 }
 
+export const getDivisionFlatOrderedList = ({
+  division,
+  fullBookComponents,
+}) => {
+  const flatObj = []
+
+  division.bookComponents.forEach(item => {
+    // root elements
+    const rootEl = fullBookComponents.find(x => x.id === item)
+
+    flatObj.push({
+      level: 0,
+      ...{
+        parentId: division.id,
+        ...rootEl,
+      },
+    })
+
+    if (rootEl.bookComponents.length > 0) {
+      rootEl.bookComponents.forEach(item1 => {
+        const elementLevel1 = fullBookComponents.find(x => x.id === item1)
+
+        flatObj.push({
+          level: 1,
+          ...{
+            parentId: item,
+            ...elementLevel1,
+          },
+        })
+
+        if (elementLevel1.bookComponents.length > 0) {
+          flatObj.push(
+            ...elementLevel1.bookComponents.map(bcL3 => ({
+              level: 2,
+              ...fullBookComponents.find(x => x.id === bcL3),
+            })),
+          )
+        }
+      })
+    }
+  })
+
+  return flatObj
+}
+
 export const getTreeList = (list, allList) => {
   const newTree = []
 

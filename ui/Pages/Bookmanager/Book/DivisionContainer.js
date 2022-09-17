@@ -5,55 +5,55 @@
 import React, { Component } from 'react'
 // import { DropTarget } from 'react-dnd'
 import { VariableSizeList as List } from 'react-window'
-import { cloneDeep } from 'lodash'
+// import { cloneDeep } from 'lodash'
 import BookComponentRow from './BookComponentRow'
 // import { Notification } from '../../../components'
 
-function countBookComponents(object, collapsed = []) {
-  const clonedObj = cloneDeep(object)
-  let total = 1
-  let rowHeights = clonedObj.componentType === 'part' ? 50 : 89
+// function countBookComponents(object, collapsed = []) {
+//   const clonedObj = cloneDeep(object)
+//   let total = 1
+//   let rowHeights = clonedObj.componentType === 'part' ? 50 : 89
 
-  clonedObj.children.forEach(child => {
-    const isCollapsedChild = collapsed.includes(child.id)
+//   clonedObj.children.forEach(child => {
+//     const isCollapsedChild = collapsed.includes(child.id)
 
-    if (!isCollapsedChild) {
-      let totalL1 = 1
-      const rowHeightL1 = child.componentType === 'part' ? 50 : 89
-      rowHeights += rowHeightL1
+//     if (!isCollapsedChild) {
+//       let totalL1 = 1
+//       const rowHeightL1 = child.componentType === 'part' ? 50 : 89
+//       rowHeights += rowHeightL1
 
-      child.children.forEach(childL1 => {
-        const isCollapsedChildL1 = collapsed.includes(childL1.id)
+//       child.children.forEach(childL1 => {
+//         const isCollapsedChildL1 = collapsed.includes(childL1.id)
 
-        if (isCollapsedChildL1) {
-          childL1.childrenTotal = 1
-          totalL1 += 1
-          // rowHeightL1 = rowHeightL1
-        } else {
-          const totalL2 = Number(childL1.children?.length) || 1
+//         if (isCollapsedChildL1) {
+//           childL1.childrenTotal = 1
+//           totalL1 += 1
+//           // rowHeightL1 = rowHeightL1
+//         } else {
+//           const totalL2 = Number(childL1.children?.length) || 1
 
-          totalL1 += totalL2
+//           totalL1 += totalL2
 
-          childL1.childrenTotal = totalL1
+//           childL1.childrenTotal = totalL1
 
-          const rowHeightL2 = childL1.componentType === 'part' ? 50 : 89
-          rowHeights += rowHeightL2
-        }
-      })
+//           const rowHeightL2 = childL1.componentType === 'part' ? 50 : 89
+//           rowHeights += rowHeightL2
+//         }
+//       })
 
-      child.childrenTotal += totalL1
-      total += totalL1
-      totalL1 = 1
-    } else {
-      child.childrenTotal += 1
-      total += 1
-    }
-  })
+//       child.childrenTotal += totalL1
+//       total += totalL1
+//       totalL1 = 1
+//     } else {
+//       child.childrenTotal += 1
+//       total += 1
+//     }
+//   })
 
-  clonedObj.childrenTotal = collapsed.includes(object.id) ? 1 : total
-  clonedObj.rootHeight = rowHeights
-  return clonedObj
-}
+//   clonedObj.childrenTotal = collapsed.includes(object.id) ? 1 : total
+//   clonedObj.rootHeight = rowHeights
+//   return clonedObj
+// }
 
 class Container extends Component {
   constructor(props) {
@@ -104,10 +104,10 @@ class Container extends Component {
       this.inputField?.current?.scrollToItem(index, 'center')
     }
 
-    const countedObject = root.map(el => countBookComponents(el, collapsed))
+    // const countedObject = root.map(el => countBookComponents(el, collapsed))
 
-    const rowHeights = countedObject.map(x => {
-      return x.rootHeight
+    const rowHeights = root.map(x => {
+      return x.componentType === 'part' ? 50 : 89
     })
 
     const getItemSize = itemIndex => {

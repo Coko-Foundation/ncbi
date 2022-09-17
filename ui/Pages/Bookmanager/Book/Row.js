@@ -19,6 +19,7 @@ import PermissionsGate from '../../../common/PermissionsGate'
 // #region  Styles
 const Wrapper = styled.div`
   opacity: ${props => (props.hide ? 0 : 1)};
+  padding-left: ${props => props.space};
 `
 
 const BookComponentStyled = styled.div`
@@ -323,11 +324,11 @@ const RowElement = ({
         // 1.  when drop target and source are both PARTS
         if (sourceType === 'part' && targetType === 'part') {
           // if the part being draged contains other parts inside
-          if (
-            source.children.filter(x => x.componentType === 'part').length > 0
-          ) {
-            CASE = 'moveCard'
-          }
+          // if (
+          //   source.children.filter(x => x.componentType === 'part').length > 0
+          // ) {
+          CASE = 'moveCard'
+          // }
 
           if (
             targetRow.parentid === source.parentid &&
@@ -493,7 +494,13 @@ const RowElement = ({
     }
   }
 
-  // console.log(counter > 0 ? { counter, t: row.title, id: row.id } : null)
+  let space = ''
+
+  if (row.level === 1) {
+    space = '33px'
+  } else if (row.level === 2) {
+    space = '65px'
+  }
 
   return (
     <Wrapper
@@ -502,6 +509,7 @@ const RowElement = ({
       hide={isDragging}
       index={index}
       ref={elementRef}
+      space={space}
       style={style}
     >
       <BookComponentStyled

@@ -10,7 +10,10 @@ import DivisionContainer from './DivisionContainer'
 import { Accordion, Button, ButtonGroup, Checkbox } from '../../../components'
 import Search from '../../../components/common/Search'
 
-import { getTreeList } from '../bookManagerFunctions'
+import {
+  //   getTreeList,
+  getDivisionFlatOrderedList,
+} from '../bookManagerFunctions'
 
 import PermissionsGate from '../../../common/PermissionsGate'
 
@@ -67,7 +70,12 @@ const DivisionWrapper = ({
   const [isSearching, setIsSearching] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(null)
 
-  const treeListDivision = getTreeList(section.bookComponents, treeList) || []
+  //   const treeListDivision = getTreeList(section.bookComponents, treeList) || []
+
+  const rootComponentsList = getDivisionFlatOrderedList({
+    division: section,
+    fullBookComponents: book.bookComponents,
+  })
 
   const handleSearchDivision = e => {
     setSelectedValue(e)
@@ -78,7 +86,7 @@ const DivisionWrapper = ({
       setIsSearching(true)
       const indx = []
 
-      treeListDivision.forEach((el, i) => {
+      rootComponentsList.forEach((el, i) => {
         const { title, status, metadata } = el
 
         if (
@@ -225,9 +233,7 @@ const DivisionWrapper = ({
         isMoved={isMoved}
         key={`division${section.id}`}
         onRowClick={item => handleRowClick(item)}
-        rootComponents={getTreeList(section.bookComponents, treeList).filter(
-          r => r,
-        )}
+        rootComponents={rootComponentsList}
         selectedRows={selectedRows}
         setCollapsedPart={setCollapsedPart}
         setPartIsOpen={setPartIsOpen}
