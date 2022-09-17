@@ -26,6 +26,7 @@ import {
   CollectionSettings,
   AddGroup,
 } from './index'
+
 import PermissionsGate from '../../common/PermissionsGate'
 
 // #region styled

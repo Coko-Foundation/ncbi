@@ -5,7 +5,7 @@ import merge from 'deepmerge'
 import { get } from 'lodash'
 
 import useCustomQuery from '../common/useCustomQuery'
-
+import FixedLoader from './common/FixedLoader'
 import { ActionBar, ButtonGroup } from './common'
 import Pagination from './Datatable/Pagination'
 
@@ -29,7 +29,7 @@ export default ({
   variables: initVariables,
   noPagination,
 }) => {
-  const [getData, { data, variables }] = query
+  const [getData, { data, variables }, loading] = query
     ? useCustomQuery(query)
     : [null, [null, null]]
 
@@ -202,6 +202,7 @@ export default ({
           }
         />
       )}
+      {loading && <FixedLoader title="Loading data" />}
     </Wrapper>
   )
 }
