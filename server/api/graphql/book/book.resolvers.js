@@ -82,7 +82,7 @@ const getBook = async (_, args, ctx) => {
 
 const getBookComponentsOnly = async (_, { ids }, ctx) => {
   const { bookId } = await BookComponent.query().findOne({ id: ids[0] })
-  return { id: bookId, bookComponents: ids }
+  return { id: bookId, ids }
 }
 
 const getSettingsPublisher = async settings => {
@@ -359,18 +359,40 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      // let bookComponents = await BookComponent.query().where({
-      //   bookId: book.id,
-      //   parentId: null,
-      // })
+      let bookComponents = []
 
-      let bookComponents = await BookComponent.query()
-        .whereIn('id', book.bookComponents)
-        .orderByRaw(
-          `array_position(array['${book.bookComponents.join(
-            "'::uuid,'",
-          )}'::uuid], id)`,
-        )
+      if (book.ids) {
+        const getNestedBookComponents = async ids => {
+          let bcs = []
+
+          if (ids.length > 0) {
+            bcs = await BookComponent.query().whereIn('id', ids)
+          }
+
+          const idBcs = flatten(
+            bcs.map(bc => {
+              bookComponents.push(bc)
+
+              if (bc.bookComponents.length > 0) {
+                return bc.bookComponents
+              }
+
+              return null
+            }),
+          ).filter(el => el !== null)
+
+          if (idBcs.length > 0) {
+            await getNestedBookComponents(idBcs)
+          }
+        }
+
+        await getNestedBookComponents(book.ids)
+      } else {
+        bookComponents = await BookComponent.query().where({
+          bookId: book.id,
+          parentId: null,
+        })
+      }
 
       const AllPublishedBookComponent = await BookComponent.query()
         .where({

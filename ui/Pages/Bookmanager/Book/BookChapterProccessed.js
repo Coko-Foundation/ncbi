@@ -235,7 +235,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     if (correctDivision && correctPart) {
       // const dataUpdate = cloneDeep(
       //   client.readQuery({
-      //     query: query.GET_BOOK_USERS,
+      //     query: query.GET_BOOK,
       //     variables: {
       //       id: data.getBook.id,
       //       input: {
@@ -246,6 +246,9 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       //     },
       //   }),
       // )
+
+      // console.log(dataUpdate)
+      // debugger
 
       // const updatedData = casheUpdate({
       //   dataUpdate: dataUpdate.getBook,
@@ -270,10 +273,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
       updateBookComponentOrder({
         refetchQueries: [
-          {
-            query: GET_BOOK,
-            variables: { id: bookId },
-          },
+          // {
+          //   query: GET_BOOK,
+          //   variables: { id: bookId },
+          // },
         ],
         variables: {
           bookId,

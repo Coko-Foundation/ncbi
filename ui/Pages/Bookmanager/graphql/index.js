@@ -705,13 +705,6 @@ const GET_BOOK = gql`
       }
       organisation {
         id
-        settings
-        {
-          type{
-            publisher
-            funder
-          }
-        }
         users {
           results {
             id

@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
-import { useQuery, useLazyQuery } from '@apollo/client'
+import { useQuery, useLazyQuery, useApolloClient } from '@apollo/client'
 import { cloneDeep } from 'lodash'
 import query from './graphql'
 import { Spinner } from '../../components'
@@ -16,6 +16,8 @@ const BookManagerPage = ({
     params: { bookId, organizationId },
   },
 }) => {
+  const client = useApolloClient()
+
   const [bookComponents, setBookComponents] = useState([])
 
   const { data, loading, subscribeToMore } = useQuery(query.GET_BOOK, {
@@ -68,6 +70,48 @@ const BookManagerPage = ({
 
       nextIds += 100
       // console.log(nextIds)
+    } else {
+      const dataUpdate = cloneDeep(
+        client.readQuery({
+          query: query.GET_BOOK,
+          variables: {
+            id: bookId,
+            input: {
+              skip: 0,
+              sort: { direction: 'asc', field: ['username'] },
+              take: 10,
+            },
+          },
+        }),
+      )
+
+      dataUpdate.getBook.bookComponents = bookComponents
+
+      client.writeQuery({
+        data: cloneDeep(dataUpdate),
+        query: query.GET_BOOK,
+        variables: {
+          id: bookId,
+          input: {
+            skip: 0,
+            sort: { direction: 'asc', field: ['username'] },
+            take: 10,
+          },
+        },
+      })
+      // const d = client.readQuery({
+      //   query: query.GET_BOOK,
+      //   variables: {
+      //     id: bookId,
+      //     input: {
+      //       skip: 0,
+      //       sort: { direction: 'asc', field: ['username'] },
+      //       take: 10,
+      //     },
+      //   },
+      // })
+      // console.log(d)
+      // debugger
     }
   }
 
