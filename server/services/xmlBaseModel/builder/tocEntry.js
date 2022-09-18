@@ -43,10 +43,7 @@ class TocEntry extends XmlBuilder {
     let abstractTocEntry = ''
     let nestedSections = ''
 
-    if (
-      this.data.settings.toc.order_chapters_by === 'number' &&
-      this.data.toc.metadata.chapter_number
-    ) {
+    if (this.data.toc.metadata.chapter_number) {
       label = `<label>${this.data.toc.metadata.chapter_number}</label>`
     }
 
