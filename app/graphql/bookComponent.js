@@ -571,6 +571,7 @@ const GET_BOOK_USERS = gql`
             endYear
           }
         }
+        processingInstructions
         pub_loc
         pub_name
         sourceType
