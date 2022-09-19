@@ -138,20 +138,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('Adding part', () => {
-    cy.get('[data-test-id="bookSettings"]').click()
-    cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
-    cy.get('[name="groupChaptersInParts"]').click({ force: true })
-    cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSettingUpdate')
-
-    cy.get('[data-test-id="save-book-settings"]').click({ force: true })
-    cy.wait('@waitForSettingUpdate')
     cy.wait(1000)
-
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
