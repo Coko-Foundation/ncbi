@@ -427,7 +427,7 @@ export const RadioComponent = props => {
 }
 
 export const EditorComponent = props => {
-  const { disabled, field, form, label, required, key, ...rest } = props
+  const { disabled, field, form, label = '', required, key, ...rest } = props
   const { name, value } = field
   const { setFieldTouched, setFieldValue } = form
 
