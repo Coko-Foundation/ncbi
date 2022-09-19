@@ -127,11 +127,11 @@ const Navigation = () => {
    */
   const currentPath = localHistory[0]
 
-  const organizationMatch = matchPath(currentPath, {
+  const organizationMatch = matchPath(window.location.pathname, {
     path: '/organizations/:organizationId',
   })
 
-  const generalBookMatch = matchPath(currentPath, {
+  const generalBookMatch = matchPath(window.location.pathname, {
     path: '/organizations/:organizationId/bookmanager/:bookId',
   })
 
@@ -218,11 +218,15 @@ const Navigation = () => {
       bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}`
     } else if (isBookManager || isCollectionManager) {
       showBackToOrganization = true
-    } else {
-      showOrganization = true
     }
   }
 
+  if (
+    !(showBackToBook || showBackToOrganization || showBackToCollection) &&
+    organizationData
+  ) {
+    showOrganization = true
+  }
   /**
    * LOGOUT
    */
