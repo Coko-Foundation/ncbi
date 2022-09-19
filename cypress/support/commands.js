@@ -783,6 +783,8 @@ Cypress.Commands.add(
       cy.get(`[data-test-id="upload-${dataId}-input"]`).attachFile(fileName)
       cy.get(`[data-test-id="${saveBtn}-save-btn"]`).click()
       cy.wait('@waitForUpload')
+      // eslint-disable-next-line cypress/no-unnecessary-waiting
+      cy.wait(1000)
 
       cy.contains(
         `[aria-rowindex="1"] [aria-colindex="${versionCol}"]`,
