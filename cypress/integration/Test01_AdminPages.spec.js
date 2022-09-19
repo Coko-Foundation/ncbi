@@ -510,9 +510,9 @@ Cypress.Commands.add(
     cy.contains(orgName).click()
     cy.contains(bookTitle).click()
     cy.contains('Metadata').click()
-    cy.get('input[name="volume"]').type(volume)
-    cy.get('input[name="publisherName"]').type('Pub Name')
-    cy.get('input[name="publisherLocation"]').type('Pub Location')
+    cy.get('[name="volume"]').type(volume)
+    cy.get('[name="publisherName"]').type('Pub Name')
+    cy.get('[name="publisherLocation"]').type('Pub Location')
 
     cy.get('[data-test-id="publication-date-type-select"]').type(
       'Print publication {enter}',
