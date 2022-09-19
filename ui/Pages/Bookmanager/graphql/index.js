@@ -278,6 +278,7 @@ const GET_BOOK_USERS = gql`
           }
           licenseStatement
           licenseType
+          licenseUrl
           notes {
             applyNotePdf
             description
@@ -578,6 +579,7 @@ const GET_BOOK_USERS = gql`
         issn
         licenseStatement
         licenseType
+        licenseUrl
         notes {
           description
           title
@@ -671,6 +673,7 @@ const UPDATE_BOOK = gql`
         issn
         licenseStatement
         licenseType
+        licenseUrl
         openAccess
         openAccessLicense
         pubDate {

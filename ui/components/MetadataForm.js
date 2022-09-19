@@ -128,6 +128,7 @@ const handlePermissions = (
     eissn: true,
     licenseStatement: !applyPermissionsFromParent,
     licenseType: !applyPermissionsFromParent,
+    licenseUrl: false,
     notes: true,
     openAccessLicense: !applyPermissionsFromParent,
     publicationDateType: !isWholeBook,
@@ -202,6 +203,7 @@ const handleShow = (
     eissn: isCollection,
     licenseStatement: isCollection || isChapterProcessed || isXML || isPdf,
     licenseType: isCollection || isChapterProcessed || isXML || isPdf,
+    licenseUrl: isCollection || isChapterProcessed || isXML || isPdf,
     notes: isCollection || isChapterProcessed,
     openAccessLicense: isCollection || isChapterProcessed || isXML || isPdf,
     publicationDateType: true,
@@ -348,8 +350,30 @@ const defaultInitialValues = {
 function validateLicense(val, { parent }) {
   const { openAccessLicense } = parent
 
-  if (openAccessLicense) {
-    return !!val
+  if (openAccessLicense) return !!val
+
+  return true
+}
+
+function validateLicenseUrl(val, { parent }) {
+  const { openAccessLicense, licenseType, licenseUrl } = parent
+
+  if (openAccessLicense && licenseType === 'other' && licenseUrl) {
+    const pattern = new RegExp(
+      "^http(s?)://[0-9a-zA-Z]([-.w]*[0-9a-zA-Z])*(:(0-9)*)*(/?)([a-zA-Z0-9-.?,'/\\+&amp;%$#_]*)?$",
+    ) // fragment locator
+
+    return !!pattern.test(licenseUrl)
+  }
+
+  return true
+}
+
+function licenseUrlRequired(val, { parent }) {
+  const { openAccessLicense, licenseType, licenseUrl } = parent
+
+  if (openAccessLicense && licenseType === 'other' && !licenseUrl) {
+    return false
   }
 
   return true
@@ -362,6 +386,11 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
   const isCollection = variant === 'collection'
 
   const isWholeBook = variant === 'book' && submissionType === 'wholeBook'
+
+  const isWordWholeBook =
+    variant === 'book' &&
+    submissionType === 'wholeBook' &&
+    conversionWorkflow === 'word'
 
   const validateEditors = rows => {
     const missing = rows.find(row => !(row.surname && row.givenName))
@@ -497,6 +526,17 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
           'License statement is required',
           validateLicense,
         ),
+    licenseUrl:
+      (isCollection || isChapterProcessed || isWordWholeBook) &&
+      yup
+        .string()
+        .nullable()
+        .test(
+          'license-url-field-required',
+          'License url is required',
+          licenseUrlRequired,
+        )
+        .test('license-url-valid', 'Enter the valid url', validateLicenseUrl),
     notes:
       (isCollection || isChapterProcessed) &&
       yup
@@ -1349,6 +1389,33 @@ const CollectionMetadataForm = props => {
                       label={s('form.licenseStatement')}
                       name="licenseStatement"
                       required={values.openAccessLicense}
+                    />
+                  )}
+
+                  {show('licenseUrl') && (
+                    <TextField
+                      disabled={
+                        isWholeBook ||
+                        !(
+                          values.openAccessLicense &&
+                          values.licenseType === 'other'
+                        )
+                      }
+                      field={{
+                        name: 'licenseUrl',
+                        value: values.licenseUrl,
+                        required: !(
+                          values.openAccessLicense &&
+                          values.licenseType === 'other'
+                        ),
+                      }}
+                      form={formProps}
+                      label={s('form.licenseUrl')}
+                      name="licenseUrl"
+                      required={
+                        values.openAccessLicense &&
+                        values.licenseType === 'other'
+                      }
                     />
                   )}
 
