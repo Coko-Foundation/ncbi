@@ -324,6 +324,7 @@ module.exports = {
     language: 'Language',
     licenseStatement: 'License statement',
     licenseType: 'License type',
+    licenseUrl: 'License url',
     metadata: 'Metadata',
     NCBICustomMeta: 'NCBI Custom metadata',
     ncbiSysAdmins: 'NCBI System Admins',

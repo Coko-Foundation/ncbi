@@ -34,6 +34,7 @@ type MetadataCollection {
   eissn: String
   licenseStatement: String
   licenseType: String
+  licenseUrl: String
   nlmId: String
   notes: [MetadataNotes]
   openAccess: Boolean
@@ -62,6 +63,7 @@ input MetadataCollectionInput {
   eissn: String
   licenseStatement: String
   licenseType: String
+  licenseUrl: String
   nlmId: String
   notes: [MetadataNotesInput!]
   openAccess: Boolean

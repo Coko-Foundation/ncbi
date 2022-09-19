@@ -24,6 +24,7 @@ const metadataMapper = {
   eissn: 'metadata.eissn',
   licenseStatement: 'metadata.licenseStatement',
   licenseType: 'metadata.licenseType',
+  licenseUrl: 'metadata.licenseUrl',
   notes: 'metadata.notes',
   openAccessLicense: 'metadata.openAccessLicense',
   publisherBookSeriesTitle: 'metadata.publisherBookSeriesTitle',

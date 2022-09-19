@@ -269,6 +269,7 @@ const GET_BOOK_USERS = gql`
           }
           licenseStatement
           licenseType
+          licenseUrl
           notes {
             applyNotePdf
             description
@@ -540,6 +541,7 @@ const GET_BOOK_USERS = gql`
         }
         licenseStatement
         licenseType
+        licenseUrl
         openAccessLicense
         notes {
           description

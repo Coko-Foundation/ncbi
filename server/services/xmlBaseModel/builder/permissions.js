@@ -53,7 +53,7 @@ class Permissions extends XmlBuilder {
       ) {
         xlink = `xlink:href="https://creativecommons.org/publicdomain/zero/1.0/"`
       } else if (isOpenAccess && this.data.metadata.licenseType === 'other') {
-        xlink = ``
+        xlink = `xlink:href="${this.data.metadata.licenseUrl}"`
       }
 
       // Books use licenseStatement
