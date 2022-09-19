@@ -150,20 +150,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[data-test-id="save-book-settings"]').click({ force: true })
     cy.wait('@waitForSettingUpdate')
 
-    cy.get('[data-test-id="addBookPart"]').click()
-    cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
-    cy.get('[data-test-id="add-metadata.editor"]').click()
-    cy.get('[name="metadata.editor[0].surname"]').type('doe')
-    cy.get('[name="metadata.editor[0].givenName"]').type('john')
-    cy.get('[name="metadata.editor[0].suffix"]').type('1010')
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForEditorUpdate')
-
-    cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('@waitForEditorUpdate')
+    cy.addPart()
   })
 
   it('checking if values are retained part data', () => {
