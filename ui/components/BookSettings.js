@@ -75,10 +75,6 @@ const handlePermissions = (
   const isWholeBook = type === 'wholeBook'
   const isChapterProcessed = type === 'chapterProcessed'
 
-  const isWordWorkflow = workflow === 'word'
-
-  const isAuthorManuscript = contentType === 'authorManuscript'
-
   const isEditorAndAbove = isEditor || isOrgAdmin || isSysAdmin
 
   const mapper = {
@@ -95,12 +91,8 @@ const handlePermissions = (
     createBookLevelPdf: isSysAdmin,
     createChapterLevelPdf: isSysAdmin,
     createVersionLink: isEditorAndAbove,
-    displayBookLevelPdf:
-      isSysAdmin &&
-      !(isChapterProcessed && (isWordWorkflow || isAuthorManuscript)),
-    displayChapterLevelPdf:
-      isSysAdmin &&
-      !(isChapterProcessed && (isWordWorkflow || isAuthorManuscript)),
+    displayBookLevelPdf: isSysAdmin,
+    displayChapterLevelPdf: isSysAdmin,
     displayHeadingLevel: isEditorAndAbove,
     displayObjectsLocation: isEditorAndAbove,
     footnotesDecimal: isEditorAndAbove,
@@ -453,11 +445,6 @@ const BookSettings = props => {
     onSubmit && onSubmit(submittedValues)
   }
 
-  const bindPdfSettings =
-    variant === 'bookSettings' &&
-    type === 'chapterProcessed' &&
-    (workflow === 'word' || contentType === 'authorManuscript')
-
   const displayHeadingOptions = [
     {
       value: '1',
@@ -510,7 +497,7 @@ const BookSettings = props => {
         validationSchema={validations}
       >
         {formProps => {
-          const { dirty, setFieldValue, values } = formProps
+          const { dirty, values } = formProps
 
           const {
             // addBodyToParts,
@@ -561,14 +548,6 @@ const BookSettings = props => {
           } = values
 
           const show = key => showHandler(key, values)
-
-          const handleCreateBookLevelPdfChange = value => {
-            if (bindPdfSettings) setFieldValue('displayBookLevelPdf', value)
-          }
-
-          const handleCreateChapterLevelPdfChange = value => {
-            if (bindPdfSettings) setFieldValue('displayChapterLevelPdf', value)
-          }
 
           return (
             <Form>
@@ -957,7 +936,6 @@ const BookSettings = props => {
                       labelPosition="left"
                       locked
                       lockPosition="left"
-                      onClick={handleCreateBookLevelPdfChange}
                     />
                   )}
 
@@ -990,7 +968,6 @@ const BookSettings = props => {
                       labelPosition="left"
                       locked
                       lockPosition="left"
-                      onClick={handleCreateChapterLevelPdfChange}
                     />
                   )}
 

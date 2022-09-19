@@ -157,17 +157,18 @@ class CreateCommand {
 
       const extraPatchData = {}
       const isChapterProcessed = submissionType === 'chapterProcessed'
-      const isWholeBook = submissionType === 'wholeBook'
       const isWordWorkflow = this.data.workflow === 'word'
+      const isPdfWorkflow = this.data.workflow === 'pdf'
+      const isXMLWorkflow = this.data.workflow === 'xml'
 
-      const isAuthorManuscript =
-        this.data.fundedContentType === 'authorManuscript'
+      if (isWordWorkflow) set(extraPatchData, 'settings.createPdf', true)
+      if (isWordWorkflow)
+        set(extraPatchData, 'settings.alternateVersionsPdf', true)
+      if (isWordWorkflow)
+        set(extraPatchData, 'settings.alternateVersionsPdfBook', false)
 
-      if (isChapterProcessed && (isWordWorkflow || isAuthorManuscript))
-        set(extraPatchData, 'settings.createPdf', true)
-
-      if (isWholeBook && isAuthorManuscript)
-        set(extraPatchData, 'settings.createWholebookPdf', true)
+      if (isPdfWorkflow || isXMLWorkflow)
+        set(extraPatchData, 'settings.alternateVersionsPdfBook', true)
 
       if (!isEmpty(extraPatchData)) {
         const extraPatchDomainData = DomainTranslation.createBookDomainUpdateObjectFromData(
