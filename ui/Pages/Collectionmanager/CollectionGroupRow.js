@@ -5,8 +5,7 @@ import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
-import { cloneDeep } from 'lodash'
-import { DragSource, DropTarget } from 'react-dnd'
+
 import { Checkbox, Icon } from '../../components'
 
 // #region styled-components
@@ -149,77 +148,4 @@ const RowElement = React.forwardRef(
   },
 )
 
-const cardSource = {
-  beginDrag(props, monitor, component) {
-    return {
-      index: props.index,
-      listId: props.listId,
-      row: cloneDeep(props.row),
-      sorceParentType: component.getNode().parentNode?.dataset?.type,
-      sourceType: component.getNode().dataset?.type,
-    }
-  },
-  canDrag(props, monitor) {
-    return props.canDrag
-  },
-}
-
-const cardTarget = {
-  drop(props, monitor, component) {
-    props.props.updateOrder(monitor.getItem())
-  },
-  hover(props, monitor, component) {
-    try {
-      const item = monitor.getItem()
-      const targetRow = props?.row
-      // const source = item.row
-      const dragIndex = item.index
-      const hoverIndex = props.index
-
-      // item we are draging type and its parent
-      // const { sorceParentType, sourceType } = item
-
-      // const [targetType, targetParentType, moveCordinates] = [
-      //   component.getNode().dataset?.type,
-      //   component.getNode().parentNode?.dataset?.type,
-      //   monitor.getDifferenceFromInitialOffset(),
-      // ]
-
-      const { dragComponent } = props.props
-      const CASE = 'moveCard'
-
-      const sourceChanged = dragComponent({
-        operation: CASE,
-        monitor,
-        targetRow,
-        dragIndex,
-        moveIndex: hoverIndex,
-      })
-
-      item.row.partId = sourceChanged.row.parentid
-      // Note: we're mutating the monitor item here!
-      // Generally it's better to avoid mutations,
-      // but it's good here for the sake of performance
-      // to avoid expensive index searches.
-      item.index = sourceChanged.index
-      return
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error(e)
-    }
-  },
-}
-
-export default DropTarget('BOOK_COMPONENT', cardTarget, (connect, monitor) => ({
-  connectDropTarget: connect.dropTarget(),
-  isOver: monitor.isOver(),
-  isOverCurrent: monitor.isOver({ shallow: true }),
-}))(
-  DragSource('BOOK_COMPONENT', cardSource, (connect, monitor) => ({
-    connectDragPreview: connect.dragPreview(),
-    connectDragSource: connect.dragSource(),
-    isDragging: monitor.isDragging(),
-    borderTop: monitor.borderTop,
-    borderBottom: monitor.borderBottom,
-  }))(RowElement),
-)
+export default RowElement

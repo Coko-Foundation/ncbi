@@ -12,7 +12,7 @@ const BookManagerPage = ({
     params: { bookId, organizationId },
   },
 }) => {
-  const { data, loading } = useQuery(query.GET_BOOK_USERS, {
+  const { data, loading, subscribeToMore } = useQuery(query.GET_BOOK, {
     variables: {
       id: bookId,
       input: {
@@ -29,10 +29,7 @@ const BookManagerPage = ({
 
   if (chapterIndependently)
     return (
-      <BookChapterProccessed
-        history={history}
-        match={{ params: { bookId, organizationId } }}
-      />
+      <BookChapterProccessed data={data} subscribeToMore={subscribeToMore} />
     )
 
   if (!chapterIndependently) {

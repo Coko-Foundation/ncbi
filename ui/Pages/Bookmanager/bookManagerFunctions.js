@@ -9,7 +9,7 @@ import query from './graphql'
 import { Status } from '../../components'
 import { getSelectedParts } from '../../common/utils'
 
-const PART = 'part'
+// const PART = 'part'
 
 export const arrayMove = (array, oldIndex, newIndex) => {
   const arr = cloneDeep(array)
@@ -38,6 +38,77 @@ const getSubList = (list, allList, parentNode) => {
   })
 
   return subList
+}
+
+const getChildren = (rootEl, fulllist) => {
+  return (
+    rootEl.bookComponents.map(bc => {
+      const el = fulllist.find(x => x.id === bc)
+
+      const { id, title, bookComponents, componentType } = el
+
+      return { id, title, bookComponents, componentType }
+    }) || []
+  )
+}
+
+export const getDivisionFlatOrderedList = ({
+  division,
+  fullBookComponents,
+  collapsed = [],
+}) => {
+  const flatObj = []
+
+  division.bookComponents.forEach((item, index1) => {
+    // root elements
+    const rootEl = fullBookComponents.find(x => x.id === item)
+
+    flatObj.push({
+      level: 0,
+      index: index1,
+      ...{
+        parentId: division.id,
+        parentComponentType: 'division',
+        childrenLevel: getChildren(rootEl, fullBookComponents),
+        // collapsed: collapsed.includes(item),
+        ...rootEl,
+      },
+    })
+
+    if (rootEl.bookComponents.length > 0) {
+      rootEl.bookComponents.forEach((item1, indx) => {
+        const elementLevel1 = fullBookComponents.find(x => x.id === item1)
+
+        flatObj.push({
+          level: 1,
+          index: indx,
+          ...{
+            parentId: item,
+            parentComponentType: rootEl.componentType,
+            collapsed: collapsed.includes(item),
+            childrenLevel: getChildren(elementLevel1, fullBookComponents),
+            ...elementLevel1,
+          },
+        })
+
+        if (elementLevel1.bookComponents.length > 0) {
+          flatObj.push(
+            ...elementLevel1.bookComponents.map((bcL3, i) => ({
+              level: 2,
+              index: i,
+              parentComponentType: elementLevel1.componentType,
+              parentId: elementLevel1.id,
+              collapsed: collapsed.includes(item1) || collapsed.includes(item),
+              childrenLevel: [],
+              ...fullBookComponents.find(x => x.id === bcL3),
+            })),
+          )
+        }
+      })
+    }
+  })
+
+  return flatObj
 }
 
 export const getTreeList = (list, allList) => {
@@ -187,45 +258,32 @@ export const pushCardFn = (
 
 export const dragComponentFn = async ({
   operation,
-  monitor,
+  // monitor,
+  // moveIndex,
   targetRow,
-  moveIndex,
-  client,
-  data,
+  sourceRow,
+  // client,
+  // data,
   bookData,
 }) => {
-  const source = monitor.getItem()
-  const sourceRow = source.row
-  const returnObj = source
-
-  // get old data from main query
-  const dataUpdate =
-    cloneDeep(
-      client.readQuery({
-        query: query.GET_BOOK_USERS,
-        variables: {
-          id: data.getBook.id,
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['username'] },
-            take: 10,
-          },
-        },
-      }),
-    ) || bookData
+  const dataUpdate = cloneDeep(bookData)
+  // const source = monitor.getItem()
+  // const sourceRow = source.row
+  const returnObj = cloneDeep(sourceRow)
+  let moveIndex = targetRow.index
 
   if (!moveIndex) {
     moveIndex = 0
   }
 
-  const divisions = cloneDeep(dataUpdate.getBook.divisions)
-  const parts = cloneDeep(dataUpdate.getBook.parts)
-  const partBc = dataUpdate.getBook.parts.find(x => x.id === targetRow.parentid)
+  const divisions = cloneDeep(dataUpdate.divisions)
+  const parts = cloneDeep(dataUpdate.parts)
+  const partBc = dataUpdate.parts.find(x => x.id === targetRow.parentId)
 
   switch (operation) {
     case 'moveCard':
       // if nested rows reorderPartComponent
-      if (targetRow.parentid) {
+      if (targetRow.parentId) {
         if (partBc) {
           const newIndex = partBc.bookComponents.findIndex(
             x => x === targetRow.id,
@@ -241,7 +299,7 @@ export const dragComponentFn = async ({
             newIndex,
           )
 
-          await dataUpdate.getBook.parts.map(i => {
+          await dataUpdate.parts.map(i => {
             if (i.id === partBc.id) {
               return partBc
             }
@@ -252,7 +310,7 @@ export const dragComponentFn = async ({
       }
 
       // move book component insede  division (first level)
-      dataUpdate.getBook.divisions = divisions.map(div => {
+      dataUpdate.divisions = divisions.map(div => {
         if (div.id === targetRow.divisionId) {
           const dIndex = div.bookComponents.findIndex(x => x === sourceRow.id)
           const mIndex = div.bookComponents.findIndex(x => x === targetRow.id)
@@ -264,12 +322,12 @@ export const dragComponentFn = async ({
         return div
       })
 
-      source.index = moveIndex
+      sourceRow.index = moveIndex
 
       break
     case 'setCardChild':
       // 1.set book component id in target part
-      dataUpdate.getBook.parts = await cloneDeep(
+      dataUpdate.parts = await cloneDeep(
         parts.map(p => {
           const bc = cloneDeep(p.bookComponents)
 
@@ -295,8 +353,8 @@ export const dragComponentFn = async ({
       )
 
       // 2. update book component part id
-      dataUpdate.getBook.bookComponents = cloneDeep(
-        dataUpdate.getBook.bookComponents.map(itm => {
+      dataUpdate.bookComponents = cloneDeep(
+        dataUpdate.bookComponents.map(itm => {
           if (itm.id === sourceRow.id) {
             itm.parentid = targetRow.id
           }
@@ -305,8 +363,8 @@ export const dragComponentFn = async ({
         }),
       )
 
-      returnObj.row.parentid = targetRow.id
-      returnObj.index = targetRow.bookComponents?.length
+      returnObj.parentid = targetRow.partId
+      returnObj.index = targetRow.index
       break
 
     case 'pushOneLevelUp': {
@@ -316,7 +374,7 @@ export const dragComponentFn = async ({
       let parentIndex
 
       const myFirstPromise = new Promise((resolve, reject) => {
-        dataUpdate.getBook.parts = cloneDeep(
+        dataUpdate.parts = cloneDeep(
           parts.map((p, partIndex) => {
             const bc = cloneDeep(p.bookComponents)
 
@@ -330,10 +388,9 @@ export const dragComponentFn = async ({
                 p.bookComponents = bc?.length ? bc : []
 
                 if (
-                  dataUpdate.getBook.bookComponents.find(x => x.id === p.id)
-                    .parentid
+                  dataUpdate.bookComponents.find(x => x.id === p.id).parentid
                 ) {
-                  parentPart = dataUpdate.getBook.bookComponents.find(
+                  parentPart = dataUpdate.bookComponents.find(
                     x => x.id === p.id,
                   ).parentid
                 }
@@ -359,8 +416,8 @@ export const dragComponentFn = async ({
         const prevParentId = sourceRow.parentid
 
         // remove item from parent book camponents
-        dataUpdate.getBook.bookComponents = cloneDeep(
-          dataUpdate.getBook.bookComponents.map(itm => {
+        dataUpdate.bookComponents = cloneDeep(
+          dataUpdate.bookComponents.map(itm => {
             if (itm.id === prevParentId) {
               const index = itm.bookComponents.findIndex(
                 x => x === sourceRow.id,
@@ -386,8 +443,8 @@ export const dragComponentFn = async ({
           }),
         )
 
-        dataUpdate.getBook.bookComponents = cloneDeep(
-          dataUpdate.getBook.bookComponents.map(itm => {
+        dataUpdate.bookComponents = cloneDeep(
+          dataUpdate.bookComponents.map(itm => {
             if (itm.id === sourceRow.id) {
               itm.parentid = parentPart
               return itm
@@ -397,12 +454,12 @@ export const dragComponentFn = async ({
           }),
         )
 
-        const partslength = dataUpdate.getBook.bookComponents.filter(
-          x => x.componentType === PART,
-        )
+        // const partslength = dataUpdate.bookComponents.filter(
+        //   x => x.componentType === PART,
+        // )
 
-        returnObj.row.parentid = parentPart
-        returnObj.index = (partslength.length || 0) + 1
+        returnObj.parentid = parentPart
+        returnObj.index = targetRow.index
       })
 
       break
@@ -570,35 +627,28 @@ export const StatusView = ({ bookComponent, book }) => {
   )
 }
 
-// const bodySection = book => book.divisions.find(x => x.label === 'body')
-// const treeList = book => bcListFlat({ getBook: book })
-
-// const bodyTreeList = book =>
-//   book && treeList && getTreeList(bodySection(book)?.bookComponents, treeList)
-
 export const bodyPartsList = book => {
-  const bodySection = book && book.divisions.find(x => x.label === 'body')
-  const treeList = book && bcListFlat({ getBook: book })
+  const { parts: allParts, divisions } = book
 
-  const bodyTreeList =
-    book && treeList && getTreeList(bodySection?.bookComponents, treeList)
+  const bodySection = divisions.find(x => x.label === 'body')
 
-  return (bodyTreeList || [])
-    .filter(x => x.componentType === 'part')
-    .map(item => {
-      return {
-        id: item.id,
-        title: item.title,
-        parts: item.children
-          .filter(x => x.componentType === 'part')
-          .map(i => ({
-            id: i.id,
-            title: i.title,
-            bookComponents: i.bookComponents,
-          })),
-        bookComponents: item.bookComponents,
-      }
-    })
+  const structParts = partId => {
+    const item = allParts.find(p => p.id === partId)
+    if (!item) return null
+
+    const parts = item.bookComponents.filter(part =>
+      allParts.find(p => p.id === part),
+    )
+
+    return {
+      id: item.id,
+      title: item.title,
+      parts: parts.map(p => structParts(p)).filter(el => el),
+      bookComponents: item.bookComponents,
+    }
+  }
+
+  return bodySection.bookComponents.map(p => structParts(p)).filter(el => el)
 }
 
 export const selectedParentParts = ({ book, bookComponentId }) => {

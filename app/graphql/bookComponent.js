@@ -178,7 +178,6 @@ const BOOK_COMPONENT_FIELDS = gql`
 
 const GET_BOOK_USERS = gql`
   ${CONTRIBUTOR_FIELDS}
-  ${PUBLISHED_VERSION_FIELDS}
   ${COMPONENT_FILE}
 
   query getBook($id: ID!, $limit: Int, $before: ID) {
@@ -282,56 +281,6 @@ const GET_BOOK_USERS = gql`
           wholeBookSourceType
         }
       }
-      fileCover {
-        id
-        name
-      }
-      fileAbstract {
-        id
-        name
-      }
-      organisation {
-        id
-        settings {
-          type {
-            publisher
-            funder
-          }
-        }
-        users {
-          results {
-            id
-            username
-          }
-        }
-        publisherOptions {
-          id
-          name
-        }
-        collections {
-          id
-          title
-        }
-        teams {
-          id
-          role
-          members {
-            id
-            user {
-              username
-              givenName
-              surname
-              id
-            }
-            status
-          }
-          object {
-            objectId
-            objectType
-          }
-          name
-        }
-      }
       bookComponents {
         id
         bookId
@@ -392,7 +341,6 @@ const GET_BOOK_USERS = gql`
           }
           name
         }
-
         reviewsResponse {
           id
           messageId
@@ -400,18 +348,16 @@ const GET_BOOK_USERS = gql`
           userId
           decision
         }
-        publishedVersions {
-          ...publishedVersions
-        }
         metadata {
           author {
-            ...editorAuthor
+            affiliation
+            degrees
+            email
+            givenName
+            role
+            suffix
+            surname
           }
-          editor {
-            ...editorAuthor
-          }
-          collaborativeAuthors
-          date_publication
           chapter_number
           book_component_id
           language
@@ -419,14 +365,65 @@ const GET_BOOK_USERS = gql`
           sub_title
           date_created
           date_updated
-          date_revised
           section_titles
           filename
           url
+          hideInTOC
         }
         owner {
           id
           username
+        }
+      }
+
+      fileCover {
+        id
+        name
+      }
+      fileAbstract {
+        id
+        name
+      }
+      organisation {
+        id
+        settings {
+          type {
+            publisher
+            funder
+          }
+        }
+        users {
+          results {
+            id
+            username
+          }
+        }
+        publisherOptions {
+          id
+          name
+        }
+        collections {
+          id
+          title
+        }
+        teams {
+          id
+          role
+          members {
+            id
+            user {
+              username
+              givenName
+              surname
+              id
+            }
+            status
+          }
+          object {
+            objectId
+            objectType
+          }
+          name
         }
       }
       parts {
@@ -829,6 +826,15 @@ const GET_BOOK_COMPONENTS = gql`
   }
 `
 
+const GET_NEXT_PREVIOUS_BOOK_COMPONENT = gql`
+  query getNextPrevious($id: ID!, $partId: ID!) {
+    getNextPrevious(id: $id, partId: $partId) {
+      id
+      partId
+    }
+  }
+`
+
 const GET_BOOK_COMPONENT = gql`
   ${PUBLISHED_VERSION_FIELDS}
   ${COMPONENT_FILE}
@@ -839,6 +845,7 @@ const GET_BOOK_COMPONENT = gql`
       publishedVersions {
         ...publishedVersions
       }
+      isDuplicate
       supplementaryFiles {
         ...bookComponentFile
       }
@@ -1328,4 +1335,5 @@ export {
   UPDATE_ISSUE,
   COMMENTS_SUBSCRIPTION,
   GET_BOOK_VERSIONS,
+  GET_NEXT_PREVIOUS_BOOK_COMPONENT,
 }

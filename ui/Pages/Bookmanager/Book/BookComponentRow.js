@@ -3,7 +3,7 @@
 import React, { Component } from 'react'
 import { map } from 'lodash'
 import { countComponents } from '../bookManagerFunctions'
-// import Row from './Row'
+// import RowComponent from './Row'
 import PermissionsGate from '../../../common/PermissionsGate'
 
 const canDragComp = ({
@@ -61,7 +61,6 @@ class BookComponentRow extends Component {
       setCollapsed,
       setPartIsOpen,
       setPartModalValues,
-      rowComponent: RowComponent,
       updateOrder,
       canDragItemsInDivision,
       divisionName,
@@ -69,8 +68,12 @@ class BookComponentRow extends Component {
       listId,
       selectedRows,
       allowedStatusesToMove,
+      dragComponent,
       orderSetting,
       showTOCLabel,
+      style,
+      highlight,
+      rowComponent: RowComponent,
     } = this.props
 
     const workflow = book?.workflow
@@ -97,6 +100,8 @@ class BookComponentRow extends Component {
           })}
           disableCheck={disableCheck(row)}
           divisionName={divisionName}
+          dragComponent={dragComponent}
+          highlight={highlight === index}
           index={index}
           key={`l0${row.id}`}
           listId={listId}
@@ -109,6 +114,7 @@ class BookComponentRow extends Component {
           setPartIsOpen={setPartIsOpen}
           setPartModalValues={setPartModalValues}
           showTOCLabel={showTOCLabel}
+          style={style}
           unCheck={this.unCheck}
           updateOrder={updateOrder}
         >
@@ -136,6 +142,7 @@ class BookComponentRow extends Component {
                 })}
                 disableCheck={disableCheck(rowL1)}
                 divisionName={divisionName}
+                dragComponent={dragComponent}
                 index={keyL1}
                 key={`l1${rowL1.id}`}
                 listId={listId}
@@ -179,6 +186,7 @@ class BookComponentRow extends Component {
                         disableCheck={disableCheck(rowL2)}
                         divisionName={divisionName}
                         // index={`${index}.${keyL1}.${keyL2}`}
+                        dragComponent={dragComponent}
                         index={keyL2}
                         key={`l2${rowL2.id}`}
                         listId={listId}

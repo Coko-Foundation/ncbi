@@ -20,10 +20,7 @@ import {
 } from '../../../components'
 import ConfirmPublishing from './ConfirmPublishing'
 import ConfirmReviewPublishModal from './ConfirmReviewPublish'
-import { getBookComponentReviewResponse } from '../../../common/utils'
 import MoveComponents from '../../../components/MoveComponents'
-
-import { bodyPartsList, selectedParentParts } from '../bookManagerFunctions'
 import PermissionsGate from '../../../common/PermissionsGate'
 
 const Wrapper = styled.div`
