@@ -1,3 +1,4 @@
+/* eslint-disable cypress/no-unnecessary-waiting */
 import {
   admin,
   chapterProcessedBook,
@@ -205,6 +206,7 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="bookSettings"]').click()
     cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
     cy.get('[name="groupChaptersInParts"]').click({ force: true })
+    // cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
 
     cy.intercept({
       method: 'POST',
@@ -212,7 +214,10 @@ describe('Testing word workflow', () => {
     }).as('waitForSettingUpdate')
 
     cy.get('[data-test-id="save-book-settings"]').click({ force: true })
+    cy.get('[data-test-id="save-book-settings"]').should('be.disabled')
+    // cy.get('[data-test-oid="cancel-book-metadata"]').click({ force: true })
     cy.wait('@waitForSettingUpdate')
+    cy.wait(1000)
 
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
@@ -233,8 +238,9 @@ describe('Testing word workflow', () => {
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    // cy.contains('div', 'Part32').click()
-    cy.get('[data-test-id="Part32-wrapper"]').click({ force: true })
+    cy.wait(1000)
+    cy.contains('div', 'Part32').click()
+    cy.wait(1000)
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -249,8 +255,8 @@ describe('Testing word workflow', () => {
   it('updating parts', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    // cy.contains('div', 'Part32').click()
-    cy.get('[data-test-id="Part32-wrapper"]').click({ force: true })
+    cy.wait(1000)
+    cy.contains('div', 'Part32').click()
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
       `{backspace}{backspace}45`,
@@ -265,6 +271,7 @@ describe('Testing word workflow', () => {
   it('checking updated file and deleting contributors', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(1000)
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
@@ -475,8 +482,8 @@ describe('Testing word workflow', () => {
     ).click()
 
     cy.get('[data-test-id="files-tab"]').click()
-    cy.contains('div', 'Source').click()
-    cy.contains('div', 'Converted').click()
+    cy.contains('span', 'Source').click()
+    cy.contains('span', 'Converted').click()
 
     cy.checkFileSection(
       'Supplementary',
@@ -490,10 +497,13 @@ describe('User tests', () => {
 
   it('creating a new user', () => {
     cy.addUser(generalUser)
+  })
+
+  it('user request access', () => {
     cy.login(generalUser)
     cy.get('[data-test-id="org-access-btn"]').click({ force: true })
     cy.contains('div', 'Organization Access')
-    cy.get('.select__control ').focus().type(`${organisation.name} {enter}`)
+    cy.get('.select__control ').type(`${organisation.name} {enter}`)
     cy.get('[data-test-id="request-access"]').click()
     cy.contains('div', 'Request Submitted')
   })

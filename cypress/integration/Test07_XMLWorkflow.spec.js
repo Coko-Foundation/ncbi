@@ -1,3 +1,4 @@
+/* eslint-disable cypress/no-unnecessary-waiting */
 import {
   admin,
   chapterProcessedBook,
@@ -149,6 +150,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
 
     cy.get('[data-test-id="save-book-settings"]').click({ force: true })
     cy.wait('@waitForSettingUpdate')
+    cy.wait(1000)
 
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
@@ -169,7 +171,9 @@ describe('Parts - Create Parts and add/remove editors', () => {
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="Part32-wrapper"]').click({ force: true })
+    cy.wait(1000)
+    cy.contains('div', 'Part32').click({ force: true })
+    cy.wait(500)
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -182,6 +186,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('updating parts', () => {
+    cy.wait(1000)
     cy.contains('div', 'Part32').click({ force: true })
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
@@ -195,6 +200,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('checking updated file and deleting contributors', () => {
+    cy.wait(1000)
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
@@ -216,6 +222,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('Checking parts styling', () => {
+    cy.wait(1000)
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('button[title="Toggle strong"]').click()
@@ -252,7 +259,7 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.get('button[data-test-id="bookUpload"]').click()
 
-    cy.get('input[type="file"]').attachFile(['PB-0016-Bland.xml'])
+    cy.get('input[type="file"]').attachFile('PB-0016-Bland.xml')
     cy.get('button[data-test-id="book-uplaod"]').click()
   })
 

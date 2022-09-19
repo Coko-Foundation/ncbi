@@ -1,3 +1,4 @@
+/* eslint-disable cypress/no-unnecessary-waiting */
 /* eslint-disable jest/no-commented-out-tests */
 import {
   admin,
@@ -137,7 +138,7 @@ describe('Testing PDF workflow', () => {
 
     cy.get('[data-test-id="book-uplaod"]').click()
 
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.log('Source')
@@ -283,6 +284,7 @@ describe('Testing PDF workflow', () => {
   it('Adding part', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(1000)
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
@@ -302,7 +304,9 @@ describe('Testing PDF workflow', () => {
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(1000)
     cy.contains('div', 'Part32').click({ force: true })
+    cy.wait(500)
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -331,6 +335,7 @@ describe('Testing PDF workflow', () => {
   it('updating parts', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(1000)
     cy.contains('div', 'Part32').click({ force: true })
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
@@ -346,6 +351,7 @@ describe('Testing PDF workflow', () => {
   it('checking updated file and deleting contributors', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(1000)
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
@@ -563,6 +569,9 @@ describe('User tests', () => {
 
   it('creating a new user', () => {
     cy.addUser(generalUser)
+  })
+
+  it('request access to an org', () => {
     cy.login(generalUser)
     cy.get('[data-test-id="org-access-btn"]').click({ force: true })
     cy.contains('div', 'Organization Access')
