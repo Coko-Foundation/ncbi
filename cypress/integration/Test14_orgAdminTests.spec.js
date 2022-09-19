@@ -2,7 +2,7 @@ import {
   admin,
   chapterProcessedBook,
   completeBook,
-  editor,
+  editor1,
   orgAdmin,
   organisation,
 } from '../support/credentials'
@@ -14,7 +14,7 @@ describe('ORG ADMIN role tests', () => {
 
     cy.exec(`node ./scripts/seedUser.js create ${orgAdmin.email}`)
 
-    cy.exec(`node ./scripts/seedUser.js create ${editor.email}`)
+    cy.exec(`node ./scripts/seedUser.js create ${editor1.email}`)
 
     cy.exec(
       `node ./scripts/createOrg.js ${organisation.name} ${completeBook.title} xml wholebook`,
@@ -31,14 +31,12 @@ describe('ORG ADMIN role tests', () => {
     cy.url().then(url => {
       const orgId = url.split('/')[4]
 
-      cy.log(
-        `node ./scripts/seedUser.js addToTeams ${orgAdmin.username} ${orgId} orgAdmin`,
-      )
-
       cy.exec(
         `node ./scripts/seedUser.js addToTeams ${orgAdmin.username} ${orgId} orgAdmin`,
       )
     })
+
+    cy.logout()
   })
 
   beforeEach(() => {
@@ -47,9 +45,11 @@ describe('ORG ADMIN role tests', () => {
     )
   })
 
-  it('Dashboard access and actions', () => {
-    cy.login(orgAdmin)
+  it('Organisation actions', () => {
+    cy.login({ ...orgAdmin, navigateTo: '/' })
+
     cy.get('[data-test-id="org-access-btn"]').should('exist')
+
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Books and collections').click()
     cy.contains('div', completeBook.title)
     cy.contains('div', chapterProcessedBook.title)
@@ -73,5 +73,102 @@ describe('ORG ADMIN role tests', () => {
     cy.get('[name="editor"]').should('not.be.disabled')
     cy.contains('Organization membership')
     cy.get('[name="enabled"]').should('not.be.disabled')
+  })
+
+  it('Book manager page', () => {
+    cy.login({ ...orgAdmin, navigateTo: '/' })
+
+    cy.contains('div', chapterProcessedBook.title).click()
+    cy.get('[data-test-id="bookMetadata"]').click()
+    cy.get('[name="publisherName"]').type('publisher name')
+    cy.get('[name="publisherLocation"]').type('location')
+
+    cy.get('[data-test-id="publication-date-type-select"]').type(
+      'Print publication {enter}',
+    )
+
+    cy.get('[data-test-id="today-date-icon"]').click({ multiple: true })
+    cy.get('[data-test-id="bookSourceType-select"]').type(`Book {enter}`)
+    cy.checkGrantSection(true)
+    cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@waitForReq')
+
+    cy.contains(
+      '[class="notification-container-top-right"]',
+      'Metadata were updated successfully',
+    )
+
+    cy.get('[data-test-id="close-modal"]').click({ force: true })
+    cy.get('[data-test-id="bookSettings"]').click({ force: true })
+    cy.get('[data-test-id="save-book-settings"]').should('exist')
+    cy.get('[data-test-id="cancel-book-metadata"]').click()
+
+    cy.get('[data-test-id="bookTeams"]').should('exist').click({ force: true })
+    cy.get('[data-test-id="user-select"]').should('exist')
+    cy.get('[data-test-id="addMembers-btn"]').should('exist')
+    cy.get('[data-test-id="save-book-team"]').should('exist')
+    cy.get('[data-test-id="removeTeam-btn"]').should('exist')
+    cy.get('[data-test-id="close-modal"]').click({ force: true })
+
+    cy.get('[data-test-id="book-toc"]').should('exist')
+    cy.get('[data-test-id="bookUpload"]').should('exist').click()
+
+    cy.get('input[type="file"]').attachFile([
+      '/pdfwf/chapterProcessed/eh0072_3dprinting.pdf',
+    ])
+
+    cy.get('[data-test-id="book-uplaod"]').click()
+    cy.wait('@waitForReq')
+  })
+
+  it('Book component page', () => {
+    cy.login({ ...orgAdmin, navigateTo: '/login' })
+
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Books and collection').click()
+    cy.contains('div', chapterProcessedBook.title).click()
+    cy.contains('span', 'eh0072_3dprinting.pdf').click()
+
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Preview').click()
+    cy.get('[data-test-id="show-feedback"]').should('exist')
+
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Team').click()
+    cy.get('[data-test-id="user-select"]').should('exist')
+    cy.get('[data-test-id="addMembers-btn"]').should('exist')
+    cy.get('[data-test-id="save-component-team"]').should('exist')
+
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Files').click()
+    cy.get('[data-test-id="upload-source-input"]').should('exist')
+    cy.get('[data-test-id="upload-converted-input"]').should('not.exist')
+
+    cy.addDeleteSection({
+      sectionName: 'Bookshelf Display PDFs',
+      uploadField: '[data-test-id="upload-displayPDFs-input"]',
+      uploadFilePath: ['img12.png'],
+      saveBtn: '[data-test-id="bookshelf-display-pdfs-save-btn"]',
+      hasDeletePermission: true,
+    })
+
+    cy.addDeleteSection({
+      sectionName: 'Supplementary',
+      uploadField: '[data-test-id="upload-supplementary-input"]',
+      uploadFilePath: ['img12.png'],
+      saveBtn: '[data-test-id="supplementary-save-btn"]',
+      hasDeletePermission: false,
+    })
+
+    cy.addDeleteSection({
+      sectionName: 'Images',
+      uploadField: '[data-test-id="upload-images-input"]',
+      uploadFilePath: ['img12.png'],
+      saveBtn: '[data-test-id="images-save-btn"]',
+      hasDeletePermission: false,
+    })
+
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Errors').click()
+    cy.get('[data-test-id="show-feedback"]').should('exist')
+
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Metadata').click()
+    cy.checkGrantSection(true)
+    cy.contains('[type="button"]', 'Save').should('exist')
   })
 })
