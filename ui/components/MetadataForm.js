@@ -573,27 +573,19 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
 
     issn:
       isCollection &&
-      yup
-        .string()
-        .matches(
-          regMatchISSN,
+      yup.string().nullable().matches(regMatchISSN, {
+        message:
           'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
-        )
-        .required(
-          'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
-        ),
+        excludeEmptyString: true,
+      }),
 
     eissn:
       isCollection &&
-      yup
-        .string()
-        .matches(
-          regMatchISSN,
+      yup.string().nullable().matches(regMatchISSN, {
+        message:
           'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
-        )
-        .required(
-          'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
-        ),
+        excludeEmptyString: true,
+      }),
   }
 
   const relevantValidations = Object.keys(possibleValidations)
