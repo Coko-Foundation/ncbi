@@ -170,6 +170,7 @@ class Book extends BaseModel {
             language: 'en',
             licenseStatement: '',
             licenseType: '',
+            licenseUrl: '',
             nlmId: '',
             notes: [],
             openAccess: false,
@@ -306,6 +307,7 @@ class Book extends BaseModel {
             language: string,
             licenseStatement: stringNullable,
             licenseType: stringNullable,
+            licenseUrl: stringNullable,
             nlmId: stringNullable,
             notes: {
               type: 'array',
@@ -620,6 +622,7 @@ class Book extends BaseModel {
       'file_versions.copied',
       'file_versions.tag',
       'file_versions.version_name',
+      'file_versions.bookId',
       'file_versions.id as bcfId',
       'file_versions.parentId',
       'file_versions.status',
@@ -1028,6 +1031,7 @@ class Book extends BaseModel {
         copyrightStatement,
         licenseStatement,
         licenseType,
+        licenseUrl,
         openAccessLicense,
 
         // SOURCE TYPE SECTION
@@ -1050,6 +1054,7 @@ class Book extends BaseModel {
         modifiedBook.metadata.copyrightStatement = copyrightStatement
         modifiedBook.metadata.licenseStatement = licenseStatement
         modifiedBook.metadata.licenseType = licenseType
+        modifiedBook.metadata.licenseUrl = licenseUrl
         modifiedBook.metadata.openAccessLicense = openAccessLicense
       }
 

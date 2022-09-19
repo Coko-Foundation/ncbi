@@ -42,7 +42,7 @@ class CreateTocXml {
   // Returns True if we should skip because there aren't any published components, or false if we shouldn't skip
   // Given we only return published components from the db, we can check if the array is zero length or not
   // but we need to handle "parts" which have containers of components in attribute "secondLevel"
-  recursiveCheckForPublishedComponents(bcArray) {
+  recursiveCheckForPublishedComponents(bcArray = []) {
     if (bcArray.length === 0) return true
     return bcArray.map(bc => {
       if (bc.componentType === 'part')

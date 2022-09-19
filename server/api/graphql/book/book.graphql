@@ -74,6 +74,7 @@ type MetadataBook {
   language: String
   licenseStatement: String
   licenseType: String
+  licenseUrl: String
   nlmId: String
   notes: [MetadataNotes!]
   openAccess: Boolean
@@ -289,6 +290,7 @@ input MetadataBookInput {
   language: String
   licenseStatement: String
   licenseType: String
+  licenseUrl: String
   nlmId: String
   notes: [MetadataNotesInput!]
   openAccess: Boolean

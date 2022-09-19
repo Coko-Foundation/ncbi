@@ -1,13 +1,10 @@
-/* eslint-disable prefer-destructuring */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { forwardRef, useImperativeHandle, useRef } from 'react'
+import React, { forwardRef, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
 import { cloneDeep, isEmpty } from 'lodash'
-import { DragSource, DropTarget } from 'react-dnd'
+import { useDrag, useDrop } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox } from '../../components'
@@ -243,309 +240,285 @@ const publishedDate = row => {
   return row.publishedDate ? `${date} ` : '-'
 }
 
-const RowElement = React.forwardRef(
-  (
-    {
-      row,
-      index,
-      selectedRows = [],
-      check,
-      unCheck,
-      onRowClick,
-      showTOCLabel,
-      marginChildren,
-      orderSetting,
-      children,
-      collapsed,
-      setCollapsed,
-      disableCheck,
-      isDragging,
-      isOver,
-      connectDragPreview,
-      connectDragSource,
-      connectDropTarget,
-      canDrag,
+const RowElement = ({
+  row,
+  index,
+  selectedRows = [],
+  check,
+  unCheck,
+  onRowClick,
+  showTOCLabel,
+  orderSetting,
+  children,
+  collapsed,
+  setCollapsed,
+  disableCheck,
+  updateOrder,
+  isOver,
+  canDrag,
+}) => {
+  const elementRef = useRef(null)
+  const dragHandlerRef = useRef(null)
+  const targetRow = row
+  const targetIndex = index
+
+  let isChecked = !!(
+    selectedRows.length && selectedRows.find(x => x.id === row.id)
+  )
+
+  const [{ isDragging }, connectDrag, preview] = useDrag({
+    type: 'BOOK_COMPONENT',
+    item: { id: row.id, row },
+    collect(props, monitor, component) {
+      // console.log(index)
+      return {
+        index: props.index,
+        listId: props.listId,
+        row: cloneDeep(props.row),
+        sorceParentType: component?.getNode().parentNode?.dataset?.type,
+        sourceType: component?.getNode().dataset?.type,
+      }
     },
-    ref,
-  ) => {
-    const elementRef = useRef(null)
-    const dragHandlerRef = useRef(null)
+    canDrag() {
+      return canDrag
+    },
+  })
 
-    let isChecked = !!(
-      selectedRows.length && selectedRows.find(x => x.id === row.id)
-    )
-    connectDragSource(dragHandlerRef)
-    connectDragPreview(elementRef)
-    connectDropTarget(elementRef)
+  const [, connectDrop] = useDrop({
+    accept: 'BOOK_COMPONENT',
 
-    useImperativeHandle(ref, () => ({
-      getNode: () => elementRef.current,
-    }))
+    drop(props, monitor) {
+      if (!monitor.didDrop()) {
+        updateOrder(props, targetIndex)
+      }
+    },
+    async hover(props, monitor) {
+      try {
+        const hoverIndex = targetIndex
 
-    const { isCollectionGroup } = row.settings
-    const showRowDetails = !isCollectionGroup
-    const groupType = isCollectionGroup ? 'customGroup' : 'collection'
+        if (props.row.id !== targetRow.id) {
+          // item.row.partId = sourceChanged.row.parentid
+          // Note: we're mutating the monitor item here!
+          // Generally it's better to avoid mutations,
+          // but it's good here for the sake of performance
+          // to avoid expensive index searches.
+          monitor.index = hoverIndex // sourceChanged.index
+          // monitor.getItem().index = hoverIndex // sourceChanged.index
+        }
 
-    const getPubDate = pubDate => {
-      const { date, dateRange, dateType } = pubDate
-      let dateOfPublication = '-'
+        return
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.error(e)
+      }
+    },
+  })
 
-      if (dateType === 'pub') {
-        dateOfPublication = `${date.month ? date.month : ''}${
-          date.month ? '/' : ''
-        }${date.day ? date.day : ''}${date.day ? '/' : ''}${date.year}`
-      } else {
-        const startMonth = !isEmpty(dateRange.startMonth)
-          ? dateRange.startMonth
-          : ''
+  connectDrag(dragHandlerRef)
+  connectDrop(preview(elementRef))
 
-        const startYear = !isEmpty(dateRange.startYear)
-          ? dateRange.startYear
-          : ''
+  const { isCollectionGroup } = row.settings
+  const showRowDetails = !isCollectionGroup
+  const groupType = isCollectionGroup ? 'customGroup' : 'collection'
 
-        const endMonth = !isEmpty(dateRange.endMonth) ? dateRange.endMonth : ''
+  const getPubDate = pubDate => {
+    const { date, dateRange, dateType } = pubDate
+    let dateOfPublication = '-'
 
-        const endYear = !isEmpty(dateRange.endYear) ? dateRange.endYear : ''
-        if (startMonth || startYear || endMonth || endYear)
-          dateOfPublication = `${startMonth || null}${startMonth && '/'}
+    if (dateType === 'pub') {
+      dateOfPublication = `${date.month ? date.month : ''}${
+        date.month ? '/' : ''
+      }${date.day ? date.day : ''}${date.day ? '/' : ''}${date.year}`
+    } else {
+      const startMonth = !isEmpty(dateRange.startMonth)
+        ? dateRange.startMonth
+        : ''
+
+      const startYear = !isEmpty(dateRange.startYear) ? dateRange.startYear : ''
+
+      const endMonth = !isEmpty(dateRange.endMonth) ? dateRange.endMonth : ''
+
+      const endYear = !isEmpty(dateRange.endYear) ? dateRange.endYear : ''
+      if (startMonth || startYear || endMonth || endYear)
+        dateOfPublication = `${startMonth || null}${startMonth && '/'}
        ${startYear}${startYear && endYear && '-'}${endMonth || ''}${
-            endMonth && '/'
-          }${endYear}`
-      }
-
-      return dateOfPublication
+          endMonth && '/'
+        }${endYear}`
     }
 
-    const removeSpaces = str => {
-      if (!str) str = ''
-      return str.replace(/\s/g, '')
-    }
+    return dateOfPublication
+  }
 
-    const hasOpenIssues =
-      row?.bookComponents?.length > 0 &&
-      row?.bookComponents[0]?.issues?.length > 0 &&
-      row?.bookComponents[0]?.issues.filter(issue => issue.status === 'open')
-        .length > 0
+  const removeSpaces = str => {
+    if (!str) str = ''
+    return str.replace(/\s/g, '')
+  }
 
-    const contentType = [
-      {
-        key: 'publishedPDF',
-        value: 'Published PDF',
-      },
-      {
-        key: 'authorManuscript',
-        value: 'Author Manuscript',
-      },
-      {
-        key: 'prepublicationDraft',
-        value: 'Prepublication Draft',
-      },
-      {
-        key: 'finalFullText',
-        value: 'Final full-Text',
-      },
-    ]
+  const hasOpenIssues =
+    row?.bookComponents?.length > 0 &&
+    row?.bookComponents[0]?.issues?.length > 0 &&
+    row?.bookComponents[0]?.issues.filter(issue => issue.status === 'open')
+      .length > 0
 
-    const getContentType = value => {
-      return contentType.find(props => props.key === value)
-    }
+  const contentType = [
+    {
+      key: 'publishedPDF',
+      value: 'Published PDF',
+    },
+    {
+      key: 'authorManuscript',
+      value: 'Author Manuscript',
+    },
+    {
+      key: 'prepublicationDraft',
+      value: 'Prepublication Draft',
+    },
+    {
+      key: 'finalFullText',
+      value: 'Final full-Text',
+    },
+  ]
 
-    return (
-      <Wrapper
-        data-type={groupType}
-        hide={isDragging}
-        index={index}
-        ref={elementRef}
+  const getContentType = value => {
+    return contentType.find(props => props.key === value)
+  }
+
+  return (
+    <Wrapper
+      data-type={groupType}
+      hide={isDragging}
+      index={index}
+      ref={elementRef}
+    >
+      <BookComponentStyled
+        checked={isChecked}
+        // marginChildren={marginChildren}
       >
-        <BookComponentStyled
-          checked={isChecked}
-          // marginChildren={marginChildren}
-        >
-          {isCollectionGroup && (
-            <Row
-              style={{
-                background: isOver && isCollectionGroup ? '#efeaea8a' : 'none',
-              }}
-            >
-              <Flex>
-                {isCollectionGroup && (
-                  <Icon color={th('colorText')} onClick={() => setCollapsed()}>
-                    {collapsed ? 'chevron-right' : 'chevron-down'}
-                  </Icon>
-                )}
+        {isCollectionGroup && (
+          <Row
+            style={{
+              background: isOver && isCollectionGroup ? '#efeaea8a' : 'none',
+            }}
+          >
+            <Flex>
+              {isCollectionGroup && (
+                <Icon color={th('colorText')} onClick={() => setCollapsed()}>
+                  {collapsed ? 'chevron-right' : 'chevron-down'}
+                </Icon>
+              )}
 
-                {canDrag && !showRowDetails && (
-                  <MoveIcon ref={dragHandlerRef} />
-                )}
-              </Flex>
-              <GroupTitle>
-                <DisplayInlineEditor
-                  color={
-                    isCollectionGroup && !collapsed
-                      ? 'colorPrimary'
-                      : 'colorText'
-                  }
-                  content={row.title}
-                />
-              </GroupTitle>
-            </Row>
-          )}
+              {canDrag && !showRowDetails && <MoveIcon ref={dragHandlerRef} />}
+            </Flex>
+            <GroupTitle>
+              <DisplayInlineEditor
+                color={
+                  isCollectionGroup && !collapsed ? 'colorPrimary' : 'colorText'
+                }
+                content={row.title}
+              />
+            </GroupTitle>
+          </Row>
+        )}
 
-          {!isCollectionGroup && (
-            <BookRow>
-              <FirstRow>
-                <Column>
-                  <CenterSpan>
-                    <Checkbox
-                      checked={isChecked}
-                      data-test-id={`checkbox-${removeSpaces(row.title)}`}
-                      disabled={disableCheck}
-                      name="checkbox"
-                      onClick={e => {
-                        if (isChecked) {
-                          unCheck(row)
-                        } else {
-                          check(row)
-                        }
-
-                        isChecked = !e.target.checked
-                      }}
-                    />
-                  </CenterSpan>{' '}
-                  <Flex>
-                    <SvgIcon
-                      name={
-                        row.chapterIndependently ||
-                        row.settings.chapterIndependently
-                          ? 'bookWithChapters'
-                          : 'book'
+        {!isCollectionGroup && (
+          <BookRow>
+            <FirstRow>
+              <Column>
+                <CenterSpan>
+                  <Checkbox
+                    checked={isChecked}
+                    data-test-id={`checkbox-${removeSpaces(row.title)}`}
+                    disabled={disableCheck}
+                    name="checkbox"
+                    onClick={e => {
+                      if (isChecked) {
+                        unCheck(row)
+                      } else {
+                        check(row)
                       }
-                    />
-                  </Flex>
-                </Column>
 
-                <ColumnTitle
-                  data-test-id="chapter-title"
-                  onClick={() => onRowClick(row)}
-                  type="collection"
-                >
-                  <Title>
-                    <>
-                      {orderSetting === 'volume' && (
-                        <Volume>{row.metadata.volume}</Volume>
-                      )}
-                      <MainTitle>
-                        <DisplayInlineEditor content={row.title} />
-                      </MainTitle>
-                    </>
-                    <Subtitles>
-                      {(row.subTitle || []).map(sub => (
-                        <div
-                          // eslint-disable-next-line react/no-danger
-                          dangerouslySetInnerHTML={{ __html: sub }}
-                          key={sub}
-                        />
-                      ))}
-                    </Subtitles>
-                  </Title>
-                </ColumnTitle>
-              </FirstRow>
-              <SecondRow>
-                <VersionColumn>
-                  <Version>
-                    {row.fundedContentType &&
-                      `${getContentType(row.fundedContentType).value} V${
-                        row.version
-                      }`}
-                  </Version>
-                </VersionColumn>
-                <Organisation> {row.organisation?.name}</Organisation>
+                      isChecked = !e.target.checked
+                    }}
+                  />
+                </CenterSpan>{' '}
+                <Flex>
+                  <SvgIcon
+                    name={
+                      row.chapterIndependently ||
+                      row.settings.chapterIndependently
+                        ? 'bookWithChapters'
+                        : 'book'
+                    }
+                  />
+                </Flex>
+              </Column>
 
-                {orderSetting === 'date' && (
-                  <ColumnDates onClick={() => onRowClick(row)}>
-                    <Label>Publication Date:</Label>
-                    <span> {getPubDate(row.metadata.pubDate)}</span>
-                  </ColumnDates>
-                )}
+              <ColumnTitle
+                data-test-id="chapter-title"
+                onClick={() => onRowClick(row)}
+                type="collection"
+              >
+                <Title>
+                  <>
+                    {orderSetting === 'volume' && (
+                      <Volume>{row.metadata.volume}</Volume>
+                    )}
+                    <MainTitle>
+                      <DisplayInlineEditor content={row.title} />
+                    </MainTitle>
+                  </>
+                  <Subtitles>
+                    {(row.subTitle || []).map(sub => (
+                      <div
+                        // eslint-disable-next-line react/no-danger
+                        dangerouslySetInnerHTML={{ __html: sub }}
+                        key={sub}
+                      />
+                    ))}
+                  </Subtitles>
+                </Title>
+              </ColumnTitle>
+            </FirstRow>
+            <SecondRow>
+              <VersionColumn>
+                <Version>
+                  {row.fundedContentType &&
+                    `${getContentType(row.fundedContentType).value} V${
+                      row.version
+                    }`}
+                </Version>
+              </VersionColumn>
+              <Organisation> {row.organisation?.name}</Organisation>
 
+              {orderSetting === 'date' && (
                 <ColumnDates onClick={() => onRowClick(row)}>
-                  <Label>Last Updated:</Label>
-                  <span> {moment(row.updated).fromNow()}</span>
+                  <Label>Publication Date:</Label>
+                  <span> {getPubDate(row.metadata.pubDate)}</span>
                 </ColumnDates>
-                <ColumnDates onClick={() => onRowClick(row)}>
-                  <Label>Last Published:</Label>
-                  <span> {publishedDate(row)}</span>
-                </ColumnDates>
-                <ColumnStatus onClick={() => onRowClick(row)}>
-                  <Status status={row.status} />
-                  {hasOpenIssues ? <Status status="vendor-issues" /> : ''}
-                </ColumnStatus>
-                <ColumnLabel>
-                  <TOCLabel missing={showTOCLabel(row)} />
-                </ColumnLabel>
-              </SecondRow>
-            </BookRow>
-          )}
-        </BookComponentStyled>
-        {!collapsed ? children : null}
-      </Wrapper>
-    )
-  },
-)
+              )}
 
-const cardSource = {
-  beginDrag(props, monitor, component) {
-    return {
-      index: props.index,
-      listId: props.listId,
-      row: cloneDeep(props.row),
-      sorceParentType: component.getNode().parentNode?.dataset?.type,
-      sourceType: component.getNode().dataset?.type,
-    }
-  },
-  canDrag(props, monitor) {
-    return props.canDrag
-  },
+              <ColumnDates onClick={() => onRowClick(row)}>
+                <Label>Last Updated:</Label>
+                <span> {moment(row.updated).fromNow()}</span>
+              </ColumnDates>
+              <ColumnDates onClick={() => onRowClick(row)}>
+                <Label>Last Published:</Label>
+                <span> {publishedDate(row)}</span>
+              </ColumnDates>
+              <ColumnStatus onClick={() => onRowClick(row)}>
+                <Status status={row.status} />
+                {hasOpenIssues ? <Status status="vendor-issues" /> : ''}
+              </ColumnStatus>
+              <ColumnLabel>
+                <TOCLabel missing={showTOCLabel(row)} />
+              </ColumnLabel>
+            </SecondRow>
+          </BookRow>
+        )}
+      </BookComponentStyled>
+      {!collapsed ? children : null}
+    </Wrapper>
+  )
 }
 
-const cardTarget = {
-  drop(props, monitor, component) {
-    if (!monitor.didDrop()) {
-      props.props.updateOrder(monitor.getItem())
-    }
-  },
-  async hover(props, monitor, component) {
-    try {
-      const hoverIndex = props.index
-
-      if (props.row.id !== monitor.getItem().row.id) {
-        // item.row.partId = sourceChanged.row.parentid
-        // Note: we're mutating the monitor item here!
-        // Generally it's better to avoid mutations,
-        // but it's good here for the sake of performance
-        // to avoid expensive index searches.
-        monitor.index = hoverIndex // sourceChanged.index
-        monitor.getItem().index = hoverIndex // sourceChanged.index
-      }
-
-      return
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error(e)
-    }
-  },
-}
-
-export default DropTarget('COLLECTION', cardTarget, (connect, monitor) => ({
-  connectDropTarget: connect.dropTarget(),
-  isOver: monitor.isOver({ shallow: false }),
-  isOverCurrent: monitor.isOver({ shallow: false }),
-}))(
-  DragSource('COLLECTION', cardSource, (connect, monitor) => ({
-    connectDragPreview: connect.dragPreview(),
-    connectDragSource: connect.dragSource(),
-    isDragging: monitor.isDragging(),
-    borderTop: monitor.borderTop,
-    borderBottom: monitor.borderBottom,
-  }))(RowElement),
-)
+export default RowElement

@@ -21,7 +21,7 @@ import BookComponentPart from './BookComponent/BookPartComponent'
 import {
   LastPublishedDate,
   StatusView,
-  selectedParentParts,
+  // selectedParentParts,
   LastUpdatedDate,
 } from './bookManagerFunctions'
 import { canModifyBook } from '../../common/userRights'
@@ -140,10 +140,10 @@ const BookComponentPage = props => {
 
   const hasEditRight = hasOneModifierRoles || currentUser?.auth.isPDF2XMLVendor
 
-  const counter = selectedParentParts({
-    book,
-    bookComponentId: bookComponent?.id,
-  })
+  // const counter = selectedParentParts({
+  //   book,
+  //   bookComponentId: bookComponent?.id,
+  // })
 
   return (
     <Wrapper>
@@ -187,7 +187,7 @@ const BookComponentPage = props => {
                 <Center>
                   <LinkNav
                     data-test-id="previous-book-component"
-                    to={`/organizations/${organizationId}/bookmanager/${bookId}/part/${prevComponent.partId}/${prevComponent.bookComponentVersionId}`}
+                    to={`/organizations/${organizationId}/bookmanager/${bookId}/${prevComponent.id}#${prevComponent.partId}`}
                   >
                     <Icon>chevron-left</Icon>
 
@@ -221,7 +221,7 @@ const BookComponentPage = props => {
                 <Right>
                   <LinkNav
                     data-test-id="next-book-component"
-                    to={`/organizations/${organizationId}/bookmanager/${bookId}/part/${nextComponent.partId}/${nextComponent.bookComponentVersionId}`}
+                    to={`/organizations/${organizationId}/bookmanager/${bookId}/${nextComponent.id}#${nextComponent.partId}`}
                   >
                     <span>Next </span>
 
@@ -276,7 +276,7 @@ const BookComponentPage = props => {
                   <LastUpdatedDate bookComponent={bookComponent} />
                   <LastPublishedDate bookComponent={bookComponent} />
                   <StatusView book={book} bookComponent={bookComponent} />
-                  {counter.length > 1 && <TOCLabel dublicate />}
+                  {bookComponent.isDuplicate && <TOCLabel dublicate />}
                   {book?.settings?.multiplePublishedVersions && (
                     <>
                       <Separator />

@@ -1,7 +1,9 @@
-import React, { useState } from 'react'
+/* eslint-disable react/prop-types */
+import React, { useState, forwardRef } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Field } from 'formik'
+import * as icons from 'react-feather'
 
 import { grid, th } from '@pubsweet/ui-toolkit'
 
@@ -10,7 +12,6 @@ import {
   CreatableSelectComponent as Select,
 } from '../FormElements/FormikElements'
 import UIButton from '../common/Button'
-import UIIcon from '../common/Icon'
 
 // #region styled
 const Wrapper = styled.div`
@@ -22,6 +23,18 @@ const Wrapper = styled.div`
   border-radius: ${th('borderRadius')};
   position: relative;
   transition: border 0.1s ease-in-out;
+`
+
+const MoveIconContainer = styled.span`
+  cursor: grab;
+  display: inline-flex;
+  padding: ${grid(0.5)};
+
+  svg {
+    height: calc(${props => props.size} * ${th('gridUnit')});
+    stroke: ${props => props.color || props.theme.colorText};
+    width: calc(${props => props.size} * ${th('gridUnit')});
+  }
 `
 
 const InnerWrapper = styled.div`
@@ -72,22 +85,37 @@ const Button = styled(UIButton)`
   margin: 0;
 `
 
-const Icon = styled(UIIcon)`
-  cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
-`
 // #endregion styled
+
+const MoveIcon = forwardRef(
+  ({ children, color, size = 3, theme, ...props }, ref) => {
+    const icon = icons.Move
+
+    return (
+      <MoveIconContainer
+        color={th('colorText')}
+        ref={ref}
+        role="img"
+        size={size}
+      >
+        {icon ? icon({}) : ''}
+      </MoveIconContainer>
+    )
+  },
+)
 
 const ContributorRow = props => {
   const {
     className,
     /* eslint-disable-next-line react/prop-types */
-    dragRef,
+    ref,
     disabled,
     fields,
     index,
     onDelete,
     arrayHelpers,
     addOption,
+    dragHandlerRef,
   } = props
 
   const [hovering, setHovering] = useState(false)
@@ -151,19 +179,20 @@ const ContributorRow = props => {
   }
 
   return (
-    <Wrapper className={className} hovering={hovering}>
+    <Wrapper className={className} hovering={hovering} ref={ref}>
       <Index>{index + 1}</Index>
 
       <InnerWrapper>
-        <DragWrapper ref={dragRef} singleRow={isSingleRow}>
-          <Icon
+        <DragWrapper singleRow={isSingleRow}>
+          {/* <Icon
             disabled={disabled}
             onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
             size={2}
           >
             move
-          </Icon>
+          </Icon> */}
+          <MoveIcon ref={dragHandlerRef} />
         </DragWrapper>
 
         <TextFieldWrapper>

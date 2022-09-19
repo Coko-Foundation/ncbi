@@ -44,7 +44,7 @@ export default ({
       ...item,
       checked: true,
       hasQueries:
-        item.errors.filter(itm => itm.severity === 'query').length > 0,
+        (item.errors || []).filter(itm => itm?.severity === 'query').length > 0,
       option: { label: 'New Published version', value: 'new' },
     })) || [],
   )
@@ -55,7 +55,8 @@ export default ({
         ...item,
         checked: true,
         hasQueries:
-          item.errors.filter(itm => itm.severity === 'query').length > 0,
+          (item.errors || []).filter(itm => itm.severity === 'query').length >
+          0,
         option: { label: 'New Published version', value: 'new' },
       })),
     )
@@ -64,7 +65,7 @@ export default ({
   const { s } = useContext(ConstantsContext)
 
   const hasQueries = obj =>
-    obj.errors.filter(x => x.severity === 'query').length > 0
+    obj.errors?.filter(x => x.severity === 'query').length > 0
 
   const columns = [
     {
@@ -157,7 +158,7 @@ export default ({
               {s('confirm.publishBook')} ?{' '}
               {selectedRows.length > 0 &&
               selectedOptions
-                .filter(x => selectedRows.includes(x.id))
+                ?.filter(x => selectedRows.includes(x.id))
                 .some(arr => hasQueries(arr))
                 ? 'There are unresolved queries. Refer to the Errors tab.'
                 : null}
@@ -200,7 +201,7 @@ export default ({
           onClick={() => {
             bookComponents.length > 1
               ? publishBookComponent(
-                  selectedOptions.filter(x => selectedRows.includes(x.id)),
+                  selectedOptions?.filter(x => selectedRows.includes(x.id)),
                 )
               : publishBookComponent(selectedOptions)
 

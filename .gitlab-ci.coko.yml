@@ -57,29 +57,29 @@ lint css:
 #     - cd ${HOME}
 #     - env $(cat .env.ci | xargs) yarn test
 
-test-chrome:
-  image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-  stage: test
-  variables:
-    GIT_STRATEGY: none
-    # setup data for postgres image
-    POSTGRES_USER: test
-    POSTGRES_PASSWORD: pw
-    # connection details for tests
-    PGUSER: test
-    PGPASSWORD: pw
-    NODE_ENV: test
-  services:
-    - postgres
-  script:
-    - cd $WORKDIR
-    - env $(cat .env.ci | xargs) sh ./scripts/setupProdServer.sh &
-    - env $(cat .env.ci | xargs) node ./startServer.js &
-    - env $(cat .env.ci | xargs) npx cypress run --browser chrome --config watchForFileChanges=false
-  artifacts:
-    paths:
-      - cypress/screenshots
-    expire_in: 3 days
+# test-chrome:
+#   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+#   stage: test
+#   variables:
+#     GIT_STRATEGY: none
+#     # setup data for postgres image
+#     POSTGRES_USER: test
+#     POSTGRES_PASSWORD: pw
+#     # connection details for tests
+#     PGUSER: test
+#     PGPASSWORD: pw
+#     NODE_ENV: test
+#   services:
+#     - postgres
+#   script:
+#     - cd $WORKDIR
+#     - env $(cat .env.ci | xargs) sh ./scripts/setupProdServer.sh &
+#     - env $(cat .env.ci | xargs) node ./startServer.js &
+#     - env $(cat .env.ci | xargs) npx cypress run --browser chrome --config watchForFileChanges=false
+#   artifacts:
+#     paths:
+#       - cypress/screenshots
+#     expire_in: 3 days
 
 build_develop_image:
   stage: build_deploy_image

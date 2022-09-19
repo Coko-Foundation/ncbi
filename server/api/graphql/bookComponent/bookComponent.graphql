@@ -24,6 +24,7 @@ type BookComponent {
   publishedVersions: [BookComponent]
   teams: [BookComponentTeam]
   channels: [Channel!]
+  isDuplicate: Boolean
   owner: User
   alias: String
   errors: [Error]
@@ -147,6 +148,11 @@ type PublishModel {
   status: String
 }
 
+type OrderBookComponent {
+  id: ID
+  partId: ID
+}
+
 enum PublishType {
   replacement
   new
@@ -156,6 +162,7 @@ extend type Query {
   getChaptersOverview(input: SearchModelInput): BookComponentOverviewOutput!
   getBookComponents(bookId: ID!): [BookComponent!]
   getBookComponent(id: ID!): BookComponent!
+  getNextPrevious(id: ID!, partId: ID!): [OrderBookComponent]
 }
 
 extend type Mutation {

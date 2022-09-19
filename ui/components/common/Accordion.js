@@ -25,6 +25,11 @@ const Label = styled.span`
   text-transform: capitalize;
 `
 
+const Section = styled.div`
+  align-items: center;
+  display: flex;
+`
+
 /* eslint-disable react/prop-types */
 const AccordionHeader = ({
   label,
@@ -32,17 +37,19 @@ const AccordionHeader = ({
   expanded,
   icon,
   toggle,
-}) => (
-  <Header onClick={toggle}>
-    <HeaderIcon color="#205493" isExpanded={expanded}>
-      {icon}
-    </HeaderIcon>
-
-    <Label>{label}</Label>
-
-    {headerRightComponent}
-  </Header>
-)
+}) => {
+  return (
+    <Section>
+      <Header onClick={toggle}>
+        <HeaderIcon color="#205493" isExpanded={expanded}>
+          {icon}
+        </HeaderIcon>
+        <Label>{label}</Label>
+        {headerRightComponent}
+      </Header>
+    </Section>
+  )
+}
 /* eslint-enable react/prop-types */
 
 const Accordion = ({
@@ -51,14 +58,28 @@ const Accordion = ({
   startExpanded,
   children,
   icon,
+  indexes,
+  currentIndex,
+  setCurrentIndex,
+  setIndexes,
+  getTreeList,
+  section,
+  treeList,
 }) => {
   return (
     <AccordionUI
+      currentIndex={currentIndex}
+      getTreeList={getTreeList}
       header={AccordionHeader}
       headerRightComponent={headerRightComponent}
       icon={icon}
+      indexes={indexes}
       label={label}
+      section={section}
+      setCurrentIndex={setCurrentIndex}
+      setIndexes={setIndexes}
       startExpanded={startExpanded}
+      treeList={treeList}
     >
       {children}
     </AccordionUI>
@@ -74,12 +95,26 @@ Accordion.propTypes = {
   label: PropTypes.string.isRequired,
   /** Expands accordion content */
   startExpanded: PropTypes.bool,
+  indexes: PropTypes.string,
+  treeList: PropTypes.string,
+  section: PropTypes.arrayOf(PropTypes.string),
+  currentIndex: PropTypes.string,
+  setCurrentIndex: PropTypes.string,
+  setIndexes: PropTypes.string,
+  getTreeList: PropTypes.string,
 }
 
 Accordion.defaultProps = {
   headerRightComponent: null,
   icon: 'chevron-down',
   startExpanded: false,
+  indexes: null,
+  treeList: null,
+  section: null,
+  currentIndex: null,
+  setCurrentIndex: null,
+  setIndexes: null,
+  getTreeList: null,
 }
 
 export default Accordion

@@ -16,13 +16,11 @@ import {
   Notification,
   FixedLoader,
   Spinner,
+  Information,
 } from '../../../components'
 import ConfirmPublishing from './ConfirmPublishing'
 import ConfirmReviewPublishModal from './ConfirmReviewPublish'
-import { getBookComponentReviewResponse } from '../../../common/utils'
 import MoveComponents from '../../../components/MoveComponents'
-
-import { bodyPartsList, selectedParentParts } from '../bookManagerFunctions'
 import PermissionsGate from '../../../common/PermissionsGate'
 
 const Wrapper = styled.div`
@@ -74,10 +72,13 @@ const Preview = ({
   isWholeBook = false,
   isLatestVersion,
   enableUpload,
+  sourceType = '',
+  collectionSourceType = '',
 }) => {
   const [previewLink, setLink] = useState(null)
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
   const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
+  const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
 
   const bodyDivisionId = bookBodyDivision?.id
 
@@ -110,6 +111,18 @@ const Preview = ({
           title: 'Error',
         })
       })
+  }
+
+  const handlePublish = () => {
+    if (!!sourceType || !!collectionSourceType) {
+      setBookSourceTypeModalIsOpen(false)
+
+      componentStatus === 'in-review'
+        ? setReviewConfirmIsOpen(true)
+        : setConfirmIsOpen(true)
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
   }
 
   const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
@@ -359,11 +372,7 @@ const Preview = ({
                       ? enableUpload
                       : '')
                   }
-                  onClick={() => {
-                    componentStatus === 'in-review'
-                      ? setReviewConfirmIsOpen(true)
-                      : setConfirmIsOpen(true)
-                  }}
+                  onClick={() => handlePublish()}
                   status="primary"
                   testId="book-comp-publish"
                 >
@@ -371,6 +380,12 @@ const Preview = ({
                 </Button>
               </PermissionsGate>
             )}
+            <Information
+              hideModal={() => setBookSourceTypeModalIsOpen(false)}
+              isOpen={bookSourceTypeModal}
+              title="Complete the required 'Book Source type' field in the Book Metadata, and then come back to this action."
+              type="warning"
+            />
             {groupChaptersInParts && (
               <PermissionsGate scopes={['order-by-drag-drop', 'move-book-to']}>
                 <MoveComponents

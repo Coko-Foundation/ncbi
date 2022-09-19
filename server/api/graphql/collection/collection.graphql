@@ -31,8 +31,10 @@ type MetadataCollection {
   editor: [MetadataBookUser!]
   grants: [Grant!]
   issn: String
+  eissn: String
   licenseStatement: String
   licenseType: String
+  licenseUrl: String
   nlmId: String
   notes: [MetadataNotes]
   openAccess: Boolean
@@ -58,8 +60,10 @@ input MetadataCollectionInput {
   editor: [MetadataBookUserInput!]
   grants: [GrantInput!]
   issn: String
+  eissn: String
   licenseStatement: String
   licenseType: String
+  licenseUrl: String
   nlmId: String
   notes: [MetadataNotesInput!]
   openAccess: Boolean

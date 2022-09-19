@@ -169,7 +169,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.contains('div', 'Part32').click()
+    cy.get('[data-test-id="Part32-wrapper"]').click({ force: true })
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -182,7 +182,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('updating parts', () => {
-    cy.contains('div', 'Part32').click()
+    cy.contains('div', 'Part32').click({ force: true })
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
       `{backspace}{backspace}45`,
@@ -195,7 +195,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('checking updated file and deleting contributors', () => {
-    cy.contains('div', 'Part45').click()
+    cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
       'have.value',
@@ -216,7 +216,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('Checking parts styling', () => {
-    cy.contains('div', 'Part45').click()
+    cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('button[title="Toggle strong"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Bold')

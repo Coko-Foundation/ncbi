@@ -125,8 +125,10 @@ const handlePermissions = (
     funding: true,
     isbn: true,
     issn: true,
+    eissn: true,
     licenseStatement: !applyPermissionsFromParent,
     licenseType: !applyPermissionsFromParent,
+    licenseUrl: false,
     notes: true,
     openAccessLicense: !applyPermissionsFromParent,
     publicationDateType: !isWholeBook,
@@ -198,8 +200,10 @@ const handleShow = (
     funding: isCollection || isBook,
     isbn: isChapterProcessed,
     issn: isChapterProcessed || isCollection,
+    eissn: isCollection,
     licenseStatement: isCollection || isChapterProcessed || isXML || isPdf,
     licenseType: isCollection || isChapterProcessed || isXML || isPdf,
+    licenseUrl: isCollection || isChapterProcessed || isXML || isPdf,
     notes: isCollection || isChapterProcessed,
     openAccessLicense: isCollection || isChapterProcessed || isXML || isPdf,
     publicationDateType: true,
@@ -324,6 +328,7 @@ const defaultInitialValues = {
   funding: [],
   isbn: '',
   issn: '',
+  eissn: '',
   // language: '',
   licenseStatement: '',
   licenseType: null,
@@ -345,8 +350,30 @@ const defaultInitialValues = {
 function validateLicense(val, { parent }) {
   const { openAccessLicense } = parent
 
-  if (openAccessLicense) {
-    return !!val
+  if (openAccessLicense) return !!val
+
+  return true
+}
+
+function validateLicenseUrl(val, { parent }) {
+  const { openAccessLicense, licenseType, licenseUrl } = parent
+
+  if (openAccessLicense && licenseType === 'other' && licenseUrl) {
+    const pattern = new RegExp(
+      "^http(s?)://[0-9a-zA-Z]([-.w]*[0-9a-zA-Z])*(:(0-9)*)*(/?)([a-zA-Z0-9-.?,'/\\+&amp;%$#_]*)?$",
+    ) // fragment locator
+
+    return !!pattern.test(licenseUrl)
+  }
+
+  return true
+}
+
+function licenseUrlRequired(val, { parent }) {
+  const { openAccessLicense, licenseType, licenseUrl } = parent
+
+  if (openAccessLicense && licenseType === 'other' && !licenseUrl) {
+    return false
   }
 
   return true
@@ -360,6 +387,11 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
 
   const isWholeBook = variant === 'book' && submissionType === 'wholeBook'
 
+  const isWordWholeBook =
+    variant === 'book' &&
+    submissionType === 'wholeBook' &&
+    conversionWorkflow === 'word'
+
   const validateEditors = rows => {
     const missing = rows.find(row => !(row.surname && row.givenName))
     if (missing) return false
@@ -372,6 +404,8 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
     if (missing) return false
     return true
   }
+
+  const regMatchISSN = /^\d{4}(-)\d{4}$/
 
   const possibleValidations = {
     title: yup.string().required('Title is required'),
@@ -492,6 +526,17 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
           'License statement is required',
           validateLicense,
         ),
+    licenseUrl:
+      (isCollection || isChapterProcessed || isWordWholeBook) &&
+      yup
+        .string()
+        .nullable()
+        .test(
+          'license-url-field-required',
+          'License url is required',
+          licenseUrlRequired,
+        )
+        .test('license-url-valid', 'Enter the valid url', validateLicenseUrl),
     notes:
       (isCollection || isChapterProcessed) &&
       yup
@@ -565,6 +610,22 @@ const makeValidations = (variant, submissionType, conversionWorkflow) => {
           return !(deduped.size < numbers.length)
         },
       ),
+
+    issn:
+      isCollection &&
+      yup.string().nullable().matches(regMatchISSN, {
+        message:
+          'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
+        excludeEmptyString: true,
+      }),
+
+    eissn:
+      isCollection &&
+      yup.string().nullable().matches(regMatchISSN, {
+        message:
+          'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
+        excludeEmptyString: true,
+      }),
   }
 
   const relevantValidations = Object.keys(possibleValidations)
@@ -997,7 +1058,20 @@ const CollectionMetadataForm = props => {
                       disabled={!allow('issn')}
                       field={{ name: 'issn', value: values.issn }}
                       form={formProps}
-                      label={s('form.issn')}
+                      label={
+                        variant === 'collection'
+                          ? s('form.collectionIssn')
+                          : s('form.issn')
+                      }
+                    />
+                  )}
+
+                  {show('eissn') && (
+                    <TextField
+                      disabled={!allow('eissn')}
+                      field={{ name: 'eissn', value: values.eissn }}
+                      form={formProps}
+                      label={s('form.eissn')}
                     />
                   )}
 
@@ -1315,6 +1389,33 @@ const CollectionMetadataForm = props => {
                       label={s('form.licenseStatement')}
                       name="licenseStatement"
                       required={values.openAccessLicense}
+                    />
+                  )}
+
+                  {show('licenseUrl') && (
+                    <TextField
+                      disabled={
+                        isWholeBook ||
+                        !(
+                          values.openAccessLicense &&
+                          values.licenseType === 'other'
+                        )
+                      }
+                      field={{
+                        name: 'licenseUrl',
+                        value: values.licenseUrl,
+                        required: !(
+                          values.openAccessLicense &&
+                          values.licenseType === 'other'
+                        ),
+                      }}
+                      form={formProps}
+                      label={s('form.licenseUrl')}
+                      name="licenseUrl"
+                      required={
+                        values.openAccessLicense &&
+                        values.licenseType === 'other'
+                      }
                     />
                   )}
 

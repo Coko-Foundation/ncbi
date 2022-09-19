@@ -34,6 +34,7 @@ const metadataMapper = {
   issn: 'metadata.issn',
   licenseStatement: 'metadata.licenseStatement',
   licenseType: 'metadata.licenseType',
+  licenseUrl: 'metadata.licenseUrl',
   notes: 'metadata.notes',
   openAccessLicense: 'metadata.openAccessLicense',
   publisherLocation: 'metadata.pub_loc',
@@ -255,6 +256,7 @@ export const bookAPIToBookMetadata = values => {
     transformed.copyrightStatement = data.collection.metadata.copyrightStatement
     transformed.licenseStatement = data.collection.metadata.licenseStatement
     transformed.licenseType = data.collection.metadata.licenseType
+    transformed.licenseUrl = data.collection.metadata.licenseUrl
     transformed.openAccessLicense = data.collection.metadata.openAccessLicense
   }
 
