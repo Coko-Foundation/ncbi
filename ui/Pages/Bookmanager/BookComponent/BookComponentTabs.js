@@ -143,6 +143,9 @@ const BookComponentTabs = props => {
           bookBodyDivision={book.divisions.find(div => div.label === 'body')}
           bookId={book.id}
           canPublish={book.settings.approvalOrgAdminEditor}
+          collectionSourceType={
+            book?.collection?.metadata?.chapterProcessedSourceType
+          }
           componentDivisionId={bookComponent.divisionId}
           componentErrors={bookComponent.errors}
           componentId={bookComponent.id}
@@ -155,6 +158,7 @@ const BookComponentTabs = props => {
           listOfPartsOfBook={partsList}
           parentPartsOfComponent={parentParts}
           sourceFiles={bookComponent.sourceFiles}
+          sourceType={book.metadata.sourceType}
           url={bookComponent.metadata.url}
           versionName={bookComponent.versionName}
           workflow={book.workflow}
