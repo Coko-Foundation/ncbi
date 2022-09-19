@@ -1,17 +1,18 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
-import { useHistory, useParams } from 'react-router-dom'
+import { useHistory, useParams, useLocation } from 'react-router-dom'
 
 import BookComponentPage from '../../ui/Pages/Bookmanager/BookComponentPage'
 import { Spinner, Notification } from '../../ui/components'
-import { getNavigationComponents } from './_helpers/bookComponentNavigation'
+// import { getNavigationComponents } from './_helpers/bookComponentNavigation'
 import {
   GET_BOOK_COMPONENT,
   NEW_BOOK_COMPONENT_VERSION,
   GET_BOOK_USERS,
   CONVERT_SUBSCRIPTION,
   UPDATE_BOOK_COMPONENT,
+  GET_NEXT_PREVIOUS_BOOK_COMPONENT,
 } from '../graphql/bookComponent'
 
 import { GET_ORGANIZATION } from '../graphql/createBook'
@@ -26,7 +27,9 @@ import useGetCollections from '../../ui/common/useGetCollectionsList'
 const PAGE = 'bookComponent'
 
 const BookComponentManager = () => {
-  const { bookId, bookComponentId, organizationId, partId } = useParams()
+  const { bookId, bookComponentId, organizationId } = useParams()
+
+  const { hash: partId } = useLocation()
 
   const history = useHistory()
 
@@ -36,6 +39,13 @@ const BookComponentManager = () => {
       variables: { id: bookComponentId },
     },
   )
+
+  const {
+    data: nextPreviousData,
+    // loading: loadingNextPreviousBookComponent,
+  } = useQuery(GET_NEXT_PREVIOUS_BOOK_COMPONENT, {
+    variables: { id: bookComponentId, partId: partId.substring(1) },
+  })
 
   const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
     GET_BOOK_USERS,
@@ -134,17 +144,17 @@ const BookComponentManager = () => {
   /* DATA WRANGLING */
   const book = bookData?.getBook
 
-  const body = book?.divisions.find(div => div.label === 'body')
-  const bodyDivisionId = body?.id
+  // const body = book?.divisions.find(div => div.label === 'body')
+  // const bodyDivisionId = body?.id
 
-  const flatOrderedBookComponents = getNavigationComponents({
-    book,
-    divisionId: bodyDivisionId,
-    bookComponentVersionId: bookComponentId,
-    partId, // optional
-  })
+  // const flatOrderedBookComponents = getNavigationComponents({
+  //   book,
+  //   divisionId: bodyDivisionId,
+  //   bookComponentVersionId: bookComponentId,
+  //   partId, // optional
+  // })
 
-  const { prevComp, nextComp } = flatOrderedBookComponents
+  // const { prevComp, nextComp } = flatOrderedBookComponents
   const bookComponent = bookComponentData?.getBookComponent
 
   const isMultiChapterBook = book?.settings.chapterIndependently
@@ -290,9 +300,9 @@ const BookComponentManager = () => {
       loadingBook={loadingBook}
       loadingBookComponent={loadingBookComponent}
       loadingNewVersion={loadingNewVersion}
-      nextComponent={nextComp}
+      nextComponent={nextPreviousData?.getNextPrevious[1]}
       onPageClick={onPageClick}
-      prevComponent={prevComp}
+      prevComponent={nextPreviousData?.getNextPrevious[0]}
       searchGranthub={searchGranthubFn}
       workflow={workflow}
     />

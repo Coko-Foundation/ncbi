@@ -204,7 +204,7 @@ describe('Testing word workflow', () => {
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookSettings"]').click()
     cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
-    // cy.get('[name="groupChaptersInParts"]').click({ force: true })
+    cy.get('[name="groupChaptersInParts"]').click({ force: true })
 
     cy.intercept({
       method: 'POST',
@@ -233,7 +233,8 @@ describe('Testing word workflow', () => {
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.contains('div', 'Part32').click()
+    // cy.contains('div', 'Part32').click()
+    cy.get('[data-test-id="Part32-wrapper"]').click({ force: true })
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -248,7 +249,8 @@ describe('Testing word workflow', () => {
   it('updating parts', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.contains('div', 'Part32').click()
+    // cy.contains('div', 'Part32').click()
+    cy.get('[data-test-id="Part32-wrapper"]').click({ force: true })
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
       `{backspace}{backspace}45`,
@@ -263,7 +265,7 @@ describe('Testing word workflow', () => {
   it('checking updated file and deleting contributors', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.contains('div', 'Part45').click()
+    cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
       'have.value',
@@ -286,7 +288,8 @@ describe('Testing word workflow', () => {
   it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.contains('div', 'New Upload').click()
+    // cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
@@ -465,7 +468,12 @@ describe('Testing word workflow', () => {
   it('checking versions in supplementary files', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.contains('bgd-biotin.xml').click()
+
+    // cy.contains('bgd-biotin.xml').click()
+    cy.get(
+      '[data-test-id="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file-wrapper"]',
+    ).click()
+
     cy.get('[data-test-id="files-tab"]').click()
     cy.contains('div', 'Source').click()
     cy.contains('div', 'Converted').click()
@@ -485,7 +493,7 @@ describe('User tests', () => {
     cy.login(generalUser)
     cy.get('[data-test-id="org-access-btn"]').click({ force: true })
     cy.contains('div', 'Organization Access')
-    cy.get('.select__control ').type(`${organisation.name} {enter}`)
+    cy.get('.select__control ').focus().type(`${organisation.name} {enter}`)
     cy.get('[data-test-id="request-access"]').click()
     cy.contains('div', 'Request Submitted')
   })

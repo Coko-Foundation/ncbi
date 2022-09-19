@@ -617,6 +617,418 @@ const GET_BOOK_USERS = gql`
   }
 `
 
+const GET_BOOK = gql`
+  ${COMPONENT_FILE}
+  query getBook($id: ID!, $limit: Int, $before: ID) {
+    getBook(id: $id, limit: $limit, before: $before) {
+      id
+      abstract
+      abstractTitle
+      alias
+      altTitle
+      bookSubmitId
+      domain
+      edition
+      publishedDate
+      status
+      subTitle
+      title
+      workflow
+      fundedContentType
+      version
+      convertedFile {
+        ...bookComponentFile
+      }
+      sourceFiles {
+        ...bookComponentFile
+        relatedBookComponentFile
+      }
+      reviewsFiles {
+        id
+        name
+        created
+        owner {
+          id
+          username
+          givenName
+          surname
+        }
+      }
+      reviewsResponse {
+        id
+        messageId
+        bookComponentVersionId
+        userId
+        decision
+      }
+      collection {
+        id
+        collectionType
+        fileCover {
+          id
+          name
+        }
+        metadata {
+          applyCoverToBooks
+          applyPermissionsToBooks
+          applyPublisherToBooks
+          chapterProcessedSourceType
+          copyrightStatement
+          grants {
+            id
+            apply
+            country
+            institution_acronym
+            institution_code
+            institution_name
+            number
+          }
+          licenseStatement
+          licenseType
+          notes {
+            applyNotePdf
+            description
+            title
+            type
+          }
+          openAccessLicense
+          pub_loc
+          pub_name
+          wholeBookSourceType
+        }
+      }
+      fileCover {
+        id
+        name
+      }
+      fileAbstract {
+        id
+        name
+      }
+      organisation {
+        id
+        settings
+        {
+          type{
+            publisher
+            funder
+          }
+        }
+        users {
+          results {
+            id
+            username
+          }
+        }
+        publisherOptions {
+          id
+          name
+        }
+        collections {
+          id
+          title
+        }
+        teams {
+          id
+          role
+          members {
+            id
+            user {
+              username
+              givenName
+              surname
+              id
+            }
+            status
+          }
+          object {
+            objectId
+            objectType
+          }
+          name
+        }
+      }
+      bookComponents {
+        id
+        bookId
+        bookComponents
+        bookComponentVersionId
+        title
+        componentType
+        updated
+        created
+        publishedDate
+        abstract
+        divisionId
+        versionName
+        status
+        issues {
+          id
+          status
+          title
+        }
+        errors {
+          id
+          noticeTypeName
+          severity
+          assignee
+          message
+          objectId
+        }
+        sourceFiles {
+          id
+          status
+          id
+          created
+          updated
+        }
+        convertedFile {
+          id
+          status
+          id
+          created
+          updated
+        }
+         teams {
+          id
+          role
+          members {
+            id
+            user {
+              username
+              givenName
+              surname
+              id
+            }
+            status
+          }
+          object {
+            objectId
+            objectType
+          }
+          name
+        }
+        reviewsResponse {
+          id
+          messageId
+          bookComponentVersionId
+          userId
+          decision
+        }
+        metadata {
+          author {
+            ${editorAuthor}
+          }
+          chapter_number
+          book_component_id
+          language
+          alt_title
+          sub_title
+          date_created
+          date_updated
+          section_titles
+          filename
+          url
+          hideInTOC
+        }
+        owner{
+          id
+          username
+        }
+      }
+      toc {
+        id
+        updated
+        versionName
+        status
+        publishedDate
+        tocFiles {
+          id
+          status
+          id
+          created
+          updated
+        }
+        alias
+        errors {
+          id
+          noticeTypeName
+          severity
+          assignee
+          message
+        }
+      }
+      parts {
+        id
+        bookId
+        bookComponents
+        bookComponentVersionId
+         title
+        updated
+        created
+        publishedDate
+        abstract
+        divisionId
+      }
+      divisions {
+        id
+        bookComponents
+        label
+      }
+      settings {
+        alternateVersionsPdf
+        alternateVersionsPdfBook
+        approvalOrgAdminEditor
+        approvalPreviewer
+        bookLevelAffiliationStyle
+        bookLevelLinks
+        bookLevelLinksMarkdown
+        chapterIndependently
+        chapterLevelAffiliationStyle
+        citationSelfUrl
+        citationType
+        createPdf
+        createVersionLink
+        createWholebookPdf
+        displayObjectsLocation
+        footnotesDecimal
+        formatChapterDate
+        formatPublicationDate
+        indexChaptersInPubmed
+        indexInPubmed
+        multiplePublishedVersions
+        publisher {
+          id
+          name
+        }
+        publisherUrl
+        questionAnswerStyle
+        referenceListStyle
+        specialPublisherLinkText
+        specialPublisherLinkUrl
+        toc {
+          add_body_to_parts
+          allTitle
+          contributors
+          documentHistory
+          group_chapters_in_parts
+          order_chapters_by
+          subtitle
+          tocMaxDepth
+        }
+        tocExpansionLevel
+        UKPMC
+        versionLinkText
+        versionLinkUri
+        xrefAnchorStyle
+
+        # publisher
+        # qaStatus
+        # releaseStatus
+        # supportMultiplePublishedVersions
+      }
+      teams {
+        id
+        role
+        members {
+          id
+          user {
+            username
+            givenName
+            surname
+            id
+          }
+          status
+        }
+        object {
+          objectId
+          objectType
+        }
+        name
+      }
+      metadata {
+        author {
+          ${editorAuthor}
+        }
+        collaborativeAuthors {
+          givenName
+        }
+        copyrightStatement
+        dateCreated {
+          day
+          month
+          year
+        }
+        dateUpdated {
+          day
+          month
+          year
+        }
+        doi
+        editor {
+          ${editorAuthor}
+        }
+        grants {
+          id
+          apply
+          country
+          institution_acronym
+          institution_code
+          institution_name
+          number
+        }
+        isbn
+        issn
+        licenseStatement
+        licenseType
+        notes {
+          description
+          title
+          type
+        }
+        openAccess
+        openAccessLicense
+        pubDate {
+          dateType
+          publicationFormat
+          date {
+            day
+            month
+            year
+          }
+          dateRange {
+            startMonth
+            startYear
+            endMonth
+            endYear
+          }
+        }
+        pub_loc
+        pub_name
+        sourceType
+        volume
+        url
+      }
+      issues {
+        id
+        status
+        title
+      }
+    }
+  }
+`
+
+const GET_BOOK_COMPONENT_PUBLISHED = gql`
+query getBookComponent($id: ID!) {
+  getBookComponent(id: $id) {
+    ${bookComponent}
+    publishedVersions {
+      ${publishedVersions}
+    }
+  }
+}
+`
+
 const UPDATE_BOOK = gql`
   mutation($id: ID!, $input: UpdateInput) {
     updateBook(id: $id, input: $input) {
@@ -1624,7 +2036,9 @@ export default {
   UPDATETAGFILE,
   UPDATE_COLLECTION,
   GET_BOOK_COMPONENT_ERRORS,
+  GET_BOOK_COMPONENT_PUBLISHED,
   GET_BOOK_USERS,
+  GET_BOOK,
   GET_BOOK_DIVISIONS,
   GET_ORGANISATION_USERS,
   DELETE_BOOKS,

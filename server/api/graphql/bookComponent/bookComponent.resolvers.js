@@ -1,3 +1,4 @@
+/* eslint-disable no-plusplus */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
@@ -795,10 +796,102 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
   return createdBookComponent
 }
 
+const getNextPrevious = async (_, { id, partId }, context) => {
+  const bookComponent = await BookComponent.query().findOne({
+    bookComponentVersionId: id,
+  })
+
+  const divisions = await Division.query()
+    .where({ bookId: bookComponent.bookId })
+    .orderByRaw(
+      `array_position(array['${Division.DivisionConfig.join(
+        "'::text,'",
+      )}'::text], label)`,
+    )
+
+  const parts = await BookComponent.query().where({
+    componentType: 'part',
+    bookId: bookComponent.bookId,
+  })
+
+  const rootBookComponents = flatten(divisions.map(div => div.bookComponents))
+
+  const orderedArray = []
+
+  const searchChildren = (bc, pId) => {
+    orderedArray.push({ id: bc, partId: pId })
+    const foundChildren = parts.find(p => p.id === bc)
+
+    if (foundChildren) {
+      for (let i = 0; i < foundChildren.bookComponents.length; i++) {
+        searchChildren(foundChildren.bookComponents[i], foundChildren.id)
+      }
+    }
+  }
+
+  rootBookComponents.map(bc => searchChildren(bc, null))
+
+  let index = orderedArray.findIndex(bc => bc.id === bookComponent.id)
+
+  if (partId) {
+    const partIndex = orderedArray.findIndex(bc => bc.id === partId)
+
+    index = orderedArray.findIndex(
+      (item, idx) => item.id === bookComponent.id && idx >= partIndex,
+    )
+  }
+
+  let previousBookComponent = null
+  let nextBookComponent = null
+
+  if (orderedArray[index + 1]) {
+    const next = await BookComponent.query().findOne({
+      id: orderedArray[index + 1].id,
+    })
+
+    nextBookComponent = orderedArray[index + 1]
+    nextBookComponent.id = next.bookComponentVersionId
+  }
+
+  if (orderedArray[index - 1]) {
+    const previous = await BookComponent.query().findOne({
+      id: orderedArray[index - 1].id,
+    })
+
+    previousBookComponent = orderedArray[index - 1]
+    previousBookComponent.id = previous.bookComponentVersionId
+  }
+
+  return [previousBookComponent, nextBookComponent]
+}
+
 module.exports = {
   BookComponent: {
     async alias(bookComponent) {
       return `bcms${bookComponent.alias}`
+    },
+    async isDuplicate(bookComponent) {
+      const parts = await BookComponent.query().where({
+        componentType: 'part',
+        bookId: bookComponent.bookId,
+      })
+
+      let bookComponentsFlat = []
+
+      parts.forEach(bc => {
+        bookComponentsFlat.push(bc.id)
+        bookComponentsFlat = bookComponentsFlat.concat(bc.bookComponents)
+      })
+
+      let count = 0
+
+      bookComponentsFlat.forEach(bc => {
+        if (bc === bookComponent.id) {
+          count += 1
+        }
+      })
+
+      return count > 1
     },
     async channels(bookComponent, _, ctx) {
       return Channel.query().where({
@@ -806,9 +899,14 @@ module.exports = {
       })
     },
     async publishedVersions(bookComponent, _, ctx) {
+      if (bookComponent.publishedVersions)
+        return bookComponent.publishedVersions
       return BookComponent.publishedVersions(bookComponent)
     },
     async teams(bookComponent, _, ctx) {
+      // if it is loaded from Book Resolver
+      if (bookComponent.teams) return bookComponent.teams
+
       return ctx.connectors.Team.fetchAll(
         {
           objectId: bookComponent.id,
@@ -817,10 +915,9 @@ module.exports = {
         { eager: '[members.[user, alias]]' },
       )
     },
-    async owner(bookComponent) {
-      return User.query().findOne({
-        id: bookComponent.ownerId,
-      })
+    async owner(bookComponent, _, ctx) {
+      if (!bookComponent.ownerId) return null
+      return ctx.loaders.User.load(bookComponent.ownerId)
     },
     async reviewsFiles(bookComponent, _, ctx) {
       if (bookComponent.componentType === 'part') return []
@@ -830,6 +927,7 @@ module.exports = {
         .for([bookComponent.id])
     },
     async reviewsResponse(bookComponent) {
+      if (bookComponent.reviewsResponse) return bookComponent.reviewsResponse
       return (
         (await Review.query().where({
           objectId: bookComponent.id,
@@ -861,18 +959,22 @@ module.exports = {
         .orderByRaw('file_versions.version_name::int desc')
     },
     async convertedFile(bookComponent) {
+      if (bookComponent.convertedFile) return bookComponent.convertedFile
       return await BookComponent.getFiles()
         .where({ 'file_versions.category': 'converted' })
         .for(bookComponent.id)
         .orderByRaw('file_versions.version_name::int desc')
     },
     async sourceFiles(bookComponent, _, ctx) {
+      if (bookComponent.sourceFiles) return bookComponent.sourceFiles
       return await BookComponent.getFiles()
         .where({ 'file_versions.category': 'source' })
         .for(bookComponent)
         .orderByRaw('file_versions.version_name::int desc')
     },
     async errors(bookComponent, _, ctx) {
+      if (bookComponent.errors) return bookComponent.errors
+
       const errorslist = await Errors.query()
         .where({ objectId: bookComponent.id, history: false })
         .orderBy('created')
@@ -880,6 +982,8 @@ module.exports = {
       return errorslist
     },
     async issues(bookComponent, _, ctx) {
+      if (bookComponent.issues) return bookComponent.issues
+
       const issuesList = await Issue.query()
         .where({ objectId: bookComponent.id })
         .orderBy('created')
@@ -905,6 +1009,7 @@ module.exports = {
     getBookComponent,
     getBookComponents,
     getChaptersOverview,
+    getNextPrevious,
   },
   Subscription: {
     conversionCompleted: {

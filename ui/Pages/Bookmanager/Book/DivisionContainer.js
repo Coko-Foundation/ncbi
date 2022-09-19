@@ -1,26 +1,28 @@
-/* eslint-disable react/destructuring-assignment */
+/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
-import { DropTarget } from 'react-dnd'
+import { VariableSizeList as List } from 'react-window'
 import BookComponentRow from './BookComponentRow'
-import { Notification } from '../../../components'
 import Row from './Row'
 
 class Container extends Component {
-  render() {
-    const {
-      connectDropTarget,
-      rootComponents,
-      book,
-      setPartIsOpen,
-      setPartModalValues,
-    } = this.props
+  constructor(props) {
+    super(props)
+    this.inputField = React.createRef()
+  }
 
+  render() {
     let style = {
       minHeight: '80px',
     }
 
     const {
+      rootComponents: root,
+      book,
+      setPartIsOpen,
+      setPartModalValues,
+      index,
+      isMoved,
       isOver,
       testId,
       canDragItemsInDivision,
@@ -39,7 +41,6 @@ class Container extends Component {
       setCollapsedPart,
       setSelectedRows,
       updateOrder,
-      rowComponent = Row,
       allowedStatusesToMove,
       orderSetting,
       showTOCLabel,
@@ -49,67 +50,89 @@ class Container extends Component {
       style = Object.assign(style, { border: '1px dashed grey' })
     }
 
-    return connectDropTarget(
+    if (index) {
+      this.inputField?.current?.scrollToItem(index, 'center')
+    }
+
+    const rowHeights = root.map(x => {
+      if (x.collapsed) return 0
+
+      return x.componentType === 'part' ? 50 : 89
+    })
+
+    const getItemSize = itemIndex => {
+      return rowHeights[itemIndex]
+    }
+
+    const heightChangedHandle = thisIndex => {
+      this.inputField?.current?.resetAfterIndex(thisIndex)
+    }
+
+    isMoved && this.inputField?.current?.resetAfterIndex(index)
+
+    // eslint-disable-next-line no-shadow
+    const Rows = ({ index: innerIndex, style }) => {
+      const bookComponent = root[innerIndex]
+      if (bookComponent.collapsed) return null
+      return (
+        <BookComponentRow
+          active={bookComponent.isActive ? 'active' : 'inactive'}
+          allowedStatusesToMove={allowedStatusesToMove}
+          book={book}
+          canDragItemsInDivision={canDragItemsInDivision}
+          changeSection={pushCard}
+          collapsedParts={collapsed}
+          divisionName={divisionName}
+          dragComponent={dragComponent}
+          highlight={index}
+          index={innerIndex}
+          key={`BookComponentRow-${bookComponent.id}`}
+          listId={divisionId}
+          moveCard={moveCard}
+          onRowClick={onRowClick}
+          orderSetting={orderSetting}
+          pushOneLevelUp={pushOneLevelUp}
+          removeCard={removeCard}
+          reorderPartComponent={reorderPartComponent}
+          row={bookComponent}
+          rowComponent={Row}
+          selectedRows={selectedRows}
+          setCardChild={setCardChild}
+          setCollapsed={itm => {
+            heightChangedHandle(innerIndex)
+            setCollapsedPart(itm)
+          }}
+          setPartIsOpen={setPartIsOpen}
+          setPartModalValues={setPartModalValues}
+          setSelectedRows={setSelectedRows}
+          showTOCLabel={showTOCLabel}
+          style={style}
+          updateOrder={itm => {
+            heightChangedHandle(innerIndex)
+            updateOrder(itm)
+          }}
+        />
+      )
+    }
+
+    return (
       <div data-test-id={testId} style={{ ...style }}>
-        {rootComponents.map(
-          (bookComponent, i) =>
-            bookComponent.title && (
-              <BookComponentRow
-                allowedStatusesToMove={allowedStatusesToMove}
-                book={book}
-                canDragItemsInDivision={canDragItemsInDivision}
-                changeSection={pushCard}
-                collapsedParts={collapsed}
-                divisionName={divisionName}
-                dragComponent={dragComponent}
-                index={i}
-                key={`BookComponentRow${bookComponent.id}`}
-                listId={divisionId}
-                moveCard={moveCard}
-                onRowClick={onRowClick}
-                orderSetting={orderSetting}
-                pushOneLevelUp={pushOneLevelUp}
-                removeCard={removeCard}
-                reorderPartComponent={reorderPartComponent}
-                row={bookComponent}
-                rowComponent={rowComponent}
-                selectedRows={selectedRows}
-                setCardChild={setCardChild}
-                setCollapsed={setCollapsedPart}
-                setPartIsOpen={setPartIsOpen}
-                setPartModalValues={setPartModalValues}
-                setSelectedRows={setSelectedRows}
-                showTOCLabel={showTOCLabel}
-                updateOrder={updateOrder}
-              />
-            ),
-        )}
-      </div>,
+        <List
+          className="List"
+          height={Math.min(500, 89 * root.length)}
+          itemCount={root.length}
+          itemKey={listIndex => {
+            const elementI = root[listIndex]
+            return `${elementI.id}-${elementI.parentId} `
+          }}
+          itemSize={getItemSize}
+          ref={this.inputField}
+        >
+          {Rows}
+        </List>
+      </div>
     )
   }
 }
 
-const bookComponentTarget = {
-  drop(props, monitor, component) {
-    const sourceObj = monitor.getItem()
-
-    if (sourceObj.listId !== component.props.divisionId) {
-      Notification({
-        type: 'danger',
-        message: "Can't change divisions",
-      })
-    } else {
-      props.updateOrder(sourceObj)
-    }
-  },
-}
-
-export default DropTarget(
-  'BOOK_COMPONENT',
-  bookComponentTarget,
-  (connect, monitor) => ({
-    canDrop: monitor.canDrop(),
-    connectDropTarget: connect.dropTarget(),
-    isOver: monitor.isOver(),
-  }),
-)(Container)
+export default Container

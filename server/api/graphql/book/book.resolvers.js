@@ -1,11 +1,13 @@
 /* eslint-disable no-return-await */
 const flatten = require('lodash/flatten')
+// const sortBy = require('lodash/sortBy')
 const { useTransaction } = require('@coko/server')
 
 const {
   Book,
   Channel,
   TeamMember,
+  Team,
   BookComponent,
   Errors,
   Division,
@@ -352,9 +354,92 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      const bookComponents = await BookComponent.query().where({
+      let bookComponents = await BookComponent.query().where({
         bookId: book.id,
         parentId: null,
+      })
+
+      // const AllPublishedBookComponent = await BookComponent.query()
+      //   .where({
+      //     bookId: book.id,
+      //   })
+      //   .andWhere(builder => {
+      //     return builder.whereNotNull('parentId')
+      //   })
+
+      const allReviewsResponse = await Review.query().whereIn(
+        'objectId',
+        bookComponents.map(bc => bc.id),
+      )
+
+      const allIssues = await Issue.query()
+        .whereIn(
+          'objectId',
+          bookComponents.map(bc => bc.id),
+        )
+        .orderBy('created')
+
+      const allErrors = await Errors.query()
+        .whereIn(
+          'objectId',
+          bookComponents.map(bc => bc.id),
+        )
+        .andWhere({ history: false })
+        .orderBy('created')
+
+      const allTeams = await Team.query()
+        .whereIn(
+          'objectId',
+          bookComponents.map(bc => bc.id),
+        )
+        .eager('[members.[user, alias]]')
+
+      const allSourceFiles = await BookComponent.getFiles()
+        .where({ 'file_versions.category': 'source' })
+        .for(bookComponents.map(bc => bc.id))
+        .orderByRaw('file_versions.version_name::int desc')
+
+      const allConvertedFiles = await BookComponent.getFiles()
+        .where({ 'file_versions.category': 'converted' })
+        .for(bookComponents.map(bc => bc.id))
+        .orderByRaw('file_versions.version_name::int desc')
+
+      bookComponents = bookComponents.map(bc => {
+        const teams = allTeams.filter(tm => tm.objectId === bc.id)
+
+        const sourceFiles = allSourceFiles.filter(
+          src => src.bookComponentId === bc.id,
+        )
+
+        const convertedFile = allConvertedFiles.filter(
+          conv => conv.bookComponentId === bc.id,
+        )
+
+        const errors = allErrors.filter(err => err.objectId === bc.id)
+
+        const issues = allIssues.filter(is => is.objectId === bc.id)
+
+        const reviewsResponse =
+          allReviewsResponse.filter(re => re.objectId === bc.id) || []
+
+        // let publishedVersions = AllPublishedBookComponent.filter(
+        //   allbc => allbc.parentId === bc.id,
+        // )
+
+        // publishedVersions.push(bc)
+
+        // publishedVersions = sortBy(publishedVersions, ['versionName'], ['asc'])
+
+        return {
+          ...bc,
+          teams,
+          sourceFiles,
+          convertedFile,
+          errors,
+          issues,
+          reviewsResponse,
+          // publishedVersions,
+        }
       })
 
       return bookComponents

@@ -1,22 +1,22 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
-import { th, grid } from '@pubsweet/ui-toolkit'
+import { grid } from '@pubsweet/ui-toolkit'
 
 import { canPublishMultiple } from '../../../common/userRights'
-import DivisionContainer from './DivisionContainer'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import {
-  Accordion,
   ActionBar as uiActionBar,
   BookHeader,
   Button,
   ButtonGroup,
-  Checkbox,
   DragAndDrop,
   FixedLoader,
   Line,
@@ -40,7 +40,6 @@ import {
   BookPartModal,
 } from './Modals'
 import {
-  getTreeList,
   dragComponentFn,
   bcListFlat,
   casheUpdate,
@@ -51,7 +50,7 @@ import {
 import MoveComponents from '../../../components/MoveComponents'
 import PermissionsGate from '../../../common/PermissionsGate'
 import useGetCollections from '../../../common/useGetCollectionsList'
-
+import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
 
 const Root = styled.div`
@@ -76,17 +75,11 @@ const Space = styled.br`
 
 const ActionBar = styled(uiActionBar)``
 
-const SelectAll = styled.div`
-  border-bottom: 1px solid ${th('colorGreyLight')};
-  padding: ${th('gridUnit')};
-  padding-left: calc(${th('gridUnit')}*2);
-`
-
 const PART = 'part'
 // eslint-disable-next-line no-unused-vars
 const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
-const BookManagerPage = () => {
+const BookManagerPage = ({ data, subscribeToMore }) => {
   const history = useHistory()
   const { bookId, organizationId } = useParams()
   const client = useApolloClient()
@@ -100,11 +93,13 @@ const BookManagerPage = () => {
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
   const [modalPartIsOpen, setPartIsOpen] = useState(false)
+  const [isMoved, setIsMoved] = useState(0)
+
   const [modalValues, setModalValues] = useState({})
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
 
   const {
-    GET_BOOK_USERS,
+    GET_BOOK,
     GET_ORGANIZATION,
     SUBMIT_BOOK_COMPONENTS,
     BOOK_COMPONENT_PUBLISH,
@@ -113,18 +108,6 @@ const BookManagerPage = () => {
     UPDATE_BOOK_COMPONENT_ORDER,
     REPEAT_BOOK_COMPONENT,
   } = query
-
-  // #region  Tree and hande data change
-  const { data, loading, subscribeToMore } = useQuery(GET_BOOK_USERS, {
-    variables: {
-      id: bookId,
-      input: {
-        skip: 0,
-        sort: { direction: 'asc', field: ['username'] },
-        take: 10,
-      },
-    },
-  })
 
   const tocComponent = data?.getBook.toc
 
@@ -190,7 +173,7 @@ const BookManagerPage = () => {
 
   const publishBookcompFn = selectedBookComponents => {
     return publishBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: {
         bookComponent: selectedBookComponents
           .filter(sel => sel.checked)
@@ -217,17 +200,17 @@ const BookManagerPage = () => {
 
   // eslint-disable-next-line no-unused-vars
   const handleUpdateOrder = ({
-    listId: divisionId,
+    // listId: divisionId,
     index,
-    row: { id, partId },
+    row: { id, partId, divisionId },
   }) => {
     const correctDivision =
       divisionId &&
       data.getBook.divisions.findIndex(x => x.id === divisionId) > -1
 
-    const correctPart =
-      !partId ||
-      (partId && data.getBook.parts.findIndex(x => x.id === partId) > -1)
+    const correctPart = partId
+      ? data.getBook.parts.findIndex(x => x.id === partId) > -1
+      : true
 
     const div =
       divisionId && data.getBook.divisions.find(x => x.id === divisionId)
@@ -239,8 +222,19 @@ const BookManagerPage = () => {
     }
 
     if (correctDivision && correctPart) {
-      const dataUpdate = cloneDeep(
-        client.readQuery({
+      try {
+        const dataUpdate = cloneDeep(data)
+
+        const updatedData = casheUpdate({
+          dataUpdate: dataUpdate.getBook,
+          divisionId,
+          id,
+          index: index < 0 ? 0 : index,
+          partId: partId || null,
+        })
+
+        client.writeQuery({
+          data: cloneDeep({ getBook: updatedData }),
           query: query.GET_BOOK_USERS,
           variables: {
             id: data.getBook.id,
@@ -250,48 +244,40 @@ const BookManagerPage = () => {
               take: 10,
             },
           },
-        }),
-      )
-
-      const updatedData = casheUpdate({
-        dataUpdate: dataUpdate.getBook,
-        divisionId,
-        id,
-        index: index < 0 ? 0 : index,
-        partId: partId || null,
-      })
-
-      client.writeQuery({
-        data: cloneDeep({ getBook: updatedData }),
-        query: query.GET_BOOK_USERS,
-        variables: {
-          id: data.getBook.id,
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['username'] },
-            take: 10,
-          },
-        },
-      })
+        })
+      } catch (error) {
+        console.error(error)
+        // expected output: ReferenceError: nonExistentFunction is not defined
+        // Note - error messages will vary depending on browser
+      }
 
       updateBookComponentOrder({
-        refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+        refetchQueries: [
+          {
+            query: GET_BOOK,
+            variables: { id: bookId },
+          },
+        ],
         variables: {
-          bookId: data.getBook.id,
+          bookId,
           divisionId,
           ids: [id],
           index,
           partId: idPart,
         },
-      }).catch(res => {
-        console.error(res)
-
-        Notification({
-          message: 'Could not update order',
-          type: 'danger',
-          title: 'Error',
-        })
       })
+        .catch(res => {
+          console.error(res)
+
+          Notification({
+            message: 'Could not update order',
+            type: 'danger',
+            title: 'Error',
+          })
+        })
+        .finally(() => {
+          setIsMoved(isMoved + 1)
+        })
     } else {
       if (!correctDivision) {
         Notification({
@@ -312,7 +298,7 @@ const BookManagerPage = () => {
   const handleReloadPreview = () => {
     if (chapterProcessedSourceType) {
       reconvertBookComponent({
-        refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+        refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
         variables: {
           ids: selectedRows.map(selected => selected.id),
         },
@@ -603,12 +589,14 @@ const BookManagerPage = () => {
     operation,
     monitor,
     targetRow,
+    source,
     moveIndex,
   }) => {
     const { returnObj } = await dragComponentFn({
       operation,
       monitor,
       targetRow,
+      sourceRow: source,
       moveIndex,
       client,
       data,
@@ -619,15 +607,12 @@ const BookManagerPage = () => {
   }
 
   const handleRowClick = item => {
-    const bookComponentUrl = item.parent
-      ? `/organizations/${organizationId}/bookmanager/${bookId}/part/${item.parent}/${item.bookComponentVersionId}`
-      : `/organizations/${organizationId}/bookmanager/${bookId}/${item.bookComponentVersionId}`
-
+    const bookComponentUrl = `/organizations/${organizationId}/bookmanager/${bookId}/${item.bookComponentVersionId}#${item.parentId}`
     history.push(bookComponentUrl)
   }
 
   const canDragItemsInDivision =
-    data.getBook.settings?.toc?.order_chapters_by === 'manual'
+    data?.getBook?.settings?.toc?.order_chapters_by === 'manual'
 
   const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
     const finalPostObject = {
@@ -639,7 +624,7 @@ const BookManagerPage = () => {
     }
 
     return updateBookComponentOrder({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: finalPostObject,
     })
       .catch(res => {
@@ -664,7 +649,7 @@ const BookManagerPage = () => {
     }
 
     return repeatBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
       variables: finalPostObject,
     }).catch(res => {
       console.error(res)
@@ -677,7 +662,7 @@ const BookManagerPage = () => {
     })
   }
 
-  if (loading || !treeList) return null
+  if (!treeList) return null
 
   return (
     <RootPage>
@@ -698,7 +683,7 @@ const BookManagerPage = () => {
               <BookSettings
                 book={data && data.getBook}
                 collectionOptions={collectionOptions}
-                loading={loading || organizationLoading}
+                loading={organizationLoading}
               />
             </PermissionsGate>
 
@@ -742,80 +727,41 @@ const BookManagerPage = () => {
             </div>
           </PermissionsGate>
           {data.getBook.divisions.map((section, sectionIndex) => [
-            <Accordion
-              headerRightComponent={
-                showHeaderRightComponent(section) && (
-                  <ButtonGroup>
-                    <PermissionsGate scopes={['add-part']}>
-                      <Button
-                        data-test-id="addBookPart"
-                        icon="plus"
-                        onClick={addPartFn}
-                        primary
-                        size="small"
-                      >
-                        Add Part
-                      </Button>
-                    </PermissionsGate>
-                    <Button
-                      color="colorPrimaryDarker"
-                      onClick={handleCollapseAll}
-                      outline
-                      size="small"
-                    >
-                      {collapseAll ? 'Expand all' : 'Collapse all'}
-                    </Button>
-                  </ButtonGroup>
-                )
-              }
-              key="acc_1"
-              label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-              startExpanded
-            >
-              {section.label === 'body' && (
-                <SelectAll>
-                  <Checkbox
-                    checked={selectAll}
-                    label="Select all"
-                    name="selectAll"
-                    onClick={() => setSelectAll(!selectAll)}
-                    value={selectAll}
-                  />
-                </SelectAll>
-              )}
-              <DivisionContainer
-                allowedStatusesToMove={allowedStatusesToMove}
-                book={data && data.getBook}
-                bookComponents={getTreeList(section.bookComponents, treeList)}
-                canDragItemsInDivision={canDragItemsInDivision}
-                collapsed={collapsed}
-                divisionId={section.id}
-                divisionName={section.label}
-                dragComponent={handleDragComponent}
-                id={section.id}
-                key={`division${section.id}`}
-                onRowClick={item => handleRowClick(item)}
-                rootComponents={getTreeList(section.bookComponents, treeList)}
-                selectedRows={selectedRows}
-                setCollapsedPart={setCollapsedPart}
-                setPartIsOpen={setPartIsOpen}
-                setPartModalValues={setModalValues}
-                setSelectedRows={setSelectedRows}
-                testId={section.label}
-                updateOrder={handleUpdateOrder}
-              />
-            </Accordion>,
+            <DivisionWrapper
+              addPartFn={addPartFn}
+              allowedStatusesToMove={allowedStatusesToMove}
+              book={data?.getBook}
+              canDragItemsInDivision={canDragItemsInDivision}
+              collapseAll={collapseAll}
+              collapsed={collapsed}
+              handleCollapseAll={handleCollapseAll}
+              handleDragComponent={handleDragComponent}
+              handleRowClick={handleRowClick}
+              handleUpdateOrder={handleUpdateOrder}
+              isMoved={isMoved}
+              key={section.id}
+              section={section}
+              selectAll={selectAll}
+              selectedRows={selectedRows}
+              setCollapsedPart={setCollapsedPart}
+              setModalValues={setModalValues}
+              setPartIsOpen={setPartIsOpen}
+              setSelectAll={setSelectAll}
+              setSelectedRows={setSelectedRows}
+              showHeaderRightComponent={showHeaderRightComponent}
+              treeList={treeList}
+            />,
             sectionIndex !== 2 ? <Line key="line" /> : '',
           ])}
           <Space />
 
-          {publishing && <FixedLoader title="Publishing in progress..." />}
-          {isSubmitting && <FixedLoader title="Submitting Files..." />}
-          {updatingOrder && <FixedLoader title="Updating order" />}
-          {reconvertingBc && <FixedLoader title="Reloading preview..." />}
           {/*  todo: should we remove this?  */}
         </Root>
-      </PermissionsGate>
+      </PermissionsGate>{' '}
+      {publishing && <FixedLoader title="Publishing in progress..." />}
+      {isSubmitting && <FixedLoader title="Submitting Files..." />}
+      {updatingOrder && <FixedLoader title="Updating order" />}
+      {reconvertingBc && <FixedLoader title="Reloading preview..." />}
       <ActionBar
         leftComponent={
           <ButtonGroup>
@@ -877,7 +823,10 @@ const BookManagerPage = () => {
                   key="move-book-component"
                   listOfParts={partsList}
                   selectedBookComponents={selectedRows}
-                  updatePlacement={updatePlacement}
+                  updatePlacement={params => {
+                    updatePlacement(params)
+                    setIsMoved(isMoved + 1)
+                  }}
                 />
               </PermissionsGate>
             )}
@@ -890,14 +839,16 @@ const BookManagerPage = () => {
                   listOfParts={partsList}
                   repeatChapters
                   selectedBookComponents={selectedRows}
-                  updatePlacement={repeatChapters}
+                  updatePlacement={params => {
+                    repeatChapters(params)
+                    setIsMoved(isMoved + 1)
+                  }}
                 />
               </PermissionsGate>
             )}
           </ButtonGroup>
         }
       />
-
       <ConfirmReviewPublish
         data={getReviewData() || []}
         hasTitle
