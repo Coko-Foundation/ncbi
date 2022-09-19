@@ -203,22 +203,7 @@ describe('Testing word workflow', () => {
   it('Adding part', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="bookSettings"]').click()
-    cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
-    cy.get('[name="groupChaptersInParts"]').click({ force: true })
-    // cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSettingUpdate')
-
-    cy.get('[data-test-id="save-book-settings"]').click({ force: true })
-    cy.get('[data-test-id="save-book-settings"]').should('be.disabled')
-    // cy.get('[data-test-oid="cancel-book-metadata"]').click({ force: true })
-    cy.wait('@waitForSettingUpdate')
     cy.wait(1000)
-
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
@@ -295,7 +280,7 @@ describe('Testing word workflow', () => {
   it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    // cy.contains('div', 'New Upload').click()
+    cy.wait(1000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -475,11 +460,8 @@ describe('Testing word workflow', () => {
   it('checking versions in supplementary files', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-
-    // cy.contains('bgd-biotin.xml').click()
-    cy.get(
-      '[data-test-id="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file-wrapper"]',
-    ).click()
+    cy.wait(1000)
+    cy.contains('bgd-biotin.xml').click()
 
     cy.get('[data-test-id="files-tab"]').click()
     cy.contains('span', 'Source').click()
