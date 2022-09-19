@@ -1,7 +1,7 @@
 import {
   chapterProcessedBook,
   completeBook,
-  editor,
+  editor1,
   sysAdmin,
   organisation,
 } from '../support/credentials'
@@ -13,14 +13,14 @@ describe('SYS ADMIN role tests', () => {
 
     cy.exec(`node ./scripts/seedUser.js create ${sysAdmin.email} sysAdmin`)
 
-    cy.exec(`node ./scripts/seedUser.js create ${editor.email}`)
+    cy.exec(`node ./scripts/seedUser.js create ${editor1.email}`)
 
     cy.exec(
       `node ./scripts/createOrg.js ${organisation.name} ${completeBook.title} xml wholebook`,
     )
 
     cy.exec(
-      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title} xml chapterProcessed`,
+      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title} pdf chapterProcessed`,
     )
   })
 
@@ -83,20 +83,20 @@ describe('SYS ADMIN role tests', () => {
       const orgId = url.split('/')[4]
 
       cy.exec(
-        `node ./scripts/seedUser.js addToTeams ${editor.username} ${orgId}`,
+        `node ./scripts/seedUser.js addToTeams ${editor1.username} ${orgId}`,
       )
     })
 
     cy.reload()
-    cy.contains('[title="editor01"]', editor.username).click()
+    cy.contains('[title="editor01"]', editor1.username).click()
     cy.get('[name="givenName"]').should('not.be.disabled')
     cy.get('[name="surname"]').should('not.be.disabled')
     cy.get('[name="username"]').should('not.be.disabled')
     cy.get('[name="email"]').should('not.be.disabled')
-    cy.get('[name="orgAdmin"]').should('not.be.disabled')
-    cy.get('[name="editor"]').should('not.be.disabled')
-    cy.contains('Organization membership')
-    cy.get('[name="enabled"]').should('not.be.disabled')
+
+    cy.get('.Toggle__ToggleWrapper-sc-1hc4adp-1').each(toggle => {
+      cy.get(toggle).should('not.have.attr', 'disabled')
+    })
   })
 
   it('Book manager page', () => {
@@ -133,7 +133,6 @@ describe('SYS ADMIN role tests', () => {
     cy.get('[data-test-id="save-book-team"]').should('exist')
     cy.get('[data-test-id="removeTeam-btn"]').should('exist')
     cy.get('[data-test-id="close-modal"]').click({ force: true })
-
     cy.get('[data-test-id="book-toc"]').should('exist')
     cy.get('[data-test-id="bookUpload"]').should('exist').click()
 
@@ -150,17 +149,47 @@ describe('SYS ADMIN role tests', () => {
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Books and collection').click()
     cy.contains('div', chapterProcessedBook.title).click()
     cy.contains('span', 'eh0072_3dprinting.pdf').click()
+
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Preview').click()
     cy.get('[data-test-id="show-feedback"]').should('exist')
+
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Team').click()
     cy.get('[data-test-id="user-select"]').should('exist')
     cy.get('[data-test-id="addMembers-btn"]').should('exist')
     cy.get('[data-test-id="save-component-team"]').should('exist')
-    cy.contains('.Tab__Item-sc-7y90hm-0', 'Files')
+
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Files').click()
+    cy.get('[data-test-id="upload-source-input"]').should('exist')
+    cy.get('[data-test-id="upload-converted-input"]').should('exist')
+
+    cy.addDeleteSection({
+      sectionName: 'Bookshelf Display PDFs',
+      uploadField: '[data-test-id="upload-displayPDFs-input"]',
+      uploadFilePath: ['img12.png'],
+      saveBtn: '[data-test-id="bookshelf-display-pdfs-save-btn"]',
+      hasDeletePermission: true,
+    })
+
+    cy.addDeleteSection({
+      sectionName: 'Supplementary',
+      uploadField: '[data-test-id="upload-supplementary-input"]',
+      uploadFilePath: ['img12.png'],
+      saveBtn: '[data-test-id="supplementary-save-btn"]',
+      hasDeletePermission: true,
+    })
+
+    cy.addDeleteSection({
+      sectionName: 'Images',
+      uploadField: '[data-test-id="upload-images-input"]',
+      uploadFilePath: ['img12.png'],
+      saveBtn: '[data-test-id="images-save-btn"]',
+      hasDeletePermission: true,
+    })
+
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Errors').click()
     cy.get('[data-test-id="show-feedback"]').should('exist')
+
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Metadata').click()
-    // cy.get('[data-test-id="uploadcover"]').should('not.be.disabled')
     cy.checkGrantSection(false)
     cy.contains('[type="button"]', 'Save').should('exist')
   })
