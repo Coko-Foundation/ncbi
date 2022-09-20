@@ -257,6 +257,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Bookshelf Display PDFs file', () => {
+    cy.wait(2000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -269,6 +270,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading a single file in Supplementary', () => {
+    cy.wait(2000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -281,7 +283,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Deleting a file from Supplementary', () => {
-    cy.wait(1000)
+    cy.wait(2000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -293,6 +295,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading multiple Supplementary files', () => {
+    cy.wait(2000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -308,6 +311,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading one Image', () => {
+    cy.wait(2000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -318,6 +322,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Deleting a file from Images', () => {
+    cy.wait(2000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -329,6 +334,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Images', () => {
+    cy.wait(2000)
     cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
