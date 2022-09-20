@@ -4,6 +4,7 @@ import {
   editor1,
   sysAdmin,
   organisation,
+  collection,
 } from '../support/credentials'
 
 describe('SYS ADMIN role tests', () => {
@@ -192,5 +193,62 @@ describe('SYS ADMIN role tests', () => {
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Metadata').click()
     cy.checkGrantSection(false)
     cy.contains('[type="button"]', 'Save').should('exist')
+  })
+
+  it('Collection manager page', () => {
+    cy.login(sysAdmin)
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Organizations').click()
+    cy.contains('div', organisation.name).click()
+
+    cy.addCollection(
+      collection.title,
+      collection.publisher,
+      collection.location,
+    )
+
+    cy.get('[data-test-id="back-link"]').click()
+    cy.contains(completeBook.title).click()
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Files').click()
+
+    cy.get('[data-test-id="upload-source-input"]').attachFile([
+      'pdfwf/wholebook/rethinking.pdf',
+    ])
+
+    cy.get('[data-test-id="source-save-btn"]').click()
+    cy.wait('@waitForReq')
+    cy.wait('@waitForReq')
+
+    cy.get('.select__value-container', { timeout: 80000 }).type(
+      'main_xml{enter}',
+    )
+
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Settings').click()
+
+    cy.get('[data-test-id="collection-select"]').type(
+      `${collection.title}{enter}`,
+    )
+
+    cy.get('[data-test-id="save-book-settings"]').click()
+
+    cy.wait('@waitForReq')
+
+    cy.get('[data-test-id="back-link"]').click()
+    cy.wait('@waitForReq')
+    cy.contains(collection.title).click()
+    cy.get('[data-test-id="collectionMetadata"]').click()
+    cy.checkGrantSection(false)
+
+    cy.get('[data-test-id="cancel-collection-metadata"]').click()
+
+    cy.get('[data-test-id="collectionSettings"]').click()
+    cy.get('[name="groupBooksOnTOC"]').click({ force: true })
+    cy.get('[data-test-id="group-books-by"]').type('Custom Group Titles')
+    cy.get('[data-test-id="submit-books"]').should('have.attr', 'disabled')
+    cy.get('[data-test-id="save-collection-settings"]').click()
+    cy.wait('@waitForReq')
+    cy.get('[data-test-id="close-modal"]').click({ force: true })
+
+    cy.get('[data-test-id="checkbox-CompleteBook"]').click()
+    cy.get('[data-test-id="submit-books"]').should('not.have.attr', 'disabled')
   })
 })
