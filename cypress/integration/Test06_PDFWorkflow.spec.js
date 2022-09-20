@@ -280,10 +280,17 @@ describe('Testing PDF workflow', () => {
     cy.contains('Review').click()
     cy.contains('div', 'ack.docx')
   })
+})
 
-  it('Adding part', () => {
+describe('Parts - Create Parts and add/remove editors', () => {
+  beforeEach(() => {
+    cy.login(admin)
+    cy.get('[data-test-id="organizations-tab"]').click()
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+  })
+
+  it('Adding part', () => {
     cy.wait(1000)
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
@@ -302,8 +309,6 @@ describe('Testing PDF workflow', () => {
   })
 
   it('checking if values are retained part data', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
     cy.wait(1000)
     cy.contains('div', 'Part32').click({ force: true })
     cy.wait(500)
@@ -333,8 +338,6 @@ describe('Testing PDF workflow', () => {
   // })
 
   it('updating parts', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
     cy.wait(1000)
     cy.contains('div', 'Part32').click({ force: true })
 
@@ -349,8 +352,6 @@ describe('Testing PDF workflow', () => {
   })
 
   it('checking updated file and deleting contributors', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
     cy.wait(1000)
     cy.contains('div', 'Part45').click({ force: true })
 
@@ -370,6 +371,13 @@ describe('Testing PDF workflow', () => {
 
     cy.contains('No contributors added yet')
     cy.get('[data-test-id="save-book-metadata"]').click()
+  })
+})
+
+describe('Files Tab - Upload check for all the sections', () => {
+  beforeEach(() => {
+    cy.login(admin)
+    cy.get('[data-test-id="organizations-tab"]').click()
   })
 
   it('uploading converted file and checking metadata', () => {

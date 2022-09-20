@@ -244,10 +244,11 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains(chapterProcessedBook.title).click()
 
-    cy.get('button[data-test-id="bookUpload"]').click()
+    cy.get('[data-test-id="bookUpload"]').click()
 
     cy.get('input[type="file"]').attachFile('PB-0016-Bland.xml')
-    cy.get('button[data-test-id="book-uplaod"]').click()
+    cy.get('[data-test-id="book-uplaod"]').click()
+    cy.wait(500)
   })
 
   it('Uploading Bookshelf Display PDFs file', () => {
@@ -255,7 +256,7 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.contains(chapterProcessedBook.title).click()
 
     cy.get('[data-test-id="body"]').click()
-    cy.get('div[data-test-id="files-tab"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-displayPDFs-input"]').attachFile([
       'pdf-chap.pdf',
@@ -289,8 +290,8 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Supplementary').click()
 
-    cy.get('button[data-test-id="book-comp-delete"]').click()
-    cy.get('button[data-test-id="confirm"]').click()
+    cy.get('[data-test-id="book-comp-delete"]').click()
+    cy.get('[data-test-id="confirm"]').click()
     cy.contains('No files available').scrollIntoView().click()
   })
 
@@ -334,8 +335,8 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Images').click()
 
-    cy.get('span[data-test-id="extended-icon-trash-2"]').click()
-    cy.get('button[data-test-id="confirm"]').click()
+    cy.get('[data-test-id="extended-icon-trash-2"]').click()
+    cy.get('[data-test-id="confirm"]').click()
     cy.contains('No files available').scrollIntoView().click()
   })
 
@@ -400,7 +401,7 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.get('[data-test-id="send-feedback"]').click()
 
     // Check if the file appears in Review section
-    cy.get('div[data-test-id="files-tab"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
     cy.contains('Review').click()
     cy.contains('chapter_01.docx')
   })
