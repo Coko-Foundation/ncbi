@@ -110,7 +110,7 @@ describe('Testing word workflow', () => {
     )
 
     cy.get('[data-test-id="book-uplaod"]').click()
-
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
 
     cy.log('Adding files to review tab')
@@ -420,6 +420,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="book-uplaod"]').click()
     cy.wait('@waitForUpload')
+    cy.get('[data-test-id="modalBody"]').should('not.exist')
     // cy.get('[data-test-id="close-modal"]').click()
 
     cy.contains('frontmatterpart.docx').click()
@@ -462,7 +463,7 @@ describe('Testing word workflow', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait(1000)
-    cy.contains('bgd-biotin.xml').click()
+    cy.contains('span', 'bgd-biotin.xml').click()
 
     cy.get('[data-test-id="files-tab"]').click()
     cy.contains('span', 'Source').click()
