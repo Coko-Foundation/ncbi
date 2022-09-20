@@ -110,8 +110,7 @@ describe('Testing word workflow', () => {
     )
 
     cy.get('[data-test-id="book-uplaod"]').click()
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
 
     cy.log('Adding files to review tab')
 

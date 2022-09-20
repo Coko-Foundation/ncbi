@@ -257,8 +257,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Bookshelf Display PDFs file', () => {
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-displayPDFs-input"]').attachFile([
@@ -270,8 +269,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading a single file in Supplementary', () => {
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
@@ -283,8 +281,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Deleting a file from Supplementary', () => {
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.contains('Supplementary').click()
@@ -295,8 +292,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading multiple Supplementary files', () => {
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
@@ -311,8 +307,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading one Image', () => {
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-images-input"]').attachFile(['img13.jpg'])
@@ -322,8 +317,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Deleting a file from Images', () => {
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.contains('Images').click()
@@ -348,8 +342,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Errors tab and help pannel', () => {
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
     cy.get('.mentions__input').type('Message from Admin')
@@ -367,8 +360,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Preview tab and Review files', () => {
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
     cy.get('.mentions__input').type('Review from Admin')
@@ -396,8 +388,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Converted file', () => {
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('div[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile([
