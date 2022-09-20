@@ -369,6 +369,11 @@ describe('System Admin pages (Organisation)', () => {
     cy.wait(3000)
     cy.get('[data-test-id="books-and collections-tab"]').click()
 
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('addBook')
+
     cy.addBook(
       'Book B',
       workflows[wfIndex1].name,
