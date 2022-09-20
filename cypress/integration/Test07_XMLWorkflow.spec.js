@@ -281,6 +281,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Deleting a file from Supplementary', () => {
+    cy.wait(1000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -342,6 +343,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Errors tab and help pannel', () => {
+    cy.wait(2000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
@@ -360,6 +362,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Preview tab and Review files', () => {
+    cy.wait(2000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
@@ -388,6 +391,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Converted file', () => {
+    cy.wait(2000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('div[data-test-id="files-tab"]').click()
 
