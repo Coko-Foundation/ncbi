@@ -298,6 +298,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="files-tab"]').click()
+    cy.reload()
     cy.get('[data-test-id="metadata-tab"]').click()
 
     cy.get('[name="title"]')
@@ -493,8 +494,10 @@ describe('User tests', () => {
   it('accepting the user', () => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
+    cy.wait(200)
     cy.contains(organisation.name).click()
     cy.get('[data-test-id="users-tab"]').click()
+    cy.wait(500)
     cy.contains('div', generalUser.username).click()
 
     cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(

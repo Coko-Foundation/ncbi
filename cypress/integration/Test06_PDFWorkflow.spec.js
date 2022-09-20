@@ -496,6 +496,7 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.contains(chapterProcessedBook.title).click()
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
+    cy.wait(500)
     cy.contains('Source').click()
     cy.contains('Converted').click()
     cy.checkFileSection('Bookshelf Display PDFs', 'pdf-chap.pdf')
@@ -591,6 +592,7 @@ describe('User tests', () => {
   it('accepting the user', () => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
+    cy.wait(500)
     cy.contains(organisation.name).click()
     cy.get('[data-test-id="users-tab"]').click()
     cy.contains('div', generalUser.username).click()
