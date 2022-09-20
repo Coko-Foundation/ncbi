@@ -405,6 +405,7 @@ describe('Testing word workflow', () => {
   it('checking if files are uploaded into their sections properly', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(1000)
     cy.get('[data-test-id="bookUpload"]').click()
 
     cy.get('[type="file"]').attachFile([
@@ -422,7 +423,7 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="modalBody"]').should('not.exist')
     // cy.get('[data-test-id="close-modal"]').click()
 
-    cy.wait(2000)
+    cy.wait(3000)
     cy.contains('frontmatterpart.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -432,7 +433,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-
+    cy.wait(2000)
     cy.contains('bgd-biotin.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -442,7 +443,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-
+    cy.wait(2000)
     cy.contains('glossary.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -452,7 +453,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-
+    cy.wait(2000)
     cy.contains('[data-test-id="frontMatter"]', 'frontmatterpart.xml')
 
     cy.contains('[data-test-id="body"]', 'bgd-biotin.xml')
