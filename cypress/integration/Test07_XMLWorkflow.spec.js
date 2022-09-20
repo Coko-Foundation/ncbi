@@ -237,13 +237,18 @@ describe('Files Tab - Upload check for all the sections', () => {
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
+    cy.contains(organisation.name).click()
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitforpageload')
+
+    cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@waitforpageload')
   })
 
   it('Uploading Source files', () => {
-    cy.contains(organisation.name).click()
-
-    cy.contains(chapterProcessedBook.title).click()
-
     cy.get('[data-test-id="bookUpload"]').click()
 
     cy.get('input[type="file"]').attachFile('PB-0016-Bland.xml')
@@ -252,9 +257,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Bookshelf Display PDFs file', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -267,9 +270,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading a single file in Supplementary', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -282,9 +283,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Deleting a file from Supplementary', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -296,9 +295,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading multiple Supplementary files', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -314,9 +311,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading one Image', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -327,9 +322,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Deleting a file from Images', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -341,9 +334,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Images', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -357,8 +348,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Errors tab and help pannel', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
@@ -377,8 +367,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Preview tab and Review files', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
@@ -407,10 +396,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Converted file', () => {
-    cy.contains(organisation.name).click()
-
-    cy.contains(chapterProcessedBook.title).click()
-
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('div[data-test-id="files-tab"]').click()
 
