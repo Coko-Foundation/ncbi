@@ -107,7 +107,7 @@ describe('Editor role tests', () => {
     cy.get('[data-test-id="show-feedback"]').click()
 
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Team').click()
-    cy.get('[data-test-id="user-select"]').should('exist')
+    cy.get('.select-user-role').should('exist')
     cy.get('[data-test-id="addMembers-btn"]').should('exist')
     cy.get('[data-test-id="save-book-team"]').should('exist')
 
@@ -177,15 +177,16 @@ describe('Editor role tests', () => {
     cy.log(' creating a component ')
     cy.get('[data-test-id="bookUpload"]').click()
     cy.get('input[type="file"]').first().attachFile(['introduction.docx'])
-    cy.get('[data-test-id="book-uplaod"]').click()
 
     cy.intercept({
       method: 'POST',
       url: 'http://localhost:3000/graphql',
     }).as('waitForTeam')
 
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="book-uplaod"]').click()
     cy.wait('@waitForTeam')
+
+    cy.contains('div', 'New Upload').click()
 
     // adding an editor to the component
     cy.log(' adding an editor to the component ')
@@ -332,21 +333,46 @@ describe('Editor role tests', () => {
   it('Book component page', () => {
     cy.login(admin)
     cy.contains('div', chapterProcessedBook.title).click()
+    // checking book setting and metadata as book component editor
+
+    cy.get('[data-test-id="save-book-team"]').should('not.exist')
+
     cy.contains('span', 'introduction.docx').click()
     cy.wait('@waitForReq')
+    // Adding to book component team
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Team').click()
-    cy.get('[data-test-id="user-select"]').type(`editor01{enter}`)
+    cy.get('.select-user-role').type(`editor01{enter}`)
     cy.get('[data-test-id="addMembers-btn"]').click()
     cy.get('[data-test-id="save-component-team"]').click()
     cy.wait('@waitForReq')
+
     cy.logout()
+    // Loggin in as editor of book component
     cy.login(editor1)
-    cy.contains('div', chapterProcessedBook.title).click()
+    cy.wait('@waitForReq')
+
+    cy.contains('div', chapterProcessedBook.title, { timeout: 80000 }).click()
+    cy.get('[data-test-id="bookMetadata"]').click()
+    cy.get('[data-test-id="save-book-metadata"]').should('not.exist')
+    cy.get('[data-test-id="close-modal"]').click()
+    cy.get('[data-test-id="bookSettings"]').click()
+    cy.get('[data-test-id="save-book-settings"]').should('not.exist')
+    cy.get('[data-test-id="close-modal"]').click()
+    cy.get('[data-test-id="bookTeams"]').click()
+    // cy.get('[data-test-id="remove-admin"]').should('have.attr', 'disabled')
+
+    cy.get('[class="Select__SelectWrapper-figd2c-1 ejTXlC"]').should(
+      'have.attr',
+      'disabled',
+    )
+
+    cy.get('[data-test-id="cancel-book-metadata"]').click()
+
     cy.contains('span', 'introduction.docx').click()
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Preview').click()
     cy.get('[data-test-id="show-feedback"]').should('exist')
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Team').click()
-    cy.get('[data-test-id="user-select"]').should('exist')
+    cy.get('.select-user-role').should('exist')
     cy.get('[data-test-id="addMembers-btn"]').should('exist')
     cy.get('[data-test-id="save-component-team"]').should('exist')
     cy.contains('[type="button"]', 'Remove from team').click()
