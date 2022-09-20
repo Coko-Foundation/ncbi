@@ -422,6 +422,7 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="modalBody"]').should('not.exist')
     // cy.get('[data-test-id="close-modal"]').click()
 
+    cy.wait(2000)
     cy.contains('frontmatterpart.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -461,7 +462,7 @@ describe('Testing word workflow', () => {
   it('checking versions in supplementary files', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(1000)
+    cy.wait(2000)
     cy.contains('span', 'bgd-biotin.xml').click()
 
     cy.get('[data-test-id="files-tab"]').click()
@@ -518,6 +519,7 @@ describe('User tests', () => {
     cy.contains('button', 'Cancel').click()
     cy.get('[data-test-id="books-and collections-tab"]').click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(2000)
     cy.contains('span', 'bgd-biotin.xml').click()
     cy.get('[data-test-id="team-tab" ]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
@@ -582,6 +584,7 @@ describe('User tests', () => {
     cy.login(admin)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(2000)
     cy.contains('bgd-biotin.xml').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
