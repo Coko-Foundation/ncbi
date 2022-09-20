@@ -367,6 +367,11 @@ describe('System Admin pages (Organisation)', () => {
   it('Creating 3 books', () => {
     cy.contains(organisation.name).click()
 
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('addBook')
+
     cy.addBook(
       'Book B',
       workflows[wfIndex1].name,
@@ -374,6 +379,8 @@ describe('System Admin pages (Organisation)', () => {
       'Final full-text',
       collection.title,
     )
+
+    cy.wait('@addBook')
 
     cy.contains('Back to TestOrganisation').click()
 
@@ -386,6 +393,8 @@ describe('System Admin pages (Organisation)', () => {
     )
 
     cy.updateBookMetadata(organisation.name, 'Book C', '15', '18', '02', '2012')
+
+    cy.wait('@addBook')
 
     cy.contains('Back to TestOrganisation').click()
 
