@@ -791,18 +791,20 @@ const CollectionMetadataForm = props => {
     return uniqueElements.map(x => ({ value: x, label: x }))
   }
 
-  const [affiliations, setAffiliations] = useState(getAffiliationsList())
-
-  const [processingInstructions] = useState(
-    conversionWorkflow && conversionWorkflow === 'word'
+  const getProcessingInstructions = () => {
+    return conversionWorkflow && conversionWorkflow === 'word'
       ? [
           '<?create-gtr-links?>',
           '<?pdfbuild-skip-alt-title-as-rhead?>',
           '<?get-external-navigation-xml related?>',
           '<?external-xml-source-base /pmcdata/bookshelf/gene/external-xml/ready/?> <?external-xml-source-name .molgene.db.xml?>',
         ]
-      : ['<?pdfbuild-skip-alt-title-as-rhead?>'],
-  )
+      : ['<?pdfbuild-skip-alt-title-as-rhead?>']
+  }
+
+  const [affiliations, setAffiliations] = useState(getAffiliationsList())
+
+  const [processingInstruction] = useState(getProcessingInstructions())
 
   return (
     <Wrapper className={className}>
