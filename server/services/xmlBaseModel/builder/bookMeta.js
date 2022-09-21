@@ -8,7 +8,11 @@ const Publisher = require('./publisher')
 const Abstract = require('./abstract')
 const Permissions = require('./permissions')
 const { transformHTMLToXML } = require('./transform')
-const { replaceSpecialChars } = require('../../../_helpers')
+
+const {
+  replaceSpecialChars,
+  getAllProcessingInstructions,
+} = require('../../../_helpers')
 
 class BookMeta extends XmlBuilder {
   get isFragment() {
@@ -372,21 +376,31 @@ class BookMeta extends XmlBuilder {
   contentHook(content) {
     const selectChaptersPI =
       // eslint-disable-next-line no-nested-ternary
-      !this.data.collection || this.data.collection === null
+      this.processingInstructions &&
+      this.processingInstructions.includes('select_chapters')
+        ? '<?select_chapters?>'
+        : // eslint-disable-next-line no-nested-ternary
+        !this.data.collection || this.data.collection === null
         ? ''
-        : this.data.settings.chapterIndependently &&
+        : // eslint-disable-next-line no-nested-ternary
+        this.data.settings.chapterIndependently &&
           this.data.collection.collectionType === 'funded'
-        ? '<?select_chapters ?>'
+        ? '<?select_chapters?>'
         : ''
 
     const authorManuscriptPI =
       // eslint-disable-next-line no-nested-ternary
-      !this.data.collection || this.data.collection === null
+      this.processingInstructions &&
+      this.processingInstructions.includes('book-chapter-manuscript')
+        ? '<?book-chapter-manuscript?>'
+        : // eslint-disable-next-line no-nested-ternary
+        !this.data.collection || this.data.collection === null
         ? ''
-        : this.data.settings.chapterIndependently &&
+        : // eslint-disable-next-line no-nested-ternary
+        this.data.settings.chapterIndependently &&
           this.data.collection.collectionType === 'funded' &&
           this.data.workflow === 'pdf'
-        ? '<?book-chapter-manuscript ?>'
+        ? '<?book-chapter-manuscript?>'
         : ''
 
     const pmcid = `<book-id book-id-type="pmcid">${this.data.domain}</book-id>`
@@ -400,6 +414,10 @@ class BookMeta extends XmlBuilder {
     return `${selectChaptersPI}${authorManuscriptPI}${pmcid}${doi}${content.join(
       '',
     )}`
+  }
+
+  setProcessingInstructions(content) {
+    this.processingInstructions = getAllProcessingInstructions(content)
   }
 }
 
