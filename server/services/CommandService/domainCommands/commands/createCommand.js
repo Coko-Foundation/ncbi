@@ -170,6 +170,8 @@ class CreateCommand {
 
       if (isPdfWorkflow || isXMLWorkflow)
         set(extraPatchData, 'settings.alternateVersionsPdfBook', true)
+      if (isPdfWorkflow || isXMLWorkflow)
+        set(extraPatchData, 'settings.alternateVersionsPdf', false)
 
       if (!isEmpty(extraPatchData)) {
         const extraPatchDomainData = DomainTranslation.createBookDomainUpdateObjectFromData(
