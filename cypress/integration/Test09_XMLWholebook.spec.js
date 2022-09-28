@@ -9,19 +9,12 @@ describe('Testing XML workflow', () => {
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
+    cy.exec(`node ./scripts/createOrg.js ${organisation.name}`)
   })
 
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
-  })
-
-  it('Creating an organisation with XML wokflow', () => {
-    cy.addOrganisation(
-      organisation,
-      workflows[2],
-      'name="settings.type.publisher"',
-    )
   })
 
   it('Creating an XML complete book', () => {

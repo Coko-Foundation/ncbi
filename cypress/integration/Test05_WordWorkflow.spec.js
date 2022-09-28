@@ -4,13 +4,16 @@ import {
   chapterProcessedBook,
   organisation,
   generalUser,
-  workflows,
 } from '../support/credentials'
 
 describe('Testing word workflow', () => {
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
+
+    cy.exec(
+      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
+    )
   })
 
   beforeEach(() => {
@@ -23,24 +26,6 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.wait('@getOrganisations')
-  })
-
-  it('Creating an organisation which supports books in Word wokflow', () => {
-    cy.addOrganisation(
-      organisation,
-      workflows[1],
-      'name="settings.type.publisher"',
-    )
-  })
-
-  it('Creating a Word chapter processed book', () => {
-    cy.contains(organisation.name).click()
-
-    cy.addBook(
-      chapterProcessedBook.title,
-      workflows[1].name,
-      'Individual chapters',
-    )
   })
 
   it('Checking bulk uploads', () => {
@@ -222,7 +207,7 @@ describe('Testing word workflow', () => {
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(1000)
+    cy.wait(2000)
     cy.contains('div', 'Part32').click()
     cy.wait(1000)
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
@@ -565,7 +550,7 @@ describe('User tests', () => {
 
   it('adding user to the book team', () => {
     cy.login(admin)
-    // cy.contains(organisation.name).click()
+    cy.contains(organisation.name)
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookTeams"]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
