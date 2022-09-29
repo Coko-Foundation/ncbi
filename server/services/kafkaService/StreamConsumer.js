@@ -38,7 +38,7 @@ class StreamConsumer {
   subscribeConsumer(topic) {
     const promise = new Promise((resolve, reject) => {
       this.kafkaRest
-        .consumer(this.consumerGroup + '-' + topic)
+        .consumer(`${this.consumerGroup}-${topic}`)
         .join(
           {
             id: `bcms-${topic}`,
