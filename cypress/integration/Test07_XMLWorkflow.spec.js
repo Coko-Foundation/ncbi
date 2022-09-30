@@ -1,3 +1,4 @@
+/* eslint-disable cypress/no-unnecessary-waiting */
 import {
   admin,
   chapterProcessedBook,
@@ -9,19 +10,12 @@ describe('Testing XML workflow', () => {
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
+    cy.exec(`node ./scripts/createOrg.js ${organisation.name}`)
   })
 
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
-  })
-
-  it('creating an organisation with XML wokflow', () => {
-    cy.addOrganisation(
-      organisation,
-      workflows[2],
-      'name="settings.type.publisher"',
-    )
   })
 
   it('creating an XML chapter processed book', () => {
@@ -137,19 +131,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('Adding part', () => {
-    cy.get('[data-test-id="bookSettings"]').click()
-    cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
-    cy.get('[name="groupChaptersInParts"]').click({ force: true })
-    cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSettingUpdate')
-
-    cy.get('[data-test-id="save-book-settings"]').click({ force: true })
-    cy.wait('@waitForSettingUpdate')
-
+    cy.wait(1000)
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
@@ -169,7 +151,9 @@ describe('Parts - Create Parts and add/remove editors', () => {
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="Part32-wrapper"]').click({ force: true })
+    cy.wait(1000)
+    cy.contains('div', 'Part32').click({ force: true })
+    cy.wait(500)
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -182,6 +166,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('updating parts', () => {
+    cy.wait(1000)
     cy.contains('div', 'Part32').click({ force: true })
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
@@ -195,6 +180,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('checking updated file and deleting contributors', () => {
+    cy.wait(1000)
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
@@ -216,6 +202,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('Checking parts styling', () => {
+    cy.wait(1000)
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('button[title="Toggle strong"]').click()
@@ -243,25 +230,29 @@ describe('Files Tab - Upload check for all the sections', () => {
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
+    cy.contains(organisation.name).click()
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitforpageload')
+
+    cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@waitforpageload')
   })
 
   it('Uploading Source files', () => {
-    cy.contains(organisation.name).click()
+    cy.get('[data-test-id="bookUpload"]').click()
 
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('button[data-test-id="bookUpload"]').click()
-
-    cy.get('input[type="file"]').attachFile(['PB-0016-Bland.xml'])
-    cy.get('button[data-test-id="book-uplaod"]').click()
+    cy.get('input[type="file"]').attachFile('PB-0016-Bland.xml')
+    cy.get('[data-test-id="book-uplaod"]').click()
+    cy.wait(500)
   })
 
   it('Uploading Bookshelf Display PDFs file', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('[data-test-id="body"]').click()
-    cy.get('div[data-test-id="files-tab"]').click()
+    cy.wait(2000)
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-displayPDFs-input"]').attachFile([
       'pdf-chap.pdf',
@@ -272,10 +263,8 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading a single file in Supplementary', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('[data-test-id="body"]').click()
+    cy.wait(2000)
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
@@ -287,24 +276,20 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Deleting a file from Supplementary', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('[data-test-id="body"]').click()
+    cy.wait(2000)
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.contains('Supplementary').click()
 
-    cy.get('button[data-test-id="book-comp-delete"]').click()
-    cy.get('button[data-test-id="confirm"]').click()
+    cy.get('[data-test-id="book-comp-delete"]').click()
+    cy.get('[data-test-id="confirm"]').click()
     cy.contains('No files available').scrollIntoView().click()
   })
 
   it('Uploading multiple Supplementary files', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('[data-test-id="body"]').click()
+    cy.wait(2000)
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
@@ -319,10 +304,8 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading one Image', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('[data-test-id="body"]').click()
+    cy.wait(2000)
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-images-input"]').attachFile(['img13.jpg'])
@@ -332,24 +315,21 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Deleting a file from Images', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('[data-test-id="body"]').click()
+    cy.wait(2000)
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.contains('Images').click()
 
-    cy.get('span[data-test-id="extended-icon-trash-2"]').click()
-    cy.get('button[data-test-id="confirm"]').click()
+    cy.get('[data-test-id="extended-icon-trash-2"]').click()
+    cy.get('[data-test-id="confirm"]').click()
     cy.contains('No files available').scrollIntoView().click()
   })
 
   it('Uploading Images', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('[data-test-id="body"]').click()
+    cy.wait(2000)
+    cy.contains('div', 'New Upload')
+    cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-images-input"]').attachFile([
@@ -362,9 +342,8 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Errors tab and help pannel', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="body"]').click()
+    cy.wait(2000)
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
     cy.get('.mentions__input').type('Message from Admin')
@@ -382,9 +361,8 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Preview tab and Review files', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="body"]').click()
+    cy.wait(2000)
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
     cy.get('.mentions__input').type('Review from Admin')
@@ -406,17 +384,14 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.get('[data-test-id="send-feedback"]').click()
 
     // Check if the file appears in Review section
-    cy.get('div[data-test-id="files-tab"]').click()
+    cy.get('[data-test-id="files-tab"]').click()
     cy.contains('Review').click()
     cy.contains('chapter_01.docx')
   })
 
   it('Uploading Converted file', () => {
-    cy.contains(organisation.name).click()
-
-    cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('[data-test-id="body"]').click()
+    cy.wait(2000)
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('div[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile([

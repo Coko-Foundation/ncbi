@@ -9,19 +9,12 @@ describe('Test for PDF wholebooks', () => {
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
+    cy.exec(`node ./scripts/createOrg.js ${organisation.name}`)
   })
 
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
-  })
-
-  it('Creating an organisation with PDF wokflow', () => {
-    cy.addOrganisation(
-      organisation,
-      workflows[0],
-      'name="settings.type.publisher"',
-    )
   })
 
   it('Creating a PDF complete book', () => {

@@ -1,8 +1,9 @@
+/* eslint-disable cypress/no-unnecessary-waiting */
 /* eslint-disable jest/no-commented-out-tests */
 import {
   admin,
   chapterProcessedBook,
-  generalUser,
+  // generalUser,
   organisation,
   workflows,
 } from '../support/credentials'
@@ -11,19 +12,13 @@ describe('Testing PDF workflow', () => {
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
+
+    cy.exec(`node ./scripts/createOrg.js ${organisation.name}`)
   })
 
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
-  })
-
-  it('creating an organisation with PDF workflow', () => {
-    cy.addOrganisation(
-      organisation,
-      workflows[0],
-      'name="settings.type.publisher"',
-    )
   })
 
   it('creating a chapter processed PDF book', () => {
@@ -137,7 +132,7 @@ describe('Testing PDF workflow', () => {
 
     cy.get('[data-test-id="book-uplaod"]').click()
 
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.log('Source')
@@ -280,97 +275,11 @@ describe('Testing PDF workflow', () => {
     cy.contains('div', 'ack.docx')
   })
 
-  it('Adding part', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="addBookPart"]').click()
-    cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
-    cy.get('[data-test-id="add-metadata.editor"]').click()
-    cy.get('[name="metadata.editor[0].surname"]').type('doe')
-    cy.get('[name="metadata.editor[0].givenName"]').type('john')
-    cy.get('[name="metadata.editor[0].suffix"]').type('1010')
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForEditorUpdate')
-
-    cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('@waitForEditorUpdate')
-  })
-
-  it('checking if values are retained part data', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.contains('div', 'Part32').click({ force: true })
-    cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
-
-    cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
-
-    cy.get('[name="metadata.editor[0].givenName"]').should('have.value', 'john')
-
-    cy.get('[name="metadata.editor[0].suffix"]').should('have.value', '1010')
-
-    // No contributors added yet
-  })
-
-  // it('nested part', () => {
-  //   cy.contains(organisation.name).click()
-  //   cy.contains(chapterProcessedBook.title).click()
-  //   const dataTransfer = new DataTransfer()
-
-  //   cy.get('[data-test-id="chapter-title-Part32"]').trigger('dragstart', {
-  //     dataTransfer,
-  //   })
-
-  //   cy.get('[data-test-id="Part32-wrapper"]').trigger('drop', {
-  //     dataTransfer,
-  //   })
-  // })
-
-  it('updating parts', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.contains('div', 'Part32').click({ force: true })
-
-    cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
-      `{backspace}{backspace}45`,
-    )
-
-    cy.get('[name="metadata.editor[0].surname"]').clear().type('williams')
-    cy.get('[name="metadata.editor[0].givenName"]').clear().type('serina')
-    cy.get('[name="metadata.editor[0].suffix"]').clear().type('1010')
-    cy.get('[data-test-id="save-book-metadata"]').click()
-  })
-
-  it('checking updated file and deleting contributors', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.contains('div', 'Part45').click({ force: true })
-
-    cy.get('[name="metadata.editor[0].surname"]').should(
-      'have.value',
-      'williams',
-    )
-
-    cy.get('[name="metadata.editor[0].givenName"]').should(
-      'have.value',
-      'serina',
-    )
-
-    cy.get('[name="metadata.editor[0].suffix"]').should('have.value', '1010')
-
-    cy.get('[data-test-id="delete-1"]').click()
-
-    cy.contains('No contributors added yet')
-    cy.get('[data-test-id="save-book-metadata"]').click()
-  })
-
   it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-
-    cy.contains('div', 'New Upload').click()
+    cy.wait(2000)
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
@@ -480,8 +389,11 @@ describe('Testing PDF workflow', () => {
   it('check versions,delete supplementary,bookshelf files and images ', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(2000)
+    cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.get('[data-test-id="files-tab"]').click()
+    cy.wait(500)
     cy.contains('Source').click()
     cy.contains('Converted').click()
     cy.checkFileSection('Bookshelf Display PDFs', 'pdf-chap.pdf')
@@ -558,143 +470,239 @@ describe('Testing PDF workflow', () => {
   // })
 })
 
-describe('User tests', () => {
-  let componentUrl = ''
-
-  it('creating a new user', () => {
-    cy.addUser(generalUser)
-    cy.login(generalUser)
-    cy.get('[data-test-id="org-access-btn"]').click({ force: true })
-    cy.contains('div', 'Organization Access')
-    cy.get('.select__control ').type(`${organisation.name} {enter}`)
-    cy.get('[data-test-id="request-access"]').click()
-    cy.contains('div', 'Request Submitted')
-  })
-
-  it('accepting the user', () => {
+describe('Parts - Create Parts and add/remove editors', () => {
+  beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.contains(organisation.name).click()
-    cy.get('[data-test-id="users-tab"]').click()
-    cy.contains('div', generalUser.username).click()
-
-    cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
-      'waitForReq',
-    )
-
-    cy.get('[data-test-id="accept-user-modal"]').click()
-    cy.wait('@waitForReq')
-    cy.get('[data-test-id="saveUserModal"]').click()
-    cy.wait('@waitForReq')
-    cy.contains('button', 'Cancel').click()
-    cy.contains('div', generalUser.username).click()
-
-    cy.get('input[name="editor"]').click({ force: true })
-    cy.get('[data-test-id="saveUserModal"]').click()
-    cy.wait('@waitForReq')
-
-    cy.contains('div', `User ${generalUser.givenName} modified succesfully`)
-    cy.contains('button', 'Cancel').click()
-    cy.get('[data-test-id="books-and collections-tab"]').click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.contains('span', 'eh0072_3dprinting.xml').click()
-    cy.get('[data-test-id="team-tab" ]').click()
-    cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
-    cy.contains('button', 'Add Member').click()
+  })
+
+  it('Adding part', () => {
+    cy.wait(1000)
+    cy.get('[data-test-id="addBookPart"]').click()
+    cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
+    cy.get('[data-test-id="add-metadata.editor"]').click()
+    cy.get('[name="metadata.editor[0].surname"]').type('doe')
+    cy.get('[name="metadata.editor[0].givenName"]').type('john')
+    cy.get('[name="metadata.editor[0].suffix"]').type('1010')
 
     cy.intercept({
       method: 'POST',
       url: 'http://localhost:3000/graphql',
-    }).as('waitForCompTeam')
+    }).as('waitForEditorUpdate')
 
-    cy.get('[data-test-id="save-component-team"]').click()
-    cy.wait('@waitForCompTeam')
-    cy.get('[data-test-id="files-tab"]').click()
-
-    cy.url().then(urlString => {
-      componentUrl = urlString
-    })
+    cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@waitForEditorUpdate')
   })
 
-  it('checking book component as an editor of the component', () => {
-    cy.visit(componentUrl)
-    cy.get('input[name="username"]').type(generalUser.username)
-    cy.get('input[name="password"]').type(generalUser.password)
-    cy.get('button[type="submit"]').click()
-    cy.get('[data-test-id="preview-tab"]').should('exist')
-    cy.get('[data-test-id="team-tab"]').should('exist')
-    cy.get('[data-test-id="files-tab"]').should('exist')
-    cy.get('[data-test-id="files-tab"]').click()
-    cy.contains('a', 'eh0072_3dprinting.pdf')
-    cy.get('[data-test-id="metadata-tab"]').should('exist')
-    cy.get('[data-test-id="errors-tab"]').should('exist')
-    cy.get('[data-test-id="back-link"]').click()
-    // cy.contains('You are not assigned any role yet')
-    cy.contains(chapterProcessedBook.title)
-    cy.contains('front Matter')
-    cy.contains('body')
-    cy.contains('back Matter')
-    cy.get('[data-test-id="bookMetadata"]').should('exist')
-    cy.get('[data-test-id="bookSettings"]').should('exist')
-    cy.get('[data-test-id="book-toc"]').should('exist')
+  it('checking if values are retained part data', () => {
+    cy.wait(1000)
+    cy.contains('div', 'Part32').click({ force: true })
+    cy.wait(500)
+    cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
+
+    cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
+
+    cy.get('[name="metadata.editor[0].givenName"]').should('have.value', 'john')
+
+    cy.get('[name="metadata.editor[0].suffix"]').should('have.value', '1010')
+
+    // No contributors added yet
   })
 
-  it('adding user to the book team', () => {
-    cy.login(admin)
-    // cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="bookTeams"]').click()
-    cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
-    cy.contains('button', 'Add Member').click()
-    cy.get('[data-test-id="save-book-team"]').click()
+  // it('nested part', () => {
+  //   cy.contains(organisation.name).click()
+  //   cy.contains(chapterProcessedBook.title).click()
+  //   const dataTransfer = new DataTransfer()
 
-    cy.login(generalUser)
-    cy.contains('div', organisation.name).click()
-    cy.contains('div', chapterProcessedBook.title).click()
-    cy.get('[data-test-id="bookMetadata"]').should('exist')
-    cy.get('[data-test-id="bookSettings"]').should('exist')
-    cy.get('[data-test-id="bookTeams"]').should('exist')
-    cy.get('[data-test-id="book-toc"]').should('exist')
+  //   cy.get('[data-test-id="chapter-title-Part32"]').trigger('dragstart', {
+  //     dataTransfer,
+  //   })
+
+  //   cy.get('[data-test-id="Part32-wrapper"]').trigger('drop', {
+  //     dataTransfer,
+  //   })
+  // })
+
+  it('updating parts', () => {
+    cy.wait(1000)
+    cy.contains('div', 'Part32').click({ force: true })
+
+    cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
+      `{backspace}{backspace}45`,
+    )
+
+    cy.get('[name="metadata.editor[0].surname"]').clear().type('williams')
+    cy.get('[name="metadata.editor[0].givenName"]').clear().type('serina')
+    cy.get('[name="metadata.editor[0].suffix"]').clear().type('1010')
+    cy.get('[data-test-id="save-book-metadata"]').click()
   })
 
-  it('Errors tab and help pannel', () => {
-    cy.login(admin)
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.contains('eh0072_3dprinting.xml').click()
-    cy.get('[data-test-id="errors-tab"]').click()
-    cy.get('[data-test-id="show-feedback"]').click()
-    cy.get('.mentions__input').type(`hi @${generalUser.givenName}{enter}`)
-    cy.get('[data-test-id="send-feedback"]').click()
-    cy.get('[data-test-id="preview-tab"]').click()
-    cy.get('[data-test-id="show-feedback"]').click()
-    cy.get('.mentions__input').type(`hi @${generalUser.givenName}{enter}`)
-    cy.get('[data-test-id="send-feedback"]').click()
+  it('checking updated file and deleting contributors', () => {
+    cy.wait(1000)
+    cy.contains('div', 'Part45').click({ force: true })
 
-    cy.contains(
-      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
-      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+    cy.get('[name="metadata.editor[0].surname"]').should(
+      'have.value',
+      'williams',
     )
 
-    cy.login(generalUser)
-    cy.contains(organisation.name).click()
-    cy.contains(chapterProcessedBook.title).click()
-    cy.contains('eh0072_3dprinting.xml').click()
-    cy.get('[data-test-id="errors-tab"]').click()
-    cy.get('[data-test-id="show-feedback"]').click()
-
-    cy.contains(
-      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
-      `hi @${generalUser.givenName} ${generalUser.surname}`,
+    cy.get('[name="metadata.editor[0].givenName"]').should(
+      'have.value',
+      'serina',
     )
 
-    cy.get('[data-test-id="send-feedback"]').click()
-    cy.get('[data-test-id="preview-tab"]').click()
-    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('[name="metadata.editor[0].suffix"]').should('have.value', '1010')
 
-    cy.contains(
-      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
-      `hi @${generalUser.givenName} ${generalUser.surname}`,
-    )
+    cy.get('[data-test-id="delete-1"]').click()
+
+    cy.contains('No contributors added yet')
+    cy.get('[data-test-id="save-book-metadata"]').click()
   })
 })
+
+// describe('User tests', () => {
+//   let componentUrl = ''
+
+//   it('creating a new user', () => {
+//     cy.addUser(generalUser)
+//   })
+
+//   it('request access to an org', () => {
+//     cy.login(generalUser)
+//     cy.get('[data-test-id="org-access-btn"]').click({ force: true })
+//     cy.contains('div', 'Organization Access')
+//     cy.get('.select__control ').type(`${organisation.name} {enter}`)
+//     cy.get('[data-test-id="request-access"]').click()
+//     cy.contains('div', 'Request Submitted')
+//   })
+
+//   it('accepting the user', () => {
+//     cy.login(admin)
+//     cy.get('[data-test-id="organizations-tab"]').click()
+//     cy.wait(500)
+//     cy.contains(organisation.name).click()
+//     cy.get('[data-test-id="users-tab"]').click()
+//     cy.contains('div', generalUser.username).click()
+
+//     cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
+//       'waitForReq',
+//     )
+
+//     cy.get('[data-test-id="accept-user-modal"]').click()
+//     cy.wait('@waitForReq')
+//     cy.get('[data-test-id="saveUserModal"]').click()
+//     cy.wait('@waitForReq')
+//     cy.contains('button', 'Cancel').click()
+//     cy.contains('div', generalUser.username).click()
+
+//     cy.get('input[name="editor"]').click({ force: true })
+//     cy.get('[data-test-id="saveUserModal"]').click()
+//     cy.wait('@waitForReq')
+
+//     cy.contains('div', `User ${generalUser.givenName} modified succesfully`)
+//     cy.contains('button', 'Cancel').click()
+//     cy.get('[data-test-id="books-and collections-tab"]').click()
+//     cy.contains(chapterProcessedBook.title).click()
+//     cy.contains('span', 'eh0072_3dprinting.xml').click()
+//     cy.get('[data-test-id="team-tab" ]').click()
+//     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
+//     cy.contains('button', 'Add Member').click()
+
+//     cy.intercept({
+//       method: 'POST',
+//       url: 'http://localhost:3000/graphql',
+//     }).as('waitForCompTeam')
+
+//     cy.get('[data-test-id="save-component-team"]').click()
+//     cy.wait('@waitForCompTeam')
+//     cy.get('[data-test-id="files-tab"]').click()
+
+//     cy.url().then(urlString => {
+//       componentUrl = urlString
+//     })
+//   })
+
+//   it('checking book component as an editor of the component', () => {
+//     cy.visit(componentUrl)
+//     cy.get('input[name="username"]').type(generalUser.username)
+//     cy.get('input[name="password"]').type(generalUser.password)
+//     cy.get('button[type="submit"]').click()
+//     cy.get('[data-test-id="preview-tab"]').should('exist')
+//     cy.get('[data-test-id="team-tab"]').should('exist')
+//     cy.get('[data-test-id="files-tab"]').should('exist')
+//     cy.get('[data-test-id="files-tab"]').click()
+//     cy.contains('a', 'eh0072_3dprinting.pdf')
+//     cy.get('[data-test-id="metadata-tab"]').should('exist')
+//     cy.get('[data-test-id="errors-tab"]').should('exist')
+//     cy.get('[data-test-id="back-link"]').click()
+//     // cy.contains('You are not assigned any role yet')
+//     cy.contains(chapterProcessedBook.title)
+//     cy.contains('front Matter')
+//     cy.contains('body')
+//     cy.contains('back Matter')
+//     cy.get('[data-test-id="bookMetadata"]').should('exist')
+//     cy.get('[data-test-id="bookSettings"]').should('exist')
+//     cy.get('[data-test-id="book-toc"]').should('exist')
+//   })
+
+//   it('adding user to the book team', () => {
+//     cy.login(admin)
+//     // cy.contains(organisation.name).click()
+//     cy.contains(chapterProcessedBook.title).click()
+//     cy.get('[data-test-id="bookTeams"]').click()
+//     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
+//     cy.contains('button', 'Add Member').click()
+//     cy.get('[data-test-id="save-book-team"]').click()
+
+//     cy.login(generalUser)
+//     cy.contains('div', organisation.name).click()
+//     cy.contains('div', chapterProcessedBook.title).click()
+//     cy.get('[data-test-id="bookMetadata"]').should('exist')
+//     cy.get('[data-test-id="bookSettings"]').should('exist')
+//     cy.get('[data-test-id="bookTeams"]').should('exist')
+//     cy.get('[data-test-id="book-toc"]').should('exist')
+//   })
+
+//   it('Errors tab and help pannel', () => {
+//     cy.login(admin)
+//     cy.contains(organisation.name).click()
+//     cy.contains(chapterProcessedBook.title).click()
+//     cy.contains('eh0072_3dprinting.xml').click()
+//     cy.get('[data-test-id="errors-tab"]').click()
+//     cy.get('[data-test-id="show-feedback"]').click()
+//     cy.get('.mentions__input').type(`hi @${generalUser.givenName}{enter}`)
+//     cy.get('[data-test-id="send-feedback"]').click()
+//     cy.get('[data-test-id="preview-tab"]').click()
+//     cy.get('[data-test-id="show-feedback"]').click()
+//     cy.get('.mentions__input').type(`hi @${generalUser.givenName}{enter}`)
+//     cy.get('[data-test-id="send-feedback"]').click()
+
+//     cy.contains(
+//       '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+//       admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+//     )
+
+//     cy.login(generalUser)
+//     cy.contains(organisation.name).click()
+//     cy.contains(chapterProcessedBook.title).click()
+//     cy.contains('eh0072_3dprinting.xml').click()
+//     cy.get('[data-test-id="errors-tab"]').click()
+//     cy.get('[data-test-id="show-feedback"]').click()
+
+//     cy.contains(
+//       '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+//       `hi @${generalUser.givenName} ${generalUser.surname}`,
+//     )
+
+//     cy.get('[data-test-id="send-feedback"]').click()
+//     cy.get('[data-test-id="preview-tab"]').click()
+//     cy.get('[data-test-id="show-feedback"]').click()
+
+//     cy.contains(
+//       '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+//       `hi @${generalUser.givenName} ${generalUser.surname}`,
+//     )
+//   })
+// })
