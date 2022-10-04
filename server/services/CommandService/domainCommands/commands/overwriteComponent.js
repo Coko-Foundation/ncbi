@@ -16,6 +16,7 @@ class OverwriteCommand {
 
     this.data = {
       ...object,
+      status: 'new-upload',
       metadata: {
         ...pick(object, ['metadata']).metadata,
         fileId,

@@ -16,6 +16,7 @@ class OverwriteCommand {
 
     this.data = {
       ...bookComponent,
+      status: 'new-upload',
       metadata: {
         ...pick(bookComponent, ['metadata']).metadata,
         fileId,

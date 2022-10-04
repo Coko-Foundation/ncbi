@@ -36,7 +36,13 @@ class SubmitComponent {
         filesConverted.map(f => f.id),
       )
 
-    await book.updateStatus(this.transaction)
+    if (book.collectionId) {
+      const { collection } = await book
+        .$query(this.transaction)
+        .joinEager('collection')
+
+      await collection.updateCollectionStatus(this.transaction)
+    }
   }
 }
 

@@ -53,7 +53,7 @@ class Chapter extends BaseCommand {
         .joinEager('file')
         .where({
           bookComponentId: bookComponent.id,
-          status: 'new-upload',
+          'file_versions.status': 'new-upload',
           'file_versions.category': data.category,
         })
         .andWhere(builder => {
