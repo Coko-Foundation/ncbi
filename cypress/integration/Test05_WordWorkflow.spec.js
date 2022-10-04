@@ -187,7 +187,7 @@ describe('Testing word workflow', () => {
   it('Adding part', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(1000)
+    cy.wait(2000)
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
@@ -589,6 +589,7 @@ describe('User tests', () => {
     cy.login(generalUser)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(2000)
     cy.contains('bgd-biotin.xml').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
