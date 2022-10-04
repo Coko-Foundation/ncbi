@@ -42,12 +42,6 @@ const getUrlMatch = ({ currentPath }) => {
     exact: true,
   })
 
-  const partMatch = matchPath(currentPath, {
-    path:
-      '/organizations/:organizationId/bookmanager/:bookId/part/:partId/:bookComponentId',
-    exact: true,
-  })
-
   const collectionBookComponentMatch = matchPath(currentPath, {
     path: '/organizations/:organizationId/collectionmanager/:collectionId',
     exact: true,
@@ -59,7 +53,6 @@ const getUrlMatch = ({ currentPath }) => {
     !!tocCollectionMatch ||
     !!collectionManagerMatch ||
     !!bookComponentMatch ||
-    !!partMatch ||
     !!collectionBookComponentMatch
 
   let path = ''
@@ -70,7 +63,6 @@ const getUrlMatch = ({ currentPath }) => {
     tocCollectionMatch,
     collectionManagerMatch,
     bookComponentMatch,
-    partMatch,
     collectionBookComponentMatch,
   ]
 
@@ -86,9 +78,8 @@ const getUrlMatch = ({ currentPath }) => {
     tocCollectionMatch,
     collectionManagerMatch,
     bookComponentMatch,
-    partMatch,
     collectionBookComponentMatch,
-    isBookComponent: !!bookComponentMatch || !!partMatch,
+    isBookComponent: !!bookComponentMatch,
     isOneMatch,
     path,
   }
