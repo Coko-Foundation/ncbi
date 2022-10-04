@@ -59,7 +59,7 @@ class IngestToPMC {
     this.convertedXml = files.find(file => file.category === 'converted')
 
     if (!this.convertedXml) {
-      throw NCBIError(
+      throw new NCBIError(
         `There is no Converted File for Loading Preview. BookComponent ${this.object.id}`,
       )
     }

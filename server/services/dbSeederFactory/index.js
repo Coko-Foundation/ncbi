@@ -146,9 +146,27 @@ const addSeedFactory = () => {
     insert: async (storage, data) => {
       const { knex } = storage
       knex.raw('BEGIN')
+
       const passwordHash = await User.hashPassword(data.password)
 
-      const user = await seeder.insert('user', {
+      let user = null
+
+      const adminExists = await User.query().findOne({ username: 'admin' })
+
+      if (adminExists) {
+        user = await User.query()
+          .patch({
+            email: data.email,
+            passwordHash,
+          })
+          .findOne({ username: 'admin' })
+          .returning('*')
+
+        knex.raw('COMMIT')
+        return { user }
+      }
+
+      user = await seeder.insert('user', {
         username: data.username,
         passwordHash,
         email: data.email,

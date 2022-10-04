@@ -51,14 +51,13 @@ class IncreaseFileVersionCommand {
       this.transaction,
     )
 
-    const result = !(
+    const result =
       (sourceFile && sourceFile.status === 'loading-preview') ||
       (sourceFile && sourceFile.status === 'converting') ||
       (convertedFile && convertedFile.status === 'loading-preview') ||
       (convertedFile && convertedFile.status === 'converting')
-    )
 
-    if (!result)
+    if (result)
       throw new Error(
         `Validation Failure for command: ${this.title()}. Cannot increase the file version as the previous version is either loading-preview or converting.`,
       )
