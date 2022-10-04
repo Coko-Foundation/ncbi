@@ -3,6 +3,7 @@
 const { Book, FileVersion, SourceConvertedFile } = require('@pubsweet/models')
 
 const PackageCollection = require('../../../ncbiConnectionManager/packageCollection')
+const NCBIError = require('../../../NCBIError')
 
 class IngestToPMC {
   constructor(data) {
@@ -62,7 +63,7 @@ class IngestToPMC {
     this.convertedXml = files.find(file => file.category === 'converted')
 
     if (!this.convertedXml) {
-      throw Error(
+      throw new NCBIError(
         `There is no Converted File for Loading Preview. Book ${this.object.id}`,
       )
     }
@@ -111,7 +112,7 @@ class IngestToPMC {
       const data = msg.value
 
       if (data.error) {
-        throw new Error(data.error)
+        throw new NCBIError(data.error)
       }
 
       data.objectId = this.object.id

@@ -6,6 +6,7 @@ const { logger } = require('@coko/server')
 
 const { domainRequest } = require('../../../axiosService')
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
+const NCBIError = require('../../../NCBIError')
 
 const BASE_MESSAGE = 'Create domain template command:'
 
@@ -44,7 +45,7 @@ class CreateDomainTemplateCommand {
       const domainName = `${domainNameFirstPart}_${domainNameType}`
 
       if (domainName.length > 20) {
-        throw new Error(
+        throw new NCBIError(
           `Domain name cannot be longer than 20 characters. Attempted value was ${domainName}.`,
         )
       }
@@ -64,7 +65,7 @@ class CreateDomainTemplateCommand {
 
       if (data.meta.status !== 'ok') {
         logger.error(data.body)
-        throw new Error('Create domain request failed')
+        throw new NCBIError('Create domain request failed')
       }
 
       /**
@@ -76,7 +77,7 @@ class CreateDomainTemplateCommand {
 
       if (detailsData.meta.status !== 'ok') {
         logger.error(detailsData.body)
-        throw new Error('Get domain details request failed')
+        throw new NCBIError('Get domain details request failed')
       }
 
       const template = detailsData.body
@@ -98,7 +99,7 @@ class CreateDomainTemplateCommand {
 
       if (updatedData.meta && updatedData.meta.status !== 'ok') {
         logger.error(updatedData.body)
-        throw new Error('Update domain request failed')
+        throw new NCBIError('Update domain request failed')
       }
 
       /**
@@ -110,7 +111,7 @@ class CreateDomainTemplateCommand {
       }
     } catch (error) {
       error.message = `${BASE_MESSAGE} ${error.message}`
-      throw error
+      throw new NCBIError(error.message)
     }
   }
 }

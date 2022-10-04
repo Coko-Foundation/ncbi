@@ -57,7 +57,7 @@ describe('Create a book and version', () => {
       expect.assertions(1)
 
       await expect(domain.executeCommand('newVersion')).rejects.toThrow(
-        'Validation Failure for command: Book Version Create Command',
+        'Validation Error: A book with the requested version already exist!',
       )
     })
   })

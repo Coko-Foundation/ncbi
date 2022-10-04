@@ -2,6 +2,7 @@ const { UserInputError } = require('apollo-server-express')
 const Models = require('@pubsweet/models')
 
 const { domainRequest } = require('../../../axiosService')
+const NCBIError = require('../../../NCBIError')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -33,7 +34,7 @@ class UpdateCommand {
     }
 
     if (status === 401) {
-      throw new Error('Unathorized Access')
+      throw new NCBIError('Unathorized Access')
     }
 
     if (status === 404) {
@@ -41,7 +42,7 @@ class UpdateCommand {
     }
 
     if (status === 500) {
-      throw new Error('Get ncbi Domain Request failed ', data.body)
+      throw new NCBIError('Get ncbi Domain Request failed ', data.body)
     }
 
     return false
