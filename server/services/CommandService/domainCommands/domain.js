@@ -69,7 +69,7 @@ class Domain extends BaseCommand {
         .joinEager('file')
         .where({
           bookId: data.bookId,
-          status: 'new-upload',
+          'file_versions.status': 'new-upload',
           'file_versions.category': data.category,
         })
 
@@ -109,6 +109,7 @@ class Domain extends BaseCommand {
       } else {
         const domain = new Domain({
           ...book,
+          status: 'new-upload',
           ownerId: data.ownerId,
           currentUser: data.ownerId,
           metadata: {

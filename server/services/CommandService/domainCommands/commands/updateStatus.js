@@ -73,6 +73,14 @@ class UpdateStatus {
       id: this.object.id,
     })
 
+    if (book.collectionId) {
+      const { collection } = await book
+        .$query(this.transaction)
+        .joinEager('collection')
+
+      await collection.updateCollectionStatus(this.transaction)
+    }
+
     logger.info(
       `Book ${this.object.id} has been updated successfully with status: ${this.status}`,
     )
