@@ -5,13 +5,18 @@ import {
   collection,
 } from '../support/credentials'
 
-describe('Creating a new chapter-processed Word book', () => {
+describe('Check Metadata fields of a Collection', () => {
+  before(() => {
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
+  })
+
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
   })
 
-  it('creating an organisation', () => {
+  it('Creating an organisation', () => {
     cy.addOrganisation(
       organisation,
       workflows[1],
@@ -19,7 +24,7 @@ describe('Creating a new chapter-processed Word book', () => {
     )
   })
 
-  it('Create an collection', () => {
+  it('Creating a collection', () => {
     cy.contains(organisation.name).click()
 
     cy.get('button[data-test-id="create-new-collection"]').click()
@@ -268,4 +273,112 @@ describe('Creating a new chapter-processed Word book', () => {
     cy.get('[name="openAccessLicense"]').should('have.value', 'false')
     cy.get('[name="licenseType"]').should('be.empty')
   })
+
+  it('Testing different formats for Date of Publication', () => {
+    cy.contains(organisation.name).click()
+
+    cy.contains('testCollection').click()
+    cy.get('button[data-test-id="collectionMetadata"]').click()
+    cy.contains('.ProseMirror', 'testCollection')
+
+    cy.get('[data-test-id="publication-date-type-select"]').type(
+      'Electronic{enter}',
+    )
+
+    // Case null/null-null/null
+    cy.clearCollectionPubDate()
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('Date of publication is required')
+
+    // Case null/null-null/YEAR
+    cy.get('[data-test-id="end-year"]').type('2000')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('The year the publication range starts is required')
+
+    // Case null/null-MM/YEAR
+    cy.get('[data-test-id="end-month"]').type('9')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('The year the publication range starts is required')
+
+    // Case null/YEAR-MM/YEAR
+    cy.get('[data-test-id="start-year"]').type('1999')
+
+    cy.contains(
+      'If a closing month for the range is provided, a start month must be provided too',
+    )
+
+    // Case null/YEAR-MM/null
+    cy.get('[data-test-id="end-year"]').clear()
+    cy.contains('If month is provided, year must be provided too')
+
+    // Case null/null-MM/null
+    cy.get('[data-test-id="start-year"]').clear()
+    cy.contains('Year of publication is required')
+
+    // Case null/YEAR-null/null
+    cy.get('[data-test-id="end-month"]').clear()
+    cy.get('[data-test-id="start-year"]').type('2000')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('Successfully updated metadata')
+
+    // Case null/YEAR-null/YEAR
+    cy.get('[data-test-id="end-year"]').type('2001')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('Successfully updated metadata')
+
+    // Case MM/null-null/null
+    cy.clearCollectionPubDate()
+    cy.get('[data-test-id="start-month"]').type('12')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('The year the publication range starts is required')
+    // cy.contains('Year of publication is required.')
+
+    // Case MM/null-null/YEAR
+    cy.get('[data-test-id="end-year"]').type('2001')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('If month is provided, year must be provided too')
+
+    // Case MM/null-MM/YEAR
+    cy.get('[data-test-id="end-month"]').type('4')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('If month is provided, year must be provided too')
+
+    // Case MM/null-MM/null
+    cy.get('[data-test-id="end-year"]').clear()
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('Year of publication is required')
+
+    // Case MM/YEAR-null/null
+    cy.clearCollectionPubDate()
+    cy.get('[data-test-id="start-month"]').type('12')
+    cy.get('[data-test-id="start-year"]').type('2000')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('Successfully updated metadata')
+
+    // Case MM/YEAR-null/YEAR
+    cy.get('[data-test-id="end-year"]').type('2001')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+
+    cy.contains(
+      'If a start month for the range is provided, a closing month must be provided too',
+    )
+
+    // Case MM/YEAR-MM/null
+    cy.get('[data-test-id="end-year"]').clear()
+    cy.get('[data-test-id="end-month"]').type('12')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('If month is provided, year must be provided too')
+
+    // Case MM/YEAR-MM/YEAR
+    cy.get('[data-test-id="end-year"]').type('2001')
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('Successfully updated metadata')
+  })
+})
+
+Cypress.Commands.add('clearCollectionPubDate', () => {
+  cy.get('[data-test-id="start-month"]').clear()
+  cy.get('[data-test-id="start-year"]').clear()
+  cy.get('[data-test-id="end-month"]').clear()
+  cy.get('[data-test-id="end-year"]').clear()
 })
