@@ -32,5 +32,5 @@
 
 /label ~feature
 /label ~"wf::triage" 
-/unassign @ChristinaTromp
+/assign @ChristinaTromp
 
