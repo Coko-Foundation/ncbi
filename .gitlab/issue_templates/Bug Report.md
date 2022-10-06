@@ -41,4 +41,6 @@
 - [ ] This issue should be triaged into later epics in the PM weekly meeting
 
 /label ~bug
+/label ~"wf::triage" 
+/assign @ChristinaTromp
 
