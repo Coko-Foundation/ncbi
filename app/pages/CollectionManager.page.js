@@ -273,6 +273,9 @@ const CollectionManager = () => {
         variables: {
           bookComponents: selectedRows.map(selected => selected.id),
         },
+        refetchQueries: [
+          { query: GET_COLLECTION, variables: { id: collection.id } },
+        ],
       }).catch(e => {
         Notification({
           title: 'Error happened while submiting',

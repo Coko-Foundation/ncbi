@@ -14,8 +14,8 @@ export const inReviewConverting = ({ status, sourceFiles, convertedFile }) => {
 
 export const disableReloadPreview = ({
   status,
-  sourceFiles,
-  convertedFile,
+  sourceFiles = [],
+  convertedFile = [],
 }) => {
   if (['preview', 'approved'].includes(status)) {
     return false
@@ -59,7 +59,7 @@ export const disableReloadPreview = ({
   ].includes(status)
 }
 
-export const disabledSubmit = ({ status, sourceFiles }) => {
+export const disabledSubmit = ({ status, sourceFiles = [] }) => {
   if (sourceFiles.length === 0) {
     return true
   }
@@ -79,7 +79,12 @@ export const disabledSubmit = ({ status, sourceFiles }) => {
   return true
 }
 
-export const disablePublish = ({ url, status, sourceFiles, convertedFile }) => {
+export const disablePublish = ({
+  url,
+  status,
+  sourceFiles = [],
+  convertedFile = [],
+}) => {
   // if we have preview link
   if (!isEmpty(url)) {
     return (
@@ -97,7 +102,11 @@ export const disablePublish = ({ url, status, sourceFiles, convertedFile }) => {
   return true
 }
 
-export const disableUploadSource = ({ status, sourceFiles, convertedFile }) =>
+export const disableUploadSource = ({
+  status,
+  sourceFiles = [],
+  convertedFile = [],
+}) =>
   [
     'error',
     'converting',
@@ -110,8 +119,8 @@ export const disableUploadSource = ({ status, sourceFiles, convertedFile }) =>
 
 export const disableUploadConverted = ({
   status,
-  sourceFiles,
-  convertedFile,
+  sourceFiles = [],
+  convertedFile = [],
 }) =>
   [
     'error',
@@ -127,8 +136,8 @@ export const disableUploadConverted = ({
 
 export const disableUploadSupplementary = ({
   status,
-  sourceFiles,
-  convertedFile,
+  sourceFiles = [],
+  convertedFile = [],
 }) =>
   [
     'converting',
@@ -155,7 +164,11 @@ export const disableUploadSupport = ({ status, sourceFiles, convertedFile }) =>
   ].includes(status) ||
   inReviewConverting({ status, sourceFiles, convertedFile })
 
-export const disableUploadPDFs = ({ status, sourceFiles, convertedFile }) =>
+export const disableUploadPDFs = ({
+  status,
+  sourceFiles = [],
+  convertedFile = [],
+}) =>
   [
     'converting',
     'tagging',
@@ -170,7 +183,7 @@ export const disableUploadPDFs = ({ status, sourceFiles, convertedFile }) =>
 export const areFilesTaged = ({
   workflow,
   chapterIndependently,
-  sourceFiles,
+  sourceFiles = [],
 }) => {
   if (workflow === 'xml' && !chapterIndependently) {
     const tagedSource =
