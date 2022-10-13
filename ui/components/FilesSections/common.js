@@ -52,7 +52,9 @@ export const getLatestVersionFiles = files => {
 
   map(groupByParentId, grouped => {
     grouped.sort((a, b) =>
-      Number(a.versionName) < Number(b.versionName) ? 1 : -1,
+      Number(a.versionName) < Number(b.versionName) && a.name !== b.name
+        ? 1
+        : -1,
     )
 
     dataTable = dataTable.concat(grouped)
@@ -63,9 +65,13 @@ export const getLatestVersionFiles = files => {
     groupBy(files, item => item.parentId),
   ).map(entries =>
     entries[1].reduce((prev, current) =>
-      Number(prev.versionName) > Number(current.versionName) ? prev : current,
+      Number(prev.versionName) > Number(current.versionName) &&
+      prev.name !== current.name
+        ? prev
+        : current,
     ),
   )
+
   // }
 
   return dataTable
