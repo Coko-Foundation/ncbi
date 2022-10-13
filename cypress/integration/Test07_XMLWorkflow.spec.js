@@ -244,9 +244,84 @@ describe('Files Tab - Upload check for all the sections', () => {
   it('Uploading Source files', () => {
     cy.get('[data-test-id="bookUpload"]').click()
 
-    cy.get('input[type="file"]').attachFile('PB-0016-Bland.xml')
-    cy.get('[data-test-id="book-uplaod"]').click()
-    cy.wait(500)
+    cy.get('input[type="file"]').attachFile(['PB-0016-Bland.xml'])
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForSourceUpload')
+
+    cy.get('button[data-test-id="book-uplaod"]').click()
+    cy.wait('@waitForSourceUpload')
+
+    cy.contains('Untitled').click()
+    cy.get('[data-test-id="metadata-tab"]').click()
+
+    cy.get('[name="title"]')
+      .should('have.value', 'Untitled')
+      .should('be.disabled')
+
+    // Title of information
+    cy.get('[name="subTitle"]').should('be.empty').should('be.disabled')
+    cy.get('[name="altTitle"]').should('be.empty').should('be.disabled')
+    cy.get('[name="label"]').should('be.empty').should('be.disabled')
+    cy.get('[name="chapterId"]').should('be.empty').should('be.disabled')
+    cy.get('[name="language"]').should('have.value', 'en').should('be.disabled')
+
+    cy.get('[data-test-id="date-of-publication"] input[placeholder="MM"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-of-publication"] input[placeholder="DD"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-of-publication"] input[placeholder="YYYY"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    // Publication History
+    cy.get('[data-test-id="date-created"] input[placeholder="MM"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-created"] input[placeholder="DD"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-created"] input[placeholder="YYYY"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-updated"] input[placeholder="MM"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-updated"] input[placeholder="DD"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-updated"] input[placeholder="YYYY"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-revised"] input[placeholder="MM"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-revised"] input[placeholder="DD"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-revised"] input[placeholder="YYYY"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    // Contributors
+    cy.contains('No contributors')
+
+    // Funding
+    cy.get('[data-test-id="add-grant"]').should('be.enabled')
   })
 
   it('Uploading Bookshelf Display PDFs file', () => {
@@ -389,9 +464,10 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.contains('chapter_01.docx')
   })
 
-  it('Uploading Converted file', () => {
+  it('Uploading Converted file and Checking Metadata', () => {
     cy.wait(2000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
+
     cy.get('div[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile([
@@ -410,5 +486,111 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.contains(
       'Innovations for Improving Access to Quality Health Care: The Prospects for Municipal Health Insurance in Guatemala',
     )
+
+    cy.get('[data-test-id="metadata-tab"]').click()
+
+    cy.get('[name="title"]')
+      .should(
+        'have.value',
+        'Innovations for Improving Access to Quality Health Care: The Prospects for Municipal Health Insurance inGuatemala',
+      )
+      .should('be.disabled')
+
+    // Title of information
+    cy.get('[name="subTitle"]').should('be.empty').should('be.disabled')
+    cy.get('[name="altTitle"]').should('be.empty').should('be.disabled')
+    cy.get('[name="label"]').should('be.empty').should('be.disabled')
+
+    cy.get('[name="chapterId"]')
+      .should('have.value', 'PB-0016-Bland')
+      .should('be.disabled')
+
+    cy.get('[name="language"]').should('have.value', 'en').should('be.disabled')
+
+    cy.get('[data-test-id="date-of-publication"] input[placeholder="MM"]')
+      .should('have.value', '12')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-of-publication"] input[placeholder="DD"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-of-publication"] input[placeholder="YYYY"]')
+      .should('have.value', '2017')
+      .should('be.disabled')
+
+    // Publication History
+    cy.get('[data-test-id="date-created"] input[placeholder="MM"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-created"] input[placeholder="DD"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-created"] input[placeholder="YYYY"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-updated"] input[placeholder="MM"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-updated"] input[placeholder="DD"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-updated"] input[placeholder="YYYY"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-revised"] input[placeholder="MM"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-revised"] input[placeholder="DD"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[data-test-id="date-revised"] input[placeholder="YYYY"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    // Contributors
+    cy.get('[name="authors[0].surname"]')
+      .should('have.value', 'Bland')
+      .should('be.disabled')
+
+    cy.get('[name="authors[0].givenName"]')
+      .should('have.value', 'Gary')
+      .should('be.disabled')
+
+    cy.get('[name="authors[0].suffix"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[name="authors[1].surname"]')
+      .should('have.value', 'Peinado')
+      .should('be.disabled')
+
+    cy.get('[name="authors[1].givenName"]')
+      .should('have.value', 'Lucrecia')
+      .should('be.disabled')
+
+    cy.get('[name="authors[1].suffix"]')
+      .should('be.empty')
+      .should('be.disabled')
+
+    cy.get('[name="authors[2].surname"]')
+      .should('have.value', 'Stewart')
+      .should('be.disabled')
+
+    cy.get('[name="authors[2].givenName"]')
+      .should('have.value', 'Christin')
+      .should('be.disabled')
+
+    cy.get('[name="authors[2].suffix"]')
+      .should('be.empty')
+      .should('be.disabled')
   })
 })
