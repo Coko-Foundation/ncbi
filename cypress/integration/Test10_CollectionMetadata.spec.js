@@ -165,8 +165,25 @@ describe('Check Metadata fields of a Collection', () => {
     cy.contains('testCollection').click()
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.contains('.ProseMirror', 'testCollection')
-    cy.get('input[name="issn"]').type('1111-0000')
-    // Add Abstract missing
+    cy.get('input[name="issn"]').type('11110000')
+    cy.get('input[name="eissn"]').type('22')
+
+    cy.get('[role="alert"]').contains(
+      'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
+    )
+
+    cy.get('input[name="issn"]').clear().type('1111-0000')
+
+    cy.get('[role="alert"]').contains(
+      'ISSNs need to be provided in the format 0000-0000 where the real digits replace the zeroes and are separated by a hyphen',
+    )
+
+    cy.get('input[name="eissn"]').type('22-3333')
+
+    cy.get('[data-test-id="abstract"] div.ProseMirror').type(
+      'abstract of collection',
+    )
+
     cy.get('input[name="publisherName"]').clear().type('Pub Collection Name')
 
     cy.get('input[name="publisherLocation"]')
@@ -191,32 +208,49 @@ describe('Check Metadata fields of a Collection', () => {
       .click({ force: true })
       .type('Report{enter}')
 */
-    /*  "add-editor" is in two places
     // Adding Contributors
-    cy.get('[data-test-id="add-editor"]').click()
-    cy.get('[data-test-id="seriesEditors[0].surname"]').click().type('1')
-    cy.get('[data-test-id="seriesEditors[0].givenName"]').click().type('Editor')
-    cy.get('[data-test-id="seriesEditors[0].role"]').click().type('Role')
-    // Adding Collaborative Authors
-    cy.get('[data-test-id="add-editor"]').click()
+    cy.get('[data-test-id="add-seriesEditors"]').click()
 
-    cy.get('[data-test-id="collaborativeAuthors[0].givenName"]')
+    cy.get('input[name="seriesEditors[0].surname"]').click().type('TestSurname')
+
+    cy.get('input[name="seriesEditors[0].givenName"]').click().type('Editor')
+    cy.get('input[name="seriesEditors[0].role"]').click().type('Role')
+    cy.get('input[name="seriesEditors[0].degrees"]').click().type('QATester')
+    // Adding Collaborative Authors
+    cy.get('[data-test-id="add-collaborativeAuthors"]').click()
+
+    cy.get('input[name="collaborativeAuthors[0].givenName"]')
       .click()
-      .type('Author')
+      .type('Author in collection meta')
 
     // Copyright statement check missing
     cy.get('[data-test-id="open-access-license-lock"]').click()
     cy.get('input[name="openAccessLicense"]').click({ force: true })
     cy.get('[data-test-id="open-access-license-lock"]').click()
-    
+
     // Can not be clicked
-    cy.get('input[name="licenseType"]')
+    cy.get('[data-test-id="permissions"] > :nth-child(4) .select__control')
       .click({ force: true })
-      .type('Other{enter}')
-*/
+      .type('CC BY{enter}')
+
+    cy.get('[data-test-id="license_statement"]').scrollIntoView()
+
+    cy.get('[data-test-id="copyright_statement"] div.ProseMirror').type(
+      'Permissive license',
+    )
+
+    cy.get('[data-test-id="license_statement"] div.ProseMirror').type(
+      'Open License',
+    )
+
+    // this line is if we would have licenseurl for the book metadata.
+    // cy.get('[data-test-id="permissions"] :nth-child(6) > :nth-child(2)').type("https://coko.foundation")
 
     // Add data-test-id for Add note
-    // Add data-test-id for Add note
+    // grants to be fixed
+    // cy.get('[data-test-id="add-grant"]').click()
+    // cy.contains('Granthub').type('1')
+
     cy.intercept({
       method: 'POST',
       url: 'http://localhost:3000/graphql',
@@ -233,8 +267,12 @@ describe('Check Metadata fields of a Collection', () => {
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.contains('.ProseMirror', 'testCollection')
     cy.get('input[name="issn"]').should('have.value', '1111-0000')
+    cy.get('input[name="eissn"]').should('have.value', '2222-3333')
 
-    // check of abstract value missing
+    cy.contains(
+      '[data-test-id="abstract"] div.ProseMirror > .paragraph',
+      'abstract of collection',
+    )
 
     cy.get('input[name="publisherName"]').should(
       'have.value',
@@ -268,10 +306,148 @@ describe('Check Metadata fields of a Collection', () => {
       'Book',
     ) */
 
-    // Contributors check missing
+    cy.get('input[name="seriesEditors[0].surname"]').should(
+      'have.value',
+      'TestSurname',
+    )
+
+    cy.get('input[name="seriesEditors[0].givenName"]').should(
+      'have.value',
+      'Editor',
+    )
+
+    cy.get('input[name="seriesEditors[0].role"]').should('have.value', 'Role')
+
+    cy.get('input[name="seriesEditors[0].degrees"]').should(
+      'have.value',
+      'QATester',
+    )
+
+    cy.get('input[name="collaborativeAuthors[0].givenName"]').should(
+      'have.value',
+      'Author in collection meta',
+    )
+
     // Copyright statement check missing
-    cy.get('[name="openAccessLicense"]').should('have.value', 'false')
-    cy.get('[name="licenseType"]').should('be.empty')
+    cy.get('[name="openAccessLicense"]').should('have.value', 'true')
+
+    cy.contains(
+      '[data-test-id="permissions"] > :nth-child(4) .select__control',
+      'CC BY',
+    )
+
+    cy.contains(
+      '[data-test-id="copyright_statement"] div.ProseMirror',
+      'Permissive license',
+    )
+
+    cy.contains(
+      '[data-test-id="license_statement"] div.ProseMirror',
+      'Open License',
+    )
+
+    // cy.get('input[name="funding[0].number"]').should('have.value', '1')
+  })
+
+  it('Adding notes on the metadata collection', () => {
+    cy.contains(organisation.name).click()
+    cy.contains('testCollection').click()
+    cy.get('button[data-test-id="collectionMetadata"]').click()
+    cy.get('[data-test-id="add-notes"]').click()
+
+    cy.get('[data-test-id="typeOfNote-select"]')
+      .click({ force: true })
+      .type('Author note{enter}')
+
+    cy.get('input[name="notes[0].title"]').type('Author note 1')
+
+    cy.get('[data-test-id="description"] div.ProseMirror').type(
+      'Author note description',
+    )
+
+    cy.get('[data-test-id="add-notes"]').click()
+
+    cy.get('[data-test-id="typeOfNote-select"]:last')
+      .click({ force: true })
+      .type('Disclaimer{enter}')
+
+    cy.get('input[name="notes[1].title"]').scrollIntoView()
+    cy.get('input[name="notes[1].title"]').type('Disclaimer note 1')
+
+    cy.get('[data-test-id="description"] div.ProseMirror:last').type(
+      'Disclaimer note description',
+    )
+
+    cy.get('[data-test-id="add-notes"]').click()
+
+    cy.get('[data-test-id="typeOfNote-select"]:last')
+      .click({ force: true })
+      .type('Generic{enter}')
+
+    cy.get('input[name="notes[2].title"]').scrollIntoView()
+    cy.get('input[name="notes[2].title"]').type('Generic note 1')
+
+    cy.get('[data-test-id="description"] div.ProseMirror:last').type(
+      'Generic note description',
+    )
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForCollectionMetadata')
+
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.wait('@waitForCollectionMetadata')
+  })
+
+  it('Checking the saved notes in collection metadata', () => {
+    cy.contains(organisation.name).click()
+
+    cy.contains('testCollection').click()
+    cy.get('button[data-test-id="collectionMetadata"]').click()
+    cy.contains('.ProseMirror', 'testCollection')
+    cy.contains('[data-test-id="typeOfNote-select"]:first', 'Author note')
+    cy.get('input[name="notes[0].title"]').should('have.value', 'Author note 1')
+
+    cy.contains(
+      '[data-test-id="description"] div.ProseMirror:first',
+      'Author note description',
+    )
+
+    cy.get(
+      '[data-test-id="notes"] [data-test-id="extended-icon-trash-2"]:first',
+    ).click()
+
+    cy.get('[data-test-id="save-collection-metadata"]').click()
+    cy.contains('Successfully updated metadata')
+    cy.reload()
+    cy.contains('testCollection').click()
+    cy.get('button[data-test-id="collectionMetadata"]').click()
+    cy.contains('Author note 1').should('not.exist')
+    // cy.get('[data-test-id="typeOfNote-select"]:first').scrollIntoView()
+    cy.contains('[data-test-id="typeOfNote-select"]:first', 'Disclaimer')
+
+    cy.get('input[name="notes[0].title"]').should(
+      'have.value',
+      'Disclaimer note 1',
+    )
+
+    cy.contains(
+      '[data-test-id="description"]:first div.ProseMirror',
+      'Disclaimer note description',
+    )
+
+    cy.contains('[data-test-id="typeOfNote-select"]:last', 'Generic')
+
+    cy.get('input[name="notes[1].title"]').should(
+      'have.value',
+      'Generic note 1',
+    )
+
+    cy.contains(
+      '[data-test-id="description"] div.ProseMirror:last',
+      'Generic note description',
+    )
   })
 
   it('Testing different formats for Date of Publication', () => {
