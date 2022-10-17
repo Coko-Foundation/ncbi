@@ -20,8 +20,15 @@ const credentials = {
     username: `generaluser${randomNumber}`,
     password: 'User123456',
     email: `generaluser${randomNumber}@test.com`,
-    givenName: `name${randomNumber}`,
+    givenName: `user${randomNumber}`,
     surname: `surname${randomNumber}`,
+  },
+  seededUser: {
+    username: `seedUser${randomNumber}`,
+    password: 'Password@123',
+    email: `seedUser${randomNumber}@test.com`,
+    givenName: `seedUser`,
+    surname: `seed`,
   },
   testUserBookTeam: {
     username: 'generaluser123',

@@ -1,29 +1,37 @@
 /*eslint-disable */
 
 const { logger } = require('@coko/server')
-const { useTransaction } = require('@coko/server')
-const { startServer } = require('pubsweet-server')
+const users = require('../cypress/support/credentials')
 
-const { User } = require('@pubsweet/models')
+const addSeedFactory = require('../server/services/dbSeederFactory')
 
 ;(async () => {
-  const server = await startServer()
+  try {
+    const seeder = await addSeedFactory()
 
-  const input = {
-    username: 'vig22',
-    email: 'vig22@gmail.com',
-    surname: '22',
-    givenName: 'vig22',
+    const operationType = process.argv[2]
+    const user = process.argv[3]
+
+    if (operationType === 'create') {
+      const data = {
+        ...users[user],
+        sysAdmin: true,
+      }
+      return await seeder.insert('addUser', data)
+    } else if (operationType === 'addToTeams') {
+      const username = process.argv[3]
+      const objectId = process.argv[4]
+      const role = process.argv[5] || 'editor'
+
+      return await seeder.insert('addTeamMemberToUser', {
+        user: { username },
+        team: { objectId, role },
+      })
+    } else {
+      throw new Error('Invalid Operation Type')
+    }
+  } catch (err) {
+    logger.error(err)
+    return false
   }
-
-  logger.info('hashing password...')
-
-  useTransaction(async trx => {
-    input.passwordHash = await User.hashPassword('Heyy@123')
-    const user = await User.query(trx).insert(input)
-    // console.log(user)
-    return user
-  })
-
-  server.close()
 })()

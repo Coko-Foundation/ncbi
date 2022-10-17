@@ -141,6 +141,83 @@ const addSeedFactory = () => {
   })
 
   seeder.addScenario({
+    id: 'addUser',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      const passwordHash = await User.hashPassword(data.password)
+
+      const user = await seeder.insert('user', {
+        username: data.username,
+        passwordHash,
+        email: data.email,
+        givenName: data.username,
+        surname: 'seed',
+      })
+
+      if (data.sysAdmin) {
+        let sysAdminTeam = await Team.query().findOne({
+          global: true,
+          role: 'sysAdmin',
+        })
+
+        if (!sysAdminTeam) {
+          sysAdminTeam = await seeder.insert('team', {
+            global: true,
+            role: 'sysAdmin',
+          })
+        }
+
+        await seeder.insert('teamMember', {
+          status: 'enabled',
+          userId: user.id,
+          teamId: sysAdminTeam.id,
+        })
+
+        knex.raw('COMMIT')
+        return { user, sysAdminTeam }
+      }
+
+      knex.raw('COMMIT')
+      return { user }
+    },
+  })
+
+  seeder.addScenario({
+    id: 'addTeamMemberToUser',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      let { team, user } = data
+
+      const foundUser = await User.query().findOne({
+        username: user.username,
+      })
+
+      if (!team.id) {
+        team = await Team.query().findOne({
+          objectId: team.objectId,
+          role: team.role,
+        })
+      }
+
+      await seeder.insert('teamMember', {
+        status: 'enabled',
+        userId: foundUser.id,
+        teamId: team.id,
+      })
+
+      knex.raw('COMMIT')
+
+      return true
+    },
+  })
+
+  seeder.addScenario({
     id: 'addAdmin',
     // eslint-disable-next-line no-shadow
     insert: async (storage, data) => {
@@ -178,6 +255,7 @@ const addSeedFactory = () => {
       })
 
       await seeder.insert('teamMember', {
+        status: 'enabled',
         userId: user.id,
         teamId: sysAdminTeam.id,
       })
