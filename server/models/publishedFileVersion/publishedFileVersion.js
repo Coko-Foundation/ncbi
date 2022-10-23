@@ -61,7 +61,7 @@ class PublishedFileVersion extends BaseModel {
         bookComponentId: id,
         fileVersionId: id,
         bookComponentVersionName: stringNullable,
-        fileVersionName: stringNullable,
+        versionName: stringNullable,
         bookMetadata: {
           type: 'object',
           additionalProperties: false,
@@ -81,6 +81,7 @@ class PublishedFileVersion extends BaseModel {
             language: 'en',
             licenseStatement: '',
             licenseType: '',
+            licenseUrl: '',
             nlmId: '',
             notes: [],
             openAccess: false,
@@ -217,6 +218,7 @@ class PublishedFileVersion extends BaseModel {
             language: string,
             licenseStatement: stringNullable,
             licenseType: stringNullable,
+            licenseUrl: stringNullable,
             nlmId: stringNullable,
             notes: {
               type: 'array',

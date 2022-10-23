@@ -93,16 +93,12 @@ class UpdateStatus {
     await book.updateStatus(this.transaction)
 
     if (this.status === 'published' && convertedFile) {
-      const convertedFileVersion = await FileVersion.query(
-        this.transaction,
-      ).first('id', convertedFile.id)
-
       await PublishedFileVersion.query(this.transaction).insert({
         bookId: book.id,
         bookComponentId: this.object.id,
-        fileVersionId: convertedFileVersion.id,
+        fileVersionId: convertedFile.id,
         bookComponentVersionName: this.object.versionName,
-        fileVersionName: convertedFileVersion.versionName,
+        versionName: convertedFile.versionName,
         bookMetadata: book.metadata,
         bookComponentMetadata: this.object.metadata,
       })

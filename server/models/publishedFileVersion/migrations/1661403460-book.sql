@@ -4,7 +4,7 @@ CREATE TABLE published_file_versions (
     "book_component_id" uuid,
     "file_version_id" uuid,
     "book_component_version_name" text,
-    "file_version_name" text,
+    "version_name" text,
     "book_metadata" jsonb,
     "book_component_metadata" jsonb,
     "created" timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,

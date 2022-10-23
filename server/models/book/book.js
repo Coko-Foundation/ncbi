@@ -793,90 +793,40 @@ class Book extends BaseModel {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async mapUUIDsToLatestPublishedVersion(uuidx) {
-    const { model: BookComponent } = require('../bookComponent')
-
-    const latestPublishedVersion = await BookComponent.query()
-      .joinRelated('files')
-      .where({
-        'files.category': 'converted',
-        'files.status': 'published',
-      })
-      .andWhere(builder => {
-        builder.where({
-          'book_component.id': uuidx,
-        })
-
-        builder.orWhere({
-          'book_component.parentId': uuidx,
-        })
-      })
-      .orderByRaw(
-        'book_component.version_name::int desc, files.version_name::int desc',
-      )
-      .limit(1)
-
-    if (latestPublishedVersion && latestPublishedVersion.length === 1) {
-      return latestPublishedVersion[0].id
-    }
-
-    return false
-  }
-
-  // eslint-disable-next-line class-methods-use-this
   async loadBookComponents(bookComponentUUIDArray, options) {
     const { model: BookComponent } = require('../bookComponent')
+    const { model: PublishedFileVersion } = require('../publishedFileVersion')
+
     const partsOn = options.group_chapters_in_parts === true
 
-    bookComponentUUIDArray = await Promise.all(
-      bookComponentUUIDArray.map(async uuidx => {
-        return this.mapUUIDsToLatestPublishedVersion(uuidx)
-      }),
-    )
+    const bcs =
+      (await BookComponent.query()
+        .whereIn('id', bookComponentUUIDArray)
+        .andWhere(builder => {
+          if (!partsOn) {
+            builder.whereNot('component_type', 'part')
+          }
+        })
+        .orderByRaw(
+          `array_position(array['${bookComponentUUIDArray.join(
+            "'::uuid,'",
+          )}'::uuid], id)`,
+        )) || []
 
-    bookComponentUUIDArray = bookComponentUUIDArray.filter(
-      uuidx => uuidx !== false,
-    )
-
-    if (bookComponentUUIDArray.length < 1) {
-      return []
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0; i < bcs.length; i++) {
+      // eslint-disable-next-line no-await-in-loop
+      bcs[i].publishedFile = await PublishedFileVersion.query()
+        .withGraphJoined('fileVersion.file')
+        .findOne({
+          'publishedFileVersions.bookComponentId': bcs[i].id,
+        })
+        .orderByRaw('published_file_versions.version_name::int desc')
     }
 
-    let bcs = await BookComponent.query()
-      .select('book_component.*', 'publishedFiles.*')
-      .joinRelated('publishedFiles')
-      .skipUndefined()
-      .whereIn('book_component.id', bookComponentUUIDArray)
-      .whereNotNull('publishedFiles.id')
-      .andWhere(builder => {
-        if (partsOn) {
-          builder.orWhereIn('book_component.component_type', ['part'])
-        }
-      })
-      .orderByRaw(
-        `array_position(array['${bookComponentUUIDArray.join(
-          "'::uuid,'",
-        )}'::uuid], book_component.id)`,
-      )
-
-    return (bcs = await Promise.all(
-      (bcs || []).map(async bookComponent => {
-        bookComponent.convertedFile = await BookComponent.getFiles()
-          .where({ 'file_versions.category': 'converted' })
-          .andWhere(builder => {
-            const statusFilter = (options || {}).statusfilter
-
-            if ((statusFilter || []).length > 0) {
-              builder.orWhereIn('file_versions.status', statusFilter)
-            }
-          })
-          .for(bookComponent.id)
-          .orderByRaw('file_versions.version_name::int desc')
-          .first()
-
-        return bookComponent
-      }),
-    ))
+    return bcs.filter(
+      bc => bc.publishedFile !== undefined || bc.componentType === 'part',
+    )
   }
 
   async getBookComponentsByDivision(options) {
