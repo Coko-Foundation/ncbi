@@ -72,6 +72,7 @@ type MetadataBook {
   isbn: String
   issn: String
   language: String
+  processingInstructions: [String]
   licenseStatement: String
   licenseType: String
   licenseUrl: String

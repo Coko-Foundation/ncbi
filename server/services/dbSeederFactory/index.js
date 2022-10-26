@@ -7,6 +7,7 @@ const {
   Book,
   BookComponent,
   Division,
+  Errors,
   FileVersion,
   File,
   User,
@@ -116,6 +117,13 @@ const addSeedFactory = () => {
   })
 
   seeder.addFactory({
+    id: 'error',
+    tableName: Errors,
+    dataProvider: data => data,
+    refs: [],
+  })
+
+  seeder.addFactory({
     id: 'book',
     tableName: Book,
     dataProvider: data => ({
@@ -133,14 +141,109 @@ const addSeedFactory = () => {
   })
 
   seeder.addScenario({
+    id: 'addUser',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      const passwordHash = await User.hashPassword(data.password)
+
+      const user = await seeder.insert('user', {
+        username: data.username,
+        passwordHash,
+        email: data.email,
+        givenName: data.username,
+        surname: 'seed',
+      })
+
+      if (data.sysAdmin) {
+        let sysAdminTeam = await Team.query().findOne({
+          global: true,
+          role: 'sysAdmin',
+        })
+
+        if (!sysAdminTeam) {
+          sysAdminTeam = await seeder.insert('team', {
+            global: true,
+            role: 'sysAdmin',
+          })
+        }
+
+        await seeder.insert('teamMember', {
+          status: 'enabled',
+          userId: user.id,
+          teamId: sysAdminTeam.id,
+        })
+
+        knex.raw('COMMIT')
+        return { user, sysAdminTeam }
+      }
+
+      knex.raw('COMMIT')
+      return { user }
+    },
+  })
+
+  seeder.addScenario({
+    id: 'addTeamMemberToUser',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      let { team, user } = data
+
+      const foundUser = await User.query().findOne({
+        username: user.username,
+      })
+
+      if (!team.id) {
+        team = await Team.query().findOne({
+          objectId: team.objectId,
+          role: team.role,
+        })
+      }
+
+      await seeder.insert('teamMember', {
+        status: 'enabled',
+        userId: foundUser.id,
+        teamId: team.id,
+      })
+
+      knex.raw('COMMIT')
+
+      return true
+    },
+  })
+
+  seeder.addScenario({
     id: 'addAdmin',
     // eslint-disable-next-line no-shadow
     insert: async (storage, data) => {
       const { knex } = storage
       knex.raw('BEGIN')
+
       const passwordHash = await User.hashPassword(data.password)
 
-      const user = await seeder.insert('user', {
+      let user = null
+
+      const adminExists = await User.query().findOne({ username: 'admin' })
+
+      if (adminExists) {
+        user = await User.query()
+          .patch({
+            email: data.email,
+            passwordHash,
+          })
+          .findOne({ username: 'admin' })
+          .returning('*')
+
+        knex.raw('COMMIT')
+        return { user }
+      }
+
+      user = await seeder.insert('user', {
         username: data.username,
         passwordHash,
         email: data.email,
@@ -152,6 +255,7 @@ const addSeedFactory = () => {
       })
 
       await seeder.insert('teamMember', {
+        status: 'enabled',
         userId: user.id,
         teamId: sysAdminTeam.id,
       })
@@ -203,6 +307,117 @@ const addSeedFactory = () => {
         file: {
           category: 'source',
         },
+      })
+
+      knex.raw('COMMIT')
+      return { bookComponent, book, user, fileVersion }
+    },
+  })
+
+  seeder.addScenario({
+    id: 'addBookComponentWithCustomStatus',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      const user = data.user || (await seeder.insert('user', {}))
+
+      const book = await seeder.insert('book', {
+        user,
+      })
+
+      const division = await seeder.insert('division', { book })
+
+      const bookComponent = await seeder.insert('bookComponent', {
+        ...data,
+        status: 'in-review',
+        book,
+        user,
+        division,
+      })
+
+      const fileVersion = await seeder.insert('fileVersion', {
+        ...data,
+        status: 'loading-preview',
+        bookComponentId: bookComponent.id,
+        user,
+        file: {
+          category: 'converted',
+        },
+      })
+
+      await seeder.insert('fileVersion', {
+        ...data,
+        status: 'loading-preview',
+        category: 'source',
+        bookComponentId: bookComponent.id,
+        user,
+        file: {
+          category: 'source',
+        },
+      })
+
+      await seeder.insert('error', {
+        objectId: bookComponent.id,
+        severity: 'error',
+        errorCategory: 'loading-errors',
+      })
+
+      knex.raw('COMMIT')
+      return { bookComponent, book, user, fileVersion }
+    },
+  })
+
+  seeder.addScenario({
+    id: 'addBookWithCustomStatus',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      const user = data.user || (await seeder.insert('user', {}))
+
+      const book = await seeder.insert('book', {
+        user,
+        status: 'in-review',
+      })
+
+      const division = await seeder.insert('division', { book })
+
+      const bookComponent = await seeder.insert('bookComponent', {
+        ...data,
+        status: 'in-review',
+        book,
+        user,
+        division,
+      })
+
+      const fileVersion = await seeder.insert('fileVersion', {
+        ...data,
+        status: 'loading-preview',
+        bookId: book.id,
+        user,
+        file: {
+          category: 'converted',
+        },
+      })
+
+      await seeder.insert('fileVersion', {
+        ...data,
+        status: 'loading-preview',
+        category: 'source',
+        bookId: book.id,
+        user,
+        file: {
+          category: 'source',
+        },
+      })
+
+      await seeder.insert('error', {
+        objectId: book.id,
+        severity: 'error',
+        errorCategory: 'loading-errors',
       })
 
       knex.raw('COMMIT')

@@ -21,18 +21,43 @@ const COLLECTION_FIELDS = gql`
           status
           sourceFiles {
             id
-            status
-            id
             created
             updated
+            name
+            source
+            mimeType
+            versionName
+            status
+            bcfId
+            parentId
+            copied
             tag
+            owner {
+              id
+              username
+              givenName
+              surname
+            }
           }
           convertedFile {
             id
-            status
-            id
             created
             updated
+            name
+            source
+            mimeType
+            versionName
+            status
+            bcfId
+            parentId
+            copied
+            tag
+            owner {
+              id
+              username
+              givenName
+              surname
+            }
           }
 
           metadata {
@@ -80,6 +105,46 @@ const COLLECTION_FIELDS = gql`
           chapterIndependently
         }
         status
+        sourceFiles {
+          id
+          created
+          updated
+          name
+          source
+          mimeType
+          versionName
+          status
+          bcfId
+          parentId
+          copied
+          tag
+          owner {
+            id
+            username
+            givenName
+            surname
+          }
+        }
+        convertedFile {
+          id
+          created
+          updated
+          name
+          source
+          mimeType
+          versionName
+          status
+          bcfId
+          parentId
+          copied
+          tag
+          owner {
+            id
+            username
+            givenName
+            surname
+          }
+        }
         title
         subTitle
         fundedContentType
@@ -214,18 +279,43 @@ const COLLECTION_FIELDS = gql`
         status
         sourceFiles {
           id
-          status
-          id
           created
           updated
+          name
+          source
+          mimeType
+          versionName
+          status
+          bcfId
+          parentId
+          copied
           tag
+          owner {
+            id
+            username
+            givenName
+            surname
+          }
         }
         convertedFile {
           id
-          status
-          id
           created
           updated
+          name
+          source
+          mimeType
+          versionName
+          status
+          bcfId
+          parentId
+          copied
+          tag
+          owner {
+            id
+            username
+            givenName
+            surname
+          }
         }
 
         metadata {
@@ -251,18 +341,43 @@ const COLLECTION_FIELDS = gql`
       }
       sourceFiles {
         id
-        status
-        id
         created
         updated
+        name
+        source
+        mimeType
+        versionName
+        status
+        bcfId
+        parentId
+        copied
         tag
+        owner {
+          id
+          username
+          givenName
+          surname
+        }
       }
       convertedFile {
         id
-        status
-        id
         created
         updated
+        name
+        source
+        mimeType
+        versionName
+        status
+        bcfId
+        parentId
+        copied
+        tag
+        owner {
+          id
+          username
+          givenName
+          surname
+        }
       }
       metadata {
         url

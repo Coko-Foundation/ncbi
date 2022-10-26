@@ -3,25 +3,21 @@ import {
   completeBook,
   organisation,
   workflows,
+  seededUser,
 } from '../support/credentials'
 
 describe('Testing XML workflow', () => {
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
+    cy.exec(`node ./scripts/createOrg.js ${organisation.name}`)
+
+    cy.exec(`node ./scripts/seedUser.js create seededUser`)
   })
 
   beforeEach(() => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
-  })
-
-  it('Creating an organisation with XML wokflow', () => {
-    cy.addOrganisation(
-      organisation,
-      workflows[2],
-      'name="settings.type.publisher"',
-    )
   })
 
   it('Creating an XML complete book', () => {
@@ -237,11 +233,17 @@ describe('Files Tab Upload', () => {
 
     cy.get('button[data-test-id="converted-remove-btn"]').click()
 
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload')
+
     cy.get('[data-test-id="upload-converted-input"]').attachFile([
       'ukhta2501.bxml',
     ])
 
     cy.contains('Save').click()
+    cy.wait('@waitForUpload')
   })
 
   it('Checking Metadata', () => {
@@ -309,5 +311,133 @@ describe('Files Tab Upload', () => {
       'div',
       'Non-benzodiazepine hypnotic use for sleep disturbance in people aged over 55 years living with dementia: a series of cohort studies',
     )
+  })
+
+  it('Errors tab and help pannel', () => {
+    cy.contains(organisation.name).click()
+
+    cy.contains(
+      'Non-benzodiazepine hypnotic use for sleep disturbance in people aged over 55 years living with dementia: a series of cohort studies',
+    ).click()
+
+    // eslint-disable-next-line jest/valid-expect-in-promise
+    cy.url().then(url => {
+      const orgId = url.split('/')[4]
+      const bookId = url.split('/')[6]
+
+      cy.exec(
+        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${bookId} editor`,
+      )
+
+      cy.exec(
+        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${orgId} editor`,
+      )
+
+      cy.exec(
+        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${orgId} user`,
+      )
+    })
+
+    cy.reload()
+    cy.get('[data-test-id="errors-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type(`hi @${seededUser.givenName}{enter}`)
+    cy.get('[data-test-id="send-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+    )
+
+    cy.login(seededUser)
+    cy.contains(organisation.name).click()
+
+    cy.contains(
+      'Non-benzodiazepine hypnotic use for sleep disturbance in people aged over 55 years living with dementia: a series of cohort studies',
+    ).click()
+
+    cy.get('[data-test-id="errors-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      `hi @${seededUser.givenName} seed`,
+    )
+
+    cy.get('[data-test-id="send-feedback"]').click()
+  })
+
+  it('Preview tab', () => {
+    cy.contains(organisation.name).click()
+
+    cy.contains(
+      'Non-benzodiazepine hypnotic use for sleep disturbance in people aged over 55 years living with dementia: a series of cohort studies',
+    ).click()
+
+    // eslint-disable-next-line jest/valid-expect-in-promise
+    cy.url().then(url => {
+      const orgId = url.split('/')[4]
+      const bookId = url.split('/')[6]
+
+      cy.exec(
+        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${bookId} editor`,
+      )
+
+      cy.exec(
+        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${orgId} editor`,
+      )
+
+      cy.exec(
+        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${orgId} user`,
+      )
+    })
+
+    cy.reload()
+    // cy.get('[data-test-id="errors-tab"]').click()
+    // cy.get('[data-test-id="show-feedback"]').click()
+    // cy.get('.mentions__input').type(`hi @${seededUser.givenName}{enter}`)
+    // cy.get('[data-test-id="send-feedback"]').click()
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+    cy.get('.mentions__input').type(`hi @${seededUser.givenName}{enter}`)
+    cy.get('[data-test-id="send-feedback"]').click()
+
+    // Attach a file to review
+    cy.get('[data-test-id="file-input-feedback"]').attachFile('chapter_01.docx')
+    cy.get('[data-test-id="send-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="author-name"]',
+      admin.username.charAt(0).toUpperCase() + admin.username.slice(1),
+    )
+
+    cy.login(seededUser)
+    cy.contains(organisation.name).click()
+
+    cy.contains(
+      'Non-benzodiazepine hypnotic use for sleep disturbance in people aged over 55 years living with dementia: a series of cohort studies',
+    ).click()
+
+    // cy.get('[data-test-id="errors-tab"]').click()
+    // cy.get('[data-test-id="show-feedback"]').click()
+
+    // cy.contains(
+    //   '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+    //   `hi @${seededUser.givenName} seed`,
+    // )
+
+    // cy.get('[data-test-id="send-feedback"]').click()
+    cy.get('[data-test-id="preview-tab"]').click()
+    cy.get('[data-test-id="show-feedback"]').click()
+
+    cy.contains(
+      '[data-test-id="feedback-container"] [data-test-id="message-content"]',
+      `hi @${seededUser.givenName} seed`,
+    )
+
+    // Check if the file appears in Review section
+    cy.get('div[data-test-id="files-tab"]').click()
+    cy.contains('Review').click()
+    cy.contains('chapter_01.docx')
   })
 })

@@ -7,6 +7,7 @@ const omit = require('lodash/omit')
 const { Organisation, Team } = require('@pubsweet/models')
 
 const { publisherRequest } = require('../../../axiosService')
+const NCBIError = require('../../../NCBIError')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -76,7 +77,7 @@ class UpdateCommand {
         }
 
         if (status === 500) {
-          throw new Error('Creating ncbi Book Request failed ', data.body)
+          throw new NCBIError('Creating ncbi Book Request failed ', data.body)
         }
       }),
     )

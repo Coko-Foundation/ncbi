@@ -1,15 +1,19 @@
+/* eslint-disable cypress/no-unnecessary-waiting */
 import {
   admin,
   chapterProcessedBook,
   organisation,
   generalUser,
-  workflows,
 } from '../support/credentials'
 
 describe('Testing word workflow', () => {
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
+
+    cy.exec(
+      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
+    )
   })
 
   beforeEach(() => {
@@ -22,24 +26,6 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.wait('@getOrganisations')
-  })
-
-  it('Creating an organisation which supports books in Word wokflow', () => {
-    cy.addOrganisation(
-      organisation,
-      workflows[1],
-      'name="settings.type.publisher"',
-    )
-  })
-
-  it('Creating a Word chapter processed book', () => {
-    cy.contains(organisation.name).click()
-
-    cy.addBook(
-      chapterProcessedBook.title,
-      workflows[1].name,
-      'Individual chapters',
-    )
   })
 
   it('Checking bulk uploads', () => {
@@ -109,8 +95,7 @@ describe('Testing word workflow', () => {
     )
 
     cy.get('[data-test-id="book-uplaod"]').click()
-
-    cy.contains('div', 'New Upload').click()
+    cy.get('[data-test-id="Untitled-wrapper"]').click()
 
     cy.log('Adding files to review tab')
 
@@ -202,18 +187,7 @@ describe('Testing word workflow', () => {
   it('Adding part', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="bookSettings"]').click()
-    cy.get('[data-test-id="group-chapters-into-parts-lock"]').click()
-    cy.get('[name="groupChaptersInParts"]').click({ force: true })
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSettingUpdate')
-
-    cy.get('[data-test-id="save-book-settings"]').click({ force: true })
-    cy.wait('@waitForSettingUpdate')
-
+    cy.wait(2000)
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
@@ -233,8 +207,9 @@ describe('Testing word workflow', () => {
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    // cy.contains('div', 'Part32').click()
-    cy.get('[data-test-id="Part32-wrapper"]').click({ force: true })
+    cy.wait(2000)
+    cy.contains('div', 'Part32').click()
+    cy.wait(1000)
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -249,8 +224,8 @@ describe('Testing word workflow', () => {
   it('updating parts', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    // cy.contains('div', 'Part32').click()
-    cy.get('[data-test-id="Part32-wrapper"]').click({ force: true })
+    cy.wait(1000)
+    cy.contains('div', 'Part32').click()
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
       `{backspace}{backspace}45`,
@@ -265,6 +240,7 @@ describe('Testing word workflow', () => {
   it('checking updated file and deleting contributors', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(1000)
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
@@ -288,7 +264,7 @@ describe('Testing word workflow', () => {
   it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    // cy.contains('div', 'New Upload').click()
+    cy.wait(1000)
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -306,6 +282,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="files-tab"]').click()
+    cy.reload()
     cy.get('[data-test-id="metadata-tab"]').click()
 
     cy.get('[name="title"]')
@@ -413,6 +390,7 @@ describe('Testing word workflow', () => {
   it('checking if files are uploaded into their sections properly', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(1000)
     cy.get('[data-test-id="bookUpload"]').click()
 
     cy.get('[type="file"]').attachFile([
@@ -427,8 +405,10 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="book-uplaod"]').click()
     cy.wait('@waitForUpload')
+    cy.get('[data-test-id="modalBody"]').should('not.exist')
     // cy.get('[data-test-id="close-modal"]').click()
 
+    cy.wait(3000)
     cy.contains('frontmatterpart.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -438,7 +418,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-
+    cy.wait(2000)
     cy.contains('bgd-biotin.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -448,7 +428,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-
+    cy.wait(2000)
     cy.contains('glossary.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -458,7 +438,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="converted-save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-
+    cy.wait(2000)
     cy.contains('[data-test-id="frontMatter"]', 'frontmatterpart.xml')
 
     cy.contains('[data-test-id="body"]', 'bgd-biotin.xml')
@@ -468,15 +448,12 @@ describe('Testing word workflow', () => {
   it('checking versions in supplementary files', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-
-    // cy.contains('bgd-biotin.xml').click()
-    cy.get(
-      '[data-test-id="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file-wrapper"]',
-    ).click()
+    cy.wait(2000)
+    cy.contains('span', 'bgd-biotin.xml').click()
 
     cy.get('[data-test-id="files-tab"]').click()
-    cy.contains('div', 'Source').click()
-    cy.contains('div', 'Converted').click()
+    cy.contains('span', 'Source').click()
+    cy.contains('span', 'Converted').click()
 
     cy.checkFileSection(
       'Supplementary',
@@ -490,10 +467,13 @@ describe('User tests', () => {
 
   it('creating a new user', () => {
     cy.addUser(generalUser)
+  })
+
+  it('user request access', () => {
     cy.login(generalUser)
     cy.get('[data-test-id="org-access-btn"]').click({ force: true })
     cy.contains('div', 'Organization Access')
-    cy.get('.select__control ').focus().type(`${organisation.name} {enter}`)
+    cy.get('.select__control ').type(`${organisation.name} {enter}`)
     cy.get('[data-test-id="request-access"]').click()
     cy.contains('div', 'Request Submitted')
   })
@@ -501,8 +481,10 @@ describe('User tests', () => {
   it('accepting the user', () => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
+    cy.wait(200)
     cy.contains(organisation.name).click()
     cy.get('[data-test-id="users-tab"]').click()
+    cy.wait(500)
     cy.contains('div', generalUser.username).click()
 
     cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
@@ -523,6 +505,7 @@ describe('User tests', () => {
     cy.contains('button', 'Cancel').click()
     cy.get('[data-test-id="books-and collections-tab"]').click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(2000)
     cy.contains('span', 'bgd-biotin.xml').click()
     cy.get('[data-test-id="team-tab" ]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
@@ -567,7 +550,7 @@ describe('User tests', () => {
 
   it('adding user to the book team', () => {
     cy.login(admin)
-    // cy.contains(organisation.name).click()
+    cy.contains(organisation.name)
     cy.contains(chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookTeams"]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
@@ -587,6 +570,7 @@ describe('User tests', () => {
     cy.login(admin)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(2000)
     cy.contains('bgd-biotin.xml').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
@@ -605,6 +589,7 @@ describe('User tests', () => {
     cy.login(generalUser)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait(2000)
     cy.contains('bgd-biotin.xml').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()

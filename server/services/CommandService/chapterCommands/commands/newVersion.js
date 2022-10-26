@@ -22,12 +22,20 @@ class NewVersionCommand {
 
   async validate() {
     const book = await Book.query().findOne({ id: this.data.bookId })
+
+    if (!book.settings.multiplePublishedVersions)
+      throw new Error(
+        `Validation Failure for command: ${this.title()}. Could not find a book with the id: ${
+          this.data.bookId
+        }`,
+      )
+
     return book.settings.multiplePublishedVersions
   }
 
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return 'Chapter NewVersion Command'
+    return 'Chapter New Version Command'
   }
 
   async run() {

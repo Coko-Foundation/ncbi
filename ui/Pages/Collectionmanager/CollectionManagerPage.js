@@ -239,9 +239,8 @@ const CollectionManagerPage = props => {
     : selectedRows.map(x => ({
         workflow: x.workflow,
         chapterIndependently: false,
-        ...(x.bookComponents.length > 0
-          ? x.bookComponents[0]
-          : selectedRows[0]),
+
+        ...(x.bookComponents.length > 0 ? x.bookComponents[0] : x),
       }))
 
   return (
@@ -400,7 +399,7 @@ const CollectionManagerPage = props => {
                 key="reload-preview-books"
                 loading={actionsLoader.isReconverting}
                 onClick={() => {
-                  reloadPreviewBooks(selectedRows.map(x => x.bookComponents[0]))
+                  reloadPreviewBooks(selectedRows)
                   setSelectedRows([])
                 }}
                 primary

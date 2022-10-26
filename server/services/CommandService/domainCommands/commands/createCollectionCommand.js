@@ -20,6 +20,8 @@ const {
   getAliasWithoutVersion,
 } = require('../../../../_helpers')
 
+const NCBIError = require('../../../NCBIError')
+
 class CreateCollectionCommand {
   // eslint-disable-next-line class-methods-use-this
   title() {
@@ -85,7 +87,7 @@ class CreateCollectionCommand {
 
       if (updatedData.meta && updatedData.meta.status !== 'ok') {
         logger.error(updatedData.body)
-        throw new Error('Update domain request failed')
+        throw new NCBIError('Update domain request failed')
       }
 
       const collection = await Collection.query(this.transaction)
@@ -111,10 +113,10 @@ class CreateCollectionCommand {
     if (status >= 500) {
       // eslint-disable-next-line no-console
       console.log(JSON.stringify(data.body))
-      throw new Error('Creating ncbi Book Request failed ', data.body)
+      throw new NCBIError('Creating ncbi Book Request failed ', data.body)
     }
 
-    throw new Error('Could not create domain')
+    throw new NCBIError('Could not create domain')
   }
 }
 

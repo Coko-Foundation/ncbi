@@ -49,12 +49,19 @@ class IncreaseFileVersionCommand {
       this.transaction,
     )
 
-    return !(
+    const result = !(
       (sourceFile && sourceFile.status === 'loading-preview') ||
       (sourceFile && sourceFile.status === 'converting') ||
       (convertedFile && convertedFile.status === 'loading-preview') ||
       (convertedFile && convertedFile.status === 'converting')
     )
+
+    if (!result)
+      throw new Error(
+        `Validation Failure for command: ${this.title()}. Cannot increase the file version as the previous version is either loading-preview or converting.`,
+      )
+
+    return result
   }
 
   async run() {
@@ -87,7 +94,13 @@ class IncreaseFileVersionCommand {
         .findOne({ id: book.id })
     }
 
-    await book.updateStatus(this.transaction)
+    if (book.collectionId) {
+      const { collection } = await book
+        .$query(this.transaction)
+        .joinEager('collection')
+
+      await collection.updateCollectionStatus(this.transaction)
+    }
 
     return book
   }

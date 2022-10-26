@@ -2,6 +2,7 @@ const { logger } = require('@coko/server')
 
 const { domainRequest } = require('../../../axiosService')
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
+const NCBIError = require('../../../NCBIError')
 
 const BASE_MESSAGE = 'Update domain template command:'
 
@@ -31,7 +32,7 @@ class CreateDomainTemplateCommand {
 
       if (detailsData.meta.status !== 'ok') {
         logger.error(detailsData.body)
-        throw new Error('Get domain details request failed')
+        throw new NCBIError('Get domain details request failed')
       }
 
       const template = detailsData.body
@@ -53,11 +54,11 @@ class CreateDomainTemplateCommand {
 
       if (updatedData.meta && updatedData.meta.status !== 'ok') {
         logger.error(updatedData.body)
-        throw new Error('Update domain request failed')
+        throw new NCBIError('Update domain request failed')
       }
     } catch (error) {
       error.message = `${BASE_MESSAGE} ${error.message}`
-      throw error
+      throw new NCBIError(error.message)
     }
   }
 }

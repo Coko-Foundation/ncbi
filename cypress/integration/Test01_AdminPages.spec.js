@@ -360,6 +360,43 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains(chapterProcessedBook.title).should('not.exist')
   })
 
+  it('Checking navigation on organisation, collection and book pages', () => {
+    // Navigation book-org page
+    cy.contains(organisation.name).click()
+    cy.get('.AppBar__Item-sc-1tmi0jv-4').contains('TestOrganisation')
+    cy.contains(completeBook.title).click()
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('getOrganisationPage')
+
+    cy.get('.BackLink__StyledLink-rm04mb-0 > :nth-child(2)')
+      .contains('Back to TestOrganisation')
+      .click()
+
+    cy.wait('@getOrganisationPage')
+
+    // Navigation org page-collection-book
+    cy.contains(collection.title).click()
+
+    cy.get('.BackLink__StyledLink-rm04mb-0 > :nth-child(2)').contains(
+      'Back to TestOrganisation',
+    )
+
+    cy.contains(chapterProcessedBook.title).click()
+
+    cy.get('.BackLink__StyledLink-rm04mb-0 > :nth-child(2)')
+      .contains('Back to testCollection')
+      .click()
+
+    cy.get('div[data-test-id="testCollection"]')
+
+    cy.get('.BackLink__StyledLink-rm04mb-0 > :nth-child(2)')
+      .contains('Back to TestOrganisation')
+      .click()
+  })
+
   it('creating book 1', () => {
     cy.contains(organisation.name).click()
 

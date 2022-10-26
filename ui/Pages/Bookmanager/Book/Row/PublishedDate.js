@@ -41,7 +41,7 @@ const Label = styled.span`
 const publishedDate = versions => {
   let publishedVersions = []
 
-  const Published = versions.reverse()
+  const Published = [...versions].reverse()
 
   Published.forEach(published => {
     publishedVersions = publishedVersions.concat(

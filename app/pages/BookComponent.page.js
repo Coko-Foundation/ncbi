@@ -194,7 +194,7 @@ const BookComponentManager = () => {
     })
 
     window.location.assign(
-      `/organizations/${organizationId}/bookmanager/${bookId}/part/${partId}/${createNewPublishedVersion?.bookComponentVersionId}`,
+      `/organizations/${organizationId}/bookmanager/${bookId}/${createNewPublishedVersion?.bookComponentVersionId}${partId}`,
     )
   }
 
@@ -204,7 +204,7 @@ const BookComponentManager = () => {
     ]
 
     history.push(
-      `/organizations/${organizationId}/bookmanager/${bookId}/part/${partId}/${bookComponentVersionId}`,
+      `/organizations/${organizationId}/bookmanager/${bookId}/${bookComponentVersionId}${partId}`,
     )
   }
 

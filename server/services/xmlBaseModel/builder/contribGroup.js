@@ -1,4 +1,5 @@
 /* eslint-disable class-methods-use-this */
+const { isArray } = require('lodash')
 const XmlBuilder = require('./xmlBuilder')
 const Contrib = require('./contrib')
 const Affiliation = require('./affiliation')
@@ -22,21 +23,25 @@ class ContribGroup extends XmlBuilder {
 
     if (this.data.author) {
       this.data.author.forEach(author => {
-        author.affiliation.forEach(affiliation => {
-          affiliations = [...affiliations, affiliation]
-        })
+        if (author.affiliation && isArray(author.affiliation)) {
+          author.affiliation.forEach(affiliation => {
+            affiliations = [...affiliations, affiliation]
+          })
+        }
       })
     }
 
     if (this.data.editor) {
       this.data.editor.forEach(editor => {
-        editor.affiliation.forEach(affiliation => {
-          affiliations = [...affiliations, affiliation]
-        })
+        if (editor.affiliation && isArray(editor.affiliation)) {
+          editor.affiliation.forEach(affiliation => {
+            affiliations = [...affiliations, affiliation]
+          })
+        }
       })
     }
 
-    if (affiliations) {
+    if (affiliations.length) {
       affiliationsList = Array.from(new Set(affiliations)).map(
         (affiliation, index) =>
           new Affiliation(

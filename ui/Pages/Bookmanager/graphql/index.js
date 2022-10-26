@@ -981,6 +981,7 @@ const GET_BOOK = gql`
         issn
         licenseStatement
         licenseType
+        licenseUrl
         notes {
           description
           title
