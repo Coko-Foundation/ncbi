@@ -110,7 +110,7 @@ describe('Files Tab Upload', () => {
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-source-input"]').attachFile(['ukhta2501.xml'])
-    cy.get('button[data-test-id="source-save-btn"]').click()
+    cy.get('button[data-test-id="save-btn"]').click()
 
     cy.contains('add tag').type('main_xml{enter}')
   })
@@ -155,7 +155,9 @@ describe('Files Tab Upload', () => {
 
     cy.get('button[data-test-id="book-comp-delete"]').click()
     cy.get('button[data-test-id="confirm"]').click()
-    cy.contains('No files available').scrollIntoView().click()
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
+    cy.contains('No files available').scrollIntoView()
   })
 
   it('Uploading multiple Supplementary files', () => {
@@ -193,10 +195,11 @@ describe('Files Tab Upload', () => {
     cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
+    cy.contains('Converted').click()
 
     cy.contains('Images').click()
 
-    cy.get('span[data-test-id="extended-icon-trash-2"]').click()
+    cy.get('[data-test-id="book-comp-delete"]').click()
     cy.get('button[data-test-id="confirm"]').click()
     cy.contains('No files available').scrollIntoView().click()
   })
@@ -231,7 +234,7 @@ describe('Files Tab Upload', () => {
       'File extension should be .xml or .bxml',
     )
 
-    cy.get('button[data-test-id="converted-remove-btn"]').click()
+    cy.get('button[data-test-id="remove-btn"]').click()
 
     cy.intercept({
       method: 'POST',

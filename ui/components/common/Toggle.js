@@ -135,7 +135,7 @@ const Toggle = ({
   note,
   onBlur,
   onClick,
-  testId,
+  'data-test-id': testId,
 }) => {
   const [isLocked, setLocked] = useState(locked)
 
@@ -229,8 +229,6 @@ Toggle.propTypes = {
   name: PropTypes.string,
   /** Display a note about the toggle above it */
   note: PropTypes.string,
-  /** provides value to data attribute **/
-  testId: PropTypes.string,
 }
 
 Toggle.defaultProps = {
@@ -242,7 +240,6 @@ Toggle.defaultProps = {
   labelChecked: null,
   labelPosition: 'left',
   lockPosition: 'right',
-  testId: null,
   name: null,
   note: null,
 }

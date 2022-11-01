@@ -260,6 +260,7 @@ const StepOne = props => {
                 />
 
                 <Select
+                  data-test-id="collection-select"
                   description={getDescription('collection')}
                   disabled={
                     isFunderOrganization &&
@@ -272,10 +273,10 @@ const StepOne = props => {
                   isClearable
                   label="Collection"
                   options={finalCollectionOptions}
-                  testId="collection-select"
                 />
 
                 <Select
+                  data-test-id="contentType-select"
                   description={s(
                     'fieldDescriptions.bookSettingsForm.contentType',
                   )}
@@ -290,7 +291,6 @@ const StepOne = props => {
                   onChange={handleFundedContentTypeChange}
                   options={fundedContentTypeOptions}
                   required
-                  testId="contentType-select"
                 />
 
                 <Radio
@@ -344,7 +344,7 @@ const StepOne = props => {
               </FormSection>
 
               <ButtonWrapper>
-                <Button status="primary" testId="next-step" type="submit">
+                <Button data-test-id="next-step" status="primary" type="submit">
                   Next
                 </Button>
               </ButtonWrapper>

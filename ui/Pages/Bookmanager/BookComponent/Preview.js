@@ -361,7 +361,7 @@ const Preview = ({
                 ]}
               >
                 <Button
-                  dataTestId="book-comp-publish"
+                  data-test-id="book-comp-publish"
                   disabled={
                     publishing ||
                     disablePublish() ||
@@ -374,7 +374,6 @@ const Preview = ({
                   }
                   onClick={() => handlePublish()}
                   status="primary"
-                  testId="book-comp-publish"
                 >
                   {publishing ? 'Publishing...' : 'Publish'}
                 </Button>

@@ -191,8 +191,6 @@ const Button = props => {
     outlined,
     status,
     separator,
-
-    testId,
     ...rest
   } = props
 
@@ -246,7 +244,6 @@ const Button = props => {
   return (
     <StyledButton
       className={className}
-      data-test-id={testId}
       disabled={disabled}
       onClick={onClick}
       outlined={outlined}
@@ -284,8 +281,6 @@ Button.propTypes = {
   loading: PropTypes.bool,
   /** Makes button a outlined */
   outlined: PropTypes.bool,
-  /** used for data attribute */
-  testId: PropTypes.string,
 }
 
 Button.defaultProps = {
@@ -296,7 +291,6 @@ Button.defaultProps = {
   iconPosition: 'start',
   loading: false,
   outlined: false,
-  testId: null,
 }
 
 export default Button

@@ -159,7 +159,7 @@ export const CreatableSelectComponent = ({
   multiple,
   onChange,
   options,
-  testId,
+  'data-test-id': testId,
   hideSelectedOptions,
   ...rest
 }) => {
@@ -209,7 +209,7 @@ export const CreatableSelectComponent = ({
           x => hideSelectedOptions && !(value || []).includes(x.value),
         )}
         {...rest}
-        testId={testId}
+        data-test-id={testId}
         value={selectValue.filter(x => !!x)}
       />
 
@@ -293,7 +293,6 @@ export const ToggleComponent = ({
         className={className}
         label={label}
         onClick={handleClick}
-        testId={`${label.toLowerCase().split(' ').join('-')}-lock`}
         {...field}
         {...rest}
       />
@@ -347,7 +346,7 @@ export const TextAreaFieldComponent = ({ field, form, ...props }) => {
 }
 
 export const DateInputComponent = props => {
-  const { field, form, testId, ...rest } = props
+  const { field, form, 'data-test-id': testId, ...rest } = props
 
   const { name, value } = field
   const { setFieldTouched, setFieldValue } = form

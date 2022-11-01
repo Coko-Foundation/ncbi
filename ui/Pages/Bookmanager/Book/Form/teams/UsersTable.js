@@ -41,6 +41,7 @@ const UsersTable = ({
       cellRenderer: () => ({ rowData, ...params }) => (
         <LastColumn>
           <Button
+            data-test-id={`remove-${rowData.username}`}
             disabled={readonly}
             icon="trash-2"
             onClick={() => {
@@ -61,7 +62,6 @@ const UsersTable = ({
             }}
             outlined
             status="danger"
-            testId={`remove-${rowData.username}`}
             {...params}
           />
         </LastColumn>

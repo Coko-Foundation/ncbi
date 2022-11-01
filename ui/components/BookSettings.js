@@ -589,6 +589,7 @@ const BookSettings = props => {
                 <FormSection label="Content submission">
                   {show('collection') && (
                     <Select
+                      data-test-id="collection-select"
                       description={getDescription('collection')}
                       disabled={!allowed('collection')}
                       field={{ name: 'collection', value: collection }}
@@ -598,7 +599,6 @@ const BookSettings = props => {
                       isSearchable={false}
                       label="Collection"
                       options={collectionOptions}
-                      testId="collection-select"
                     />
                   )}
                   {
@@ -717,6 +717,7 @@ const BookSettings = props => {
                       <div>
                         {show('requireApprovalByOrgAdminOrEditor') && (
                           <Toggle
+                            data-test-id="org-admin-or-editor-lock"
                             description={getDescription(
                               'requireApprovalByOrgAdminOrEditor',
                             )}
@@ -793,6 +794,7 @@ const BookSettings = props => {
 
                   {show('openAccessStatus') && (
                     <Toggle
+                      data-test-id="open-access-status-lock"
                       description={getDescription('openAccessStatus')}
                       disabled={!allowed('openAccessStatus')}
                       field={{
@@ -809,6 +811,7 @@ const BookSettings = props => {
 
                   {show('UKPMC') && (
                     <Toggle
+                      data-test-id="ukpmc-lock"
                       description={getDescription('UKPMC')}
                       disabled={!allowed('UKPMC')}
                       field={{
@@ -825,6 +828,7 @@ const BookSettings = props => {
 
                   {show('supportMultiplePublishedVersions') && (
                     <Toggle
+                      data-test-id="support-multiple-published-versions-lock"
                       description={getDescription(
                         'supportMultiplePublishedVersions',
                       )}
@@ -843,6 +847,7 @@ const BookSettings = props => {
 
                   {show('indexInPubmed') && (
                     <Toggle
+                      data-test-id="index-book-in-pubmed-lock"
                       description={getDescription('indexInPubmed')}
                       disabled={!allowed('indexInPubmed')}
                       field={{
@@ -859,6 +864,7 @@ const BookSettings = props => {
 
                   {show('indexChaptersInPubmed') && (
                     <Toggle
+                      data-test-id="index-chapters-in-pubmed-lock"
                       description={getDescription('indexChaptersInPubmed')}
                       disabled={!allowed('indexChaptersInPubmed')}
                       field={{
@@ -959,6 +965,7 @@ const BookSettings = props => {
                 <FormSection label="Landing Page: Downloads">
                   {show('createBookLevelPdf') && (
                     <Toggle
+                      data-test-id="create-book-level-pdf-for-download-lock"
                       description={getDescription('createBookLevelPdf')}
                       disabled={!allowed('createBookLevelPdf')}
                       field={{
@@ -992,6 +999,7 @@ const BookSettings = props => {
 
                   {show('createChapterLevelPdf') && (
                     <Toggle
+                      data-test-id="create-chapter-level-pdf-for-download-lock"
                       description={getDescription('createChapterLevelPdf')}
                       disabled={!allowed('createChapterLevelPdf')}
                       field={{
@@ -1029,6 +1037,7 @@ const BookSettings = props => {
                 <FormSection label="Landing Page: Table of Contents">
                   {show('groupChaptersInParts') && (
                     <Toggle
+                      data-test-id="group-chapters-into-parts-lock"
                       description={getDescription('groupChaptersInParts')}
                       disabled={!allowed('groupChaptersInParts')}
                       field={{
@@ -1061,6 +1070,7 @@ const BookSettings = props => {
 
                   {show('orderChaptersBy') && (
                     <Select
+                      data-test-id="order-chapters-select"
                       description={getDescription('orderChaptersBy')}
                       disabled={!allowed('orderChaptersBy')}
                       field={{
@@ -1092,12 +1102,12 @@ const BookSettings = props => {
                         //   label: s('book.orderChaptersBy.dateUpdated'),
                         // },
                       ]}
-                      testId="order-chapters-select"
                     />
                   )}
 
                   {show('displayHeadingLevel') && (
                     <Select
+                      data-test-id="displayHeadingLevel"
                       description={getDescription('displayHeadingLevel')}
                       disabled={!allowed('displayHeadingLevel')}
                       field={{
@@ -1111,12 +1121,12 @@ const BookSettings = props => {
                       label="Display heading level"
                       options={displayHeadingOptions}
                       required
-                      testId="displayHeadingLevel"
                     />
                   )}
 
                   {show('tocExpansionLevel') && (
                     <Select
+                      data-test-id="tocExpansionLevel"
                       description={getDescription('tocExpansionLevel')}
                       disabled={!allowed('tocExpansionLevel')}
                       field={{
@@ -1149,7 +1159,6 @@ const BookSettings = props => {
                         },
                       ]}
                       required
-                      testId="tocExpansionLevel"
                     />
                   )}
 
@@ -1237,6 +1246,7 @@ const BookSettings = props => {
 
                   {show('questionAnswerStyle') && (
                     <Select
+                      data-test-id="question-answer-style-select"
                       description={getDescription('questionAnswerStyle')}
                       disabled={!allowed('questionAnswerStyle')}
                       field={{
@@ -1260,12 +1270,12 @@ const BookSettings = props => {
                           label: s('book.questionAnswerStyle.normal'),
                         },
                       ]}
-                      testId="question-answer-style-select"
                     />
                   )}
 
                   {show('displayObjectsLocation') && (
                     <Select
+                      data-test-id="display-objects-location-select"
                       description={getDescription('displayObjectsLocation')}
                       disabled={!allowed('displayObjectsLocation')}
                       field={{
@@ -1285,7 +1295,6 @@ const BookSettings = props => {
                           label: s('book.displayObjectsLocation.in-place'),
                         },
                       ]}
-                      testId="display-objects-location-select"
                     />
                   )}
                 </FormSection>
@@ -1295,6 +1304,7 @@ const BookSettings = props => {
                 <FormSection label="Display: Metadata">
                   {show('chapterLevelAffiliationStyle') && (
                     <Select
+                      data-test-id="chapter-level-affiliation-select"
                       description={getDescription(
                         'chapterLevelAffiliationStyle',
                       )}
@@ -1316,12 +1326,12 @@ const BookSettings = props => {
                           label: s('book.bookLevelAffiliationStyle.by-contrib'),
                         },
                       ]}
-                      testId="chapter-level-affiliation-select"
                     />
                   )}
 
                   {show('bookLevelAffiliationStyle') && (
                     <Select
+                      data-test-id="book-level-affiliation-select"
                       description={getDescription('bookLevelAffiliationStyle')}
                       disabled={!allowed('bookLevelAffiliationStyle')}
                       field={{
@@ -1341,7 +1351,6 @@ const BookSettings = props => {
                           label: s('book.bookLevelAffiliationStyle.at-end'),
                         },
                       ]}
-                      testId="book-level-affiliation-select"
                     />
                   )}
                 </FormSection>
@@ -1351,6 +1360,7 @@ const BookSettings = props => {
                 <FormSection label="Display: Reference Citations">
                   {show('citationType') && (
                     <Select
+                      data-test-id="citiation-select"
                       description={getDescription('citationType')}
                       disabled={!allowed('citationType')}
                       field={{
@@ -1360,6 +1370,7 @@ const BookSettings = props => {
                       form={formProps}
                       isSearchable={false}
                       label={s('book.citationType.name')}
+                      // required={isRequired('citationType')}
                       options={[
                         {
                           value: 'harvard',
@@ -1384,13 +1395,12 @@ const BookSettings = props => {
                           ),
                         },
                       ]}
-                      // required={isRequired('citationType')}
-                      testId="citiation-select"
                     />
                   )}
 
                   {show('referenceListStyle') && (
                     <Select
+                      data-test-id="reference-list-select"
                       description={getDescription('referenceListStyle')}
                       disabled={!allowed('referenceListStyle')}
                       field={{
@@ -1448,12 +1458,12 @@ const BookSettings = props => {
                           ),
                         },
                       ]}
-                      testId="reference-list-select"
                     />
                   )}
 
                   {show('xrefAnchorStyle') && (
                     <Select
+                      data-test-id="xref-anchor-select"
                       description={getDescription('xrefAnchorStyle')}
                       disabled={!allowed('xrefAnchorStyle')}
                       field={{
@@ -1481,7 +1491,6 @@ const BookSettings = props => {
                           label: s('book.xrefAnchorStyle.autodetect'),
                         },
                       ]}
-                      testId="xref-anchor-select"
                     />
                   )}
                 </FormSection>
@@ -1500,7 +1509,6 @@ const BookSettings = props => {
                       form={formProps}
                       label="Create version link"
                       labelPosition="left"
-                      testId="create-version-link"
                     />
                   )}
 
@@ -1532,12 +1540,12 @@ const BookSettings = props => {
               {showSubmitButton && (
                 <ButtonWrapper>
                   <Button
+                    data-test-id="saving-settings"
                     disabled={
                       (variant !== 'newBook' && !dirty) || isSaving || readonly
                     }
                     loading={isSaving}
                     status="primary"
-                    testId="save-settings"
                     type="submit"
                   >
                     {submitButtonLabel}

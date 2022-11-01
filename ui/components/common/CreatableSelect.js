@@ -139,7 +139,7 @@ const Select = props => {
     name,
     placeholder,
     required,
-    testId,
+    'data-test-id': testId,
     // value,
     ...rest
   } = props

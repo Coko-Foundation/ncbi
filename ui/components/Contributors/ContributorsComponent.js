@@ -34,7 +34,7 @@ const ContributorsComponent = props => {
       multiple: true,
       isSearchable: true,
       options: affiliations,
-      testId: 'affiliation-select',
+      'data-test-id': 'affiliation-select',
     },
     degrees: {
       label: 'Degrees',
@@ -151,11 +151,11 @@ const ContributorsComponent = props => {
       <Accordion
         headerRightComponent={
           <Button
+            data-test-id={`add-${name}`}
             disabled={disabled}
             icon="plus"
             onClick={handleClickAdd}
             status="primary"
-            testId={`add-${name}`}
           >
             {s('form.add')}
           </Button>

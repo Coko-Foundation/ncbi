@@ -881,12 +881,12 @@ const CollectionMetadataForm = props => {
 
                   {show('cover') && (
                     <CoverComponent
+                      data-test-id="cover"
                       disabled={!allow('cover')}
                       imageName={values.cover?.name}
                       imageUrl={values.cover?.url}
                       onChange={handleCoverChange}
                       placeholder={s('form.dropCover')}
-                      testId="cover"
                     />
                   )}
 
@@ -1120,13 +1120,13 @@ const CollectionMetadataForm = props => {
 
                   {show('abstractGraphic') && (
                     <CoverComponent
+                      data-test-id="abstractgraphic"
                       disabled={!allow('abstractGraphic')}
                       imageName={values.abstractGraphic?.name}
                       imageUrl={values.abstractGraphic?.url}
                       label={s('form.abstractGraphic')}
                       onChange={handleAbstractChange}
                       placeholder={s('form.dropGraphic')}
-                      testId="abstractgraphic"
                     />
                   )}
 
@@ -1198,6 +1198,7 @@ const CollectionMetadataForm = props => {
                 <FormSection label="Publication date">
                   {show('publicationDateType') && (
                     <Select
+                      data-test-id="publication-date-type-select"
                       disabled={!allow('publicationDateType')}
                       field={{
                         name: 'publicationDateType',
@@ -1207,7 +1208,6 @@ const CollectionMetadataForm = props => {
                       label={s('form.type')}
                       options={dateTypeOptions}
                       required={allow('publicationDateType')}
-                      testId="publication-date-type-select"
                     />
                   )}
 
@@ -1261,6 +1261,7 @@ const CollectionMetadataForm = props => {
                 <FormSection label="NCBI Custom metadata">
                   {show('bookSourceType') && (
                     <Select
+                      data-test-id="bookSourceType-select"
                       disabled={!allow('bookSourceType')}
                       field={{
                         name: 'bookSourceType',
@@ -1270,7 +1271,6 @@ const CollectionMetadataForm = props => {
                       label={s('form.bookSourceType')}
                       options={sourceTypeOptions}
                       required
-                      testId="bookSourceType-select"
                     />
                   )}
 
@@ -1392,6 +1392,7 @@ const CollectionMetadataForm = props => {
 
                   {show('openAccessLicense') && (
                     <Toggle
+                      data-test-id="open-access-license-lock"
                       disabled={isWholeBook || !allow('openAccessLicense')}
                       field={{
                         name: 'openAccessLicense',
@@ -1490,11 +1491,11 @@ const CollectionMetadataForm = props => {
                   />
 
                   <Button
+                    data-test-id="add-notes"
                     disabled={readOnly}
                     icon="plus"
                     onClick={handleAddNote}
                     status="primary"
-                    testId="add-notes"
                   >
                     {values.notes?.length === 0
                       ? s('form.addNote')

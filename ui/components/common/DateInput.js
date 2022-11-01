@@ -472,6 +472,7 @@ const DateInput = ({
           <>
             <UIcon
               color="#8a8383"
+              data-test-id="setdate-icon"
               onClick={handleSetToday}
               onKeyDown={handleOnKeyDownToday}
               tabIndex={0}
