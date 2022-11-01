@@ -48,6 +48,7 @@ const OrganizationFilter = ({ organisationId, changeFilterValue, isMulti }) => {
       <StyledSelect
         className="basic-single"
         classNamePrefix="select"
+        data-test-id="selectOrganization"
         defaultOptions
         multiple={isMulti}
         name="search"
@@ -73,7 +74,6 @@ const OrganizationFilter = ({ organisationId, changeFilterValue, isMulti }) => {
         }
         options={orgOptions}
         placeholder="Type your organization"
-        testId="selectOrganization"
         value={selectedItem}
       />
     </OrgSelection>

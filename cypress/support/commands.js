@@ -29,7 +29,8 @@ Cypress.Commands.add('login', ({ username, password }) => {
 })
 
 Cypress.Commands.add('logout', () => {
-  cy.get('.sc-kGXeez').contains('Logout').click()
+  cy.get('[data-test-id="user-menu"]').click()
+  cy.contains('Logout').click()
   //   cy.url().contains(`${Cypress.config().baseUrl}/login`)
 })
 
@@ -122,7 +123,7 @@ Cypress.Commands.add(
       url: 'http://localhost:3000/graphql*',
     }).as('waitForSave')
 
-    cy.get('[data-test-id="save-settings"]').click({ force: true })
+    cy.get('[data-test-id="saving-settings"]').click({ force: true })
     cy.wait('@waitForSave')
   },
 )
@@ -195,9 +196,13 @@ Cypress.Commands.add(
       'Print publication {enter}',
     )
 
+    cy.get(
+      '[data-test-id="publication-date"] [data-test-id="setdate-icon"]:first',
+    ).click()
+
     cy.get('[data-test-id="ncbi-custom-metadata"]').scrollIntoView()
     cy.get('[data-test-id="bookSourceType-select"]').type('Book {enter}')
-    cy.get('[data-test-id="extended-icon-crosshair"]').click({ multiple: true })
+
     cy.get('[data-test-id="license_statement"]').scrollIntoView()
 
     cy.get('[data-test-id="copyright_statement"] div.ProseMirror').type(
@@ -315,7 +320,10 @@ Cypress.Commands.add(
       'Book',
     )
 
-    cy.get('[data-test-id="extended-icon-crosshair"]').click({ multiple: true })
+    cy.get(
+      '[data-test-id="publication-date"] [data-test-id="setdate-icon"]:first',
+    ).click()
+
     cy.get('[data-test-id="license_statement"]').scrollIntoView()
 
     cy.contains(
@@ -763,11 +771,9 @@ Cypress.Commands.add(
   (sectionName, fileName, selectOption = 2) => {
     let dataId = sectionName.toLowerCase()
     let versionCol = 3
-    let saveBtn = sectionName.toLowerCase()
 
     if (sectionName === 'Bookshelf Display PDFs') {
       dataId = 'displayPDFs'
-      saveBtn = 'bookshelf-display-pdfs'
     } else if (sectionName === 'Images') {
       versionCol = 4
     }
@@ -780,14 +786,14 @@ Cypress.Commands.add(
     }).as('waitForUpload')
 
     // cy.get(`[data-test-id="upload-${dataId}-input"]`).attachFile(fileName)
-    // cy.get(`[data-test-id="${saveBtn}-save-btn"]`).click()
+    // cy.get(`[data-test-id="save-btn"]`).click()
     // cy.wait('@waitForUpload')
     // cy.contains(`[aria-rowindex="1"] [aria-colindex="${versionCol}"]`, 'V1.1')
 
     /* eslint-disable-next-line no-plusplus */
     for (let i = 1; i < 3; i++) {
       cy.get(`[data-test-id="upload-${dataId}-input"]`).attachFile(fileName)
-      cy.get(`[data-test-id="${saveBtn}-save-btn"]`).click()
+      cy.get(`[data-test-id="save-btn"]`).click()
       cy.wait('@waitForUpload')
       // eslint-disable-next-line cypress/no-unnecessary-waiting
       cy.wait(1000)

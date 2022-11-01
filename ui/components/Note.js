@@ -117,6 +117,7 @@ const NotesContainer = props => {
             )}
 
             <Select
+              data-test-id="typeOfNote-select"
               disabled={readOnly}
               field={{
                 name: `${noteName}.type`,
@@ -128,7 +129,6 @@ const NotesContainer = props => {
               options={noteTypeOptions}
               placeholder={s('form.selectTypeNote')}
               required
-              testId="typeOfNote-select"
             />
 
             <TextField
@@ -179,6 +179,7 @@ const NotesContainer = props => {
 
             <RightAlign>
               <Button
+                data-test-id="delete-note"
                 disabled={disabled}
                 icon="trash-2"
                 onClick={handleRemove}

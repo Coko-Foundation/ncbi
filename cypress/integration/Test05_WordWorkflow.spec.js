@@ -120,7 +120,7 @@ describe('Testing word workflow', () => {
       'Filename does not match previous version (bgd-biotin.docx)',
     )
 
-    cy.get('[data-test-id="source-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Source').click()
 
     cy.log('converted')
@@ -138,7 +138,7 @@ describe('Testing word workflow', () => {
       'Filename should be bgd-biotin.bxml or bgd-biotin.xml',
     )
 
-    cy.get('[data-test-id="converted-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
 
     cy.contains('Converted').click()
 
@@ -161,7 +161,7 @@ describe('Testing word workflow', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="supplementary-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
 
     cy.contains('Supplementary').click()
     cy.contains('Review').click()
@@ -277,7 +277,7 @@ describe('Testing word workflow', () => {
       url: 'http://localhost:3000/graphql',
     }).as('waitForUpload1')
 
-    cy.get('[data-test-id="converted-save-btn"]').click()
+    cy.get('[data-test-id="save-btn"]').click()
     cy.wait('@waitForUpload1')
 
     cy.get('[data-test-id="preview-tab"]').click()
@@ -416,7 +416,7 @@ describe('Testing word workflow', () => {
       '/wordwf/chapterProcessed/frontmatterpart.xml',
     )
 
-    cy.get('[data-test-id="converted-save-btn"]').click()
+    cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
     cy.wait(2000)
     cy.contains('bgd-biotin.docx').click()
@@ -426,7 +426,7 @@ describe('Testing word workflow', () => {
       '/wordwf/chapterProcessed/bgd-biotin.xml',
     )
 
-    cy.get('[data-test-id="converted-save-btn"]').click()
+    cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
     cy.wait(2000)
     cy.contains('glossary.docx').click()
@@ -436,7 +436,7 @@ describe('Testing word workflow', () => {
       '/wordwf/chapterProcessed/glossary.xml',
     )
 
-    cy.get('[data-test-id="converted-save-btn"]').click()
+    cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
     cy.wait(2000)
     cy.contains('[data-test-id="frontMatter"]', 'frontmatterpart.xml')

@@ -103,11 +103,11 @@ export default ({
   return (
     <>
       <Dropdown
+        data-test-id="bulk-update-teams"
         direction="up"
         disabled={selectedRows.length > 0 ? disabled : true}
         itemsList={results}
         primary
-        testId="bulk-update-teams"
       >
         Assign Roles
       </Dropdown>

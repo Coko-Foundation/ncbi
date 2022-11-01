@@ -396,7 +396,7 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Images').click()
 
-    cy.get('[data-test-id="extended-icon-trash-2"]').click()
+    cy.get('[data-test-id="book-comp-delete"]').click()
     cy.get('[data-test-id="confirm"]').click()
     cy.contains('No files available').scrollIntoView().click()
   })

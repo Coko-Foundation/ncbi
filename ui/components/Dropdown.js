@@ -121,7 +121,7 @@ const Dropdown = ({
   primary,
   size,
   variant,
-  testId,
+  'data-test-id': testId,
   color,
   outlined,
   status,
@@ -157,14 +157,9 @@ const Dropdown = ({
         status={status}
         variant={variant}
       >
-        <span data-testid="iconButton">
+        <span>
           {icon && iconPosition === 'start' && (
-            <Icon
-              color={colorIcon}
-              data-testid="leftIconButton"
-              primary={primary}
-              size={2}
-            >
+            <Icon color={colorIcon} primary={primary} size={2}>
               {icon}{' '}
             </Icon>
           )}
@@ -172,7 +167,7 @@ const Dropdown = ({
           <span>{children}</span>
 
           {icon && iconPosition === 'end' && (
-            <Icon color={colorIcon} data-testid="rightIconButton" size={2}>
+            <Icon color={colorIcon} size={2}>
               {icon}{' '}
             </Icon>
           )}
@@ -192,7 +187,6 @@ const Dropdown = ({
               }
             }}
             {...item.props}
-            data-test-id={item.testId}
             disabled={item.disabled}
             onMouseDown={e => e.preventDefault()}
           >
@@ -207,7 +201,6 @@ const Dropdown = ({
 Dropdown.propTypes = {
   /** Content of the button of the dropdown */
   children: PropTypes.node.isRequired,
-  testId: PropTypes.string,
 
   /** Dropdow direction */
   direction: PropTypes.oneOf(['up', 'down']),
@@ -247,7 +240,6 @@ Dropdown.defaultProps = {
   primary: false,
   size: '',
   variant: '',
-  testId: '',
 }
 
 export default Dropdown

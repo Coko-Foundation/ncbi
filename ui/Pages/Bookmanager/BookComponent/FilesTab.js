@@ -581,6 +581,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
               ]}
               rightComponent={[
                 <Dropdown
+                  data-test-id="files-tab-downloader"
                   direction="up"
                   disabled={
                     chapterIndependently
@@ -592,7 +593,6 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                   key="book"
                   primary
                   status="primary"
-                  testId="files-tab-downloader"
                 >
                   Download
                 </Dropdown>,

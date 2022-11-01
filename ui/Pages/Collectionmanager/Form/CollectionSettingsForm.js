@@ -185,6 +185,7 @@ const CollectionSettingsForm = props => {
 
                   <div>
                     <Toggle
+                      data-test-id="org-admin-or-editor-lock"
                       disabled={readOnly}
                       field={{
                         name: 'requireApprovalByOrgAdminOrEditor',
@@ -201,6 +202,7 @@ const CollectionSettingsForm = props => {
                 </ToggleGroup>
 
                 <Toggle
+                  data-test-id="open-access-status-lock"
                   description={getDescription('openAccess')}
                   disabled={readOnly || !isSysAdmin}
                   field={{
@@ -214,6 +216,7 @@ const CollectionSettingsForm = props => {
                 />
 
                 <Toggle
+                  data-test-id="ukpmc-lock"
                   description={getDescription('UKPMC')}
                   disabled={readOnly || !isSysAdmin}
                   field={{
@@ -260,6 +263,7 @@ const CollectionSettingsForm = props => {
 
                 {groupBooksOnTOC && (
                   <Select
+                    data-test-id="group-books-by"
                     description={getDescription('groupBooksBy')}
                     disabled={readOnly}
                     field={{
@@ -269,11 +273,11 @@ const CollectionSettingsForm = props => {
                     form={formProps}
                     label="Group books by"
                     options={groupBooksByOptions}
-                    testId="group-books-by"
                   />
                 )}
 
                 <Select
+                  data-test-id="order-books-by"
                   description={getDescription('orderBooksBy')}
                   disabled={readOnly}
                   field={{
@@ -284,7 +288,6 @@ const CollectionSettingsForm = props => {
                   label="Order books by"
                   options={orderBooksByOptions}
                   required
-                  testId="order-books-by"
                 />
 
                 <ToggleGroup>
@@ -322,7 +325,12 @@ const CollectionSettingsForm = props => {
 
               {showSubmitButton && (
                 <ButtonWrapper>
-                  <Button disabled={readOnly} status="primary" type="submit">
+                  <Button
+                    data-test-id="save-collection-settings"
+                    disabled={readOnly}
+                    status="primary"
+                    type="submit"
+                  >
                     Submit
                   </Button>
                 </ButtonWrapper>

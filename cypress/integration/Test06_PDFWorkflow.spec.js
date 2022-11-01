@@ -150,7 +150,7 @@ describe('Testing PDF workflow', () => {
       'Filename does not match previous version (eh0072_3dprinting.pdf)',
     )
 
-    cy.get('[data-test-id="source-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Source').click()
 
     // cy.contains('Converted').click()
@@ -169,7 +169,7 @@ describe('Testing PDF workflow', () => {
       'File extension should be .xml or .bxml',
     )
 
-    cy.get('[data-test-id="converted-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
 
     cy.contains('Converted').click()
 
@@ -191,7 +191,7 @@ describe('Testing PDF workflow', () => {
     //   'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     // )
 
-    // cy.get('[data-test-id="bookshelf-display-pdfs-remove-btn"]').click()
+    // cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Bookshelf Display PDFs').click()
 
     cy.contains('Supplementary').click()
@@ -213,7 +213,7 @@ describe('Testing PDF workflow', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="supplementary-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
 
     cy.contains('Supplementary').click()
 
@@ -237,7 +237,7 @@ describe('Testing PDF workflow', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="images-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Images').click()
 
     cy.contains('Support').click()
@@ -263,7 +263,7 @@ describe('Testing PDF workflow', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="support-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Support').click()
 
     cy.get('[data-test-id="preview-tab"]').click()
@@ -290,7 +290,7 @@ describe('Testing PDF workflow', () => {
       'waitForSave',
     )
 
-    cy.get('[data-test-id="converted-save-btn"]').click()
+    cy.get('[data-test-id="save-btn"]').click()
     cy.wait('@waitForSave')
     cy.reload()
     cy.get('[data-test-id="metadata-tab"]').click()

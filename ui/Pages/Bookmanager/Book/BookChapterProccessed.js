@@ -768,13 +768,13 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
             {canPublishBc && (
               <PermissionsGate scopes={['publish-book-component']}>
                 <Button
+                  data-test-id="book-comp-publish"
                   disabled={
                     selectedRows.length === 0 || publishing || disablePublishBtn
                   }
                   loading={publishing}
                   onClick={handlePublish}
                   status="primary"
-                  testId="book-comp-publish"
                 >
                   {publishing ? 'Publishing...' : 'Publish'}
                 </Button>

@@ -339,7 +339,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains(organisation.name).click()
     cy.wait('@waitForCol')
     cy.contains(collection.title).click()
-    cy.get('[data-test-id="addBookPart"]').click({ force: true })
+    cy.get('[data-test-id="addGroup"]').click({ force: true })
     cy.get('input[name="title"]').type(`group1`)
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.contains('div', 'Success')
@@ -353,7 +353,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.contains('div', chapterProcessedBook.title)
 
-    cy.get('[data-test-id="extended-icon-chevron-down"]').click({
+    cy.get('[data-test-id="collapse-icon"]').click({
       multiple: true,
     })
 
