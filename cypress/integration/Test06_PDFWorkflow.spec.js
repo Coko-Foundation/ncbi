@@ -6,6 +6,7 @@ import {
   organisation,
   workflows,
 } from '../support/credentials'
+import aliasQuery from '../utils/graphql-test-utils'
 
 describe('Testing PDF workflow', () => {
   before(() => {
@@ -16,6 +17,13 @@ describe('Testing PDF workflow', () => {
   })
 
   beforeEach(() => {
+    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
+      // Queries
+      aliasQuery(req, 'GetOrganisation')
+      aliasQuery(req, 'getBook')
+      aliasQuery(req, 'getBookComponent')
+    })
+
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
   })
@@ -277,9 +285,9 @@ describe('Testing PDF workflow', () => {
   it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait('@waitForResp')
-    cy.wait('@waitForResp')
-    cy.wait('@waitForResp')
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
+    // cy.wait('@waitForResp')
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -386,9 +394,8 @@ describe('Testing PDF workflow', () => {
   it('check versions,delete supplementary,bookshelf files and images ', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait('@waitForResp')
-    cy.wait('@waitForResp')
-    cy.wait('@waitForResp')
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
     cy.wait('@waitForResp')
