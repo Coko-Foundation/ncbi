@@ -23,7 +23,7 @@ Cypress.Commands.add('login', ({ username, password }) => {
   )
 
   cy.get('button[type="submit"]').click()
-  cy.wait('@waitForResp')
+  // cy.wait('@waitForResp')
 
   // cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
 })
@@ -43,7 +43,7 @@ Cypress.Commands.add('addUser', user => {
   cy.get('[name="password"]').type(user.password)
   cy.get('[name="confirmpassword"]').type(user.password)
   cy.contains('button', 'Register').click()
-  cy.wait('@waitForResp')
+  // cy.wait('@waitForResp')
   cy.contains('div', 'User has been created successfully!')
 })
 
@@ -246,7 +246,7 @@ Cypress.Commands.add(
     // cy.get('#react-select-6-option-0').click({ multiple: true, force: true })
 
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('@waitForResp')
+    cy.wait('@gqlGetOrganisationQuery')
     cy.contains('div', 'Metadata were updated successfully')
   },
 )
@@ -442,7 +442,8 @@ Cypress.Commands.add(
     cy.get('[data-test-id="reference-list-select"]').type(`Circle {enter}`)
     cy.get('[data-test-id="xref-anchor-select"]').type(`Superscripted {enter}`)
     cy.get('[data-test-id="save-book-settings"]').click()
-    cy.wait('@waitForResp')
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlGetOrganisationQuery')
   },
 )
 
