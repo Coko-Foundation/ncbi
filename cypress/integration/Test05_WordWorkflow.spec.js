@@ -1,10 +1,10 @@
-/* eslint-disable cypress/no-unnecessary-waiting */
 import {
   admin,
   chapterProcessedBook,
   organisation,
   generalUser,
 } from '../support/credentials'
+import { aliasQuery } from '../utils/graphql-test-utils'
 
 describe('Testing word workflow', () => {
   before(() => {
@@ -17,15 +17,19 @@ describe('Testing word workflow', () => {
   })
 
   beforeEach(() => {
+    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
+      // Queries
+      aliasQuery(req, 'getDashboard')
+      aliasQuery(req, 'getOrganisations')
+      aliasQuery(req, 'GetOrganisation')
+      aliasQuery(req, 'getBook')
+      aliasQuery(req, 'getBookComponent')
+    })
+
     cy.login(admin)
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('getOrganisations')
-
+    cy.wait('@gqlgetDashboardQuery')
     cy.get('[data-test-id="organizations-tab"]').click()
-    cy.wait('@getOrganisations')
+    cy.wait('@gqlgetOrganisationsQuery')
   })
 
   it('Checking bulk uploads', () => {
@@ -187,29 +191,23 @@ describe('Testing word workflow', () => {
   it('Adding part', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
     cy.get('[name="metadata.editor[0].surname"]').type('doe')
     cy.get('[name="metadata.editor[0].givenName"]').type('john')
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForEditorUpdate')
-
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('@waitForEditorUpdate')
+    cy.wait('@gqlGetOrganisationQuery')
   })
 
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('div', 'Part32').click()
-    cy.wait(1000)
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -224,7 +222,8 @@ describe('Testing word workflow', () => {
   it('updating parts', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(1000)
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('div', 'Part32').click()
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
@@ -240,7 +239,8 @@ describe('Testing word workflow', () => {
   it('checking updated file and deleting contributors', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(1000)
+    // cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
@@ -264,7 +264,8 @@ describe('Testing word workflow', () => {
   it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(1000)
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -272,13 +273,8 @@ describe('Testing word workflow', () => {
       '/wordwf/chapterProcessed/bgd-biotin.xml',
     )
 
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForUpload1')
-
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@waitForUpload1')
+    cy.wait('@gqlgetBookComponentQuery')
 
     cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="files-tab"]').click()
@@ -390,7 +386,8 @@ describe('Testing word workflow', () => {
   it('checking if files are uploaded into their sections properly', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(1000)
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="bookUpload"]').click()
 
     cy.get('[type="file"]').attachFile([
@@ -399,16 +396,12 @@ describe('Testing word workflow', () => {
       '/wordwf/chapterProcessed/bgd-biotin.docx',
     ])
 
-    cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
-      'waitForUpload',
-    )
-
     cy.get('[data-test-id="book-uplaod"]').click()
-    cy.wait('@waitForUpload')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="modalBody"]').should('not.exist')
     // cy.get('[data-test-id="close-modal"]').click()
 
-    cy.wait(3000)
+    cy.wait('@gqlGetOrganisationQuery')
     cy.contains('frontmatterpart.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -418,7 +411,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('bgd-biotin.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -428,7 +421,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('glossary.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -438,7 +431,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('[data-test-id="frontMatter"]', 'frontmatterpart.xml')
 
     cy.contains('[data-test-id="body"]', 'bgd-biotin.xml')
@@ -448,7 +441,8 @@ describe('Testing word workflow', () => {
   it('checking versions in supplementary files', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('span', 'bgd-biotin.xml').click()
 
     cy.get('[data-test-id="files-tab"]').click()
@@ -464,6 +458,20 @@ describe('Testing word workflow', () => {
 
 describe('User tests', () => {
   let componentUrl = ''
+
+  beforeEach(() => {
+    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
+      // Queries
+      aliasQuery(req, 'GetOrganisation')
+      aliasQuery(req, 'getBook')
+      aliasQuery(req, 'getBookComponent')
+      aliasQuery(req, 'getOrganisations')
+      aliasQuery(req, 'getDashboard')
+      aliasQuery(req, 'VerifyUser')
+      aliasQuery(req, 'OrganisationUsers')
+      aliasQuery(req, 'updateBookTeamMembers')
+    })
+  })
 
   it('creating a new user', () => {
     cy.addUser(generalUser)
@@ -481,43 +489,32 @@ describe('User tests', () => {
   it('accepting the user', () => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
-    cy.wait(200)
+    cy.wait('@gqlgetOrganisationsQuery')
     cy.contains(organisation.name).click()
+    cy.wait('@gqlgetDashboardQuery')
     cy.get('[data-test-id="users-tab"]').click()
-    cy.wait(500)
     cy.contains('div', generalUser.username).click()
-
-    cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
-      'waitForReq',
-    )
-
     cy.get('[data-test-id="accept-user-modal"]').click()
-    cy.wait('@waitForReq')
+    cy.wait('@gqlVerifyUserQuery')
     cy.get('[data-test-id="saveUserModal"]').click()
-    cy.wait('@waitForReq')
+    cy.wait('@gqlOrganisationUsersQuery')
     cy.contains('button', 'Cancel').click()
-
     cy.contains('div', generalUser.username).click()
     cy.get('input[name="editor"]').click({ force: true })
     cy.get('[data-test-id="saveUserModal"]').click()
-    cy.wait('@waitForReq')
+    cy.wait('@gqlOrganisationUsersQuery')
     cy.contains('div', `User ${generalUser.givenName} modified succesfully`)
     cy.contains('button', 'Cancel').click()
     cy.get('[data-test-id="books-and collections-tab"]').click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('span', 'bgd-biotin.xml').click()
     cy.get('[data-test-id="team-tab" ]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
     cy.contains('button', 'Add Member').click({ force: true })
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForCompTeam')
-
     cy.get('[data-test-id="save-component-team"]').click()
-    cy.wait('@waitForCompTeam')
+    cy.wait('@gqlupdateBookTeamMembersQuery')
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.url().then(urlString => {
@@ -570,7 +567,9 @@ describe('User tests', () => {
     cy.login(admin)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
+    cy.wait('@gqlgetBookQuery')
     cy.contains('bgd-biotin.xml').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
@@ -589,7 +588,8 @@ describe('User tests', () => {
     cy.login(generalUser)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('bgd-biotin.xml').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()

@@ -296,7 +296,7 @@ describe('Testing PDF workflow', () => {
     )
 
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@waitForResp')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.reload()
     cy.get('[data-test-id="metadata-tab"]').click()
 
@@ -398,7 +398,7 @@ describe('Testing PDF workflow', () => {
     cy.wait('@gqlgetBookComponentQuery')
     cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
-    cy.wait('@waitForResp')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="files-tab"]').click()
     cy.contains('Source').click()
     cy.contains('Converted').click()
@@ -478,14 +478,22 @@ describe('Testing PDF workflow', () => {
 
 describe('Parts - Create Parts and add/remove editors', () => {
   beforeEach(() => {
+    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
+      // Queries
+      aliasQuery(req, 'GetOrganisation')
+      aliasQuery(req, 'getBook')
+      aliasQuery(req, 'getBookComponent')
+    })
+
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@gqlGetOrganisationQuery')
+    cy.wait('@gqlgetBookQuery')
   })
 
   it('Adding part', () => {
-    cy.wait('@waitForResp')
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
@@ -493,11 +501,10 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[name="metadata.editor[0].givenName"]').type('john')
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('@waitForResp')
+    cy.wait('@gqlGetOrganisationQuery')
   })
 
   it('checking if values are retained part data', () => {
-    cy.wait('@waitForResp')
     cy.contains('div', 'Part32').click({ force: true })
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
@@ -525,7 +532,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
   // })
 
   it('updating parts', () => {
-    cy.wait('@waitForResp')
     cy.contains('div', 'Part32').click({ force: true })
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
@@ -539,7 +545,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('checking updated file and deleting contributors', () => {
-    cy.wait('@waitForResp')
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
