@@ -6,7 +6,7 @@ import {
   organisation,
   workflows,
 } from '../support/credentials'
-import aliasQuery from '../utils/graphql-test-utils'
+import { aliasQuery } from '../utils/graphql-test-utils'
 
 describe('Testing PDF workflow', () => {
   before(() => {
