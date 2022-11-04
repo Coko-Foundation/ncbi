@@ -1,4 +1,3 @@
-/* eslint-disable cypress/no-unnecessary-waiting */
 /* eslint-disable jest/no-commented-out-tests */
 import {
   admin,
@@ -10,10 +9,12 @@ import {
 
 describe('Testing PDF workflow', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
 
-    cy.exec(`node ./scripts/createOrg.js ${organisation.name}`)
+    cy.exec(
+      `docker exec ncbi_server_1 node ./scripts/createOrg.js ${organisation.name}`,
+    )
   })
 
   beforeEach(() => {
@@ -278,7 +279,9 @@ describe('Testing PDF workflow', () => {
   it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(2000)
+    cy.wait('@waitForResp')
+    cy.wait('@waitForResp')
+    cy.wait('@waitForResp')
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -286,12 +289,8 @@ describe('Testing PDF workflow', () => {
       '/pdfwf/chapterProcessed/eh0072_3dprinting.xml',
     )
 
-    cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
-      'waitForSave',
-    )
-
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@waitForSave')
+    cy.wait('@waitForResp')
     cy.reload()
     cy.get('[data-test-id="metadata-tab"]').click()
 
@@ -389,11 +388,13 @@ describe('Testing PDF workflow', () => {
   it('check versions,delete supplementary,bookshelf files and images ', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(2000)
+    cy.wait('@waitForResp')
+    cy.wait('@waitForResp')
+    cy.wait('@waitForResp')
     cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
+    cy.wait('@waitForResp')
     cy.get('[data-test-id="files-tab"]').click()
-    cy.wait(500)
     cy.contains('Source').click()
     cy.contains('Converted').click()
     cy.checkFileSection('Bookshelf Display PDFs', 'pdf-chap.pdf')
@@ -479,27 +480,20 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('Adding part', () => {
-    cy.wait(1000)
+    cy.wait('@waitForResp')
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
     cy.get('[name="metadata.editor[0].surname"]').type('doe')
     cy.get('[name="metadata.editor[0].givenName"]').type('john')
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForEditorUpdate')
-
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('@waitForEditorUpdate')
+    cy.wait('@waitForResp')
   })
 
   it('checking if values are retained part data', () => {
-    cy.wait(1000)
+    cy.wait('@waitForResp')
     cy.contains('div', 'Part32').click({ force: true })
-    cy.wait(500)
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -526,7 +520,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   // })
 
   it('updating parts', () => {
-    cy.wait(1000)
+    cy.wait('@waitForResp')
     cy.contains('div', 'Part32').click({ force: true })
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
@@ -540,7 +534,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('checking updated file and deleting contributors', () => {
-    cy.wait(1000)
+    cy.wait('@waitForResp')
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
