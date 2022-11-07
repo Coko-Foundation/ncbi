@@ -136,6 +136,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
       aliasQuery(req, 'GetOrganisation')
       aliasQuery(req, 'getBook')
       aliasQuery(req, 'getBookComponent')
+      aliasQuery(req, 'updateBookComponent')
     })
 
     cy.login(admin)
@@ -154,6 +155,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[name="metadata.editor[0].givenName"]').type('john')
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
     cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@gqlupdateBookComponentQuery')
     cy.wait('@gqlGetOrganisationQuery')
   })
 
@@ -168,6 +170,8 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[name="metadata.editor[0].suffix"]').should('have.value', '1010')
 
     // No contributors added yet
+    cy.wait('@gqlupdateBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
   })
 
   it('updating parts', () => {
@@ -181,6 +185,8 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[name="metadata.editor[0].givenName"]').clear().type('serina')
     cy.get('[name="metadata.editor[0].suffix"]').clear().type('1010')
     cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@gqlupdateBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
   })
 
   it('checking updated file and deleting contributors', () => {
@@ -202,6 +208,8 @@ describe('Parts - Create Parts and add/remove editors', () => {
 
     cy.contains('No contributors added yet')
     cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@gqlupdateBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
   })
 
   it('Checking parts styling', () => {
@@ -220,6 +228,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
     )
 
     cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@gqlupdateBookComponentQuery')
     cy.wait('@gqlGetOrganisationQuery')
   })
 })
@@ -228,7 +237,6 @@ describe('Files Tab - Upload check for all the sections', () => {
   beforeEach(() => {
     cy.intercept('POST', 'http://localhost:3000/graphql', req => {
       // Queries
-      aliasQuery(req, 'GetOrganisation')
       aliasQuery(req, 'getBook')
       aliasQuery(req, 'getBookComponent')
     })
@@ -237,6 +245,7 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@gqlgetBookQuery')
     cy.wait('@gqlgetBookComponentQuery')
   })
 
@@ -325,6 +334,7 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Bookshelf Display PDFs').click()
     cy.contains('Save').scrollIntoView().click()
+    cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Uploading a single file in Supplementary', () => {
@@ -337,6 +347,7 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Supplementary').click()
     cy.contains('Save').scrollIntoView().click()
+    cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Deleting a file from Supplementary', () => {
@@ -363,6 +374,7 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Supplementary').click()
     cy.contains('Save').scrollIntoView().click()
+    cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Uploading one Image', () => {
@@ -373,6 +385,7 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Images').click()
     cy.contains('Save').scrollIntoView().click()
+    cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Deleting a file from Images', () => {
@@ -398,6 +411,7 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Images').click()
     cy.contains('Save').scrollIntoView().click()
+    cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Errors tab and help pannel', () => {
@@ -463,6 +477,7 @@ describe('Files Tab - Upload check for all the sections', () => {
     ])
 
     cy.contains('Save').click()
+    cy.wait('@gqlgetBookComponentQuery')
 
     cy.contains(
       'Innovations for Improving Access to Quality Health Care: The Prospects for Municipal Health Insurance in Guatemala',
