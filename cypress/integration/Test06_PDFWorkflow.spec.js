@@ -287,7 +287,6 @@ describe('Testing PDF workflow', () => {
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
     cy.wait('@gqlgetBookComponentQuery')
-    // cy.wait('@waitForResp')
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 

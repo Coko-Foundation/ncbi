@@ -242,7 +242,6 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    // cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Uploading Source files', () => {
