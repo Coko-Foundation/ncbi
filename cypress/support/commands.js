@@ -18,9 +18,9 @@ Cypress.Commands.add('login', ({ username, password }) => {
   cy.get('input[name="username"]').type(username)
   cy.get('input[name="password"]').type(password)
 
-  cy.intercept({ url: 'http://localhost:3000/graphql', method: 'POST' }).as(
-    'waitForResp',
-  )
+  // cy.intercept({ url: 'http://localhost:3000/graphql', method: 'POST' }).as(
+  //   'waitForResp',
+  // )
 
   cy.get('button[type="submit"]').click()
   // cy.wait('@waitForResp')
@@ -72,7 +72,7 @@ Cypress.Commands.add(
     }
 
     cy.get('button[data-test-id="save-new-organisation"]').click()
-    cy.wait('@waitForResp')
+    // cy.wait('@waitForResp')
     cy.contains(organisation.name)
   },
 )
@@ -99,9 +99,9 @@ Cypress.Commands.add(
 
     cy.get('[data-test-id="next-step"]').click({ force: true })
     cy.contains('button', 'Yes, create book').click()
-    cy.wait('@waitForResp')
+    // cy.wait('@waitForResp')
     cy.get('[data-test-id="saving-settings"]').click({ force: true })
-    cy.wait('@waitForResp')
+    // cy.wait('@waitForResp')
   },
 )
 
@@ -126,7 +126,7 @@ Cypress.Commands.add('addCollection', (title, publisher, location) => {
   )
 
   cy.contains('button', 'Next').click()
-  cy.wait('@waitForResp')
+  // cy.wait('@waitForResp')
   // cy.contains("div",title);
   cy.get('[data-test-id="order-books-by"]').scrollIntoView()
   cy.get('[data-test-id="order-books-by"]').type(`Title {enter}`)
@@ -185,10 +185,10 @@ Cypress.Commands.add(
       ' licenced',
     )
 
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSave')
+    // cy.intercept({
+    //   method: 'POST',
+    //   url: 'http://localhost:3000/graphql',
+    // }).as('waitForSave')
 
     cy.get('[data-test-id="add-collaborativeAuthors"]').click()
 
@@ -444,6 +444,7 @@ Cypress.Commands.add(
     cy.get('[data-test-id="save-book-settings"]').click()
     cy.wait('@gqlgetBookQuery')
     cy.wait('@gqlGetOrganisationQuery')
+    cy.get('[data-test-id="modalBody"]').should('not.exist')
   },
 )
 
@@ -626,7 +627,7 @@ Cypress.Commands.add(
     cy.get('[name="versionLinkText"]').type('version link text')
     cy.get('[name="versionLinkUri"]').type('versionpage.in')
     cy.get('[data-test-id="save-book-settings"]').click()
-    cy.wait('@waitForResp')
+    // cy.wait('@waitForResp')
   },
 )
 
@@ -750,8 +751,8 @@ Cypress.Commands.add(
     for (let i = 1; i < 3; i++) {
       cy.get(`[data-test-id="upload-${dataId}-input"]`).attachFile(fileName)
       cy.get(`[data-test-id="save-btn"]`).click()
-      cy.wait('@waitForResp')
-      cy.wait('@waitForResp')
+      cy.wait('@gqlgetBookComponentQuery')
+      // cy.wait('@waitForResp')
 
       cy.contains(
         `[aria-rowindex="1"] [aria-colindex="${versionCol}"]`,
