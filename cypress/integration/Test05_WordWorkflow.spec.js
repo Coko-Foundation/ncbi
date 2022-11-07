@@ -243,7 +243,6 @@ describe('Testing word workflow', () => {
   it('checking updated file and deleting contributors', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    // cy.wait('@gqlgetBookQuery')
     cy.wait('@gqlgetBookComponentQuery')
     cy.contains('div', 'Part45').click({ force: true })
 
