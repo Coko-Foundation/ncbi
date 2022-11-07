@@ -5,6 +5,7 @@ import {
   workflows,
   seededUser,
 } from '../support/credentials'
+import { aliasQuery } from '../utils/graphql-test-utils'
 
 describe('Testing XML workflow', () => {
   before(() => {
@@ -16,6 +17,12 @@ describe('Testing XML workflow', () => {
   })
 
   beforeEach(() => {
+    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
+      // Queries
+      aliasQuery(req, 'getBook')
+      aliasQuery(req, 'deleteFile')
+    })
+
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
   })
@@ -156,7 +163,7 @@ describe('Files Tab Upload', () => {
     cy.get('button[data-test-id="book-comp-delete"]').click()
     cy.get('button[data-test-id="confirm"]').click()
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(2000)
+    cy.wait('@gqldeleteFileQuery')
     cy.contains('No files available').scrollIntoView()
   })
 
@@ -236,17 +243,12 @@ describe('Files Tab Upload', () => {
 
     cy.get('button[data-test-id="remove-btn"]').click()
 
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForUpload')
-
     cy.get('[data-test-id="upload-converted-input"]').attachFile([
       'ukhta2501.bxml',
     ])
 
     cy.contains('Save').click()
-    cy.wait('@waitForUpload')
+    cy.wait('@gqlgetBookQuery')
   })
 
   it('Checking Metadata', () => {
