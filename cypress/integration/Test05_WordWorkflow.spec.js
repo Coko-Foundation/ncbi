@@ -24,6 +24,7 @@ describe('Testing word workflow', () => {
       aliasQuery(req, 'GetOrganisation')
       aliasQuery(req, 'getBook')
       aliasQuery(req, 'getBookComponent')
+      aliasQuery(req, 'updateBookComponent')
     })
 
     cy.login(admin)
@@ -200,7 +201,9 @@ describe('Testing word workflow', () => {
     cy.get('[name="metadata.editor[0].givenName"]').type('john')
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
     cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('2gqlupdateBookComponentQuery')
     cy.wait('@gqlGetOrganisationQuery')
+    cy.contains('div', 'Part32')
   })
 
   it('checking if values are retained part data', () => {
@@ -234,6 +237,8 @@ describe('Testing word workflow', () => {
     cy.get('[name="metadata.editor[0].givenName"]').clear().type('serina')
     cy.get('[name="metadata.editor[0].suffix"]').clear().type('1010')
     cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@gqlupdateBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
   })
 
   it('checking updated file and deleting contributors', () => {
@@ -259,6 +264,8 @@ describe('Testing word workflow', () => {
 
     cy.contains('No contributors added yet')
     cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@gqlupdateBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
   })
 
   it('uploading converted file and checking metadata', () => {
