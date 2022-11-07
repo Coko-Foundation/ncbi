@@ -201,7 +201,7 @@ describe('Testing word workflow', () => {
     cy.get('[name="metadata.editor[0].givenName"]').type('john')
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('2gqlupdateBookComponentQuery')
+    cy.wait('@gqlupdateBookComponentQuery')
     cy.wait('@gqlGetOrganisationQuery')
     cy.contains('div', 'Part32')
   })
