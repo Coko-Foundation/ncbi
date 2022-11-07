@@ -155,7 +155,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[name="metadata.editor[0].givenName"]').type('john')
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('@gqlupdateBookComponentQuery')
     cy.wait('@gqlGetOrganisationQuery')
   })
 
@@ -170,7 +169,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[name="metadata.editor[0].suffix"]').should('have.value', '1010')
 
     // No contributors added yet
-    cy.wait('@gqlupdateBookComponentQuery')
     cy.wait('@gqlGetOrganisationQuery')
   })
 
@@ -208,7 +206,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
 
     cy.contains('No contributors added yet')
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('@gqlupdateBookComponentQuery')
     cy.wait('@gqlGetOrganisationQuery')
   })
 
@@ -228,7 +225,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
     )
 
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('@gqlupdateBookComponentQuery')
     cy.wait('@gqlGetOrganisationQuery')
   })
 })
@@ -246,7 +242,7 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
+    // cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Uploading Source files', () => {

@@ -543,6 +543,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[name="metadata.editor[0].givenName"]').clear().type('serina')
     cy.get('[name="metadata.editor[0].suffix"]').clear().type('1010')
     cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@gqlGetOrganisationQuery')
   })
 
   it('checking updated file and deleting contributors', () => {
