@@ -5,7 +5,6 @@ import {
   workflows,
   seededUser,
 } from '../support/credentials'
-import { aliasQuery } from '../utils/graphql-test-utils'
 
 describe('Test for PDF wholebooks', () => {
   before(() => {
@@ -17,11 +16,6 @@ describe('Test for PDF wholebooks', () => {
   })
 
   beforeEach(() => {
-    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
-      // Queries
-      aliasQuery(req, 'getBook')
-    })
-
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
   })
@@ -197,19 +191,30 @@ describe('Test for PDF wholebooks', () => {
     cy.contains(completeBook.title).click()
     cy.get('[data-test-id="files-tab"]').click()
 
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload')
+
     cy.get('[data-test-id="upload-source-input"]').attachFile(
       '/pdfwf/wholebook/rethinking.pdf',
     )
 
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@gqlgetBookQuery')
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
       '/pdfwf/wholebook/rethinking.xml',
     )
 
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@gqlgetBookQuery')
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
+    cy.wait('@waitForUpload')
     cy.reload()
     cy.get('[data-test-id="metadata-tab"]').click()
     cy.get('[name="title"]').should('have.value', 'Rethinking Moral Status')
@@ -254,13 +259,19 @@ describe('Test for PDF wholebooks', () => {
     cy.contains('Converted').click()
     cy.contains('Supplementary').click()
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile('ack.docx')
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload')
+
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@gqlgetBookQuery')
+    cy.wait('@waitForUpload')
     cy.contains('[aria-rowindex="1"] [aria-colindex="3"]', 'V1.1')
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile('ack.docx')
 
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@gqlgetBookQuery')
+    cy.wait('@waitForUpload')
 
     cy.contains('[aria-rowindex="1"] [aria-colindex="3"]', 'V1.2')
     cy.contains('button', 'Show all versions').click()
@@ -275,11 +286,17 @@ describe('Test for PDF wholebooks', () => {
     cy.contains('Images').click()
     cy.get('[data-test-id="upload-images-input"]').attachFile('img12.png')
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@gqlgetBookQuery')
+    cy.wait('@waitForUpload')
     cy.contains('[aria-rowindex="1"] [aria-colindex="4"]', 'V.1')
     cy.get('[data-test-id="upload-images-input"]').attachFile('img12.png')
+
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('waitForUpload1')
+
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@gqlgetBookQuery')
+    cy.wait('@waitForUpload1')
 
     cy.contains('button', 'Show all versions').click()
     // cy.contains('button', 'Show all versions').click()

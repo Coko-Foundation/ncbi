@@ -17,12 +17,6 @@ describe('Testing XML workflow', () => {
   })
 
   beforeEach(() => {
-    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
-      // Queries
-      aliasQuery(req, 'getBook')
-      aliasQuery(req, 'deleteFile')
-    })
-
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
   })
@@ -52,6 +46,12 @@ describe('Testing XML workflow', () => {
 
 describe('Files Tab Upload', () => {
   beforeEach(() => {
+    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
+      // Queries
+      aliasQuery(req, 'getBook')
+      aliasQuery(req, 'deleteFile')
+    })
+
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
   })
