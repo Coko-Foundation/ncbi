@@ -2,24 +2,33 @@
 const XmlBase = require('./xmlBase')
 const MetadataBook = require('./metadataBook')
 const Body = require('./body')
+const XmlFactory = require('./xmlFactory')
 
-class BookPartWrapper extends XmlBase {
+class Book extends XmlBase {
   schema() {
     return {
+      id: {
+        path: {
+          location: [`book:id`],
+        },
+      },
       body: {
         path: {
           location: `body`,
         },
+        defaultValue: {},
       },
       metadata: {
         path: {
           location: [`book-meta`, `article-meta`],
         },
+        defaultValue: {},
       },
       namedBookPartBody: {
         path: {
           location: `named-book-part-body`,
         },
+        defaultValue: {},
       },
     }
   }
@@ -31,13 +40,14 @@ class BookPartWrapper extends XmlBase {
 
   body(value) {
     if (!value) return null
-    return new Body(`<body>${value}</body>`, { parseSectionChildren: false })
+
+    return XmlFactory.xmlToModel(value, Body, {}, { forceStream: true })
   }
 
   namedBookPartBody(value) {
     if (!value) return null
-    return new Body(value)
+    return XmlFactory.xmlToModel(value, Body, {}, { forceStream: true })
   }
 }
 
-module.exports = BookPartWrapper
+module.exports = Book

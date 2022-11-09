@@ -13,8 +13,30 @@ class Section extends XmlBase {
     return true
   }
 
+  validate(value) {
+    if (
+      value.name === 'sec' &&
+      (value.attributes['sec-type'] === 'figs-and-tables' ||
+        value.attributes['sec-type'] === 'link-group')
+    ) {
+      return false
+    }
+
+    return true
+  }
+
   schema() {
     return {
+      id: {
+        path: {
+          location: `sec:id`,
+        },
+      },
+      label: {
+        path: {
+          location: `label`,
+        },
+      },
       p: {
         path: {
           location: `p`,
@@ -26,6 +48,18 @@ class Section extends XmlBase {
         },
       },
     }
+  }
+
+  title(value) {
+    return this.getContent(value, 'title')
+  }
+
+  p(value) {
+    return this.getContent(value, 'p')
+  }
+
+  label(value) {
+    return this.getContent(value, 'label')
   }
 }
 

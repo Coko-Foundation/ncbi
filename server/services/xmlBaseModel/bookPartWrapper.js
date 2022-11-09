@@ -3,9 +3,16 @@ const XmlBase = require('./xmlBase')
 const Metadata = require('./metadata')
 const Body = require('./body')
 
+const XmlFactory = require('./xmlFactory')
+
 class BookPartWrapper extends XmlBase {
   schema() {
     return {
+      id: {
+        path: {
+          location: [`book-part-wrapper:id`, `book-part:id`, `book-app:id`],
+        },
+      },
       type: {
         path: {
           location: [
@@ -14,34 +21,31 @@ class BookPartWrapper extends XmlBase {
             `book-app:book-part-type`,
           ],
         },
+        defaultValue: null,
       },
       body: {
         path: {
           location: `body`,
         },
+        defaultValue: {},
       },
       metadata: {
         path: {
           location: [`book-part-meta`, `article-meta`],
         },
+        defaultValue: {},
       },
       namedBookPartBody: {
         path: {
           location: `named-book-part-body`,
         },
+        defaultValue: {},
       },
       hideInTOC: {
         path: {
-          location: [
-            `book-part-wrapper`,
-            `book-part`,
-            `book-app`,
-            'front-matter-part',
-            'preface',
-            'forward',
-            'dedication',
-          ],
+          location: [`hideTOC`],
         },
+        defaultValue: false,
       },
     }
   }
@@ -52,22 +56,30 @@ class BookPartWrapper extends XmlBase {
   }
 
   body(value) {
-    if (!value) return null
+    if (!value) return {}
 
     const typeFlag = !!(
       this.model.type === 'section' || this.model.type === 'chapter'
     )
 
-    return new Body(`<body>${value}</body>`, { parseSectionChildren: typeFlag })
+    return XmlFactory.xmlToModel(
+      value,
+      Body,
+      {
+        parseSectionChildren: typeFlag,
+      },
+      { forceStream: true },
+    )
   }
 
   namedBookPartBody(value) {
-    if (!value) return null
-    return new Body(value)
+    if (!value) return {}
+
+    return XmlFactory.xmlToModel(value, Body, {}, { forceStream: true })
   }
 
   hideInTOC(value) {
-    return (value || []).includes('?hideTOC?')
+    return value.includes('hideTOC')
   }
 }
 
