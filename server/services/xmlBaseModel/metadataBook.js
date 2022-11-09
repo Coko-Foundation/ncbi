@@ -100,12 +100,17 @@ class Metadata extends XmlBase {
       },
       licenseType: {
         path: {
-          location: [`permissions license:xlink:href`],
+          location: [
+            { tag: `permissions license`, attribute: `xlink:href` },
+            {
+              tag: `permissions license ali\\:license_ref`,
+            },
+          ],
         },
       },
       licenseStatement: {
         path: {
-          location: [`permissions license-p`],
+          location: [`permissions license-p`, `permissions licence license-p`],
         },
       },
       copyrightStatement: {

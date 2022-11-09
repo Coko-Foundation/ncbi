@@ -22,6 +22,7 @@ const Book = require('../xmlBaseModel/book')
 const FileService = require('../file/fileService')
 const OrderService = require('../orderService/orderService')
 const ContentProccess = require('../ContentProccess')
+const XmlFactory = require('../xmlBaseModel/xmlFactory')
 
 const logger = getRawLogger()
 class ParseUploadedFile {
@@ -41,7 +42,12 @@ class ParseUploadedFile {
       const book = await contentProccess.getBook(transaction)
 
       if (contentProccess.type === 'wholeBook') {
-        parsedData = new Book(content.toString())
+        parsedData = await XmlFactory.xmlToModel(
+          content.toString(),
+          Book,
+          {},
+          { forceStream: true },
+        )
 
         const openAccessLicense =
           parsedData.metadata.openAccessLicense === 'open-access'
@@ -93,7 +99,12 @@ class ParseUploadedFile {
           id: book.id,
         })
       } else {
-        parsedData = new BookPartWrapper(content.toString())
+        parsedData = await XmlFactory.xmlToModel(
+          content.toString(),
+          BookPartWrapper,
+          {},
+          { forceStream: true },
+        )
 
         logger.info(`Parsing Manually Uploaded Converted File`)
 
@@ -160,20 +171,17 @@ class ParseUploadedFile {
             filename: metadata.filename,
             section_titles: (
               (
-                (parsedData.body || parsedData.namedBookPartBody || {})
-                  .section || []
+                (parsedData.body || parsedData.namedBookPartBody).section || []
               ).map(sec => sec.title) || []
             ).filter(secTitle => secTitle !== null),
-            section_details: (
+            section_details:
               (
-                (parsedData.body || parsedData.namedBookPartBody || {})
-                  .section || []
+                (parsedData.body || parsedData.namedBookPartBody).section || []
               ).map(sec => ({
                 id: sec.id,
                 title: sec.title || '',
                 label: sec.label,
-              })) || []
-            ).filter(secTitle => secTitle !== null),
+              })) || [],
             sub_title: parsedData.metadata.sub_title || metadata.sub_title,
             alt_title: parsedData.metadata.alt_title || metadata.alt_title,
             chapter_number:
