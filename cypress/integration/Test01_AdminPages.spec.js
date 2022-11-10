@@ -396,6 +396,7 @@ describe('System Admin pages (Organisation)', () => {
 
   it('Creating 3 books', () => {
     cy.contains(organisation.name).click()
+    cy.get('[data-test-id="books-and collections-tab"]').click()
 
     cy.intercept({
       method: 'POST',
