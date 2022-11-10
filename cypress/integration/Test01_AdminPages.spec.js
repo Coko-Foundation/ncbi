@@ -404,6 +404,11 @@ describe('System Admin pages (Organisation)', () => {
   it('Creating 3 books', () => {
     cy.contains(organisation.name).click()
 
+    cy.intercept({
+      method: 'POST',
+      url: 'http://localhost:3000/graphql',
+    }).as('addBook')
+
     cy.addBook(
       'Book B',
       workflows[wfIndex1].name,
@@ -411,6 +416,8 @@ describe('System Admin pages (Organisation)', () => {
       'Final full-text',
       collection.title,
     )
+
+    cy.wait('@addBook')
 
     cy.contains('Back to TestOrganisation').click()
 
@@ -423,6 +430,8 @@ describe('System Admin pages (Organisation)', () => {
     )
 
     cy.updateBookMetadata(organisation.name, 'Book C', '15', '18', '02', '2012')
+
+    cy.wait('@addBook')
 
     cy.contains('Back to TestOrganisation').click()
 
@@ -449,12 +458,12 @@ describe('Testing Collection Order', () => {
 
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.wait('@getOrganisations')
+
+    cy.contains(organisation.name).click()
+    cy.contains(collection.title).click()
   })
 
   it('Validate Order by Title', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
-
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
       'Book A',
     )
@@ -469,8 +478,6 @@ describe('Testing Collection Order', () => {
   })
 
   it('Order by Volume', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
     cy.contains('Settings').click()
 
     cy.get('[data-test-id="order-books-by"]')
@@ -489,11 +496,12 @@ describe('Testing Collection Order', () => {
   })
 
   it('Validate Order by Volume', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
-
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
       'Book B',
+    )
+
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
+      'TOC ?',
     )
 
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
@@ -506,8 +514,6 @@ describe('Testing Collection Order', () => {
   })
 
   it('Order by Publication Date', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
     cy.contains('Settings').click()
 
     cy.get('[data-test-id="order-books-by"]')
@@ -526,11 +532,12 @@ describe('Testing Collection Order', () => {
   })
 
   it('Validate Order by Publication Date', () => {
-    cy.contains(organisation.name).click()
-    cy.contains(collection.title).click()
-
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
       'Book B',
+    )
+
+    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
+      'TOC ?',
     )
 
     cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
@@ -549,9 +556,9 @@ Cypress.Commands.add(
     cy.contains(orgName).click()
     cy.contains(bookTitle).click()
     cy.contains('Metadata').click()
-    cy.get('input[name="volume"]').type(volume)
-    cy.get('input[name="publisherName"]').type('Pub Name')
-    cy.get('input[name="publisherLocation"]').type('Pub Location')
+    cy.get('[name="volume"]').type(volume)
+    cy.get('[name="publisherName"]').type('Pub Name')
+    cy.get('[name="publisherLocation"]').type('Pub Location')
 
     cy.get('[data-test-id="publication-date-type-select"]').type(
       'Print publication {enter}',
