@@ -513,7 +513,7 @@ const RowElement = ({
                 <Status status={row.status} />
                 {hasOpenIssues ? <Status status="vendor-issues" /> : ''}
               </ColumnStatus>
-              <ColumnLabel>
+              <ColumnLabel data-test-id="toc-icon">
                 <TOCLabel missing={showTOCLabel(row)} />
               </ColumnLabel>
             </SecondRow>

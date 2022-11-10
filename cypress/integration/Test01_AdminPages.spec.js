@@ -375,29 +375,22 @@ describe('System Admin pages (Organisation)', () => {
       url: 'http://localhost:3000/graphql',
     }).as('getOrganisationPage')
 
-    cy.get('.BackLink__StyledLink-rm04mb-0 > :nth-child(2)')
-      .contains('Back to TestOrganisation')
-      .click()
-
+    cy.get('[data-test-id="back-link"]').click()
     cy.wait('@getOrganisationPage')
 
     // Navigation org page-collection-book
     cy.contains(collection.title).click()
 
-    cy.get('.BackLink__StyledLink-rm04mb-0 > :nth-child(2)').contains(
-      'Back to TestOrganisation',
+    cy.get('[data-test-id="back-link"]').contains(
+      `Back to ${organisation.name}`,
     )
 
     cy.contains(chapterProcessedBook.title).click()
-
-    cy.get('.BackLink__StyledLink-rm04mb-0 > :nth-child(2)')
-      .contains('Back to testCollection')
-      .click()
-
+    cy.get('[data-test-id="back-link"]').click()
     cy.get('div[data-test-id="testCollection"]')
 
-    cy.get('.BackLink__StyledLink-rm04mb-0 > :nth-child(2)')
-      .contains('Back to TestOrganisation')
+    cy.get('[data-test-id="back-link"]')
+      .contains(`Back to ${organisation.name}`)
       .click()
   })
 
@@ -418,8 +411,9 @@ describe('System Admin pages (Organisation)', () => {
     )
 
     cy.wait('@addBook')
+    // cy.wait(2000)
 
-    cy.contains('Back to TestOrganisation').click()
+    cy.get('[data-test-id="back-link"]').click()
 
     cy.addBook(
       'Book C',
@@ -432,8 +426,9 @@ describe('System Admin pages (Organisation)', () => {
     cy.updateBookMetadata(organisation.name, 'Book C', '15', '18', '02', '2012')
 
     cy.wait('@addBook')
+    // cy.wait(2000)
 
-    cy.contains('Back to TestOrganisation').click()
+    cy.get('[data-test-id="back-link"]').click()
 
     cy.addBook(
       'Book A',
@@ -464,17 +459,9 @@ describe('Testing Collection Order', () => {
   })
 
   it('Validate Order by Title', () => {
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
-      'Book A',
-    )
-
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
-      'Book B',
-    )
-
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(2)').contains(
-      'Book C',
-    )
+    cy.get('[data-test-id="chapter-title"]:nth(0)').contains('Book A')
+    cy.get('[data-test-id="chapter-title"]:nth(1)').contains('Book B')
+    cy.get('[data-test-id="chapter-title"]:nth(2)').contains('Book C')
   })
 
   it('Order by Volume', () => {
@@ -496,21 +483,10 @@ describe('Testing Collection Order', () => {
   })
 
   it('Validate Order by Volume', () => {
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
-      'Book B',
-    )
-
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
-      'TOC ?',
-    )
-
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
-      'Book A',
-    )
-
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(2)').contains(
-      'Book C',
-    )
+    cy.get('[data-test-id="chapter-title"]:nth(0)').contains('Book B')
+    cy.get('[data-test-id="toc-icon"]:nth(0)').contains('TOC ?')
+    cy.get('[data-test-id="chapter-title"]:nth(1)').contains('Book A')
+    cy.get('[data-test-id="chapter-title"]:nth(2)').contains('Book C')
   })
 
   it('Order by Publication Date', () => {
@@ -532,21 +508,10 @@ describe('Testing Collection Order', () => {
   })
 
   it('Validate Order by Publication Date', () => {
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
-      'Book B',
-    )
-
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(0)').contains(
-      'TOC ?',
-    )
-
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(1)').contains(
-      'Book C',
-    )
-
-    cy.get('.CollectionRow__BookComponentStyled-sc-1wctinz-1:nth(2)').contains(
-      'Book A',
-    )
+    cy.get('[data-test-id="chapter-title"]:nth(0)').contains('Book B')
+    cy.get('[data-test-id="toc-icon"]:nth(0)').contains('TOC ?')
+    cy.get('[data-test-id="chapter-title"]:nth(1)').contains('Book C')
+    cy.get('[data-test-id="chapter-title"]:nth(2)').contains('Book A')
   })
 })
 
