@@ -86,6 +86,22 @@ class Book extends BaseModel {
         modelClass: fileVersionModel,
         relation: BaseModel.HasManyRelation,
       },
+      organizations: {
+        relation: Model.ManyToManyRelation,
+        modelClass: Organisation,
+        join: {
+          from: 'books.id',
+          through: {
+            from: 'organizations_books.book_id',
+            to: 'organizations_books.organization_id',
+            extra: {
+              organizationType: 'organization_type',
+            },
+          },
+          to: 'organisations.id',
+        },
+      },
+      // Organisation Should be deprecated
       organisation: {
         join: {
           from: 'books.organisation_id',

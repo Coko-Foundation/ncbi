@@ -169,7 +169,7 @@ type SettingsBook {
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
-  publisher: Organisation
+  publisherName: Organisation
   publisherUrl: String
   questionAnswerStyle: String
   referenceListStyle: String
@@ -184,8 +184,6 @@ type SettingsBook {
 
   # qaStatus: String
   # releaseStatus: String
-  # publisher
-  # publisherUrl
 }
 
 input SettingsBookInput {
@@ -210,7 +208,7 @@ input SettingsBookInput {
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
-  publisher: ID
+  publisherName: ID
   publisherUrl: String
   questionAnswerStyle: String
   referenceListStyle: String
@@ -225,8 +223,6 @@ input SettingsBookInput {
 
   # qaStatus
   # releaseStatus
-  # publisher
-  # publisherUrl
 }
 
 input TocSettingsInput {

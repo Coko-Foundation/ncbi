@@ -43,13 +43,7 @@ class CreateCommand {
     const Domain = require('../domain')
 
     // CREATE BOOK
-    const {
-      settings: settingsAfterCreate,
-      metadata: metadataAfterCreate,
-      teams,
-      alias,
-      id,
-    } = await Book.create({
+    const bookSaved = await Book.create({
       ...omit(this.data, ['collectionId']), // Adding book to collection happens later.
       status: 'new-book',
       ownerId: this.userId,
@@ -57,74 +51,36 @@ class CreateCommand {
       alias: await getNewAlias({ from: this.data.alias }),
     })
 
-    // CREATE DOMAIN FOR BOOK
-    const organisation = await Organisation.query(this.transaction).findOne({
-      id: this.data.organisationId,
-    })
-
-    // publisher must be the org you chose in the form
-    const publisherId = this.data.settings.publisher
-    let publisherOrganization
-
-    if (publisherId !== organisation.id) {
-      const publisherOrg = await Organisation.query(this.transaction)
-        .findById(publisherId)
-        .throwIfNotFound()
-
-      publisherOrganization = publisherOrg
-    } else {
-      publisherOrganization = organisation
-    }
+    // Add two organizations to the book
+    // Publisher is the creator Organization
+    // NamedPublisher is the Name Publisher
+    await bookSaved.$relatedQuery('organizations', this.transaction).relate([
+      {
+        id: this.data.organisationId,
+        organizationType: 'namedPublisher',
+      },
+      {
+        id: this.data.settings.publisher,
+        organizationType: 'publisher',
+      },
+    ])
 
     const submissionType = this.data.settings.chapterIndependently
       ? 'chapterProcessed'
       : 'wholeBook'
 
-    const customCollectionTemplate = await BookSettingsTemplate.query().findOne(
-      {
-        organizationId: this.data.organisationId,
-        collectionId: this.data.collectionId || null,
-        templateType: submissionType,
-      },
+    const customTemplate = await this.selectTemplate(submissionType)
+
+    const { status, data } = await this.createNcbiDomain(
+      bookSaved.alias,
+      submissionType,
+      customTemplate,
     )
-
-    const customOrganizationTemplate = await BookSettingsTemplate.query().findOne(
-      {
-        collectionId: null,
-        organizationId: this.data.organisationId,
-        templateType: submissionType,
-      },
-    )
-
-    const customTemplate =
-      customCollectionTemplate || customOrganizationTemplate
-
-    const cloneFrom = customTemplate
-      ? customTemplate.domainName
-      : config.get(`bookSettings.domainTemplates.${submissionType}.domain`)
-
-    let domainName = `bcms${alias}`
-    const useRandomString = config.get('useRandomStringForDomainNames')
-    if (useRandomString) domainName = makeRandomString(10)
-
-    const { status, data } = await domainRequest('domains/', 'POST', {
-      publisher: publisherOrganization.abbreviation,
-      domain: domainName.substring(
-        0,
-        domainName.indexOf('.') < 0
-          ? domainName.length
-          : domainName.indexOf('.'),
-      ),
-      title: this.data.title,
-      clone_from: cloneFrom,
-    })
-
-    const { id: domainId, domain } = data.body
 
     if (status === 201) {
       // GET DOMAIN VALUES
       const { status: domainStatus, data: detailsData } = await domainRequest(
-        `domains/${domainId}`,
+        `domains/${data.body.id}`,
         'GET',
       )
 
@@ -177,7 +133,7 @@ class CreateCommand {
         )
 
         const { status: patchStatus, data: updatedData } = await domainRequest(
-          `domains/${domainId}/`,
+          `domains/${data.body.id}/`,
           'PATCH',
           extraPatchDomainData,
         )
@@ -204,8 +160,8 @@ class CreateCommand {
       }
 
       const incomingValues = {
-        metadata: metadataAfterCreate,
-        settings: settingsAfterCreate,
+        metadata: bookSaved.metadata,
+        settings: bookSaved.settings,
       }
 
       const valuesToStore = merge(
@@ -219,25 +175,27 @@ class CreateCommand {
       // UPDATE BOOK SETTINGS ACCORDING TO DOMAIN
 
       const patchData = {
-        domain,
-        domainId: String(domainId),
+        domain: data.body.domain,
+        domainId: String(data.body.id),
         collectionId: this.data.collectionId,
         ...valuesToStore,
       }
 
       const domainUpdate = new Domain({
-        id,
-        domainId,
+        id: bookSaved.id,
+        domainId: data.body.id,
         input: patchData,
         transaction: this.transaction,
       })
 
       await domainUpdate.executeCommand('update')
 
-      const book = await Book.query(this.transaction).findOne({ id })
+      const book = await Book.query(this.transaction).findOne({
+        id: bookSaved.id,
+      })
 
       /* FIND EDITOR TEAM AND ASSIGN CURRENT USER TO THE CREATED BOOK */
-      const teamEditor = teams.find(team => team.role === 'editor')
+      const teamEditor = bookSaved.teams.find(team => team.role === 'editor')
 
       if (this.userId) {
         await TeamMember.query(this.transaction).insert({
@@ -250,11 +208,11 @@ class CreateCommand {
           bookTitle: book.title,
           organisationId: book.organisationId,
           userId: this.userId,
-          alias,
+          alias: bookSaved.alias,
         })
       }
 
-      return { ...book, teams }
+      return { ...book, teams: bookSaved.teams }
     }
 
     if (status === 400 || status === 404) {
@@ -268,6 +226,56 @@ class CreateCommand {
     }
 
     throw new NCBIError('Could not create domain')
+  }
+
+  async selectTemplate(submissionType) {
+    const customCollectionTemplate = await BookSettingsTemplate.query().findOne(
+      {
+        organizationId: this.data.organisationId,
+        collectionId: this.data.collectionId || null,
+        templateType: submissionType,
+      },
+    )
+
+    const customOrganizationTemplate = await BookSettingsTemplate.query().findOne(
+      {
+        collectionId: null,
+        organizationId: this.data.organisationId,
+        templateType: submissionType,
+      },
+    )
+
+    return customCollectionTemplate || customOrganizationTemplate
+  }
+
+  async createNcbiDomain(alias, submissionType, customTemplate) {
+    // CREATE DOMAIN FOR BOOK
+    const publisherOrganization = await Organisation.query(
+      this.transaction,
+    ).findOne({
+      id: this.data.organisationId,
+    })
+
+    const cloneFrom = customTemplate
+      ? customTemplate.domainName
+      : config.get(`bookSettings.domainTemplates.${submissionType}.domain`)
+
+    let domainName = `bcms${alias}`
+    const useRandomString = config.get('useRandomStringForDomainNames')
+    if (useRandomString) domainName = makeRandomString(10)
+
+    // eslint-disable-next-line no-return-await
+    return await domainRequest('domains/', 'POST', {
+      publisher: publisherOrganization.abbreviation,
+      domain: domainName.substring(
+        0,
+        domainName.indexOf('.') < 0
+          ? domainName.length
+          : domainName.indexOf('.'),
+      ),
+      title: this.data.title,
+      clone_from: cloneFrom,
+    })
   }
 }
 
