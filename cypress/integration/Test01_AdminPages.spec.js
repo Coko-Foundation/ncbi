@@ -11,8 +11,8 @@ const {
 
 describe('System Admin pages (Organisation)', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
   })
 
   const wfIndex1 = Math.floor(Math.random() * (2 - 0 + 1)) + 0
@@ -30,10 +30,10 @@ describe('System Admin pages (Organisation)', () => {
     cy.intercept({
       method: 'POST',
       url: 'http://localhost:3000/graphql',
-    }).as('getOrganisations')
+    }).as('waitforReq')
 
     cy.get('[data-test-id="organizations-tab"]').click()
-    cy.wait('@getOrganisations')
+    cy.wait('@waitforReq')
   })
 
   it('validating create organisation', () => {
@@ -74,14 +74,8 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.get('input[name="settings.type.funder"]').click({ force: true })
     cy.get('input[name="settings.type.publisher"]').click({ force: true })
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSave')
-
     cy.get('[data-test-id="save-edit-organisation"]').click({ force: true })
-    cy.wait('@waitForSave')
+    cy.wait('@waitforReq')
     cy.contains('.notification-title', 'Success')
 
     cy.contains(
@@ -227,13 +221,8 @@ describe('System Admin pages (Organisation)', () => {
       `${collection.title} {enter}`,
     )
 
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('updateSettings')
-
     cy.get('[data-test-id="save-book-settings"]').click()
-    cy.wait('@updateSettings')
+    cy.wait('@waitforReq')
     cy.contains('div', chapterProcessedBook.title)
   })
 
@@ -295,25 +284,14 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('input[name="tocContributors"]').click({ force: true })
     cy.get('[name="tocFullBookCitations"]').click({ force: true })
 
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSave')
-
     cy.get('[data-test-id="save-collection-settings"]').click()
-    cy.wait('@waitForSave')
+    cy.wait('@waitforReq')
   })
 
   it('checking if the collection settings values are retained', () => {
     cy.contains(organisation.name).click()
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForbooks')
-
     cy.contains(collection.title).click()
-    cy.wait('@waitForbooks')
+    cy.wait('@waitforReq')
     cy.get('[data-test-id="collectionSettings"]').click()
 
     cy.get('[name="publisherUrl"]').should(
@@ -335,13 +313,8 @@ describe('System Admin pages (Organisation)', () => {
   })
 
   it('Testing custom groups', () => {
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForCol')
-
     cy.contains(organisation.name).click()
-    cy.wait('@waitForCol')
+    cy.wait('@waitforReq')
     cy.contains(collection.title).click()
     cy.get('[data-test-id="addGroup"]').click({ force: true })
     cy.get('input[name="title"]').type(`group1`)
@@ -370,13 +343,8 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('.AppBar__Item-sc-1tmi0jv-4').contains('TestOrganisation')
     cy.contains(completeBook.title).click()
 
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('getOrganisationPage')
-
     cy.get('[data-test-id="back-link"]').click()
-    cy.wait('@getOrganisationPage')
+    cy.wait('@waitforReq')
 
     // Navigation org page-collection-book
     cy.contains(collection.title).click()
@@ -396,12 +364,7 @@ describe('System Admin pages (Organisation)', () => {
 
   it('Creating 3 books', () => {
     cy.contains(organisation.name).click()
-    cy.get('[data-test-id="books-and collections-tab"]').click()
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('addBook')
+    cy.wait('@waitforReq')
 
     cy.addBook(
       'Book B',
@@ -411,10 +374,9 @@ describe('System Admin pages (Organisation)', () => {
       collection.title,
     )
 
-    cy.wait('@addBook')
-    // cy.wait(2000)
-
+    cy.wait('@waitforReq')
     cy.get('[data-test-id="back-link"]').click()
+    cy.wait('@waitforReq')
 
     cy.addBook(
       'Book C',
@@ -426,10 +388,9 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.updateBookMetadata(organisation.name, 'Book C', '15', '18', '02', '2012')
 
-    cy.wait('@addBook')
-    // cy.wait(2000)
-
+    cy.wait('@waitforReq')
     cy.get('[data-test-id="back-link"]').click()
+    cy.wait('@waitforReq')
 
     cy.addBook(
       'Book A',
@@ -450,10 +411,10 @@ describe('Testing Collection Order', () => {
     cy.intercept({
       method: 'POST',
       url: 'http://localhost:3000/graphql',
-    }).as('getOrganisations')
+    }).as('waitforReq')
 
     cy.get('[data-test-id="organizations-tab"]').click()
-    cy.wait('@getOrganisations')
+    cy.wait('@waitforReq')
 
     cy.contains(organisation.name).click()
     cy.contains(collection.title).click()
@@ -472,13 +433,8 @@ describe('Testing Collection Order', () => {
       .click({ force: true })
       .type('Volume{enter}')
 
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSave')
-
     cy.get('[data-test-id="save-collection-settings"]').click()
-    cy.wait('@waitForSave')
+    cy.wait('@waitforReq')
 
     cy.contains('div', 'Cancel').click()
   })
@@ -497,13 +453,8 @@ describe('Testing Collection Order', () => {
       .click({ force: true })
       .type('date{enter}')
 
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForSave')
-
     cy.get('[data-test-id="save-collection-settings"]').click()
-    cy.wait('@waitForSave')
+    cy.wait('@waitforReq')
 
     cy.contains('div', 'Cancel').click()
   })
