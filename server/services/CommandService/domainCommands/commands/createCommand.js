@@ -30,9 +30,11 @@ class CreateCommand {
   }
 
   constructor({ transaction, user, ...data }) {
-    this.data = {
-      ...data,
-    }
+    this.data = data
+
+    this.organizationOwner = this.data.organisationId
+
+    this.namedPublisher = this.data.settings.namedPublisher
 
     this.userId = user
     this.transaction = transaction
@@ -44,7 +46,11 @@ class CreateCommand {
 
     // CREATE BOOK
     const bookSaved = await Book.create({
-      ...omit(this.data, ['collectionId']), // Adding book to collection happens later.
+      ...omit(this.data, [
+        'collectionId',
+        'organisationId',
+        'settings.publisher',
+      ]), // Adding book to collection happens later.
       status: 'new-book',
       ownerId: this.userId,
       transaction: this.transaction,
@@ -56,12 +62,12 @@ class CreateCommand {
     // NamedPublisher is the Name Publisher
     await bookSaved.$relatedQuery('organizations', this.transaction).relate([
       {
-        id: this.data.organisationId,
-        organizationType: 'namedPublisher',
+        id: this.organizationOwner,
+        organizationType: 'publisher',
       },
       {
-        id: this.data.settings.publisher,
-        organizationType: 'publisher',
+        id: this.namedPublisher,
+        organizationType: 'namedPublisher',
       },
     ])
 
@@ -206,7 +212,7 @@ class CreateCommand {
 
         notify('bookCreated', {
           bookTitle: book.title,
-          organisationId: book.organisationId,
+          organisationId: this.organizationOwner,
           userId: this.userId,
           alias: bookSaved.alias,
         })
@@ -231,7 +237,7 @@ class CreateCommand {
   async selectTemplate(submissionType) {
     const customCollectionTemplate = await BookSettingsTemplate.query().findOne(
       {
-        organizationId: this.data.organisationId,
+        organizationId: this.organizationOwner,
         collectionId: this.data.collectionId || null,
         templateType: submissionType,
       },
@@ -240,7 +246,7 @@ class CreateCommand {
     const customOrganizationTemplate = await BookSettingsTemplate.query().findOne(
       {
         collectionId: null,
-        organizationId: this.data.organisationId,
+        organizationId: this.organizationOwner,
         templateType: submissionType,
       },
     )
@@ -253,7 +259,7 @@ class CreateCommand {
     const publisherOrganization = await Organisation.query(
       this.transaction,
     ).findOne({
-      id: this.data.organisationId,
+      id: this.organizationOwner,
     })
 
     const cloneFrom = customTemplate

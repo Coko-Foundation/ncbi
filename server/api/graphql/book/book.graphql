@@ -14,7 +14,6 @@ type Book {
   fileCover: File
   id: ID!
   metadata: MetadataBook
-  organisation: Organisation
   parts: [BookComponent]
   toc: Toc
   publishedDate: DateTime
@@ -37,6 +36,8 @@ type Book {
   images: [FileVersion]
   pdf: [FileVersion]
   channels: [Channel!]
+  namedPublisher: Organisation
+  organisation: Organisation
 }
 
 type BookTeam {
@@ -169,7 +170,6 @@ type SettingsBook {
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
-  publisherName: Organisation
   publisherUrl: String
   questionAnswerStyle: String
   referenceListStyle: String
@@ -208,7 +208,7 @@ input SettingsBookInput {
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
-  publisherName: ID
+  namedPublisher: ID
   publisherUrl: String
   questionAnswerStyle: String
   referenceListStyle: String

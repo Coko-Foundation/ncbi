@@ -11,7 +11,6 @@ const {
   BookComponent,
   Errors,
   Division,
-  Organisation,
   Collection,
   Toc,
   Issue,
@@ -78,11 +77,6 @@ const getBook = async (_, args, ctx) => {
   bookComponents = bookComponents.slice(start, limit)
 
   return { ...book, bookComponents }
-}
-
-const getSettingsPublisher = async settings => {
-  const publisherId = settings.publisher
-  return await Organisation.query().findById(publisherId).throwIfNotFound()
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -497,6 +491,11 @@ module.exports = {
         },
       })
     },
+    async namedPublisher(book, _, ctx) {
+      return book
+        .$relatedQuery('organizations')
+        .findOne({ organizationType: 'namedPublisher' })
+    },
     async parts(book, _, ctx) {
       return await BookComponent.query().where({
         bookId: book.id,
@@ -513,9 +512,6 @@ module.exports = {
       )
     },
     collection: getBookCollection,
-  },
-  SettingsBook: {
-    publisher: getSettingsPublisher,
   },
   Mutation: {
     checkAllBook,

@@ -249,11 +249,11 @@ const StepOne = props => {
                   required
                 />
                 <Select
-                  field={{ name: 'publisher', value: publisher }}
+                  field={{ name: 'NamedPublisher', value: publisher }}
                   form={formProps}
                   isClearable={false}
                   isSearchable
-                  label="Publisher"
+                  label="Named Publisher"
                   onChange={handlePublisherChange}
                   options={publisherOptions}
                   required

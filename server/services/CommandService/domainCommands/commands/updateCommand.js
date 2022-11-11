@@ -32,7 +32,14 @@ class UpdateCommand {
   constructor(data) {
     this.id = data.id
 
-    this.data = omit(data.input, ['fileCover', 'fileAbstract', 'transaction'])
+    this.data = omit(data.input, [
+      'fileCover',
+      'fileAbstract',
+      'transaction',
+      'settings.namedPublisher',
+    ])
+
+    this.namedPublisher = data.input.settings.namedPublisher
     this.fileCover = data.input && data.input.fileCover
     this.fileAbstract = data.input && data.input.fileAbstract
     this.transaction = data.transaction
@@ -108,6 +115,11 @@ class UpdateCommand {
         this.id,
         patchData,
       )
+
+      await Book.relatedQuery('organizations')
+        .for([this.id])
+        .patch({ organizationId: this.namedPublisher })
+        .where('organizationType', 'namedPublisher')
 
       // handle book belonging to collection
       // We cannot pass the updatedBook here as there can be a case that
