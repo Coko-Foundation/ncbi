@@ -1,3 +1,4 @@
+/* eslint-disable cypress/no-unnecessary-waiting */
 /* eslint-disable jest/no-commented-out-tests */
 const {
   admin,
@@ -365,6 +366,8 @@ describe('System Admin pages (Organisation)', () => {
   it('Creating 3 books', () => {
     cy.contains(organisation.name).click()
     cy.wait('@waitforReq')
+    cy.wait(3000)
+    cy.get('[data-test-id="books-and collections-tab"]').click()
 
     cy.addBook(
       'Book B',
@@ -374,9 +377,11 @@ describe('System Admin pages (Organisation)', () => {
       collection.title,
     )
 
+    cy.log('created book b')
     cy.wait('@waitforReq')
     cy.get('[data-test-id="back-link"]').click()
-    cy.wait('@waitforReq')
+    cy.wait(4000)
+    cy.contains('Books and collections').click()
 
     cy.addBook(
       'Book C',
@@ -390,7 +395,7 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.wait('@waitforReq')
     cy.get('[data-test-id="back-link"]').click()
-    cy.wait('@waitforReq')
+    cy.wait(3000)
 
     cy.addBook(
       'Book A',
