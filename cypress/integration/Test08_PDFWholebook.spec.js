@@ -197,12 +197,10 @@ describe('Test for PDF wholebooks', () => {
     }).as('waitForUpload')
 
     cy.get('[data-test-id="upload-source-input"]').attachFile(
-      '/pdfwf/wholebook/rethinking.pdf',
+      '/pdfwf/wholebook/cer242.pdf',
     )
 
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@waitForUpload')
-    cy.wait('@waitForUpload')
     cy.wait('@waitForUpload')
     cy.wait('@waitForUpload')
 
@@ -211,8 +209,6 @@ describe('Test for PDF wholebooks', () => {
     )
 
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@waitForUpload')
-    cy.wait('@waitForUpload')
     cy.wait('@waitForUpload')
     cy.wait('@waitForUpload')
     cy.reload()
