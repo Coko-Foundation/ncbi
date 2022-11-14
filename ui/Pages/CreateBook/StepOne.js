@@ -60,7 +60,7 @@ const StepOne = props => {
     collection: null,
     fundedContentType: null,
     conversionWorkflow: null,
-    publisher:
+    namedPublisher:
       (publisherOptions.length === 1 && publisherOptions[0].value) ||
       publisherOptions.find(option => option.value === organizationId)?.value ||
       null,
@@ -77,7 +77,7 @@ const StepOne = props => {
       .string()
       .nullable()
       .required('Conversion workflow is required'),
-    publisher: yup.string().nullable().required('Publisher is required'),
+    namedPublisher: yup.string().nullable().required('Publisher is required'),
     submissionType: yup
       .string()
       .nullable()
@@ -108,7 +108,7 @@ const StepOne = props => {
 
           const {
             title,
-            publisher,
+            namedPublisher,
             collection,
             fundedContentType,
             conversionWorkflow,
@@ -177,7 +177,7 @@ const StepOne = props => {
           if (
             isFunderOrganization &&
             isPublisherOrganization &&
-            publisher !== organizationId
+            namedPublisher !== organizationId
           ) {
             finalCollectionOptions = collectionOptions.filter(
               o => o.isOwnCollection,
@@ -249,7 +249,7 @@ const StepOne = props => {
                   required
                 />
                 <Select
-                  field={{ name: 'NamedPublisher', value: publisher }}
+                  field={{ name: 'namedPublisher', value: namedPublisher }}
                   form={formProps}
                   isClearable={false}
                   isSearchable
@@ -265,7 +265,7 @@ const StepOne = props => {
                   disabled={
                     isFunderOrganization &&
                     isPublisherOrganization &&
-                    !publisher
+                    !namedPublisher
                   }
                   field={{ name: 'collection', value: collection }}
                   form={formProps}

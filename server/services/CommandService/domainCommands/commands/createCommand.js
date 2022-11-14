@@ -49,7 +49,7 @@ class CreateCommand {
       ...omit(this.data, [
         'collectionId',
         'organisationId',
-        'settings.publisher',
+        'settings.namedPublisher',
       ]), // Adding book to collection happens later.
       status: 'new-book',
       ownerId: this.userId,

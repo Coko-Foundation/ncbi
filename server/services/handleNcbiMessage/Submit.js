@@ -67,7 +67,7 @@ class Submit {
             chapterIndependently: false,
             formatPublicationDate: 'YYYY',
             formatChapterDate: null,
-            publisher: this.organization.id,
+            namedPublisher: this.organization.id,
           },
           user: this.user.id || null,
           transaction,

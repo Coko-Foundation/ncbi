@@ -465,7 +465,7 @@ const GET_BOOK_USERS = gql`
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions
-        publisher {
+        namedPublisher {
           id
           name
         }
@@ -490,7 +490,6 @@ const GET_BOOK_USERS = gql`
         versionLinkUri
         xrefAnchorStyle
 
-        # publisher
         # qaStatus
         # releaseStatus
         # supportMultiplePublishedVersions

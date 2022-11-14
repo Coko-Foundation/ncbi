@@ -6,13 +6,7 @@ const mergeWith = require('lodash/mergeWith')
 const cloneDeep = require('lodash/cloneDeep')
 const isEmpty = require('lodash/isEmpty')
 
-const {
-  Book,
-  Division,
-  Collection,
-  File,
-  Organisation,
-} = require('@pubsweet/models')
+const { Book, Division, Collection, File } = require('@pubsweet/models')
 
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 const { domainRequest } = require('../../../axiosService')
@@ -68,7 +62,10 @@ class UpdateCommand {
     const ncbiBook = getDetails.domain
     const book = getDetails.model
 
-    const updateObject = await this.update(ncbiBook)
+    const updateObject = DomainTranslation.createBookDomainUpdateObjectFromData(
+      ncbiBook,
+      cloneDeep(this.data),
+    )
 
     const domainId = this.data.domainId ? this.data.domainId : book.domainId
 
@@ -182,29 +179,6 @@ class UpdateCommand {
     }
 
     throw new NCBIError('Could not update Book domain')
-  }
-
-  async update(ncbiBook) {
-    const template = ncbiBook
-    const values = cloneDeep(this.data)
-
-    // publisher for the domain is the abbreviation, not our id
-    if (values.settings && values.settings.publisher) {
-      const publisherId = values.settings.publisher
-
-      const publisherOrg = await Organisation.query(this.transaction).findById(
-        publisherId,
-      )
-
-      values.settings.publisher = publisherOrg.abbreviation
-    }
-
-    const domainUpdateData = DomainTranslation.createBookDomainUpdateObjectFromData(
-      template,
-      values,
-    )
-
-    return domainUpdateData
   }
 
   async updateComponentsOrder(restUpdate, book) {

@@ -460,7 +460,6 @@ class Book extends BaseModel {
             indexChaptersInPubmed: boolean,
             indexInPubmed: boolean,
             multiplePublishedVersions: boolean,
-            publisher: id,
             publisherUrl: stringNullable,
             questionAnswerStyle: stringNullable,
             referenceListStyle: stringNullable,
