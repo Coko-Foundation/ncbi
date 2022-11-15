@@ -4,6 +4,7 @@ import {
   workflows,
   collection,
 } from '../support/credentials'
+import { aliasQuery } from '../utils/graphql-test-utils'
 
 describe('Check Metadata fields of a Collection', () => {
   before(() => {
@@ -13,6 +14,13 @@ describe('Check Metadata fields of a Collection', () => {
 
   beforeEach(() => {
     cy.login(admin)
+
+    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
+      // Queries
+      aliasQuery(req, 'getCollection')
+      aliasQuery(req, 'getDashboard')
+    })
+
     cy.get('[data-test-id="organizations-tab"]').click()
   })
 
@@ -113,8 +121,9 @@ describe('Check Metadata fields of a Collection', () => {
 
   it('Checking Metadata of the Collection for the default values', () => {
     cy.contains(organisation.name).click()
-
+    cy.wait('@gqlgetDashboardQuery')
     cy.contains('testCollection').click()
+    cy.wait('@gqlgetCollectionQuery')
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.contains('.ProseMirror', 'testCollection')
     cy.get('input[name="issn"]').should('be.empty')
@@ -161,8 +170,9 @@ describe('Check Metadata fields of a Collection', () => {
 
   it('Updating Metadata of the Collection', () => {
     cy.contains(organisation.name).click()
-
+    cy.wait('@gqlgetDashboardQuery')
     cy.contains('testCollection').click()
+    cy.wait('@gqlgetCollectionQuery')
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.contains('.ProseMirror', 'testCollection')
     cy.get('input[name="issn"]').type('11110000')
@@ -262,8 +272,9 @@ describe('Check Metadata fields of a Collection', () => {
 
   it('Checking Metadata of the Collection for the updated values', () => {
     cy.contains(organisation.name).click()
-
+    cy.wait('@gqlgetDashboardQuery')
     cy.contains('testCollection').click()
+    cy.wait('@gqlgetCollectionQuery')
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.contains('.ProseMirror', 'testCollection')
     cy.get('input[name="issn"]').should('have.value', '1111-0000')
@@ -351,7 +362,9 @@ describe('Check Metadata fields of a Collection', () => {
 
   it('Adding notes on the metadata collection', () => {
     cy.contains(organisation.name).click()
+    cy.wait('@gqlgetDashboardQuery')
     cy.contains('testCollection').click()
+    cy.wait('@gqlgetCollectionQuery')
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.get('[data-test-id="add-notes"]').click()
 
@@ -402,8 +415,9 @@ describe('Check Metadata fields of a Collection', () => {
 
   it('Checking the saved notes in collection metadata', () => {
     cy.contains(organisation.name).click()
-
+    cy.wait('@gqlgetDashboardQuery')
     cy.contains('testCollection').click()
+    cy.wait('@gqlgetCollectionQuery')
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.contains('.ProseMirror', 'testCollection')
     cy.contains('[data-test-id="typeOfNote-select"]:first', 'Author note')
@@ -450,8 +464,9 @@ describe('Check Metadata fields of a Collection', () => {
 
   it('Testing different formats for Date of Publication', () => {
     cy.contains(organisation.name).click()
-
+    cy.wait('@gqlgetDashboardQuery')
     cy.contains('testCollection').click()
+    cy.wait('@gqlgetCollectionQuery')
     cy.get('button[data-test-id="collectionMetadata"]').click()
     cy.contains('.ProseMirror', 'testCollection')
 
