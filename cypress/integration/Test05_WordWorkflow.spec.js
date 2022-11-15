@@ -192,8 +192,8 @@ describe('Testing word workflow', () => {
   it('Adding part', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@gqlGetOrganisationQuery')
     cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
@@ -208,7 +208,8 @@ describe('Testing word workflow', () => {
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait('@gqlgetBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
+    cy.wait('@gqlgetBookQuery')
     cy.contains('div', 'Part32').click()
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
@@ -224,8 +225,8 @@ describe('Testing word workflow', () => {
   it('updating parts', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@gqlGetOrganisationQuery')
     cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('div', 'Part32').click()
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
@@ -243,7 +244,8 @@ describe('Testing word workflow', () => {
   it('checking updated file and deleting contributors', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait('@gqlgetBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
+    cy.wait('@gqlgetBookQuery')
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
@@ -257,9 +259,7 @@ describe('Testing word workflow', () => {
     )
 
     cy.get('[name="metadata.editor[0].suffix"]').should('have.value', '1010')
-
     cy.get('[data-test-id="delete-1"]').click()
-
     cy.contains('No contributors added yet')
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.wait('@gqlupdateBookComponentQuery')
@@ -269,8 +269,8 @@ describe('Testing word workflow', () => {
   it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@gqlGetOrganisationQuery')
     cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -280,7 +280,6 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.wait('@gqlgetBookComponentQuery')
-
     cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="files-tab"]').click()
     cy.reload()
@@ -391,8 +390,8 @@ describe('Testing word workflow', () => {
   it('checking if files are uploaded into their sections properly', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@gqlGetOrganisationQuery')
     cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="bookUpload"]').click()
 
     cy.get('[type="file"]').attachFile([
@@ -404,8 +403,6 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="book-uplaod"]').click()
     cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="modalBody"]').should('not.exist')
-    // cy.get('[data-test-id="close-modal"]').click()
-
     cy.wait('@gqlGetOrganisationQuery')
     cy.contains('frontmatterpart.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
@@ -416,7 +413,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.wait('@gqlgetBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
     cy.contains('bgd-biotin.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -426,7 +423,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.wait('@gqlgetBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
     cy.contains('glossary.docx').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -436,7 +433,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.wait('@gqlgetBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
     cy.contains('[data-test-id="frontMatter"]', 'frontmatterpart.xml')
 
     cy.contains('[data-test-id="body"]', 'bgd-biotin.xml')
@@ -446,8 +443,8 @@ describe('Testing word workflow', () => {
   it('checking versions in supplementary files', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@gqlGetOrganisationQuery')
     cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('span', 'bgd-biotin.xml').click()
 
     cy.get('[data-test-id="files-tab"]').click()
@@ -512,8 +509,8 @@ describe('User tests', () => {
     cy.contains('button', 'Cancel').click()
     cy.get('[data-test-id="books-and collections-tab"]').click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@gqlGetOrganisationQuery')
     cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('span', 'bgd-biotin.xml').click()
     cy.get('[data-test-id="team-tab" ]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
@@ -572,8 +569,7 @@ describe('User tests', () => {
     cy.login(admin)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
+    cy.wait('@gqlGetOrganisationQuery')
     cy.wait('@gqlgetBookQuery')
     cy.contains('bgd-biotin.xml').click()
     cy.get('[data-test-id="errors-tab"]').click()
@@ -593,8 +589,8 @@ describe('User tests', () => {
     cy.login(generalUser)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@gqlGetOrganisationQuery')
     cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('bgd-biotin.xml').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
