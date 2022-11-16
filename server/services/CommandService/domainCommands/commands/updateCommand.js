@@ -33,7 +33,10 @@ class UpdateCommand {
       'settings.namedPublisher',
     ])
 
-    this.namedPublisher = data.input.settings.namedPublisher
+    this.namedPublisher = data.input.settings
+      ? data.input.settings.namedPublisher
+      : null
+
     this.fileCover = data.input && data.input.fileCover
     this.fileAbstract = data.input && data.input.fileAbstract
     this.transaction = data.transaction
@@ -113,12 +116,14 @@ class UpdateCommand {
         patchData,
       )
 
-      // await Book.relatedQuery('organizations')
-      //   .for([this.id])
-      //   .patch({ organizationId: this.namedPublisher })
-      //   .where('organizationType', 'namedPublisher')
-      //   .debug()
+      if (this.namedPublisher) {
+        await updatedBook
+          .$relatedQuery('organizations', this.thansaction)
+          .relate(this.namedPublisher)
+          .where('organizationType', 'namedPublisher')
+      }
 
+      //
       // handle book belonging to collection
       // We cannot pass the updatedBook here as there can be a case that
       // updatedBook has the ID of a collection to which it is yet to be added.

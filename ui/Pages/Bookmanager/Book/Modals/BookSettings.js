@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useContext, useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 
 import { th, darken } from '@pubsweet/ui-toolkit'
@@ -85,7 +84,19 @@ export default ({ book, collectionOptions }) => {
     delete toSend.workflow
 
     updateBook({
-      refetchQueries: [getOperationName(query.GET_BOOK)],
+      refetchQueries: [
+        {
+          query: query.GET_BOOK,
+          variables: {
+            id: book.id,
+            input: {
+              skip: 0,
+              sort: { direction: 'asc', field: ['username'] },
+              take: 10,
+            },
+          },
+        },
+      ],
       variables: { id: book.id, input: toSend },
     })
       .then(() => {
