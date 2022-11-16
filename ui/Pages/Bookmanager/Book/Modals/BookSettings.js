@@ -85,7 +85,7 @@ export default ({ book, collectionOptions }) => {
     delete toSend.workflow
 
     updateBook({
-      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+      refetchQueries: [getOperationName(query.GET_BOOK)],
       variables: { id: book.id, input: toSend },
     })
       .then(() => {

@@ -109,7 +109,7 @@ const handlePermissions = (
     indexInPubmed: (isWholeBook || isChapterProcessed) && isSysAdmin,
     openAccessStatus: isSysAdmin,
     orderChaptersBy: isEditorAndAbove,
-    publisher: isSysAdmin,
+    namedPublisher: isSysAdmin,
     publisherUrl: isEditorAndAbove,
     qaStatus: false,
     questionAnswerStyle: isEditorAndAbove,
@@ -210,7 +210,7 @@ const handleShow = (
     indexInPubmed: isTemplate || isBookSettings,
     openAccessStatus: isBookSettings,
     orderChaptersBy: isChapterProcessed,
-    publisher: isBookSettings,
+    namedPublisher: isBookSettings,
     publisherUrl: isTemplate || isBookSettings,
     // qaStatus: isBookSettings,
     qaStatus: false,
@@ -300,7 +300,7 @@ const defaultInitialValues = {
   indexInPubmed: false,
   openAccessStatus: false,
   orderChaptersBy: null,
-  publisher: null,
+  namedPublisher: null,
   publisherUrl: '',
   qaStatus: null,
   questionAnswerStyle: null,
@@ -550,7 +550,7 @@ const BookSettings = props => {
             indexInPubmed,
             orderChaptersBy,
             openAccessStatus,
-            publisher,
+            namedPublisher,
             publisherUrl,
             qaStatus,
             questionAnswerStyle,
@@ -756,13 +756,13 @@ const BookSettings = props => {
                     </ToggleGroup>
                   )}
 
-                  {show('publisher') && (
+                  {show('namedPublisher') && (
                     <Select
-                      disabled={!allowed('publisher')}
-                      field={{ name: 'publisher', value: publisher }}
+                      disabled={!allowed('namedPublisher')}
+                      field={{ name: 'namedPublisher', value: namedPublisher }}
                       form={formProps}
                       isSearchable={false}
-                      label="Publisher"
+                      label="Named Publisher"
                       options={publisherOptions}
                     />
                   )}

@@ -8,6 +8,7 @@ module.exports = [
   './server/models/error',
   './server/models/file',
   './server/models/organisation',
+  './server/models/organisationsBooks',
   './server/models/user',
   './server/models/review',
   './server/models/team',

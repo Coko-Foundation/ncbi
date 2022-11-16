@@ -76,7 +76,8 @@ const getBook = async (_, args, ctx) => {
 
   bookComponents = bookComponents.slice(start, limit)
 
-  return { ...book, bookComponents }
+  book.bookComponents = bookComponents
+  return book
 }
 
 const updateBook = async (_, { id, input }, ctx) => {

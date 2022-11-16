@@ -5,5 +5,5 @@ create table organizations_books (
   updated timestamp with time zone,
   organization_type varchar(255),
   organization_id uuid not null,
-  book_id uuid not null,
+  book_id uuid not null
 );

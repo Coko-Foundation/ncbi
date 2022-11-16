@@ -113,10 +113,11 @@ class UpdateCommand {
         patchData,
       )
 
-      await Book.relatedQuery('organizations')
-        .for([this.id])
-        .patch({ organizationId: this.namedPublisher })
-        .where('organizationType', 'namedPublisher')
+      // await Book.relatedQuery('organizations')
+      //   .for([this.id])
+      //   .patch({ organizationId: this.namedPublisher })
+      //   .where('organizationType', 'namedPublisher')
+      //   .debug()
 
       // handle book belonging to collection
       // We cannot pass the updatedBook here as there can be a case that

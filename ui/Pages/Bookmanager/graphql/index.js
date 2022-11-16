@@ -618,7 +618,7 @@ const GET_BOOK_USERS = gql`
 
 const GET_BOOK = gql`
   ${COMPONENT_FILE}
-  query getBook($id: ID!, $limit: Int, $before: ID) {
+  query getBook1($id: ID!, $limit: Int, $before: ID) {
     getBook(id: $id, limit: $limit, before: $before) {
       id
       abstract
