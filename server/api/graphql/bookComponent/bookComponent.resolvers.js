@@ -104,12 +104,6 @@ const getChaptersOverview = async (_, args, ctx) => {
   for (let i = 0; i < results.length; i++) {
     const chapter = results[i]
 
-    const book = await Book.query().findOne({
-      id: chapter.bookId || chapter.id,
-    })
-
-    chapter.organisationId = book.organisationId
-
     chapter.notification = await NcbiNotificationMessage.query()
       .findOne({
         objectId: chapter.id,

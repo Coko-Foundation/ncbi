@@ -118,7 +118,7 @@ class UpdateCommand {
 
       if (this.namedPublisher) {
         await updatedBook
-          .$relatedQuery('organizations', this.thansaction)
+          .$relatedQuery('organizations', this.transaction)
           .relate(this.namedPublisher)
           .where('organizationType', 'namedPublisher')
       }

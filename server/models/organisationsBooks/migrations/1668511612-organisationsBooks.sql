@@ -1,9 +1,10 @@
 create table organizations_books (
-  id uuid primary key,
-  type text not null,
-  created timestamp with time zone not null default current_timestamp,
-  updated timestamp with time zone,
-  organization_type varchar(255),
-  organization_id uuid not null,
-  book_id uuid not null
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+	"type" text NOT NULL DEFAULT 'organizationsBooks'::text,
+	created timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated timestamptz NULL,
+	organization_type varchar(255) NULL,
+	organization_id uuid NOT NULL,
+	book_id uuid NOT NULL,
+	CONSTRAINT organizations_books_pkey PRIMARY KEY (id)
 );

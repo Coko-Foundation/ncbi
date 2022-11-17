@@ -468,18 +468,17 @@ module.exports = {
       return Toc.query().findOne({ bookId: book.id })
     },
     async organisation(book, _, ctx) {
+      const organisation = await book
+        .$relatedQuery('organizations')
+        .findOne({ organizationType: 'publisher' })
+
       const teams = await ctx.connectors.Team.fetchAll(
         {
-          objectId: book.organisationId,
+          objectId: organisation.id,
           objectType: 'Organisation',
         },
         ctx,
         { eager: '[members(onlyEnabledUsers).[user, alias]]' },
-      )
-
-      const organisation = await ctx.connectors.Organisation.fetchOne(
-        book.organisationId,
-        ctx,
       )
 
       return Object.assign(organisation, {

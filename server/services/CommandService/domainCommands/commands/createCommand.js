@@ -218,7 +218,9 @@ class CreateCommand {
         })
       }
 
-      return { ...book, teams: bookSaved.teams }
+      book.teams = bookSaved.teams
+
+      return book
     }
 
     if (status === 400 || status === 404) {
