@@ -1,5 +1,12 @@
 const { logger } = require('@coko/server')
-const { Book, Collection, TeamMember } = require('@pubsweet/models')
+
+const {
+  Book,
+  Collection,
+  TeamMember,
+  OrganizationsBooks,
+} = require('@pubsweet/models')
+
 const pick = require('lodash/pick')
 const cloneDeep = require('lodash/cloneDeep')
 const { getNewAlias } = require('../../../../_helpers')
@@ -28,12 +35,13 @@ class NewVersion {
       id: bookId,
     })
 
+    const orgsBook = await OrganizationsBooks.query().where({ bookId })
+
     const bookNewVerData = {
       ...pick(bookCurrVer, [
         'title',
         'workflow',
         'fundedContentType',
-        'organisationId',
         'collectionId',
         'domainId',
         'domain',
@@ -65,6 +73,13 @@ class NewVersion {
       transaction: this.transaction,
       alias: await getNewAlias({ from: latestBookVersion.alias }),
     })
+
+    await bookNewVer.$relatedQuery('organizations').relate(
+      orgsBook.map(ob => ({
+        organizationType: ob.organizationType,
+        id: ob.organizationId,
+      })),
+    )
 
     await this.addNewVersionToCollection(bookNewVer, bookCurrVer)
     // await this.removeOldVersionFromCollection(bookCurrVer) // keeping it here in case we need it in future

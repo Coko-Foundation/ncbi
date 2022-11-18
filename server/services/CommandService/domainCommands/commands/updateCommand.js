@@ -144,9 +144,13 @@ class UpdateCommand {
         // We don't want to send an email if the user changed "Settings" , only "Metadata" changes should get an email.
 
         if (this.data.settings === undefined) {
+          const { id: organisationId } = updatedBook
+            .$relatedQuery('organizations')
+            .findOne({ organizationType: 'publisher' })
+
           notify('bookMetadataUpdated', {
             bookTitle: updatedBook.title,
-            organisationId: updatedBook.organisationId,
+            organisationId,
             userId: this.user,
             alias: updatedBook.alias,
             bookId: updatedBook.id,

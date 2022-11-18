@@ -1,4 +1,10 @@
-const { Team, TeamMember, Book, User } = require('@pubsweet/models')
+const {
+  Team,
+  TeamMember,
+  OrganizationsBooks,
+  User,
+} = require('@pubsweet/models')
+
 const flatten = require('lodash/flatten')
 
 class UserCheck {
@@ -36,13 +42,13 @@ class UserCheck {
   async isOrgAdmin() {
     if (this.ownerId === null) return true
 
-    const { organisationId } = await Book.query(this.transaction).findOne({
-      id: this.bookId,
-    })
+    const { organizationId } = OrganizationsBooks.query(
+      this.transaction,
+    ).findOne({ organizationType: 'publisher', bookId: this.bookId })
 
     const orgTeam = await Team.query(this.transaction).findOne({
       role: 'orgAdmin',
-      objectId: organisationId,
+      objectId: organizationId,
     })
 
     if (!orgTeam) return false
