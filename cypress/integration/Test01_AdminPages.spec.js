@@ -366,7 +366,6 @@ describe('System Admin pages (Organisation)', () => {
   it('Creating 3 books', () => {
     cy.contains(organisation.name).click()
     cy.wait('@waitforReq')
-    cy.wait(3000)
     cy.get('[data-test-id="books-and collections-tab"]').click()
 
     cy.addBook(
@@ -379,8 +378,9 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.log('created book b')
     cy.wait('@waitforReq')
-    cy.get('[data-test-id="back-link"]').click()
-    cy.wait(4000)
+    cy.visit('/dashboard')
+    cy.get('[data-test-id="organizations-tab"]').click()
+    cy.contains(organisation.name).click()
     cy.contains('Books and collections').click()
 
     cy.addBook(
@@ -394,8 +394,10 @@ describe('System Admin pages (Organisation)', () => {
     cy.updateBookMetadata(organisation.name, 'Book C', '15', '18', '02', '2012')
 
     cy.wait('@waitforReq')
-    cy.get('[data-test-id="back-link"]').click()
-    cy.wait(3000)
+    cy.visit('/dashboard')
+    cy.get('[data-test-id="organizations-tab"]').click()
+    cy.contains(organisation.name).click()
+    cy.get('[data-test-id="books-and collections-tab"]').click()
 
     cy.addBook(
       'Book A',
