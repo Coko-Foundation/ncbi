@@ -468,9 +468,14 @@ module.exports = {
       return Toc.query().findOne({ bookId: book.id })
     },
     async organisation(book, _, ctx) {
-      const organisation = await book
+      const bookModel = new Book(book)
+
+      const organisation = await bookModel
         .$relatedQuery('organizations')
         .findOne({ organizationType: 'publisher' })
+        .throwIfNotFound({
+          message: `Books should belong to at least to one organization.`,
+        })
 
       const teams = await ctx.connectors.Team.fetchAll(
         {
