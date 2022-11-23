@@ -48,6 +48,7 @@ const Select = styled(SelectUI)`
 const SelectList = ({
   label,
   secondaryLabel,
+  'data-test-id': testId,
   description,
   placeholder,
   options,
@@ -81,6 +82,7 @@ const SelectList = ({
   return (
     <Wrapper>
       <Select
+        data-test-id={testId}
         description={description}
         disabled={disabled}
         label={label}

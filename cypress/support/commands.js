@@ -12,8 +12,8 @@ import 'cypress-file-upload'
 //
 //
 // -- This is a parent command --
-Cypress.Commands.add('login', ({ username, password }) => {
-  cy.visit('/login')
+Cypress.Commands.add('login', ({ username, password, navigateTo }) => {
+  cy.visit(navigateTo || '/login')
 
   cy.get('input[name="username"]').type(username)
   cy.get('input[name="password"]').type(password)
@@ -24,7 +24,7 @@ Cypress.Commands.add('login', ({ username, password }) => {
 
 Cypress.Commands.add('logout', () => {
   cy.get('[data-test-id="user-menu"]').click()
-  cy.contains('Logout').click()
+  cy.contains('Log out').click()
   //   cy.url().contains(`${Cypress.config().baseUrl}/login`)
 })
 
@@ -97,8 +97,9 @@ Cypress.Commands.add(
 
 Cypress.Commands.add('addCollection', (title, publisher, location) => {
   cy.get('button[data-test-id="create-new-collection"]').click()
-  cy.get('[data-test-id="collection-type"]').click()
-  cy.contains('div', 'Book Series Collection').click()
+  // cy.get('[data-test-id="collection-type"]').click()
+  // cy.contains('div', 'Book Series Collection').click()
+  cy.get('[data-test-id="collection-type"]').type('Funded Collection{enter}')
   cy.get('.ProseMirror').type(title)
   cy.get('[name="publisherName"]').type(publisher)
   cy.get('[name="publisherLocation"]').type(location)
@@ -163,7 +164,7 @@ Cypress.Commands.add(
 
     cy.get('[data-test-id="ncbi-custom-metadata"]').scrollIntoView()
     cy.get('[data-test-id="bookSourceType-select"]').type('Book {enter}')
-
+    cy.get('[data-test-id="setdate-icon"]').click({ multiple: true }) // edited
     cy.get('[data-test-id="license_statement"]').scrollIntoView()
 
     cy.get('[data-test-id="copyright_statement"] div.ProseMirror').type(
@@ -278,7 +279,7 @@ Cypress.Commands.add(
 
     cy.get(
       '[data-test-id="publication-date"] [data-test-id="setdate-icon"]:first',
-    ).click()
+    ).click() // maybe click multiple will set all dates?
 
     cy.get('[data-test-id="license_statement"]').scrollIntoView()
 
@@ -754,3 +755,54 @@ Cypress.Commands.add(
     cy.contains(sectionName).click()
   },
 )
+
+Cypress.Commands.add('checkGrantSection', disabled => {
+  // cy.contains(organisation.name).click()
+  const shoudlBe = disabled ? '' : 'not.'
+  cy.get('[data-test-id="funding"]').scrollIntoView()
+  cy.get('[data-test-id="add-grant"]').should(`${shoudlBe}be.disabled`)
+})
+
+Cypress.Commands.add(
+  'addDeleteSection',
+  ({
+    sectionName,
+    uploadField,
+    uploadFilePath,
+    saveBtn,
+    hasDeletePermission,
+  }) => {
+    cy.contains(sectionName).click()
+    cy.get(uploadField).attachFile(uploadFilePath)
+
+    cy.intercept({ method: 'POST', url: 'http://locahost:3000/graphql' }).as(
+      'waitForReq',
+    )
+
+    cy.get(saveBtn).click()
+    cy.wait('@waitForReq')
+
+    if (hasDeletePermission) {
+      cy.get('[data-test-id="book-comp-delete"]').click()
+      cy.get('.react-select__value-container').click()
+      cy.contains('All Versions').click()
+      cy.get('[data-test-id="confirm"]').click()
+    } else {
+      cy.get('[data-test-id="book-comp-delete"]').should('not.exist')
+    }
+
+    cy.contains('Images').click()
+  },
+)
+
+Cypress.Commands.add('addPart', () => {
+  cy.get('[data-test-id="addBookPart"]').click()
+  cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
+  cy.get('[data-test-id="add-metadata.editor"]').click()
+  cy.get('[name="metadata.editor[0].surname"]').type('doe')
+  cy.get('[name="metadata.editor[0].givenName"]').type('john')
+  cy.get('[name="metadata.editor[0].suffix"]').type('1010')
+  cy.get('[data-test-id="save-book-metadata"]').click()
+  cy.wait('@waitForReq')
+  cy.contains('div', 'Part32')
+})

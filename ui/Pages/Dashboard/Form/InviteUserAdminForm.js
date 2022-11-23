@@ -66,6 +66,7 @@ const Basic = ({
           <Column grow={0}>
             {checkedOption === 'sysAdmin' ? (
               <SelectList
+                data-test-id="orgAccess-select"
                 defaultSelection={[]}
                 description="System admins have access to all organizations. Selecting specific organizations here will notify this user of the organization's activity."
                 label="Organization access"

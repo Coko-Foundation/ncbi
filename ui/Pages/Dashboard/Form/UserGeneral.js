@@ -323,6 +323,7 @@ const Basic = ({
           <Column grow={0}>
             {values.admin ? (
               <SelectList
+                data-test-id="orgAccess-select"
                 defaultSelection={selectedOrganizations}
                 description="System admins have access to all organizations. Selecting specific organizations here will notify this user of the organization's activity."
                 label="Organization access"
