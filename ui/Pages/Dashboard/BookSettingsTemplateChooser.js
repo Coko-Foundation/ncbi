@@ -160,6 +160,7 @@ const BookSettingsTemplateChooser = props => {
       </LabelWrapper>
 
       <Select
+        data-test-id="template-select"
         defaultValue={templateChooserDefaultValue}
         disabled={isSaving}
         isSearchable={false}
