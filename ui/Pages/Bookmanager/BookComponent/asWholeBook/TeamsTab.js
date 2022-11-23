@@ -105,6 +105,7 @@ const BookTeamsTab = ({ book }) => {
                 rightComponent={
                   <PermissionsGate scopes={['edit-book-team']}>
                     <Button
+                      data-test-id="removeTeam-btn"
                       icon="trash-2"
                       iconPosition="end"
                       onClick={async () => {

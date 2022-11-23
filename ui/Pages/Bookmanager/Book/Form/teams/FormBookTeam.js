@@ -154,7 +154,7 @@ const Basic = ({
               <div key={team.name}>
                 <Accordion key={team.id} label={`${team.name}s`} startExpanded>
                   <HorizontalWraper>
-                    <UserSelect>
+                    <UserSelect data-test-id="user-select">
                       <Field
                         cacheOptions
                         className="select-user-role"
@@ -178,6 +178,7 @@ const Basic = ({
                     <div>
                       {!readonly && (
                         <Button
+                          data-test-id="addMembers-btn"
                           onClick={() => {
                             const foundUsers = findSpecifiedTeamUsers(
                               values.organizationTeams,
