@@ -13,7 +13,7 @@ describe('Testing XML workflow', () => {
     cy.exec('node ./scripts/seeds/index.js')
     cy.exec(`node ./scripts/createOrg.js ${organisation.name}`)
 
-    cy.exec(`node ./scripts/seedUser.js create seededUser`)
+    cy.exec(`node ./scripts/seedUser.js create ${seededUser.email}`)
   })
 
   beforeEach(() => {
@@ -331,15 +331,7 @@ describe('Files Tab Upload', () => {
       const bookId = url.split('/')[6]
 
       cy.exec(
-        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${bookId} editor`,
-      )
-
-      cy.exec(
-        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${orgId} editor`,
-      )
-
-      cy.exec(
-        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${orgId} user`,
+        `node ./scripts/seedUser.js addToTeams ${seededUser.username} ${orgId} editor ${bookId} editor`,
       )
     })
 

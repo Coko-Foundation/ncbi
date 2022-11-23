@@ -95,11 +95,11 @@ Cypress.Commands.add(
   },
 )
 
-Cypress.Commands.add('addCollection', (title, publisher, location) => {
+Cypress.Commands.add('addCollection', (title, publisher, location, type) => {
   cy.get('button[data-test-id="create-new-collection"]').click()
   // cy.get('[data-test-id="collection-type"]').click()
   // cy.contains('div', 'Book Series Collection').click()
-  cy.get('[data-test-id="collection-type"]').type('Funded Collection{enter}')
+  cy.get('[data-test-id="collection-type"]').type(`${type} Collection{enter}`)
   cy.get('.ProseMirror').type(title)
   cy.get('[name="publisherName"]').type(publisher)
   cy.get('[name="publisherLocation"]').type(location)
