@@ -6,7 +6,13 @@ const mergeWith = require('lodash/mergeWith')
 const cloneDeep = require('lodash/cloneDeep')
 const isEmpty = require('lodash/isEmpty')
 
-const { Book, Division, Collection, File } = require('@pubsweet/models')
+const {
+  Book,
+  Division,
+  Collection,
+  File,
+  OrganizationBooks,
+} = require('@pubsweet/models')
 
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 const { domainRequest } = require('../../../axiosService')
@@ -117,10 +123,12 @@ class UpdateCommand {
       )
 
       if (this.namedPublisher) {
-        await updatedBook
-          .$relatedQuery('organizations', this.transaction)
-          .relate(this.namedPublisher)
-          .where('organizationType', 'namedPublisher')
+        await OrganizationBooks.query(this.transaction)
+          .where({
+            organizationType: 'namedPublisher',
+            bookId: updatedBook.id,
+          })
+          .patch({ organizationId: this.namedPublisher })
       }
 
       //

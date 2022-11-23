@@ -70,7 +70,7 @@ const settingsMapper = {
   indexChaptersInPubmed: 'settings.indexChaptersInPubmed',
   indexInPubmed: 'settings.indexInPubmed',
   orderChaptersBy: 'settings.toc.order_chapters_by',
-  namedPublisher: 'settings.namedPublisher',
+  namedPublisher: 'namedPublisher',
   publisherUrl: 'settings.publisherUrl',
   questionAnswerStyle: 'settings.questionAnswerStyle',
   referenceListStyle: 'settings.referenceListStyle',

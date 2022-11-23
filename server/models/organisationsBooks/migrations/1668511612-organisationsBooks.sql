@@ -6,5 +6,6 @@ create table organizations_books (
 	organization_type varchar(255) NULL,
 	organization_id uuid NOT NULL,
 	book_id uuid NOT NULL,
-	CONSTRAINT organizations_books_pkey PRIMARY KEY (id)
+	CONSTRAINT organizations_books_pkey PRIMARY KEY (id),
+	UNIQUE (book_id, organization_id, organization_type)
 );
