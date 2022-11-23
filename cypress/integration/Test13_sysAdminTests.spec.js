@@ -204,6 +204,7 @@ describe('SYS ADMIN role tests', () => {
       collection.title,
       collection.publisher,
       collection.location,
+      'Funded',
     )
 
     cy.get('[data-test-id="back-link"]').click()

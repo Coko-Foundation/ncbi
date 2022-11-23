@@ -12,7 +12,7 @@ describe('Testing word workflow', () => {
     cy.exec('node ./scripts/seeds/index.js')
 
     cy.exec(
-      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
+      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title} word`,
     )
   })
 
