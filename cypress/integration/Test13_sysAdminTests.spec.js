@@ -9,23 +9,19 @@ import {
 
 describe('SYS ADMIN role tests', () => {
   before(() => {
-    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
-    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
+
+    cy.exec(`node ./scripts/seedUser.js create ${sysAdmin.email} sysAdmin`)
+
+    cy.exec(`node ./scripts/seedUser.js create ${editor1.email}`)
 
     cy.exec(
-      `docker exec ncbi_server_1 node ./scripts/seedUser.js create ${sysAdmin.email} sysAdmin`,
+      `node ./scripts/createOrg.js ${organisation.name} ${completeBook.title} xml wholebook`,
     )
 
     cy.exec(
-      `docker exec ncbi_server_1 node ./scripts/seedUser.js create ${editor1.email}`,
-    )
-
-    cy.exec(
-      `docker exec ncbi_server_1 node ./scripts/createOrg.js ${organisation.name} ${completeBook.title} xml wholebook`,
-    )
-
-    cy.exec(
-      `docker exec ncbi_server_1 node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title} pdf chapterProcessed`,
+      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title} pdf chapterProcessed`,
     )
   })
 
@@ -88,7 +84,7 @@ describe('SYS ADMIN role tests', () => {
       const orgId = url.split('/')[4]
 
       cy.exec(
-        `docker exec ncbi_server_1 node ./scripts/seedUser.js addToTeams ${editor1.username} ${orgId}`,
+        `node ./scripts/seedUser.js addToTeams ${editor1.username} ${orgId}`,
       )
     })
 
