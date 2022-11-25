@@ -9,19 +9,23 @@ import {
 
 describe('SYS ADMIN role tests', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
-
-    cy.exec(`node ./scripts/seedUser.js create ${sysAdmin.email} sysAdmin`)
-
-    cy.exec(`node ./scripts/seedUser.js create ${editor1.email}`)
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
 
     cy.exec(
-      `node ./scripts/createOrg.js ${organisation.name} ${completeBook.title} xml wholebook`,
+      `docker exec ncbi_server_1 node ./scripts/seedUser.js create ${sysAdmin.email} sysAdmin`,
     )
 
     cy.exec(
-      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title} pdf chapterProcessed`,
+      `docker exec ncbi_server_1 node ./scripts/seedUser.js create ${editor1.email}`,
+    )
+
+    cy.exec(
+      `docker exec ncbi_server_1 node ./scripts/createOrg.js ${organisation.name} ${completeBook.title} xml wholebook`,
+    )
+
+    cy.exec(
+      `docker exec ncbi_server_1 node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title} pdf chapterProcessed`,
     )
   })
 
@@ -84,7 +88,7 @@ describe('SYS ADMIN role tests', () => {
       const orgId = url.split('/')[4]
 
       cy.exec(
-        `node ./scripts/seedUser.js addToTeams ${editor1.username} ${orgId}`,
+        `docker exec ncbi_server_1 node ./scripts/seedUser.js addToTeams ${editor1.username} ${orgId}`,
       )
     })
 
@@ -149,6 +153,7 @@ describe('SYS ADMIN role tests', () => {
     cy.login({ ...sysAdmin, navigateTo: '/' })
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Books and collection').click()
     cy.contains('div', chapterProcessedBook.title).click()
+    cy.wait('@waitForReq')
     cy.contains('span', 'eh0072_3dprinting.pdf').click()
 
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Preview').click()

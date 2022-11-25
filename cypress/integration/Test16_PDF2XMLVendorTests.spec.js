@@ -89,7 +89,7 @@ describe('PDF2XML vendor permissions', () => {
     )
   })
 
-  it('metadata', () => {
+  it('Metadata of the book', () => {
     cy.login({ username: 'pdfVendor', password: 'Password@123' })
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Books and collections').click()
     cy.contains('chapterProcessed76').click()
@@ -99,7 +99,13 @@ describe('PDF2XML vendor permissions', () => {
     cy.log('INPUTS :')
 
     cy.get('input[class="sc-cvbbAY fPVFON"]').each(inp => {
-      cy.get(inp).should('be.disabled')
+      cy.get(inp)
+        .invoke('attr', 'placeholder')
+        .then(val => {
+          if (val !== 'Search') {
+            cy.get(inp).should('be.disabled')
+          }
+        })
     })
 
     // Text areas

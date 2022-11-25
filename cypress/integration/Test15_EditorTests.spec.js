@@ -213,7 +213,7 @@ describe('Editor role tests', () => {
     cy.log('INPUTS :')
 
     cy.get('input[class="sc-cvbbAY fPVFON"]').each(inp => {
-      const arr = ['bookSubmitId', 'objectId', 'domain']
+      const arr = ['bookSubmitId', 'objectId', 'domain', 'licenseUrl']
 
       cy.get(inp)
         .invoke('attr', 'name')
@@ -269,7 +269,7 @@ describe('Editor role tests', () => {
         .invoke('attr', 'data-test-id')
         .then(val => {
           const arr = [
-            'collection-select',
+            'collection-select', // ktu
             'submissionType-select',
             'conversionWf-select',
             'contentType-select',
@@ -341,14 +341,14 @@ describe('Editor role tests', () => {
     cy.wait('@waitForReq')
     // Adding to book team
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Team').click()
-    cy.get('.select-user-role').type(`editor01{enter}`)
+    cy.get('.select-user-role').type(`editor02{enter}`)
     cy.get('[data-test-id="addMembers-btn"]').click()
     cy.get('[data-test-id="save-component-team"]').click()
     cy.wait('@waitForReq')
 
     cy.logout()
     // Loggin in as editor of book component
-    cy.login(editor1)
+    cy.login(editor2)
     cy.wait('@waitForReq')
 
     cy.contains('div', chapterProcessedBook.title, { timeout: 80000 }).click()
@@ -366,7 +366,7 @@ describe('Editor role tests', () => {
       'disabled',
     )
 
-    cy.get('[data-test-id="cancel-book-metadata"]').click()
+    cy.get('[data-test-id="cancel-book-team"]').click()
 
     cy.contains('span', 'introduction.docx').click()
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Preview').click()
