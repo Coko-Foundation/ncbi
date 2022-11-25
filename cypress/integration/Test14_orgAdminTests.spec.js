@@ -151,6 +151,7 @@ describe('ORG ADMIN role tests', () => {
 
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Books and collection').click()
     cy.contains('div', chapterProcessedBook.title).click()
+    cy.wait('@waitForReq')
     cy.contains('span', 'eh0072_3dprinting.pdf').click()
 
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Preview').click()
