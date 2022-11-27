@@ -152,6 +152,8 @@ describe('ORG ADMIN role tests', () => {
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Books and collection').click()
     cy.contains('div', chapterProcessedBook.title).click()
     cy.wait('@waitForReq')
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(3000)
     cy.contains('span', 'eh0072_3dprinting.pdf').click()
 
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Preview').click()
