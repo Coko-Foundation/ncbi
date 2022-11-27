@@ -340,6 +340,8 @@ describe('Editor role tests', () => {
     // checking book setting and metadata as book component editor
 
     cy.get('[data-test-id="save-book-team"]').should('not.exist')
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(4000)
     cy.contains('span', 'introduction.docx', { timeout: 60000 }).click()
     cy.wait('@waitForReq')
     // Adding to book team
