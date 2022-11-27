@@ -334,12 +334,13 @@ describe('Editor role tests', () => {
 
   it('Book component page', () => {
     cy.login(admin)
-    cy.contains('div', chapterProcessedBook.title).click()
+    cy.wait('@waitForReq')
+    cy.contains('div', chapterProcessedBook.title, { timeout: 60000 }).click()
     // checking book setting and metadata as book component editor
 
     cy.get('[data-test-id="save-book-team"]').should('not.exist')
-
-    cy.contains('span', 'introduction.docx').click()
+    cy.wait('@waitForReq')
+    cy.contains('span', 'introduction.docx', { timeout: 60000 }).click()
     cy.wait('@waitForReq')
     // Adding to book team
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Team').click()
