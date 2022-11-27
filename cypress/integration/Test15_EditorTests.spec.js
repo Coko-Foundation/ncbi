@@ -201,6 +201,8 @@ describe('Editor role tests', () => {
 
     cy.get('[data-test-id="save-component-team"]').click()
     cy.wait('@waitForReq')
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
     cy.logout()
     cy.login(editor1)
     cy.contains('div', chapterProcessedBook.title).click()
@@ -345,7 +347,8 @@ describe('Editor role tests', () => {
     cy.get('[data-test-id="addMembers-btn"]').click()
     cy.get('[data-test-id="save-component-team"]').click()
     cy.wait('@waitForReq')
-
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
     cy.logout()
     // Loggin in as editor of book component
     cy.login(editor2)

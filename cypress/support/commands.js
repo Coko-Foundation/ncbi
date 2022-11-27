@@ -24,7 +24,7 @@ Cypress.Commands.add('login', ({ username, password, navigateTo }) => {
 
 Cypress.Commands.add('logout', () => {
   cy.get('[data-test-id="user-menu"]').click()
-  cy.contains('Log out').click()
+  cy.contains('Log out').click({ force: true })
   //   cy.url().contains(`${Cypress.config().baseUrl}/login`)
 })
 
