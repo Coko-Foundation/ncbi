@@ -9,7 +9,7 @@ import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
 const BookManagerPage = ({
   history,
   match: {
-    params: { bookId },
+    params: { bookId, organizationId },
   },
 }) => {
   const { data, loading, subscribeToMore } = useQuery(query.GET_BOOK, {
@@ -24,8 +24,6 @@ const BookManagerPage = ({
   })
 
   if (loading) return <Spinner label="Loading data..." pageLoader />
-
-  const organizationId = data?.getBook.organisation.id
 
   const chapterIndependently = data?.getBook.settings.chapterIndependently
 

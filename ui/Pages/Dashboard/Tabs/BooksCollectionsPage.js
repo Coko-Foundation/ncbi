@@ -533,13 +533,15 @@ const BooksCollectionsPage = ({
             // eslint-disable-next-line no-shadow
             onRowClick={({ rowData, event, index }) => {
               // eslint-disable-next-line no-underscore-dangle
-              const pageUrl =
+              const pageType =
                 rowData.__typename === 'Book'
-                  ? `/bookmanager/${rowData.id}`
-                  : `/organizations/${rowData.organisation?.id}/collectionmanager/${rowData.id}`
+                  ? 'bookmanager'
+                  : 'collectionmanager'
 
               if (rowData.organisation?.id) {
-                history.push(pageUrl)
+                history.push(
+                  `/organizations/${rowData.organisation?.id}/${pageType}/${rowData.id}`,
+                )
               }
             }}
             rowHeight="100"

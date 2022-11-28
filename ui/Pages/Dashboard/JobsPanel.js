@@ -65,9 +65,9 @@ const ChaptersPanel = () => {
         <JobLink
           onClick={e => handleCopy(e, cellData)}
           target="_blank"
-          to={`/bookmanager/${rowData.bookId || rowData.id}/${
-            rowData.bookId ? rowData.bookComponentVersionId : ''
-          }`}
+          to={`/organizations/${rowData.organisationId}/bookmanager/${
+            rowData.bookId || rowData.id
+          }/${rowData.bookId ? rowData.bookComponentVersionId : ''}`}
         >
           {`BCMS${cellData}`}
         </JobLink>

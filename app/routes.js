@@ -70,7 +70,7 @@ const routes = (
         <PrivateRoute
           component={BookManagerPage}
           exact
-          path="/bookmanager/:bookId"
+          path="/organizations/:organizationId/bookmanager/:bookId"
         />
 
         <PrivateRoute
@@ -81,7 +81,7 @@ const routes = (
         <PrivateRoute
           component={Toc}
           exact
-          path="/bookmanager/:bookId/toc/:id"
+          path="/organizations/:organizationId/bookmanager/:bookId/toc/:id"
         />
         <PrivateRoute
           component={CollectionManager}
