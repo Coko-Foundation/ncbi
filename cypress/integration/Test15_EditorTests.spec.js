@@ -337,7 +337,7 @@ describe('Editor role tests', () => {
   it('Book component page', () => {
     cy.login(admin)
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait('@waitForReq')
+    cy.wait(2000)
     cy.contains('div', chapterProcessedBook.title, { timeout: 60000 }).click()
     // checking book setting and metadata as book component editor
 
