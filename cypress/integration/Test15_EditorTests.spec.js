@@ -188,23 +188,25 @@ describe('Editor role tests', () => {
 
     cy.contains('div', 'New Upload').click()
 
-    // adding an editor to the component  //this is wrong as already the script adds it
-    cy.log(' adding an editor to the component ')
-    cy.get('[data-test-id="team-tab"]').click()
-    cy.get('.select__control ').type(`${editor1.username} {enter}`)
-    cy.contains('button', 'Add Member').click()
+    // adding an editor to the component
+    // cy.log(' adding an editor to the component ')
+    // cy.get('[data-test-id="team-tab"]').click()
+    // cy.get('.select__control ').type(`${editor1.username} {enter}`)
+    // cy.contains('button', 'Add Member').click()
 
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForReq')
+    // cy.intercept({
+    //   method: 'POST',
+    //   url: 'http://localhost:3000/graphql',
+    // }).as('waitForReq')
 
-    cy.get('[data-test-id="save-component-team"]').click()
-    cy.wait('@waitForReq')
-    // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(2000)
+    // cy.get('[data-test-id="save-component-team"]').click()
+    // cy.wait('@waitForReq')
+    // // eslint-disable-next-line cypress/no-unnecessary-waiting
+    // cy.wait(2000)
+    cy.reload()
     cy.logout()
     cy.login(editor1)
+    cy.wait('@waitForReq')
     cy.contains('div', chapterProcessedBook.title).click()
     cy.get('[data-test-id="bookUpload"]').should('not.exist')
 
@@ -335,13 +337,12 @@ describe('Editor role tests', () => {
   it('Book component page', () => {
     cy.login(admin)
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(2000)
+    cy.wait('@waitForReq')
     cy.contains('div', chapterProcessedBook.title, { timeout: 60000 }).click()
     // checking book setting and metadata as book component editor
 
     cy.get('[data-test-id="save-book-team"]').should('not.exist')
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(4000)
     cy.contains('span', 'introduction.docx', { timeout: 60000 }).click()
     cy.wait('@waitForReq')
     // Adding to book team
@@ -352,6 +353,7 @@ describe('Editor role tests', () => {
     cy.wait('@waitForReq')
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(2000)
+    cy.reload()
     cy.logout()
     // Loggin in as editor of book component
     cy.login(editor2)
