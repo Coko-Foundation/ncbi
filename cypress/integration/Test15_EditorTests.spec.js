@@ -340,7 +340,7 @@ describe('Editor role tests', () => {
     cy.wait(3000)
     cy.contains('div', chapterProcessedBook.title, { timeout: 60000 }).click()
     // checking book setting and metadata as book component editor
-
+    cy.wait('@waitForReq')
     cy.get('[data-test-id="save-book-team"]').should('not.exist')
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(2000)
@@ -353,15 +353,17 @@ describe('Editor role tests', () => {
     cy.get('[data-test-id="save-component-team"]').click()
     cy.wait('@waitForReq')
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(2000)
+    // cy.wait(2000)
     cy.reload()
     cy.logout()
     // Loggin in as editor of book component
     cy.login(editor2)
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(4000)
+    cy.wait('@waitForReq')
 
     cy.contains('div', chapterProcessedBook.title, { timeout: 80000 }).click()
+    cy.wait('@waitForReq')
+    cy.wait('@waitForReq')
     cy.get('[data-test-id="bookMetadata"]').click()
     // cy.get('[data-test-id="save-book-metadata"]').should('not.exist')
     cy.get('[data-test-id="close-modal"]').click()
@@ -378,15 +380,19 @@ describe('Editor role tests', () => {
 
     cy.get('[data-test-id="cancel-book-team"]').click()
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(2000)
+    cy.wait('@waitForReq')
     cy.contains('span', 'introduction.docx').click()
+    cy.wait('@waitForReq')
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Preview').click()
     cy.get('[data-test-id="show-feedback"]').should('exist')
+    cy.wait('@waitForReq')
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Team').click()
     cy.get('.select-user-role').should('exist')
     cy.get('[data-test-id="addMembers-btn"]').should('exist')
     cy.get('[data-test-id="save-component-team"]').should('exist')
+    cy.wait('@waitForReq')
     cy.contains('[type="button"]', 'Remove from team').click()
+    cy.wait('@waitForReq')
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Files').click()
     cy.get('[data-test-id="upload-source-input"]').should('exist')
     cy.get('[data-test-id="upload-converted-input"]').should('not.exist')
@@ -415,7 +421,9 @@ describe('Editor role tests', () => {
       hasDeletePermission: false,
     })
 
+    cy.wait('@waitForReq')
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Metadata').click()
+    cy.wait('@waitForReq')
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Errors').click()
     cy.get('[data-test-id="show-feedback"]').should('exist')
   })
