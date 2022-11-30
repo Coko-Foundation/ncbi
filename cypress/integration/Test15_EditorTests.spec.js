@@ -338,6 +338,7 @@ describe('Editor role tests', () => {
     cy.login(admin)
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(3000)
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Books and collection').click()
     cy.contains('div', chapterProcessedBook.title, { timeout: 60000 }).click()
     // checking book setting and metadata as book component editor
     cy.wait('@waitForReq')
@@ -357,10 +358,10 @@ describe('Editor role tests', () => {
     cy.reload()
     cy.logout()
     // Loggin in as editor of book component
-    cy.login(editor2)
+    cy.login({ ...editor2, navigateTo: '/login' })
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait('@waitForReq')
-
+    cy.contains('.Tab__Item-sc-7y90hm-0', 'Books and collection').click()
     cy.contains('div', chapterProcessedBook.title, { timeout: 80000 }).click()
     cy.wait('@waitForReq')
     cy.wait('@waitForReq')
