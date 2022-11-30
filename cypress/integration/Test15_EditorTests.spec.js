@@ -337,12 +337,13 @@ describe('Editor role tests', () => {
   it('Book component page', () => {
     cy.login(admin)
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(2000)
+    cy.wait(3000)
     cy.contains('div', chapterProcessedBook.title, { timeout: 60000 }).click()
     // checking book setting and metadata as book component editor
 
     cy.get('[data-test-id="save-book-team"]').should('not.exist')
     // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
     cy.contains('span', 'introduction.docx', { timeout: 60000 }).click()
     cy.wait('@waitForReq')
     // Adding to book team
@@ -357,7 +358,8 @@ describe('Editor role tests', () => {
     cy.logout()
     // Loggin in as editor of book component
     cy.login(editor2)
-    cy.wait('@waitForReq')
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(4000)
 
     cy.contains('div', chapterProcessedBook.title, { timeout: 80000 }).click()
     cy.get('[data-test-id="bookMetadata"]').click()
@@ -375,7 +377,8 @@ describe('Editor role tests', () => {
     )
 
     cy.get('[data-test-id="cancel-book-team"]').click()
-
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
     cy.contains('span', 'introduction.docx').click()
     cy.contains('.Tab__Item-sc-7y90hm-0', 'Preview').click()
     cy.get('[data-test-id="show-feedback"]').should('exist')
