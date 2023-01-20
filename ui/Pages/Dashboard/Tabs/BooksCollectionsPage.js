@@ -31,7 +31,7 @@ import Search from '../../../components/common/Search'
 import { ErrorIcon, QueryIcon } from '../../../components/Icons'
 // import CurrentUserContext from '../../../../app/userContext'
 
-import { DeleteBulk } from '../BulkActions'
+import { DeleteBulk, DownloadBulk, ArchiveBulk } from '../BulkActions'
 
 // #region styled
 
@@ -324,7 +324,7 @@ const BooksCollectionsPage = ({
 
   const tools = {
     left: [],
-    right: [DeleteBulk], // [DownloadBulk, ArchiveBulk, DeleteBulk],
+    right: [DownloadBulk, ArchiveBulk, DeleteBulk], // [DeleteBulk]
   }
 
   const criteria = [
