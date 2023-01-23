@@ -62,7 +62,12 @@ class ChapterProcessed {
 
     let updatedStatus = status
 
-    if (this.isTaggingError(transaction, convertedFileName)) {
+    const isErrorResult = await this.isTaggingError(
+      transaction,
+      convertedFileName,
+    )
+
+    if (isErrorResult) {
       this.setDataStatus(3) // set error
       updatedStatus = 'tagging-errors'
     }
