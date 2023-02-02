@@ -47,6 +47,8 @@ import {
   selectedParentParts,
 } from '../bookManagerFunctions'
 
+import TocModal from './ModalExperiment/TocModal'
+
 import MoveComponents from '../../../components/MoveComponents'
 import PermissionsGate from '../../../common/PermissionsGate'
 import useGetCollections from '../../../common/useGetCollectionsList'
@@ -93,6 +95,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
   const [modalPartIsOpen, setPartIsOpen] = useState(false)
+  const [modalTocIsOpen, setTocIsOpen] = useState(false)
   const [isMoved, setIsMoved] = useState(0)
 
   const [modalValues, setModalValues] = useState({})
@@ -580,6 +583,12 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     setModalValues({})
   }
 
+  const addTocFn = e => {
+    e.stopPropagation()
+    setTocIsOpen(true)
+    setModalValues({})
+  }
+
   const handleCollapseAll = e => {
     e.stopPropagation()
     setCollapseAll(!collapseAll)
@@ -666,6 +675,39 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   return (
     <RootPage>
+      <TocModal
+        addPartFn={addPartFn}
+        allowedStatusesToMove={allowedStatusesToMove}
+        book={data?.getBook}
+        canDragItemsInDivision={canDragItemsInDivision}
+        collapseAll={collapseAll}
+        collapsed={collapsed}
+        handleCollapseAll={handleCollapseAll}
+        handleDragComponent={handleDragComponent}
+        handleRowClick={handleRowClick}
+        handleUpdateOrder={handleUpdateOrder}
+        isMoved={isMoved}
+        modalIsOpen={modalTocIsOpen}
+        selectAll={selectAll}
+        selectedRows={selectedRows}
+        setCollapsedPart={setCollapsedPart}
+        setIsOpen={setTocIsOpen}
+        setModalValues={setModalValues}
+        setPartIsOpen={setPartIsOpen}
+        setSelectAll={setSelectAll}
+        setSelectedRows={setSelectedRows}
+        showHeaderRightComponent={showHeaderRightComponent}
+        treeList={treeList}
+      />
+      <Button
+        data-test-id="addBookPart"
+        icon="plus"
+        onClick={addTocFn}
+        primary
+        size="small"
+      >
+        Toc Builder
+      </Button>
       <BookPartModal
         book={data?.getBook}
         modalIsOpen={modalPartIsOpen}
@@ -726,7 +768,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
               <BookUpload book={data && data.getBook} />
             </div>
           </PermissionsGate>
-          {data.getBook.divisions.map((section, sectionIndex) => [
+          {/* {data.getBook.divisions.map((section, sectionIndex) => [
             <DivisionWrapper
               addPartFn={addPartFn}
               allowedStatusesToMove={allowedStatusesToMove}
@@ -752,7 +794,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
               treeList={treeList}
             />,
             sectionIndex !== 2 ? <Line key="line" /> : '',
-          ])}
+          ])} */}
           <Space />
 
           {/*  todo: should we remove this?  */}

@@ -3,7 +3,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { forwardRef, useRef, useState, useEffect } from 'react'
+import React, { forwardRef, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
 import { get, cloneDeep, uniq } from 'lodash'
@@ -13,7 +13,7 @@ import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox, Notification } from '../../../components'
 import { Icon, TOCLabel } from '../../../components/common'
-import LastPublishedDate from './Row/PublishedDate'
+// import LastPublishedDate from './Row/PublishedDate'
 import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region  Styles
@@ -196,19 +196,19 @@ const getLatestFileStatus = (sourceFiles, convertedFiles) => {
   return ''
 }
 
-const Delayed = ({ children, waitBeforeShow = 500 }) => {
-  const [isShown, setIsShown] = useState(false)
+// const Delayed = ({ children, waitBeforeShow = 500 }) => {
+//   const [isShown, setIsShown] = useState(false)
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsShown(true)
-    }, waitBeforeShow)
+//   useEffect(() => {
+//     const timer = setTimeout(() => {
+//       setIsShown(true)
+//     }, waitBeforeShow)
 
-    return () => clearTimeout(timer)
-  }, [waitBeforeShow])
+//     return () => clearTimeout(timer)
+//   }, [waitBeforeShow])
 
-  return isShown ? children : null
-}
+//   return isShown ? children : null
+// }
 
 const RowElement = ({
   book,
@@ -651,11 +651,11 @@ const RowElement = ({
                   {moment(row.updated).fromNow()}
                 </Label>
               </Column>
-              <Column flexgrow={1} onClick={() => onRowClick(row)}>
+              {/* <Column flexgrow={1} onClick={() => onRowClick(row)}>
                 <Delayed>
                   <LastPublishedDate row={row} />
                 </Delayed>
-              </Column>
+              </Column> */}
               <Column flexgrow={2}>
                 <Label>
                   <span> File Name: </span>
