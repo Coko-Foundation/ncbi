@@ -135,7 +135,7 @@ const Select = props => {
     multiple,
     name,
     placeholder,
-    testId,
+    'data-test-id': testId,
     required,
     // value,
     ...rest

@@ -237,13 +237,13 @@ const ContributorRow = props => {
 
         <ButtonWrapper singleRow={isSingleRow}>
           <Button
+            data-test-id={`delete-${index + 1}`}
             disabled={disabled}
             icon="trash-2"
             onClick={onDelete}
             onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
             status="danger"
-            testId={`delete-${index + 1}`}
           >
             Delete
           </Button>

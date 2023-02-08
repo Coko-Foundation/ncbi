@@ -29,6 +29,12 @@ include:
     ref: production
     file: 'GitLabSecurityScanners.gitlab-ci.yml'
 
+pass-image-tag-to-deploy:
+  stage: build-docker-images
+  image: ${CI_REGISTRY}/pd/do/p2/ci/ci/builder/base:production
+  script:
+    - echo "noop"
+
 build-docker-image:
   stage: build-docker-images
   image: gitlabreg.be-md.ncbi.nlm.nih.gov:5050/pd/do/ci/public-docker-images/kaniko-executor:v1.6.0-debug

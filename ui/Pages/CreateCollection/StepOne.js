@@ -140,13 +140,13 @@ const StepOne = props => {
           return (
             <Form noValidate>
               <Select
+                data-test-id="collection-type"
                 field={{ name: 'collectionType', value: collectionType }}
                 form={formProps}
                 label={s('form.collectionType')}
                 menuPortalTarget={document.body}
                 options={collectionTypeOptions}
                 required
-                testId="collection-type"
               />
 
               <Editor
@@ -181,6 +181,7 @@ const StepOne = props => {
 
               <FormSection label={s('form.publisherDate')}>
                 <Select
+                  data-test-id="pubdate-type-select"
                   field={{
                     name: 'publicationDateType',
                     value: values.publicationDateType,
@@ -189,7 +190,6 @@ const StepOne = props => {
                   label={s('form.type')}
                   options={publicationDateTypeOptions}
                   required
-                  testId="pubdate-type-select"
                 />
 
                 <DateInput
@@ -207,6 +207,7 @@ const StepOne = props => {
 
               <FormSection label={s('form.NCBICustomMeta')}>
                 <Select
+                  data-test-id="wholeBookSourceType-select"
                   field={{
                     name: 'wholeBookSourceType',
                     value: values.wholeBookSourceType,
@@ -215,10 +216,10 @@ const StepOne = props => {
                   label={s('form.wholeBookSourceType')}
                   options={sourceTypeOptions}
                   required
-                  testId="wholeBookSourceType-select"
                 />
 
                 <Select
+                  data-test-id="chapterProcessedSourceType-select"
                   field={{
                     name: 'chapterProcessedSourceType',
                     value: values.chapterProcessedSourceType,
@@ -227,12 +228,11 @@ const StepOne = props => {
                   label={s('form.chapterProcessedSourceType')}
                   options={sourceTypeOptions}
                   required
-                  testId="chapterProcessedSourceType-select"
                 />
               </FormSection>
 
               <ButtonWrapper>
-                <Button status="primary" type="submit">
+                <Button data-test-id="next-step" status="primary" type="submit">
                   Next
                 </Button>
               </ButtonWrapper>

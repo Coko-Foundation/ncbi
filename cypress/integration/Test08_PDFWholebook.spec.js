@@ -70,7 +70,7 @@ describe('Test for PDF wholebooks', () => {
     cy.contains('[data-test-id="chapter.doc"]', 'Ready for Upload')
     cy.contains('[data-test-id="app5-Table3.pdf"]', 'Ready for Upload')
 
-    cy.get('[data-test-id="source-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Source').click()
 
     cy.log('converted')
@@ -97,7 +97,7 @@ describe('Test for PDF wholebooks', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="bookshelf-display-pdfs-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Bookshelf Display PDFs').click()
 
     cy.contains('Supplementary').click()
@@ -119,7 +119,7 @@ describe('Test for PDF wholebooks', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="supplementary-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
 
     cy.contains('Supplementary').click()
 
@@ -143,7 +143,7 @@ describe('Test for PDF wholebooks', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="images-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Images').click()
 
     cy.contains('Support').click()
@@ -164,7 +164,7 @@ describe('Test for PDF wholebooks', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="support-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Support').click()
     cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
@@ -197,12 +197,10 @@ describe('Test for PDF wholebooks', () => {
     }).as('waitForUpload')
 
     cy.get('[data-test-id="upload-source-input"]').attachFile(
-      '/pdfwf/wholebook/rethinking.pdf',
+      '/pdfwf/wholebook/cer242.pdf',
     )
 
-    cy.get('[data-test-id="source-save-btn"]').click()
-    cy.wait('@waitForUpload')
-    cy.wait('@waitForUpload')
+    cy.get('[data-test-id="save-btn"]').click()
     cy.wait('@waitForUpload')
     cy.wait('@waitForUpload')
 
@@ -210,9 +208,7 @@ describe('Test for PDF wholebooks', () => {
       '/pdfwf/wholebook/rethinking.xml',
     )
 
-    cy.get('[data-test-id="converted-save-btn"]').click()
-    cy.wait('@waitForUpload')
-    cy.wait('@waitForUpload')
+    cy.get('[data-test-id="save-btn"]').click()
     cy.wait('@waitForUpload')
     cy.wait('@waitForUpload')
     cy.reload()
@@ -265,12 +261,12 @@ describe('Test for PDF wholebooks', () => {
       url: 'http://localhost:3000/graphql',
     }).as('waitForUpload')
 
-    cy.get('[data-test-id="supplementary-save-btn"]').click()
+    cy.get('[data-test-id="save-btn"]').click()
     cy.wait('@waitForUpload')
     cy.contains('[aria-rowindex="1"] [aria-colindex="3"]', 'V1.1')
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile('ack.docx')
 
-    cy.get('[data-test-id="supplementary-save-btn"]').click()
+    cy.get('[data-test-id="save-btn"]').click()
     cy.wait('@waitForUpload')
 
     cy.contains('[aria-rowindex="1"] [aria-colindex="3"]', 'V1.2')
@@ -285,7 +281,7 @@ describe('Test for PDF wholebooks', () => {
     cy.contains('Supplementary').click()
     cy.contains('Images').click()
     cy.get('[data-test-id="upload-images-input"]').attachFile('img12.png')
-    cy.get('[data-test-id="images-save-btn"]').click()
+    cy.get('[data-test-id="save-btn"]').click()
     cy.wait('@waitForUpload')
     cy.contains('[aria-rowindex="1"] [aria-colindex="4"]', 'V.1')
     cy.get('[data-test-id="upload-images-input"]').attachFile('img12.png')
@@ -295,7 +291,7 @@ describe('Test for PDF wholebooks', () => {
       url: 'http://localhost:3000/graphql',
     }).as('waitForUpload1')
 
-    cy.get('[data-test-id="images-save-btn"]').click()
+    cy.get('[data-test-id="save-btn"]').click()
     cy.wait('@waitForUpload1')
 
     cy.contains('button', 'Show all versions').click()

@@ -402,7 +402,11 @@ const RowElement = ({
           >
             <Flex>
               {isCollectionGroup && (
-                <Icon color={th('colorText')} onClick={() => setCollapsed()}>
+                <Icon
+                  color={th('colorText')}
+                  data-test-id="collapse-icon"
+                  onClick={() => setCollapsed()}
+                >
                   {collapsed ? 'chevron-right' : 'chevron-down'}
                 </Icon>
               )}

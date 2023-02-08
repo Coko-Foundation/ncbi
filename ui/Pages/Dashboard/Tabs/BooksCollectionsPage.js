@@ -404,10 +404,10 @@ const BooksCollectionsPage = ({
             <ButtonGroup>
               {showCreateNewBook && (
                 <Button
+                  data-test-id="create-new-book"
                   onClick={onClickCreateBook}
                   outlined
                   status="primary"
-                  testId="create-new-book"
                 >
                   New Book
                 </Button>
@@ -415,10 +415,10 @@ const BooksCollectionsPage = ({
 
               {showCreateNewCollection && (
                 <Button
+                  data-test-id="create-new-collection"
                   onClick={onClickCreateCollection}
                   outlined
                   status="primary"
-                  testId="create-new-collection"
                 >
                   New Collection
                 </Button>
@@ -445,6 +445,7 @@ const BooksCollectionsPage = ({
         {showFilters && (
           <FiltersRow>
             <Filter
+              data-test-id="source-select"
               isClearable
               onChange={v => {
                 if (!v) setSelectedWorkflow(null)
@@ -456,10 +457,10 @@ const BooksCollectionsPage = ({
                 { value: 'pdf', label: 'PDF' },
               ]}
               placeholder="Source"
-              testId="source-select"
             />
 
             <Filter
+              data-test-id="type-select"
               isClearable
               onChange={v => {
                 setSelectedType(v ? v.value : null)
@@ -469,10 +470,10 @@ const BooksCollectionsPage = ({
                 { value: 'collection', label: 'Collection' },
               ]}
               placeholder="Type"
-              testId="type-select"
             />
 
             <Filter
+              data-test-id="status-select"
               isClearable
               onChange={v => {
                 if (!v) setSelectedStatus(null)
@@ -501,7 +502,6 @@ const BooksCollectionsPage = ({
                 },
               ]}
               placeholder="Status"
-              testId="status-select"
             />
           </FiltersRow>
         )}

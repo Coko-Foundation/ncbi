@@ -118,24 +118,21 @@ const FileUpload = ({
 
       <ButtonGroup>
         <Button
+          data-test-id="save-btn"
           disabled={hasOneError || isUploading}
           onClick={() => saveuploadFileFn()}
           outlined
           status="primary"
-          testId={`${sectionLabel.toLowerCase().split(' ').join('-')}-save-btn`}
         >
           {isUploading ? `Saving...` : 'Save'}
         </Button>
 
         <Button
+          data-test-id="remove-btn"
           disabled={isUploading}
           onClick={() => removeFn()}
           outlined
           status="primary"
-          testId={`${sectionLabel
-            .toLowerCase()
-            .split(' ')
-            .join('-')}-remove-btn`}
         >
           Remove {uploadingFiles.length > 1 ? ' all' : ''}
         </Button>

@@ -1,4 +1,3 @@
-/* eslint-disable cypress/no-unnecessary-waiting */
 /* eslint-disable jest/no-commented-out-tests */
 import {
   admin,
@@ -7,6 +6,7 @@ import {
   organisation,
   workflows,
 } from '../support/credentials'
+import { aliasQuery } from '../utils/graphql-test-utils'
 
 describe('Testing PDF workflow', () => {
   before(() => {
@@ -17,6 +17,13 @@ describe('Testing PDF workflow', () => {
   })
 
   beforeEach(() => {
+    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
+      // Queries
+      aliasQuery(req, 'GetOrganisation')
+      aliasQuery(req, 'getBook')
+      aliasQuery(req, 'getBookComponent')
+    })
+
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
   })
@@ -150,7 +157,7 @@ describe('Testing PDF workflow', () => {
       'Filename does not match previous version (eh0072_3dprinting.pdf)',
     )
 
-    cy.get('[data-test-id="source-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Source').click()
 
     // cy.contains('Converted').click()
@@ -169,7 +176,7 @@ describe('Testing PDF workflow', () => {
       'File extension should be .xml or .bxml',
     )
 
-    cy.get('[data-test-id="converted-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
 
     cy.contains('Converted').click()
 
@@ -191,7 +198,7 @@ describe('Testing PDF workflow', () => {
     //   'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     // )
 
-    // cy.get('[data-test-id="bookshelf-display-pdfs-remove-btn"]').click()
+    // cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Bookshelf Display PDFs').click()
 
     cy.contains('Supplementary').click()
@@ -213,7 +220,7 @@ describe('Testing PDF workflow', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="supplementary-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
 
     cy.contains('Supplementary').click()
 
@@ -237,7 +244,7 @@ describe('Testing PDF workflow', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="images-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Images').click()
 
     cy.contains('Support').click()
@@ -263,7 +270,7 @@ describe('Testing PDF workflow', () => {
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
 
-    cy.get('[data-test-id="support-remove-btn"]').click()
+    cy.get('[data-test-id="remove-btn"]').click()
     cy.contains('Support').click()
 
     cy.get('[data-test-id="preview-tab"]').click()
@@ -278,7 +285,8 @@ describe('Testing PDF workflow', () => {
   it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -286,12 +294,8 @@ describe('Testing PDF workflow', () => {
       '/pdfwf/chapterProcessed/eh0072_3dprinting.xml',
     )
 
-    cy.intercept({ method: 'POST', url: 'http://localhost:3000/graphql' }).as(
-      'waitForSave',
-    )
-
-    cy.get('[data-test-id="converted-save-btn"]').click()
-    cy.wait('@waitForSave')
+    cy.get('[data-test-id="save-btn"]').click()
+    cy.wait('@gqlgetBookComponentQuery')
     cy.reload()
     cy.get('[data-test-id="metadata-tab"]').click()
 
@@ -389,11 +393,12 @@ describe('Testing PDF workflow', () => {
   it('check versions,delete supplementary,bookshelf files and images ', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.wait(2000)
+    cy.wait('@gqlgetBookQuery')
+    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
+    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="files-tab"]').click()
-    cy.wait(500)
     cy.contains('Source').click()
     cy.contains('Converted').click()
     cy.checkFileSection('Bookshelf Display PDFs', 'pdf-chap.pdf')
@@ -472,34 +477,35 @@ describe('Testing PDF workflow', () => {
 
 describe('Parts - Create Parts and add/remove editors', () => {
   beforeEach(() => {
+    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
+      // Queries
+      aliasQuery(req, 'GetOrganisation')
+      aliasQuery(req, 'getBook')
+      aliasQuery(req, 'getBookComponent')
+    })
+
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
+    cy.wait('@gqlGetOrganisationQuery')
+    cy.wait('@gqlgetBookQuery')
   })
 
   it('Adding part', () => {
-    cy.wait(1000)
     cy.get('[data-test-id="addBookPart"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Part32')
     cy.get('[data-test-id="add-metadata.editor"]').click()
     cy.get('[name="metadata.editor[0].surname"]').type('doe')
     cy.get('[name="metadata.editor[0].givenName"]').type('john')
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForEditorUpdate')
-
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait('@waitForEditorUpdate')
+    cy.wait('@gqlGetOrganisationQuery')
+    cy.contains('div', 'Part32')
   })
 
   it('checking if values are retained part data', () => {
-    cy.wait(1000)
     cy.contains('div', 'Part32').click({ force: true })
-    cy.wait(500)
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -526,7 +532,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
   // })
 
   it('updating parts', () => {
-    cy.wait(1000)
     cy.contains('div', 'Part32').click({ force: true })
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
@@ -537,10 +542,10 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[name="metadata.editor[0].givenName"]').clear().type('serina')
     cy.get('[name="metadata.editor[0].suffix"]').clear().type('1010')
     cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait('@gqlGetOrganisationQuery')
   })
 
   it('checking updated file and deleting contributors', () => {
-    cy.wait(1000)
     cy.contains('div', 'Part45').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(

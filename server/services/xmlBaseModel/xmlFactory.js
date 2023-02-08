@@ -3,6 +3,7 @@ const cheerio = require('cheerio')
 const { Book, Collection, File } = require('@pubsweet/models')
 const XmlToc = require('./builder/xmlToc')
 const XmlCollection = require('./builder/xmlCollection')
+const SaxParser = require('./saxParser')
 const BookMeta = require('./builder/bookMeta')
 
 class XmlFactory {
@@ -104,6 +105,29 @@ class XmlFactory {
     dataContent(collectionMetaXml).prependTo('book-part-wrapper')
 
     return dataContent.html()
+  }
+
+  static xmlToModel(content, Model, options = {}, parseOptions = {}) {
+    const bytesToSize = bytes => {
+      if (bytes === 0) return 'n/a'
+      const i = parseInt(Math.floor(Math.log(bytes) / Math.log(1024)), 10)
+      if (i === 0) return bytes
+      return (bytes / 1024 ** i).toFixed(1)
+    }
+
+    let parser = null
+
+    if (
+      bytesToSize(Buffer.byteLength(content)) > 5 ||
+      parseOptions.forceStream === true
+    ) {
+      const model = new Model(null, options)
+      parser = new SaxParser(content, model)
+
+      return parser.getData()
+    }
+
+    return new Model(content, options)
   }
 }
 

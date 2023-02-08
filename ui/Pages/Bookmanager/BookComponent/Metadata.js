@@ -177,6 +177,7 @@ const BookComponentMetadataForm = props => {
                 />
 
                 <DateInput
+                  data-test-id="date-of-publication"
                   disabled
                   field={{
                     name: 'dateOfPublication',
@@ -184,12 +185,12 @@ const BookComponentMetadataForm = props => {
                   }}
                   form={formProps}
                   label={s('form.dateOfPublication')}
-                  testId="date-of-publication"
                 />
               </FormSection>
 
               <FormSection label="Publication history">
                 <DateInput
+                  data-test-id="date-created"
                   disabled
                   field={{
                     name: 'dateCreated',
@@ -197,10 +198,10 @@ const BookComponentMetadataForm = props => {
                   }}
                   form={formProps}
                   label={s('form.dateCreated')}
-                  testId="date-created"
                 />
 
                 <DateInput
+                  data-test-id="date-updated"
                   disabled
                   field={{
                     name: 'dateUpdated',
@@ -208,10 +209,10 @@ const BookComponentMetadataForm = props => {
                   }}
                   form={formProps}
                   label={s('form.dateUpdated')}
-                  testId="date-updated"
                 />
 
                 <DateInput
+                  data-test-id="date-revised"
                   disabled
                   field={{
                     name: 'dateRevised',
@@ -219,7 +220,6 @@ const BookComponentMetadataForm = props => {
                   }}
                   form={formProps}
                   label={s('form.dateRevised')}
-                  testId="date-revised"
                 />
               </FormSection>
 

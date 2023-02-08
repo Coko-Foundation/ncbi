@@ -89,7 +89,6 @@ export default ({
                 }
               }}
               options={optionsList}
-              testId="group-selet"
             />
           </ModalBody>
           <ModalFooter>

@@ -74,7 +74,7 @@ const CoverComponent = ({
   label,
   onChange,
   placeholder,
-  testId,
+  'data-test-id': testId,
 }) => {
   const [file, setFile] = useState(null)
   const [previewSuccess, setPreviewSuccess] = useState(true)
@@ -139,6 +139,7 @@ const CoverComponent = ({
 
         <ButtonsContainer>
           <Button
+            data-test-id="upload-cover"
             disabled={disabled}
             icon="upload-cloud"
             outlined
@@ -173,7 +174,6 @@ CoverComponent.propTypes = {
   label: PropTypes.string,
   onChange: PropTypes.func,
   placeholder: PropTypes.string,
-  testId: PropTypes.string,
 }
 
 CoverComponent.defaultProps = {
@@ -184,7 +184,6 @@ CoverComponent.defaultProps = {
   label: null,
   onChange: () => {},
   placeholder: 'Drop file here',
-  testId: null,
 }
 
 export default CoverComponent

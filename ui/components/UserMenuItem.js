@@ -60,7 +60,6 @@ const UserMenuItem = ({
   primary,
   size,
   variant,
-  testId,
   color,
 }) => {
   const [menuIsOpen, setMenuIsOpen] = useState(false)
@@ -68,7 +67,7 @@ const UserMenuItem = ({
   return (
     <StyledDropdown size={size}>
       <DropdownTitle
-        data-test-id={testId}
+        data-test-id="user-menu"
         disabled={disabled}
         icon="user"
         onBlur={() => setMenuIsOpen(false)}
@@ -89,7 +88,6 @@ const UserMenuItem = ({
               setMenuIsOpen(false)
             }}
             {...item.props}
-            data-test-id={item.testId}
             onMouseDown={e => e.preventDefault()}
           >
             {item.title}
@@ -103,7 +101,6 @@ const UserMenuItem = ({
 UserMenuItem.propTypes = {
   /** Content of the button of the dropdown */
   children: PropTypes.node.isRequired,
-  testId: PropTypes.string,
 
   /** Dropdow direction */
   direction: PropTypes.oneOf(['up', 'down']),
@@ -137,7 +134,6 @@ UserMenuItem.defaultProps = {
   primary: false,
   size: '',
   variant: '',
-  testId: '',
 }
 
 export default UserMenuItem

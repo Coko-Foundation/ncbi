@@ -16,6 +16,8 @@ const logger = getRawLogger()
 const ConversionError = require('./error/ConversionError')
 const TaggingError = require('./error/TaggingError')
 
+const XmlFactory = require('../xmlBaseModel/xmlFactory')
+
 const { getPubsub } = pubsubManager
 
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
@@ -36,12 +38,17 @@ class Conversion {
   async extractDatafromConvertedFile(files) {
     let parsedData = null
 
-    const ContentProcessing = this.contentProcessing.parser
     const { id } = files.find(f => f.category === 'converted')
 
     try {
       const content = await FileService.getSourceToBuffer(id)
-      parsedData = new ContentProcessing(content.toString())
+
+      parsedData = await XmlFactory.xmlToModel(
+        content.toString(),
+        this.contentProcessing.parser,
+        {},
+        { forceStream: true },
+      )
 
       logger.info(`kafka Parsed File successfully - file id: ${id}`)
     } catch (e) {

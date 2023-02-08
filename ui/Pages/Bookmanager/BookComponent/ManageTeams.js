@@ -133,11 +133,11 @@ const ManageTeams = ({
             leftComponent={
               <PermissionsGate scopes={['edit-team-book-component']}>
                 <Button
+                  data-test-id="save-component-team"
                   disabled={updateingTeam}
                   key="save"
                   onClick={handleClickSave}
                   status="primary"
-                  testId="save-component-team"
                 >
                   {updateingTeam ? 'Saving...' : 'Save'}
                 </Button>

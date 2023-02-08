@@ -5,6 +5,7 @@ import {
   workflows,
   seededUser,
 } from '../support/credentials'
+import { aliasQuery } from '../utils/graphql-test-utils'
 
 describe('Testing XML workflow', () => {
   before(() => {
@@ -45,6 +46,12 @@ describe('Testing XML workflow', () => {
 
 describe('Files Tab Upload', () => {
   beforeEach(() => {
+    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
+      // Queries
+      aliasQuery(req, 'getBook')
+      aliasQuery(req, 'deleteFile')
+    })
+
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
   })
@@ -110,7 +117,7 @@ describe('Files Tab Upload', () => {
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-source-input"]').attachFile(['ukhta2501.xml'])
-    cy.get('button[data-test-id="source-save-btn"]').click()
+    cy.get('button[data-test-id="save-btn"]').click()
 
     cy.contains('add tag').type('main_xml{enter}')
   })
@@ -155,7 +162,9 @@ describe('Files Tab Upload', () => {
 
     cy.get('button[data-test-id="book-comp-delete"]').click()
     cy.get('button[data-test-id="confirm"]').click()
-    cy.contains('No files available').scrollIntoView().click()
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait('@gqldeleteFileQuery')
+    cy.contains('No files available').scrollIntoView()
   })
 
   it('Uploading multiple Supplementary files', () => {
@@ -193,10 +202,11 @@ describe('Files Tab Upload', () => {
     cy.contains(completeBook.title).click()
 
     cy.get('[data-test-id="files-tab"]').click()
+    cy.contains('Converted').click()
 
     cy.contains('Images').click()
 
-    cy.get('span[data-test-id="extended-icon-trash-2"]').click()
+    cy.get('[data-test-id="book-comp-delete"]').click()
     cy.get('button[data-test-id="confirm"]').click()
     cy.contains('No files available').scrollIntoView().click()
   })
@@ -231,19 +241,14 @@ describe('Files Tab Upload', () => {
       'File extension should be .xml or .bxml',
     )
 
-    cy.get('button[data-test-id="converted-remove-btn"]').click()
-
-    cy.intercept({
-      method: 'POST',
-      url: 'http://localhost:3000/graphql',
-    }).as('waitForUpload')
+    cy.get('button[data-test-id="remove-btn"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile([
       'ukhta2501.bxml',
     ])
 
     cy.contains('Save').click()
-    cy.wait('@waitForUpload')
+    cy.wait('@gqlgetBookQuery')
   })
 
   it('Checking Metadata', () => {

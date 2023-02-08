@@ -414,9 +414,7 @@ describe('Check Metadata fields of a Collection', () => {
       'Author note description',
     )
 
-    cy.get(
-      '[data-test-id="notes"] [data-test-id="extended-icon-trash-2"]:first',
-    ).click()
+    cy.get('[data-test-id="delete-note"]:first').click()
 
     cy.get('[data-test-id="save-collection-metadata"]').click()
     cy.contains('Successfully updated metadata')

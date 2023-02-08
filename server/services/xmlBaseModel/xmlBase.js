@@ -2,6 +2,7 @@
 
 const cheerio = require('cheerio')
 const isArray = require('lodash/isArray')
+const isString = require('lodash/isString')
 const fs = require('fs')
 const decoder = require('html-entities')
 const { isEmpty } = require('lodash')
@@ -11,7 +12,7 @@ class XmlBase {
     this.path = path
     this.cheerio = cheerio
     this.options = options || {}
-    return this.parseXml()
+    if (path) return this.parseXml()
   }
 
   parseXml() {
@@ -66,8 +67,7 @@ class XmlBase {
       const { path, parser = false } = schema[field]
       let value = {}
 
-      const location = this.chooseExistingPath(path)
-      const [node, attribute] = location.split(/:(.*)/s)
+      const { node, attribute } = this.chooseExistingPath(path)
 
       if (attribute) {
         value = this.xmlObject(node).attr(attribute)
@@ -110,28 +110,59 @@ class XmlBase {
     })
   }
 
+  // eslint-disable-next-line class-methods-use-this
+  extractNodeAttr(loc) {
+    let node = null
+    let attribute = null
+
+    if (isString(loc)) {
+      const locArray = loc.split(/:(.*)/s)
+
+      // eslint-disable-next-line prefer-destructuring
+      node = locArray[0]
+      attribute = locArray[1] || null
+    } else {
+      node = loc.tag
+      attribute = loc.attribute
+    }
+
+    return { node, attribute }
+  }
+
   chooseExistingPath(path) {
     if (isArray(path.location)) {
       let found = null
 
       path.location.forEach(loc => {
-        const [node, attribute] = loc.split(':')
+        const { node, attribute } = this.extractNodeAttr(loc)
 
         if (this.xmlObject('*').is(node)) {
           if (attribute) {
             if (!!this.xmlObject(node).attr(attribute) && !found) {
-              found = loc
+              found = { node, attribute }
             }
           } else if (!found) {
-            found = loc
+            found = { node, attribute }
           }
         }
       })
 
-      return found || path.location[0]
+      return found || this.extractNodeAttr(path.location[0])
     }
 
-    return path.location
+    return this.extractNodeAttr(path.location)
+  }
+
+  getContent(value, tag) {
+    const content = this.cheerio.load(value, {
+      xmlMode: true,
+      decodeEntities: false,
+      xml: {
+        decodeEntities: false,
+      },
+    })
+
+    return content(tag).html()
   }
 
   rootSchema() {
