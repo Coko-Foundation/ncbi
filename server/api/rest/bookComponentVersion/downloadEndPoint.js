@@ -11,7 +11,10 @@ const ContentProccess = require('../../../services/ContentProccess')
 module.exports = app => {
   app.get('/downloadFileVersion', async (req, res) => {
     const { id } = req.query
-    const { name, oid, mimeType } = await File.query().findOne({ id })
+
+    const { name, oid, mimeType } = await File.query()
+      .findOne({ id })
+      .throwIfNotFound()
 
     res.setHeader(
       'Content-disposition',
