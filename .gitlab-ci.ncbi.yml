@@ -11,66 +11,48 @@ secret_detection:
 #     file: 'CI.gitlab-ci.yml'
 
 stages:
+  - prebuild
   - build-docker-images
   - test
   - deploy
 
-include:
-  - project: 'pd/do/ci/shared'
+include: 
+  - project: pd/do/p2/ci/ci
     ref: production
-    file: 'default.gitlab-ci.yml'
-  - project: 'pd/do/cd_lib'
+    file: gitlab-scans/default.gitlab-ci.yml
+  - project: pd/do/p2/ci/ci
     ref: production
-    file: 'Deploy.gitlab-ci.yml'
-  - project: 'pd/do/ci/shared'
+    file: gitlab-scans/CI.gitlab-ci.yml
+  - project: pd/do/p2/ci/ci
     ref: production
-    file: 'CheckMarx.gitlab-ci.yml'
-  - project: 'pd/do/ci/shared'
+    file: checkmarx/CI.gitlab-ci.yml
+  - project: pd/do/p2/ci/ci
     ref: production
-    file: 'GitLabSecurityScanners.gitlab-ci.yml'
+    file: docker/res.gitlab-ci.yml
+  - project: pd/do/cd_lib
+    ref: production
+    file: Deploy.gitlab-ci.yml
 
-pass-image-tag-to-deploy:
-  stage: build-docker-images
-  image: ${CI_REGISTRY}/pd/do/p2/ci/ci/builder/base:production
-  script:
-    - echo "noop"
+bcms:build-prep: 
+  stage: prebuild
+  extends: .prepare-for-image-build # This job template is self-sufficient
 
 build-docker-image:
   stage: build-docker-images
-  image: gitlabreg.be-md.ncbi.nlm.nih.gov:5050/pd/do/ci/public-docker-images/kaniko-executor:v1.6.0-debug
-  script:
-    - BRANCH_NAME=$CI_COMMIT_REF_SLUG
-    - SERVICE_NAME=root
-    - SERVICE_DIR="."
-    - if [[ x"${BRANCH_NAME}" == x"production" ]]; then SERVER_PROTOCOL="https"; fi
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
-    - export IFS=''
-    - if [[ x"${SERVICE_NAME}" == x"root" ]]; then echo "not moving"; else cd ${SERVICE_DIR}; fi && /kaniko/executor --context "./" --dockerfile "Dockerfile" --destination "${CI_REGISTRY_IMAGE}/${BRANCH_NAME}-${SERVICE_NAME}:${CI_COMMIT_SHA}" --destination "${CI_REGISTRY_IMAGE}/${BRANCH_NAME}-${SERVICE_NAME}:latest" --build-arg "enable_development_login=${ENABLE_DEVELOPMENT_LOGIN}" --build-arg "server_protocol=${SERVER_PROTOCOL}"  --build-arg "server_public_url=${SERVER_PUBLIC_URL}"
-
-# if included it creates container_scanning job that runs clair
-# include:
-#  - template: Security/Container-Scanning.gitlab-ci.yml
-
-# Read more about this feature here: https://docs.gitlab.com/ee/user/application_security/container_scanning/
-scan-root-image:
-  stage: test
-  image: '$CS_ANALYZER_IMAGE'
-  variables:
-    # trivy is default
-    CS_ANALYZER_IMAGE: registry.gitlab.com/security-products/container-scanning/trivy:4
-    DOCKER_IMAGE: ${CI_REGISTRY_IMAGE}/${CI_COMMIT_REF_SLUG}-root:latest
-  allow_failure: true
-  script:
-    - gtcs scan
-    - cp gl-container-scanning-report.json gl-container-scanning-report-root.json
-  artifacts:
-    reports:
-      container_scanning: gl-container-scanning-report-root.json
-    paths: [gl-container-scanning-report-root.json]
-  dependencies: []
-  rules:
-    - if: $CONTAINER_SCANNING_DISABLED
-      when: never
-    - if: $CI_COMMIT_BRANCH &&
-        $GITLAB_FEATURES =~ /\bcontainer_scanning\b/
+  extends: .docker-project:build
+  variables: 
+    IMAGE_TAG: production
+    BRANCH_NAME: $CI_COMMIT_REF_SLUG
+  image: ${CI_REGISTRY}/${DO_BASE_IMAGE_REPO}/builder/docker:${IMAGE_TAG}
+  rules: 
+    - if: $CI_COMMIT_REF_SLUG == "production"
+      variables: 
+        SERVER_PROTOCOL: https
+    - when: on_success
+  script: >-
+      /bin/invoke.sh 
+      --context ${CI_PROJECT_DIR}
+      --dockerfile "Dockerfile"
+      --destination ${CI_REGISTRY_IMAGE}/${APP_IMAGE_NAME_AND_TAG}
+      --destination ${CI_REGISTRY_IMAGE}/${APP_IMAGE_NAME}:latest
+      --build-arg "server_protocol=${SERVER_PROTOCOL}" --build-arg "server_public_url=${SERVER_PUBLIC_URL}" --build-arg "enable_development_login=${ENABLE_DEVELOPMENT_LOGIN}"
