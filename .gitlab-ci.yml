@@ -1,22 +1,7 @@
-stages:
-  - run-pipeline
-  
-ncbi-pipeline:
-  stage: run-pipeline
-  only:
-    variables:
-      - $CI_SERVER_HOST == "gitlab.be-md.ncbi.nlm.nih.gov"
-  trigger:
-    include:
-      - local: .gitlab-ci.ncbi.yml
-    strategy: depend
-
-coko-pipeline:
-  stage: run-pipeline
-  except:
-    variables:
-      - $CI_SERVER_HOST == "gitlab.be-md.ncbi.nlm.nih.gov"
-  trigger:
-    include:
-      - local: .gitlab-ci.coko.yml
-    strategy: depend
+include:
+  - rules:
+    - if: $CI_SERVER_HOST == "gitlab.be-md.ncbi.nlm.nih.gov"
+    local: .gitlab-ci.ncbi.yml
+  - rules:
+    - if: $CI_SERVER_HOST != "gitlab.be-md.ncbi.nlm.nih.gov"
+    local: .gitlab-ci.coko.yml
