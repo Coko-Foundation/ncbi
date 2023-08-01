@@ -18,7 +18,7 @@
 
 ## Implementation 
 
-<!-- A description of the steps to implement the feature. To be completed by the lead dev. If there are mutiple tasks, then break these down into "task" below.-->
+<!-- A description of the steps to implement the feature. To be completed by the lead dev. If there are multiple tasks, then break these down into "task" below.-->
 
 ## Alternative approaches (if applicable)
 
