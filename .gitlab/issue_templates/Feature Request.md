@@ -26,10 +26,10 @@
 
 ## Scheduling
 
-Milestone: 
-Iteration: 
-Dependencies: (list issue numbers if relevant)
-Development estimate (days): 
+* Milestone: 
+* Iteration: 
+* Dependencies: (list issue numbers if relevant)
+* Development estimate (days): 
 
 
 ---
