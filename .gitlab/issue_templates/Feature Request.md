@@ -33,7 +33,7 @@ Development estimate (days):
 
 
 ---
-/label ~feature::new
+/label ~"feature::new"
 /label ~"wf::triage" 
 /assign @suelaP
 
