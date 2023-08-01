@@ -10,11 +10,15 @@
 
 ## Design
 
-<!-- Include sketches or wireframes of the UI suggested for this feature -->
+<!-- Include sketches or wireframes of the UI suggested for this feature. -->
 
-## Implementation (if applicable)
+## Acceptance criteria and definition of "done"
 
-<!-- A description of the steps to implement the feature.-->
+<!-- Provide the criteria that should be met for this feature. These criteria must be clearly defined customer requirements aligned to NCBI’s user stories in its Statement of Work. These criteria must be testable by either user testing, unit tests or integration tests.-->
+
+## Implementation 
+
+<!-- A description of the steps to implement the feature. To be completed by the lead dev. If there are mutiple tasks, then break these down into "task" below.-->
 
 ## Alternative approaches (if applicable)
 
@@ -22,13 +26,12 @@
 
 ## Scheduling
 
-<!-- Delete the irrelevant options -->
+Relevant miletone
 
 
 
-<!-- Assignee and labels are added automatically. After creating this issue you can link other related or blocking issues with the Gitlab's Linked issues functionality. -->
-
+---
 /label ~feature::new
 /label ~"wf::triage" 
-/assign @DioneMentis
+/assign @suelaP
 
