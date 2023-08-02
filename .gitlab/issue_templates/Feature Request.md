@@ -26,14 +26,14 @@
 
 ## Scheduling
 
-* Milestone: 
-* Iteration: 
-* Dependencies: (list issue numbers if relevant)
-* Development estimate (hours): 
+* [ ] Milestone is linked 
+* [ ] Iteration is linked 
+* [ ] Dependencies: ("None" or list issue numbers if relevant)
+* [ ] Development estimate is added to issue time tracking
 
 
 ---
 /label ~"feature::new"
-/label ~"wf::triage" 
+/label ~"Backlog triage" 
 /assign @suelaP
 
