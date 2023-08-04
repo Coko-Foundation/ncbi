@@ -31,7 +31,7 @@ class BookComponent extends BaseModel {
 
   static get orderMappings() {
     const { model: Book } = require('../book')
-
+    // See "orderModel.js" for details on the return value
     return {
       field: {
         idColumn: 'id',

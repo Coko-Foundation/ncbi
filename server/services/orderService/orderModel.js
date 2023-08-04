@@ -1,7 +1,63 @@
 /* eslint-disable no-await-in-loop */
 const _ = require('lodash')
 
+/**
+ * Configures a model's parent and child models and columns. This information is
+ * required by OrderModel so that it can sort model rows.
+ * @typedef {Object} OrderModel~orderMapping
+ * @property {Object} field
+ *   Maps selected rows to their child model(s) and row(s).
+ * @property {String} field.idColumn:
+ *   The name of a selected row's primary key column.
+ * @property {String} field.column:
+ *   The name of the column containing a selected row's child array.
+ *   Array items are "field.foreignColumn" values pointing to rows of the
+ *   child model.
+ * @property {String} field.foreignColumn:
+ *   The name of the child column mapping "column" to a row's children.
+ * @property {String|Array} field.modelClass:
+ *   The child model(s) which map to the children of a selected row.
+ * @property {Object} predicate
+ *   Maps selected rows to their parent model and row.
+ * @property {String} ...orderMappings.predicate.idColumn:
+ *   The name of the primary key column of the parent model.
+ * @property {String} ...orderMappings.predicate.foreignColumn:
+ *   The column name which maps a selected row to it's parent row.
+ * @property {String} ...orderMappings.predicate.modelClass:
+ *   The parent model of each selected row
+ * @property {function} ...orderMappings.predicate.field:
+ *   A callback which accepts a parent row as its only argument.
+ *   @returns {Object}
+ *   @property {String} field
+ *     The name of the "order by column".
+ *   @property {('Number'|'Date'|'String')} type
+ *     The type the "field".
+ *   @property value
+ *     A callback which coerces the value of "field".
+ *   @property {('asc'|'desc')} order
+ *     Sort in ascending or descending order of "value".
+ */
+
+/**
+ * Implements common sorting logic for models which have the static
+ * "orderMappings" property/getter.
+ */
 class OrderModel {
+  /**
+   * @param {BaseModel} entity
+   *   The model to be sorted.
+   * @param {OrderModel~orderMapping} entity.constructor.orderMappings
+   *   Defines parent-child mappings for sorting "entity" rows
+   * @param {Object} options
+   *   A dictionary containing instance configuration.
+   * @param (Object) options.transaction
+   *   A database transaction object.
+   * @param options.exclude
+   * @param {Boolean} options.deep
+   *   Whether or not to perform a deep sort.
+   * @param {BaseModel} options.predicatedModel
+   *   Optionally override this.orderMappings.predicate.modelClass
+   */
   constructor(entity, options) {
     this.options = options
     this.entity = entity
