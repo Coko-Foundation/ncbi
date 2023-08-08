@@ -276,7 +276,7 @@ const BookComponentPage = props => {
                   <LastUpdatedDate bookComponent={bookComponent} />
                   <LastPublishedDate bookComponent={bookComponent} />
                   <StatusView book={book} bookComponent={bookComponent} />
-                  {bookComponent.isDuplicate && <TOCLabel dublicate />}
+                  {bookComponent.metadata.isDuplicate && <TOCLabel dublicate />}
                   {book?.settings?.multiplePublishedVersions && (
                     <>
                       <Separator />

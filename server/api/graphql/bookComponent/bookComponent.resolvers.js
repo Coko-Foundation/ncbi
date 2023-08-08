@@ -711,6 +711,15 @@ const repeatBookComponent = async (
       deep: true,
     })
 
+    // update actual component
+    const { metadata } = await BookComponent.query().findOne({
+      id: componentId,
+    })
+
+    await BookComponent.query()
+      .patch({ metadata: { ...metadata, isDuplicate: true } })
+      .findOne({ id: componentId })
+
     ctx.connectors.Events.model.notify('RepeatBookComponent', {
       domains: [book.id],
     })
@@ -869,29 +878,6 @@ module.exports = {
   BookComponent: {
     async alias(bookComponent) {
       return `bcms${bookComponent.alias}`
-    },
-    async isDuplicate(bookComponent) {
-      const parts = await BookComponent.query().where({
-        componentType: 'part',
-        bookId: bookComponent.bookId,
-      })
-
-      let bookComponentsFlat = []
-
-      parts.forEach(bc => {
-        bookComponentsFlat.push(bc.id)
-        bookComponentsFlat = bookComponentsFlat.concat(bc.bookComponents)
-      })
-
-      let count = 0
-
-      bookComponentsFlat.forEach(bc => {
-        if (bc === bookComponent.id) {
-          count += 1
-        }
-      })
-
-      return count > 1
     },
     async channels(bookComponent, _, ctx) {
       return Channel.query().where({

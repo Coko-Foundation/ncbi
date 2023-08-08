@@ -132,6 +132,7 @@ const bookComponent = `
     filename
     url
     hideInTOC
+    isDuplicate
   }
   channels {
     id
@@ -428,6 +429,7 @@ const GET_BOOK_USERS = gql`
           filename
           url
           hideInTOC
+          isDuplicate
         }
         owner{
           id
@@ -830,6 +832,7 @@ const GET_BOOK = gql`
           filename
           url
           hideInTOC
+          isDuplicate
         }
         owner{
           id
@@ -1235,6 +1238,7 @@ const SUBMIT_BOOK_COMPONENTS = gql`
             section_titles
             filename
             hideInTOC
+            isDuplicate
           }
           owner {
             id
@@ -1317,6 +1321,7 @@ const UPLOAD_CONVERT_FILE = gql`
             section_titles
             filename
             hideInTOC
+            isDuplicate
           }
           owner {
             id

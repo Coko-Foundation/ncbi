@@ -132,6 +132,7 @@ const BOOK_COMPONENT_FIELDS = gql`
         institution_name
         number
       }
+      isDuplicate
       language
       section_titles
       sub_title
@@ -369,6 +370,7 @@ const GET_BOOK_USERS = gql`
           filename
           url
           hideInTOC
+          isDuplicate
         }
         owner {
           id

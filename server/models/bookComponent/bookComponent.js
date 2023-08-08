@@ -208,6 +208,7 @@ class BookComponent extends BaseModel {
             sub_title: '',
             url: null,
             hideInTOC: false,
+            isDuplicate: false,
           },
           properties: {
             abstractId: stringNullable,
@@ -309,6 +310,7 @@ class BookComponent extends BaseModel {
             sub_title: stringNullable,
             url: stringNullable,
             hideInTOC: booleanDefaultFalse,
+            isDuplicate: booleanDefaultFalse,
           },
         },
         ownerId: stringNullable,
