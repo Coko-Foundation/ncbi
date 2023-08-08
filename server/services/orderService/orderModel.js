@@ -2,40 +2,66 @@
 const _ = require('lodash')
 
 /**
- * Configures a model's parent and child models and columns. This information is
+ * Configure a model's parent and child models and columns. This information is
  * required by OrderModel so that it can sort model rows.
  * @typedef {Object} OrderModel~orderMapping
- * @property {Object} field
+ * @property {orderMapping~field} field
  *   Maps selected rows to their child model(s) and row(s).
- * @property {String} field.idColumn:
+ * @property {orderMapping~predicate} predicate
+ *   Maps selected rows to their parent model and row.
+ */
+
+/**
+ * @typedef {Object} orderMapping~field
+ * @property {String} idColumn:
  *   The name of a selected row's primary key column.
- * @property {String} field.column:
+ * @property {String} column:
  *   The name of the column containing a selected row's child array.
  *   Array items are "field.foreignColumn" values pointing to rows of the
  *   child model.
- * @property {String} field.foreignColumn:
+ * @property {String} foreignColumn:
  *   The name of the child column mapping "column" to a row's children.
- * @property {String|Array} field.modelClass:
+ * @property {String|Array} modelClass:
  *   The child model(s) which map to the children of a selected row.
- * @property {Object} predicate
- *   Maps selected rows to their parent model and row.
- * @property {String} ...orderMappings.predicate.idColumn:
+ */
+
+/**
+ * @typedef {Object} orderMapping~predicate
+ * @property {String} idColumn:
  *   The name of the primary key column of the parent model.
- * @property {String} ...orderMappings.predicate.foreignColumn:
+ * @property {String} foreignColumn:
  *   The column name which maps a selected row to it's parent row.
- * @property {String} ...orderMappings.predicate.modelClass:
+ * @property {String} modelClass:
  *   The parent model of each selected row
- * @property {function} ...orderMappings.predicate.field:
- *   A callback which accepts a parent row as its only argument.
- *   @returns {Object}
- *   @property {String} field
- *     The name of the "order by column".
- *   @property {('Number'|'Date'|'String')} type
- *     The type the "field".
- *   @property value
- *     A callback which coerces the value of "field".
- *   @property {('asc'|'desc')} order
- *     Sort in ascending or descending order of "value".
+ * @property {function} field:
+ *   A callback which accepts a parent row as its only argument and returns
+ *   the selected row as a sortable object which can be passed to "OrderModel".
+ *   @returns {orderMapping~sortable}
+ */
+
+/**
+ * @typedef {orderMapping~sortable}
+ * @property {String} field
+ *   The name of the "order by column".
+ * @property {('Number'|'Date'|'String')} type
+ *   The type the "field".
+ * @property {('asc'|'desc')} order
+ *   Sort in ascending or descending order of "value".
+ * @property value
+ *   A callback which coerces the value of "field" to the value to be used for
+ *   sorting.
+ */
+
+/**
+ * Configure the behaviour and context for the "OrderModel" instance.
+ * @typedef {Object} OrderModel~options
+ * @property (Object) transaction
+ *   A database transaction object.
+ * @property exclude
+ * @property {Boolean} deep
+ *   Whether or not to perform a deep sort.
+ * @property {BaseModel} predicatedModel
+ *   Optionally override OrderModel~orderMappings.predicate.modelClass.
  */
 
 /**
@@ -48,15 +74,8 @@ class OrderModel {
    *   The model to be sorted.
    * @param {OrderModel~orderMapping} entity.constructor.orderMappings
    *   Defines parent-child mappings for sorting "entity" rows
-   * @param {Object} options
-   *   A dictionary containing instance configuration.
-   * @param (Object) options.transaction
-   *   A database transaction object.
-   * @param options.exclude
-   * @param {Boolean} options.deep
-   *   Whether or not to perform a deep sort.
-   * @param {BaseModel} options.predicatedModel
-   *   Optionally override this.orderMappings.predicate.modelClass
+   * @param {OrderModel~options} options
+   *   An object containing configuration and context for this instance.
    */
   constructor(entity, options) {
     this.options = options
@@ -146,7 +165,7 @@ class OrderModel {
       let alpha = value ? value(_.get(a, field)) : _.get(a, field)
       let bhta = value ? value(_.get(b, field)) : _.get(b, field)
 
-      if (order === 'asc') {
+      if (order === 'desc') {
         alpha = value ? value(_.get(b, field)) : _.get(b, field)
         bhta = value ? value(_.get(a, field)) : _.get(a, field)
       }

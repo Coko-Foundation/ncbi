@@ -46,16 +46,18 @@ class BookComponent extends BaseModel {
         field: book => {
           const value = (book.settings.toc || {}).order_chapters_by || 'manual'
 
-          if (value === 'number')
+          if (value.startsWith('number'))
             return {
               field: 'metadata.chapter_number',
               type: 'Number',
+              order: value.endsWith('_desc') ? 'desc' : 'asc',
               value: v => (v ? v.replace(/\D/g, '') : 0),
             }
           if (value === 'title')
             return {
               field: 'title',
               type: 'String',
+              order: 'asc',
               value: v => {
                 return v === 'Untitled' ? null : v
               },
@@ -64,6 +66,7 @@ class BookComponent extends BaseModel {
           return {
             field: value,
             type: 'String',
+            order: 'asc',
           }
         },
       },

@@ -93,6 +93,7 @@ class Collection extends BaseModel {
             return {
               field: 'title',
               type: 'String',
+              order: 'asc',
               value: v => {
                 const title = v
                   .trim()
@@ -107,6 +108,7 @@ class Collection extends BaseModel {
           return {
             field: value,
             type: 'String',
+            order: 'asc',
           }
         },
       },
