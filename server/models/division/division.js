@@ -1,6 +1,7 @@
 /* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
+const { has } = require('lodash')
 
 class Division extends BaseModel {
   constructor(properties) {
@@ -27,7 +28,7 @@ class Division extends BaseModel {
           const value = (book.settings.toc || {}).order_chapters_by || 'manual'
           const numberValues = { number: 'asc', number_desc: 'desc' }
 
-          if (value.startsWith('number'))
+          if (has(numberValues, value))
             return {
               field: 'metadata.chapter_number',
               type: 'Number',
