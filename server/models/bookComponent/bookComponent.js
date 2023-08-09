@@ -5,6 +5,7 @@
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 const uuid = require('uuid')
+const { has } = require('lodash')
 
 const {
   arrayOfIdsDefaultEmpty,
@@ -45,12 +46,13 @@ class BookComponent extends BaseModel {
         foreignColumn: 'bookId',
         field: book => {
           const value = (book.settings.toc || {}).order_chapters_by || 'manual'
+          const numberValues = { number: 'asc', number_desc: 'desc' }
 
-          if (value.startsWith('number'))
+          if (has(numberValues, value))
             return {
               field: 'metadata.chapter_number',
               type: 'Number',
-              order: value.endsWith('_desc') ? 'desc' : 'asc',
+              order: numberValues[value],
               value: v => (v ? v.replace(/\D/g, '') : 0),
             }
           if (value === 'title')
