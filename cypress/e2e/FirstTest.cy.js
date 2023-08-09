@@ -1,6 +1,11 @@
 describe('Ncbi First test ', () => {
   it('Visits the Website', () => {
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
+
     cy.visit('/')
+    cy.task('seed', 'dumpx')
+    cy.contains('Username')
 
     // const convertedFiles = './introduction.output.zip'
     // const jobId = '1e5e76'
