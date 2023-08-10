@@ -508,12 +508,17 @@ const RowElement = ({
   ].includes(row.status)
 
   if (divisionName === 'body' && tocStatusShow) {
-    if (book?.settings?.toc?.order_chapters_by === 'title') {
+    const orderChaptersBy = book?.settings?.toc?.order_chapters_by
+
+    if (orderChaptersBy === 'title') {
       showTOCLabel = get(row, 'title') === 'Untitled'
-    } else if (
-      book?.settings?.toc?.order_chapters_by !== 'manual' &&
-      row.componentType !== 'part'
-    ) {
+    } else if (orderChaptersBy === 'date_desc') {
+      showTOCLabel = !(
+        get(row, 'metadata.date_publication', null) ||
+        get(row, 'metadata.date_updated', null) ||
+        get(row, 'metadata.date_created', null)
+      )
+    } else if (orderChaptersBy !== 'manual' && row.componentType !== 'part') {
       // To get here, the order_chpaters_by === 'number'
       // so we need to check the existence of the chapter_number
       // in metadata
