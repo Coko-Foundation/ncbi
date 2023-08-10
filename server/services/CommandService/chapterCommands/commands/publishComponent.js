@@ -188,6 +188,8 @@ class PublishComponent {
       jobId: crypto.randomBytes(3).toString('hex'),
     })
 
+    await BookComponent.updateErrorSummary(bookComponent.id, this.transaction)
+
     return false
   }
 

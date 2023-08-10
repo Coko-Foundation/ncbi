@@ -1,3 +1,4 @@
+/* eslint-disable no-shadow */
 /* eslint-disable import/no-unresolved */
 /* eslint-disable no-return-await */
 /* eslint-disable global-require */
@@ -5,7 +6,8 @@
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 const uuid = require('uuid')
-const _ = require('lodash')
+const { has } = require('lodash')
+const { uniq } = require('lodash')
 
 const {
   arrayOfIdsDefaultEmpty,
@@ -19,6 +21,7 @@ const {
 } = require('../_helpers/types')
 
 const StatusService = require('../../services/statusService/statusService')
+const Errors = require('../error/errors')
 
 class BookComponent extends BaseModel {
   constructor(properties) {
@@ -334,6 +337,8 @@ class BookComponent extends BaseModel {
         ownerId: stringNullable,
         parentId: stringNullable,
         publishedDate: stringNullable,
+        assigneeErrors: arrayOfStringsDefaultEmpty,
+        hasWarnings: booleanDefaultFalse,
         status: {
           type: 'string',
           default: 'new-upload',
@@ -516,6 +521,29 @@ class BookComponent extends BaseModel {
       .orderByRaw(
         '"file_versions"."parent_id" , "file_versions"."created" desc',
       )
+  }
+
+  static async updateErrorSummary(id, trx) {
+    const errors = await Errors.query(trx)
+      .where({ objectId: id, history: false })
+      .orderBy('created')
+
+    const asignes = errors
+      .filter(x => x.severity === 'error')
+      .map(err => err.assignee)
+      .sort()
+
+    const assigneeErrors = (uniq(asignes) || []).filter(
+      x => x.toLowerCase() !== 'unknown',
+    )
+
+    const warnings = errors.filter(err => err.severity === 'query')
+
+    const hasWarnings = !!warnings.length
+
+    await BookComponent.query(trx)
+      .patch({ assigneeErrors, hasWarnings })
+      .findOne({ id })
   }
 
   async hasPublishedChildren() {

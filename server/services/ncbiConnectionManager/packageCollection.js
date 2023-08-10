@@ -13,6 +13,8 @@ const PackageFactory = require('./packageFactory')
 const NcbiService = require('./ncbiService')
 const { LockService } = require('../lockService/lockService')
 
+const { ContentProccess } = require('..')
+
 class PackageCollection {
   static async *sendForConversion(
     packageType,
@@ -67,6 +69,22 @@ class PackageCollection {
         await Errors.query(transaction)
           .patch({ history: true })
           .where({ objectId: packageInstance.objectId })
+
+        /** We have normalize only the BookComponent Errors
+         *  For that we will use ContentProccess to check the type of the object
+         *  and if it is bookComponent then we will update the ErrorSummary
+         * */
+        const contentProccess = await ContentProccess.findBestContent(
+          packageInstance.objectId,
+          transaction,
+        )
+
+        if (contentProccess.type === 'chapterProccessed') {
+          await contentProccess.model.updateErrorSummary(
+            packageInstance.objectId,
+            transaction,
+          )
+        }
 
         await NcbiNotificationMessage.query(transaction)
           .patch({

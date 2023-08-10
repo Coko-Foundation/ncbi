@@ -767,14 +767,8 @@ const GET_BOOK = gql`
           status
           title
         }
-        errors {
-          id
-          noticeTypeName
-          severity
-          assignee
-          message
-          objectId
-        }
+        assigneeErrors
+        hasWarnings
         sourceFiles {
           id
           status

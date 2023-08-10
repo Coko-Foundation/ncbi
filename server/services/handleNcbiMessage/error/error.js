@@ -6,6 +6,8 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
+const ContentProccess = require('../../ContentProccess')
+
 const logger = getRawLogger()
 
 class Error {
@@ -43,6 +45,19 @@ class Error {
         }),
       ),
     )
+
+    /** We have normalize only the BookComponent Errors
+     *  For that we will use ContentProccess to check the type of the object
+     *  and if it is bookComponent then we will update the ErrorSummary
+     * */
+    const contentProccess = await ContentProccess.findBestContent(
+      result.id,
+      trx,
+    )
+
+    if (contentProccess.type === 'chapterProccessed') {
+      await contentProccess.model.updateErrorSummary(result.id, trx)
+    }
 
     logger.info(`kafka Errors Saved for BookComponent alias: ${result.alias} `)
   }
