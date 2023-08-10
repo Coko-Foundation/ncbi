@@ -516,8 +516,9 @@ const RowElement = ({
     ) {
       // To get here, the order_chpaters_by === 'number'
       // so we need to check the existence of the chapter_number
-      // in metadata
-      showTOCLabel = !get(row, 'metadata.chapter_number')
+      // in metadata AND that chapter_number endswith a number
+      showTOCLabel = get(row, 'metadata.chapter_number')
+      showTOCLabel = !showTOCLabel || !showTOCLabel.replace(/\D/g, '')
     }
   }
 
