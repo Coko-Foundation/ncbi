@@ -23,7 +23,6 @@ const {
   Collection,
   Division,
   File,
-  Review,
   User,
   Errors,
   NcbiNotificationMessage,
@@ -927,12 +926,7 @@ module.exports = {
         .for([bookComponent.id])
     },
     async reviewsResponse(bookComponent) {
-      if (bookComponent.reviewsResponse) return bookComponent.reviewsResponse
-      return (
-        (await Review.query().where({
-          objectId: bookComponent.id,
-        })) || []
-      )
+      return []
     },
     async supplementaryFiles(bookComponent) {
       return await BookComponent.getFiles()
