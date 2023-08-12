@@ -13,7 +13,7 @@ const PackageFactory = require('./packageFactory')
 const NcbiService = require('./ncbiService')
 const { LockService } = require('../lockService/lockService')
 
-const { ContentProccess } = require('..')
+const ContentProccess = require('../ContentProccess')
 
 class PackageCollection {
   static async *sendForConversion(
