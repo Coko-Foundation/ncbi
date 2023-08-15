@@ -12,6 +12,28 @@ const OrderModel = require('../orderModel')
 
 const addSeedFactory = require('../../dbSeederFactory')
 
+describe('Order empty body Division', () => {
+  const seeder = addSeedFactory()
+
+  afterEach(async () => {
+    await db.raw('ROLLBACK')
+  })
+
+  beforeEach(async () => {
+    await db.raw('BEGIN')
+  })
+
+  it('confirms that sorting empty Division throws no error', async () => {
+    const user = await seeder.insert('user', {})
+    const book = await seeder.insert('book', { user, status: 'in-review' })
+    const division = await seeder.insert('division', { book })
+    const divisionRecord = await Division.query(db).findOne({ id: division.id })
+    const orderModel = new OrderModel(divisionRecord, { transaction: db })
+    const sortedComponents = await orderModel.orderBy()
+    expect(sortedComponents).toEqual([])
+  })
+})
+
 describe('Order BookComponents belonging to body Division', () => {
   const seeder = addSeedFactory()
   let bookComponents
@@ -106,12 +128,12 @@ describe('Order BookComponents belonging to body Division', () => {
     const sortedComponents = await orderModel.orderBy()
 
     expect(sortedComponents.map(bc => bc.id)).toEqual([
+      bookComponents[0].id, // Chapter five
+      bookComponents[5].id, // Appendix A
       bookComponents[1].id, // Chapter 4
       bookComponents[3].id, // Chapter 3
       bookComponents[2].id, // Chapter 2
       bookComponents[4].id, // Chapter 1
-      bookComponents[0].id, // Chapter five
-      bookComponents[5].id, // Appendix A
     ])
 
     // Check that the sorting has been saved to the database

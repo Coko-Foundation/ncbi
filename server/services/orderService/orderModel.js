@@ -165,21 +165,17 @@ class OrderModel {
       let alpha = value ? value(_.get(a, field)) : _.get(a, field)
       let bhta = value ? value(_.get(b, field)) : _.get(b, field)
 
-      if (order === 'desc') {
-        alpha = value ? value(_.get(b, field)) : _.get(b, field)
-        bhta = value ? value(_.get(a, field)) : _.get(a, field)
-      }
-
-      if (!alpha && bhta) diff = -1
-      if (alpha && !bhta) diff = 1
-      if (alpha && !bhta) diff = 0
-
-      if (alpha && bhta) {
+      // Bring all "unsortable" rows to the top of the array
+      if (!alpha) {
+        diff = bhta ? -1 : 0
+      } else if (!bhta) {
+        diff = alpha ? 1 : 0
+      } else {
+        // Both "a" and "b" are sortable
         if (type === 'Number') {
           diff = alpha - bhta
         } else if (type === 'Date') {
           // diff = alpha.localeCompare(bhta)
-
           const diffA = new Date(alpha).getTime()
 
           const diffB = new Date(bhta).getTime()
@@ -191,6 +187,11 @@ class OrderModel {
           bhta = bhta.replace(/<[^>]*>?/gm, '').toUpperCase()
 
           diff = alpha.localeCompare(bhta)
+        }
+
+        // Reverse sort order for "desc"
+        if (diff && order === 'desc') {
+          diff *= -1
         }
       }
 
