@@ -180,17 +180,13 @@ class OrderModel {
         bhta = value(bhta)
       }
 
-      if (order === 'desc') {
-        const tmp = bhta
-        bhta = alpha
-        alpha = tmp
-      }
-
-      if (!alpha && bhta) diff = -1
-      if (alpha && !bhta) diff = 1
-      if (alpha && !bhta) diff = 0
-
-      if (alpha && bhta) {
+      // Bring all "unsortable" rows to the top of the array
+      if (!alpha) {
+        diff = bhta ? -1 : 0
+      } else if (!bhta) {
+        diff = alpha ? 1 : 0
+      } else {
+        // Both "a" and "b" are sortable
         if (type === 'Number') {
           diff = alpha - bhta
         } else if (type === 'Date') {
@@ -207,6 +203,11 @@ class OrderModel {
           bhta = bhta.replace(/<[^>]*>?/gm, '').toUpperCase()
 
           diff = alpha.localeCompare(bhta)
+        }
+
+        // Reverse sort order for "desc"
+        if (diff && order === 'desc') {
+          diff *= -1
         }
       }
 

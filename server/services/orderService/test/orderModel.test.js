@@ -1,0 +1,146 @@
+/* eslint-disable no-shadow */
+/* eslint-disable jest/no-disabled-tests */
+// const { startServer } = require('pubsweet-server')
+
+const { db } = require('@coko/server')
+
+const { Book, Division } = require('@pubsweet/models')
+
+const OrderModel = require('../orderModel')
+
+// const Chapter = require('../chapter')
+
+const addSeedFactory = require('../../dbSeederFactory')
+
+describe('Order empty body Division', () => {
+  const seeder = addSeedFactory()
+
+  afterEach(async () => {
+    await db.raw('ROLLBACK')
+  })
+
+  beforeEach(async () => {
+    await db.raw('BEGIN')
+  })
+
+  it('confirms that sorting empty Division throws no error', async () => {
+    const user = await seeder.insert('user', {})
+    const book = await seeder.insert('book', { user, status: 'in-review' })
+    const division = await seeder.insert('division', { book })
+    const divisionRecord = await Division.query(db).findOne({ id: division.id })
+    const orderModel = new OrderModel(divisionRecord, { transaction: db })
+    const sortedComponents = await orderModel.orderBy()
+    expect(sortedComponents).toEqual([])
+  })
+})
+
+describe('Order BookComponents belonging to body Division', () => {
+  const seeder = addSeedFactory()
+  let bookComponents
+  let division
+  let divisionRecord
+
+  afterEach(async () => {
+    bookComponents = null
+    division = null
+    divisionRecord = null
+    await db.raw('ROLLBACK')
+  })
+
+  beforeEach(async () => {
+    await db.raw('BEGIN')
+
+    const { user } = await seeder.insert('addAdmin', {
+      password: '123456789',
+      username: 'admin',
+      email: 'admin@admin.com',
+    })
+
+    const obj = await seeder.insert('addBookMultiChapter', {
+      user,
+      book: {
+        settings: {
+          toc: { order_chapters_by: 'number' },
+        },
+      },
+      bookComponents: [
+        { metadata: { chapter_number: 'Chapter five' } },
+        { metadata: { chapter_number: 'Chapter 4' } },
+        { metadata: { chapter_number: 'Chapter 2' } },
+        { metadata: { chapter_number: 'Chapter 3' } },
+        { metadata: { chapter_number: 'Chapter 1' } },
+        { metadata: { chapter_number: 'Appendix A' } },
+      ],
+    })
+
+    bookComponents = obj.bookComponents
+    division = obj.division
+    divisionRecord = await Division.query(db).findOne({ id: division.id })
+  })
+
+  it('confirms that test data is initially unsorted', async () => {
+    // Confirm that book components are unsorted
+    expect(divisionRecord.bookComponents).toEqual(
+      bookComponents.map(bc => bc.id),
+    )
+
+    expect(bookComponents.map(bc => bc.metadata.chapter_number)).toEqual([
+      'Chapter five',
+      'Chapter 4',
+      'Chapter 2',
+      'Chapter 3',
+      'Chapter 1',
+      'Appendix A',
+    ])
+  })
+
+  // eslint-disable-next-line jest/expect-expect
+  it('sorts BookComponents in ascending numerical order', async () => {
+    // Sort the bookComponents using OrderModel
+    const orderModel = new OrderModel(divisionRecord, { transaction: db })
+    const sortedComponents = await orderModel.orderBy()
+
+    expect(sortedComponents.map(bc => bc.id)).toEqual([
+      bookComponents[0].id, // Chapter five
+      bookComponents[5].id, // Appendix A
+      bookComponents[4].id, // Chapter 1
+      bookComponents[2].id, // Chapter 2
+      bookComponents[3].id, // Chapter 3
+      bookComponents[1].id, // Chapter 4
+    ])
+
+    // Check that the sorting has been saved to the database
+    divisionRecord = await Division.query(db).findOne({ id: division.id })
+
+    expect(divisionRecord.bookComponents).toEqual(
+      sortedComponents.map(bc => bc.id),
+    )
+  })
+
+  // eslint-disable-next-line jest/expect-expect
+  it('sorts BookComponents in descending numerical order', async () => {
+    await Book.query(db)
+      .findById(division.bookId)
+      .patch({ settings: { toc: { order_chapters_by: 'number_desc' } } })
+
+    // Sort the bookComponents using OrderModel
+    const orderModel = new OrderModel(divisionRecord, { transaction: db })
+    const sortedComponents = await orderModel.orderBy()
+
+    expect(sortedComponents.map(bc => bc.id)).toEqual([
+      bookComponents[0].id, // Chapter five
+      bookComponents[5].id, // Appendix A
+      bookComponents[1].id, // Chapter 4
+      bookComponents[3].id, // Chapter 3
+      bookComponents[2].id, // Chapter 2
+      bookComponents[4].id, // Chapter 1
+    ])
+
+    // Check that the sorting has been saved to the database
+    divisionRecord = await Division.query(db).findOne({ id: division.id })
+
+    expect(divisionRecord.bookComponents).toEqual(
+      sortedComponents.map(bc => bc.id),
+    )
+  })
+})
