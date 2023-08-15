@@ -2,6 +2,8 @@ const { db } = require('@coko/server')
 
 // eslint-disable-next-line import/no-extraneous-dependencies
 const { ref, default: DbSeeder } = require('rs-db-seeder')
+const { v4: uuidv4 } = require('uuid')
+const _ = require('lodash')
 
 const {
   Book,
@@ -104,6 +106,7 @@ const addSeedFactory = () => {
     tableName: Division,
     dataProvider: data => ({
       label: 'body',
+      bookComponents: [],
       ...data,
     }),
     refs: [ref('book', 'id', 'bookId')],
@@ -422,6 +425,95 @@ const addSeedFactory = () => {
 
       knex.raw('COMMIT')
       return { bookComponent, book, user, fileVersion }
+    },
+  })
+
+  seeder.addScenario({
+    id: 'addBookMultiChapter',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      const user = data.user || (await seeder.insert('user', {}))
+
+      const bookData = data.book || {}
+
+      const book = await seeder.insert('book', {
+        // DEFAULTS (may be overwritten by "bookData")
+        status: 'in-review',
+        // book data specified by the current test
+        ...bookData,
+        // FIXED VALUES (cannot be overwritten by "bookData")
+        user,
+      })
+
+      // Prepare bookComponent ids upfront for 'Division.bookComponents'
+      const bookComponentsData = data.bookComponents.map(bc => {
+        if (bc.id) {
+          return bc
+        }
+
+        const result = _.clone(bc)
+        result.id = uuidv4()
+        return result
+      })
+
+      // Insert Division with the expected array of BookComponents
+      const division = await seeder.insert('division', {
+        book,
+        bookComponents: bookComponentsData.map(bc => bc.id),
+      })
+
+      // Now add all BookComponents to the Division
+      const bookComponents = await Promise.all(
+        bookComponentsData.map(async bookComponentData => {
+          const bookComponent = await seeder.insert('bookComponent', {
+            // DEFAULTS (may be overwritten by "bookComponentData")
+            status: 'in-review',
+            // book component data specified by the current test
+            ...bookComponentData,
+            // FIXED VALUES (cannot be overwritten by "bookComponentData")
+            book,
+            user,
+            division,
+          })
+
+          return bookComponent
+        }),
+      )
+
+      const fvData = data.fileVersion || {}
+
+      const fileVersion = await seeder.insert('fileVersion', {
+        status: 'loading-preview',
+        ...fvData,
+        bookId: book.id,
+        user,
+        file: {
+          category: 'converted',
+        },
+      })
+
+      await seeder.insert('fileVersion', {
+        status: 'loading-preview',
+        ...fvData,
+        category: 'source',
+        bookId: book.id,
+        user,
+        file: {
+          category: 'source',
+        },
+      })
+
+      await seeder.insert('error', {
+        objectId: book.id,
+        severity: 'error',
+        errorCategory: 'loading-errors',
+      })
+
+      knex.raw('COMMIT')
+      return { bookComponents, division, book, user, fileVersion }
     },
   })
 
