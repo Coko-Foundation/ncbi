@@ -8,8 +8,6 @@ const { Book, BookComponent, Division } = require('@pubsweet/models')
 
 const OrderModel = require('../orderModel')
 
-// const Chapter = require('../chapter')
-
 const addSeedFactory = require('../../dbSeederFactory')
 
 describe.each([Division, BookComponent])(
