@@ -85,6 +85,7 @@ describe.each([Division, BookComponent])(
         },
         bookComponents: [
           {
+            title: 'Things and stuff',
             metadata: {
               chapter_number: 'Chapter five',
               date_publication: '2022-10-15',
@@ -93,13 +94,15 @@ describe.each([Division, BookComponent])(
             },
           },
           {
+            title: 'Just some title text',
             metadata: {
               chapter_number: 'Chapter 4',
               date_publication: '2023-8-10',
             },
           },
-          { metadata: { chapter_number: 'Chapter 2' } },
+          { title: 'Untitled', metadata: { chapter_number: 'Chapter 2' } },
           {
+            title: 'Yet another title',
             metadata: {
               chapter_number: 'Chapter 3',
               date_publication: null,
@@ -108,6 +111,7 @@ describe.each([Division, BookComponent])(
             },
           },
           {
+            title: 'A title',
             metadata: {
               chapter_number: 'Chapter 1',
               date_publication: null,
@@ -116,6 +120,7 @@ describe.each([Division, BookComponent])(
             },
           },
           {
+            title: 'Appendix A',
             metadata: {
               chapter_number: 'Appendix A',
               date_publication: null,
@@ -216,6 +221,33 @@ describe.each([Division, BookComponent])(
         bookComponents[4].id, // 2023-8-1 ('Chapter 1')
         bookComponents[3].id, // 2023-1-1 ('Chapter 3')
         bookComponents[0].id, // 2022-10-15 ('Chapter five')
+      ])
+
+      // Check that the sorting has been saved to the database
+      parentRecord = await parentType.query(db).findOne({ id: parentRecord.id })
+
+      expect(parentRecord.bookComponents).toEqual(
+        sortedComponents.map(bc => bc.id),
+      )
+    })
+
+    // eslint-disable-next-line jest/expect-expect
+    it('sorts BookComponents in ascending title order', async () => {
+      await Book.query(db)
+        .findById(division.bookId)
+        .patch({ settings: { toc: { order_chapters_by: 'title' } } })
+
+      // Sort the bookComponents using OrderModel
+      const orderModel = new OrderModel(parentRecord, { transaction: db })
+      const sortedComponents = await orderModel.orderBy()
+
+      expect(sortedComponents.map(bc => bc.id)).toEqual([
+        bookComponents[2].id, // null ('Untitled')
+        bookComponents[4].id, // 'A title'
+        bookComponents[5].id, // 'Appendix A'
+        bookComponents[1].id, // 'Just some title text'
+        bookComponents[0].id, // 'Things and stuff'
+        bookComponents[3].id, // 'Yet another title'
       ])
 
       // Check that the sorting has been saved to the database
