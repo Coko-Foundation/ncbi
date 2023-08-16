@@ -141,7 +141,7 @@ class TocEntry extends XmlBuilder {
         let secLabel = ''
 
         if (sec.label) {
-          secLabel = `<label>${sec.label}</label>`
+          secLabel = `${sec.label}`
         }
 
         return `<toc-entry>
