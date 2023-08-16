@@ -64,12 +64,45 @@ describe('Order BookComponents belonging to body Division', () => {
         },
       },
       bookComponents: [
-        { metadata: { chapter_number: 'Chapter five' } },
-        { metadata: { chapter_number: 'Chapter 4' } },
+        {
+          metadata: {
+            chapter_number: 'Chapter five',
+            date_publication: '2022-10-15',
+            date_updated: '2023-3-1',
+            date_created: '2022-10-1',
+          },
+        },
+        {
+          metadata: {
+            chapter_number: 'Chapter 4',
+            date_publication: '2023-8-10',
+          },
+        },
         { metadata: { chapter_number: 'Chapter 2' } },
-        { metadata: { chapter_number: 'Chapter 3' } },
-        { metadata: { chapter_number: 'Chapter 1' } },
-        { metadata: { chapter_number: 'Appendix A' } },
+        {
+          metadata: {
+            chapter_number: 'Chapter 3',
+            date_publication: null,
+            date_updated: '2023-1-1',
+            date_created: '2022-10-1',
+          },
+        },
+        {
+          metadata: {
+            chapter_number: 'Chapter 1',
+            date_publication: null,
+            date_updated: null,
+            date_created: '2023-8-1',
+          },
+        },
+        {
+          metadata: {
+            chapter_number: 'Appendix A',
+            date_publication: null,
+            date_updated: null,
+            date_created: null,
+          },
+        },
       ],
     })
 
@@ -134,6 +167,33 @@ describe('Order BookComponents belonging to body Division', () => {
       bookComponents[3].id, // Chapter 3
       bookComponents[2].id, // Chapter 2
       bookComponents[4].id, // Chapter 1
+    ])
+
+    // Check that the sorting has been saved to the database
+    divisionRecord = await Division.query(db).findOne({ id: division.id })
+
+    expect(divisionRecord.bookComponents).toEqual(
+      sortedComponents.map(bc => bc.id),
+    )
+  })
+
+  // eslint-disable-next-line jest/expect-expect
+  it('sorts BookComponents in descending date order', async () => {
+    await Book.query(db)
+      .findById(division.bookId)
+      .patch({ settings: { toc: { order_chapters_by: 'date_desc' } } })
+
+    // Sort the bookComponents using OrderModel
+    const orderModel = new OrderModel(divisionRecord, { transaction: db })
+    const sortedComponents = await orderModel.orderBy()
+
+    expect(sortedComponents.map(bc => bc.id)).toEqual([
+      bookComponents[2].id, // null ('Chapter 2')
+      bookComponents[5].id, // null ('Appendix A')
+      bookComponents[1].id, // 2023-8-10 ('Chapter 4')
+      bookComponents[4].id, // 2023-8-1 ('Chapter 1')
+      bookComponents[3].id, // 2023-1-1 ('Chapter 3')
+      bookComponents[0].id, // 2022-10-15 ('Chapter five')
     ])
 
     // Check that the sorting has been saved to the database
