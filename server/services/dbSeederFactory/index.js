@@ -459,11 +459,37 @@ const addSeedFactory = () => {
         return result
       })
 
-      // Insert Division with the expected array of BookComponents
-      const division = await seeder.insert('division', {
-        book,
-        bookComponents: bookComponentsData.map(bc => bc.id),
-      })
+      let parent
+      let division
+
+      if (data.parentType === Division) {
+        // Insert Division with the expected array of BookComponents
+        division = await seeder.insert('division', {
+          book,
+          bookComponents: bookComponentsData.map(bc => bc.id),
+        })
+
+        parent = division
+      } else {
+        // Insert Division with a single BookComponent part
+        const partId = uuidv4()
+
+        division = await seeder.insert('division', {
+          book,
+          bookComponents: [partId],
+        })
+
+        // Insert BookComponent part with the expected array of BookComponents
+        parent = await seeder.insert('bookComponent', {
+          id: partId,
+          status: 'in-review',
+          bookComponents: bookComponentsData.map(bc => bc.id),
+          componentType: 'part',
+          book,
+          user,
+          division,
+        })
+      }
 
       // Now add all BookComponents to the Division
       const bookComponents = await Promise.all(
@@ -513,7 +539,7 @@ const addSeedFactory = () => {
       })
 
       knex.raw('COMMIT')
-      return { bookComponents, division, book, user, fileVersion }
+      return { bookComponents, division, parent, book, user, fileVersion }
     },
   })
 

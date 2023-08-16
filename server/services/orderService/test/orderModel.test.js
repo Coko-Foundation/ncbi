@@ -4,7 +4,7 @@
 
 const { db } = require('@coko/server')
 
-const { Book, Division } = require('@pubsweet/models')
+const { Book, BookComponent, Division } = require('@pubsweet/models')
 
 const OrderModel = require('../orderModel')
 
@@ -12,135 +12,158 @@ const OrderModel = require('../orderModel')
 
 const addSeedFactory = require('../../dbSeederFactory')
 
-describe('Order empty body Division', () => {
-  const seeder = addSeedFactory()
+describe.each([Division, BookComponent])(
+  'Order empty BookComponent array',
+  parentType => {
+    const seeder = addSeedFactory()
 
-  afterEach(async () => {
-    await db.raw('ROLLBACK')
-  })
-
-  beforeEach(async () => {
-    await db.raw('BEGIN')
-  })
-
-  it('confirms that sorting empty Division throws no error', async () => {
-    const user = await seeder.insert('user', {})
-    const book = await seeder.insert('book', { user, status: 'in-review' })
-    const division = await seeder.insert('division', { book })
-    const divisionRecord = await Division.query(db).findOne({ id: division.id })
-    const orderModel = new OrderModel(divisionRecord, { transaction: db })
-    const sortedComponents = await orderModel.orderBy()
-    expect(sortedComponents).toEqual([])
-  })
-})
-
-describe('Order BookComponents belonging to body Division', () => {
-  const seeder = addSeedFactory()
-  let bookComponents
-  let division
-  let divisionRecord
-
-  afterEach(async () => {
-    bookComponents = null
-    division = null
-    divisionRecord = null
-    await db.raw('ROLLBACK')
-  })
-
-  beforeEach(async () => {
-    await db.raw('BEGIN')
-
-    const { user } = await seeder.insert('addAdmin', {
-      password: '123456789',
-      username: 'admin',
-      email: 'admin@admin.com',
+    afterEach(async () => {
+      await db.raw('ROLLBACK')
     })
 
-    const obj = await seeder.insert('addBookMultiChapter', {
-      user,
-      book: {
-        settings: {
-          toc: { order_chapters_by: 'number' },
+    beforeEach(async () => {
+      await db.raw('BEGIN')
+    })
+
+    it('confirms that sorting empty array throws no error', async () => {
+      let parentRecord
+      const user = await seeder.insert('user', {})
+      const book = await seeder.insert('book', { user, status: 'in-review' })
+      const division = await seeder.insert('division', { book })
+
+      if (parentType === Division) {
+        parentRecord = await Division.query(db).findOne({ id: division.id })
+      } else {
+        const bookComponent = await seeder.insert('bookComponent', {
+          book,
+          division,
+          user,
+        })
+
+        parentRecord = await BookComponent.query(db).findOne({
+          id: bookComponent.id,
+        })
+      }
+
+      const orderModel = new OrderModel(parentRecord, { transaction: db })
+      const sortedComponents = await orderModel.orderBy()
+      expect(sortedComponents).toEqual([])
+    })
+  },
+)
+
+describe.each([Division, BookComponent])(
+  'Order populated BookComponent array',
+  parentType => {
+    const seeder = addSeedFactory()
+    let bookComponents
+    let division
+    let parentRecord
+
+    afterEach(async () => {
+      bookComponents = null
+      division = null
+      parentRecord = null
+      await db.raw('ROLLBACK')
+    })
+
+    beforeEach(async () => {
+      await db.raw('BEGIN')
+
+      const { user } = await seeder.insert('addAdmin', {
+        password: '123456789',
+        username: 'admin',
+        email: 'admin@admin.com',
+      })
+
+      const obj = await seeder.insert('addBookMultiChapter', {
+        user,
+        book: {
+          settings: {
+            toc: { order_chapters_by: 'number' },
+          },
         },
-      },
-      bookComponents: [
-        { metadata: { chapter_number: 'Chapter five' } },
-        { metadata: { chapter_number: 'Chapter 4' } },
-        { metadata: { chapter_number: 'Chapter 2' } },
-        { metadata: { chapter_number: 'Chapter 3' } },
-        { metadata: { chapter_number: 'Chapter 1' } },
-        { metadata: { chapter_number: 'Appendix A' } },
-      ],
+        bookComponents: [
+          { metadata: { chapter_number: 'Chapter five' } },
+          { metadata: { chapter_number: 'Chapter 4' } },
+          { metadata: { chapter_number: 'Chapter 2' } },
+          { metadata: { chapter_number: 'Chapter 3' } },
+          { metadata: { chapter_number: 'Chapter 1' } },
+          { metadata: { chapter_number: 'Appendix A' } },
+        ],
+        // the type for the parent of "bookComponents"
+        parentType,
+      })
+
+      bookComponents = obj.bookComponents
+      division = obj.division
+      parentRecord = await parentType.query(db).findOne({ id: obj.parent.id })
     })
 
-    bookComponents = obj.bookComponents
-    division = obj.division
-    divisionRecord = await Division.query(db).findOne({ id: division.id })
-  })
+    it('confirms that test data is initially unsorted', async () => {
+      // Confirm that book components are unsorted
+      expect(parentRecord.bookComponents).toEqual(
+        bookComponents.map(bc => bc.id),
+      )
 
-  it('confirms that test data is initially unsorted', async () => {
-    // Confirm that book components are unsorted
-    expect(divisionRecord.bookComponents).toEqual(
-      bookComponents.map(bc => bc.id),
-    )
+      expect(bookComponents.map(bc => bc.metadata.chapter_number)).toEqual([
+        'Chapter five',
+        'Chapter 4',
+        'Chapter 2',
+        'Chapter 3',
+        'Chapter 1',
+        'Appendix A',
+      ])
+    })
 
-    expect(bookComponents.map(bc => bc.metadata.chapter_number)).toEqual([
-      'Chapter five',
-      'Chapter 4',
-      'Chapter 2',
-      'Chapter 3',
-      'Chapter 1',
-      'Appendix A',
-    ])
-  })
+    // eslint-disable-next-line jest/expect-expect
+    it('sorts BookComponents in ascending numerical order', async () => {
+      // Sort the bookComponents using OrderModel
+      const orderModel = new OrderModel(parentRecord, { transaction: db })
+      const sortedComponents = await orderModel.orderBy()
 
-  // eslint-disable-next-line jest/expect-expect
-  it('sorts BookComponents in ascending numerical order', async () => {
-    // Sort the bookComponents using OrderModel
-    const orderModel = new OrderModel(divisionRecord, { transaction: db })
-    const sortedComponents = await orderModel.orderBy()
+      expect(sortedComponents.map(bc => bc.id)).toEqual([
+        bookComponents[0].id, // Chapter five
+        bookComponents[5].id, // Appendix A
+        bookComponents[4].id, // Chapter 1
+        bookComponents[2].id, // Chapter 2
+        bookComponents[3].id, // Chapter 3
+        bookComponents[1].id, // Chapter 4
+      ])
 
-    expect(sortedComponents.map(bc => bc.id)).toEqual([
-      bookComponents[0].id, // Chapter five
-      bookComponents[5].id, // Appendix A
-      bookComponents[4].id, // Chapter 1
-      bookComponents[2].id, // Chapter 2
-      bookComponents[3].id, // Chapter 3
-      bookComponents[1].id, // Chapter 4
-    ])
+      // Check that the sorting has been saved to the database
+      parentRecord = await parentType.query(db).findOne({ id: parentRecord.id })
 
-    // Check that the sorting has been saved to the database
-    divisionRecord = await Division.query(db).findOne({ id: division.id })
+      expect(parentRecord.bookComponents).toEqual(
+        sortedComponents.map(bc => bc.id),
+      )
+    })
 
-    expect(divisionRecord.bookComponents).toEqual(
-      sortedComponents.map(bc => bc.id),
-    )
-  })
+    // eslint-disable-next-line jest/expect-expect
+    it('sorts BookComponents in descending numerical order', async () => {
+      await Book.query(db)
+        .findById(division.bookId)
+        .patch({ settings: { toc: { order_chapters_by: 'number_desc' } } })
 
-  // eslint-disable-next-line jest/expect-expect
-  it('sorts BookComponents in descending numerical order', async () => {
-    await Book.query(db)
-      .findById(division.bookId)
-      .patch({ settings: { toc: { order_chapters_by: 'number_desc' } } })
+      // Sort the bookComponents using OrderModel
+      const orderModel = new OrderModel(parentRecord, { transaction: db })
+      const sortedComponents = await orderModel.orderBy()
 
-    // Sort the bookComponents using OrderModel
-    const orderModel = new OrderModel(divisionRecord, { transaction: db })
-    const sortedComponents = await orderModel.orderBy()
+      expect(sortedComponents.map(bc => bc.id)).toEqual([
+        bookComponents[0].id, // Chapter five
+        bookComponents[5].id, // Appendix A
+        bookComponents[1].id, // Chapter 4
+        bookComponents[3].id, // Chapter 3
+        bookComponents[2].id, // Chapter 2
+        bookComponents[4].id, // Chapter 1
+      ])
 
-    expect(sortedComponents.map(bc => bc.id)).toEqual([
-      bookComponents[0].id, // Chapter five
-      bookComponents[5].id, // Appendix A
-      bookComponents[1].id, // Chapter 4
-      bookComponents[3].id, // Chapter 3
-      bookComponents[2].id, // Chapter 2
-      bookComponents[4].id, // Chapter 1
-    ])
+      // Check that the sorting has been saved to the database
+      parentRecord = await parentType.query(db).findOne({ id: parentRecord.id })
 
-    // Check that the sorting has been saved to the database
-    divisionRecord = await Division.query(db).findOne({ id: division.id })
-
-    expect(divisionRecord.bookComponents).toEqual(
-      sortedComponents.map(bc => bc.id),
-    )
-  })
-})
+      expect(parentRecord.bookComponents).toEqual(
+        sortedComponents.map(bc => bc.id),
+      )
+    })
+  },
+)
