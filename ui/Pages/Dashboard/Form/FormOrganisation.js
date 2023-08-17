@@ -94,7 +94,7 @@ const Basic = ({
         <Column grow={0}>
           <Field
             component={TextFieldComponent}
-            disabled={readonly}
+            disabled={readonly || values.abbreviation}
             label={`${s('form.abbreviatedName')} *`}
             name="abbreviation"
           />
