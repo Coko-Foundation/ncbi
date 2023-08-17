@@ -824,6 +824,7 @@ const GET_BOOK = gql`
           language
           alt_title
           sub_title
+          date_publication
           date_created
           date_updated
           section_titles
