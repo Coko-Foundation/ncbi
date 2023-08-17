@@ -26,6 +26,7 @@ const Basic = ({
   setFieldValue,
   errors,
   touched,
+  disableAbbreviation,
 }) => {
   const isTouchedType =
     touched?.settings?.type?.publisher || touched?.settings?.type?.funder
@@ -94,7 +95,7 @@ const Basic = ({
         <Column grow={0}>
           <Field
             component={TextFieldComponent}
-            disabled={readonly || values.abbreviation}
+            disabled={readonly || disableAbbreviation}
             label={`${s('form.abbreviatedName')} *`}
             name="abbreviation"
           />
