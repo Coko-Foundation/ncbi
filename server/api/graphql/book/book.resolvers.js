@@ -1,6 +1,5 @@
 /* eslint-disable no-return-await */
 const flatten = require('lodash/flatten')
-// const sortBy = require('lodash/sortBy')
 const { useTransaction } = require('@coko/server')
 
 const {
@@ -359,14 +358,6 @@ module.exports = {
         parentId: null,
       })
 
-      // const AllPublishedBookComponent = await BookComponent.query()
-      //   .where({
-      //     bookId: book.id,
-      //   })
-      //   .andWhere(builder => {
-      //     return builder.whereNotNull('parentId')
-      //   })
-
       const allReviewsResponse = await Review.query().whereIn(
         'objectId',
         bookComponents.map(bc => bc.id),
@@ -422,14 +413,6 @@ module.exports = {
         const reviewsResponse =
           allReviewsResponse.filter(re => re.objectId === bc.id) || []
 
-        // let publishedVersions = AllPublishedBookComponent.filter(
-        //   allbc => allbc.parentId === bc.id,
-        // )
-
-        // publishedVersions.push(bc)
-
-        // publishedVersions = sortBy(publishedVersions, ['versionName'], ['asc'])
-
         return {
           ...bc,
           teams,
@@ -438,7 +421,6 @@ module.exports = {
           errors,
           issues,
           reviewsResponse,
-          // publishedVersions,
         }
       })
 

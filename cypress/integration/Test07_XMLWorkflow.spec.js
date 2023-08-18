@@ -10,6 +10,7 @@ describe('Testing XML workflow', () => {
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
+
     cy.exec(`node ./scripts/createOrg.js ${organisation.name}`)
   })
 
@@ -18,7 +19,6 @@ describe('Testing XML workflow', () => {
       // Queries
       aliasQuery(req, 'GetOrganisation')
       aliasQuery(req, 'getBook')
-      aliasQuery(req, 'getBookComponent')
     })
 
     cy.login(admin)
@@ -135,7 +135,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
       // Queries
       aliasQuery(req, 'GetOrganisation')
       aliasQuery(req, 'getBook')
-      aliasQuery(req, 'getBookComponent')
       aliasQuery(req, 'updateBookComponent')
     })
 
@@ -234,7 +233,6 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.intercept('POST', 'http://localhost:3000/graphql', req => {
       // Queries
       aliasQuery(req, 'getBook')
-      aliasQuery(req, 'getBookComponent')
     })
 
     cy.login(admin)
@@ -248,7 +246,6 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.get('[data-test-id="bookUpload"]').click()
     cy.get('input[type="file"]').attachFile(['PB-0016-Bland.xml'])
     cy.get('button[data-test-id="book-uplaod"]').click()
-    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('Untitled').click()
     cy.get('[data-test-id="metadata-tab"]').click()
 
@@ -329,7 +326,6 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Bookshelf Display PDFs').click()
     cy.contains('Save').scrollIntoView().click()
-    cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Uploading a single file in Supplementary', () => {
@@ -342,7 +338,6 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Supplementary').click()
     cy.contains('Save').scrollIntoView().click()
-    cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Deleting a file from Supplementary', () => {
@@ -369,7 +364,6 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Supplementary').click()
     cy.contains('Save').scrollIntoView().click()
-    cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Uploading one Image', () => {
@@ -380,7 +374,6 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Images').click()
     cy.contains('Save').scrollIntoView().click()
-    cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Deleting a file from Images', () => {
@@ -406,7 +399,6 @@ describe('Files Tab - Upload check for all the sections', () => {
 
     cy.contains('Images').click()
     cy.contains('Save').scrollIntoView().click()
-    cy.wait('@gqlgetBookComponentQuery')
   })
 
   it('Errors tab and help pannel', () => {
@@ -472,7 +464,6 @@ describe('Files Tab - Upload check for all the sections', () => {
     ])
 
     cy.contains('Save').click()
-    cy.wait('@gqlgetBookComponentQuery')
 
     cy.contains(
       'Innovations for Improving Access to Quality Health Care: The Prospects for Municipal Health Insurance in Guatemala',
