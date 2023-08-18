@@ -14,7 +14,6 @@ const {
   Collection,
   Toc,
   Issue,
-  Review,
 } = require('@pubsweet/models')
 
 const { SearchService, Domain, Notify } = require('../../../services')
@@ -221,11 +220,7 @@ module.exports = {
         .for([book.id])
     },
     async reviewsResponse(book) {
-      return (
-        (await Review.query().where({
-          objectId: book.id,
-        })) || []
-      )
+      return []
     },
     async supplementaryFiles(book) {
       if (book.workflow === 'word') {
@@ -358,11 +353,6 @@ module.exports = {
         parentId: null,
       })
 
-      const allReviewsResponse = await Review.query().whereIn(
-        'objectId',
-        bookComponents.map(bc => bc.id),
-      )
-
       const allIssues = await Issue.query()
         .whereIn(
           'objectId',
@@ -410,9 +400,6 @@ module.exports = {
 
         const issues = allIssues.filter(is => is.objectId === bc.id)
 
-        const reviewsResponse =
-          allReviewsResponse.filter(re => re.objectId === bc.id) || []
-
         return {
           ...bc,
           teams,
@@ -420,7 +407,6 @@ module.exports = {
           convertedFile,
           errors,
           issues,
-          reviewsResponse,
         }
       })
 
