@@ -78,6 +78,41 @@ const getBook = async (_, args, ctx) => {
   return { ...book, bookComponents }
 }
 
+const getBookPage = async (_, args, ctx) => {
+  let { id, divisions = null, pageIndex = 0, pageSize = 100 } = args
+
+  const book = await Book.query().findOne({ id })
+
+  let divisionsQuery = Division.query().where({ bookId: book.id })
+
+  if (divisions) {
+    divisionsQuery = divisionsQuery.whereIn('label', divisions)
+  }
+
+  book.divisions = await divisionsQuery.orderByRaw(
+    `array_position(array['${Division.DivisionConfig.join(
+      "'::text,'",
+    )}'::text], label)`,
+  )
+
+  // The ordering of book components is defined by this Array
+  let bookComponents = flatten(
+    book.divisions.map(division => division.bookComponents),
+  )
+
+  const pageCount = Math.ceil(bookComponents.length / pageSize)
+  pageIndex = Math.min(pageIndex, Math.max(pageCount - 1, 0))
+  const start = pageIndex * pageSize
+  bookComponents = bookComponents.slice(start, start + pageSize)
+
+  return {
+    book: { ...book, pageComponents: bookComponents },
+    pageIndex,
+    pageSize,
+    pageCount,
+  }
+}
+
 const getSettingsPublisher = async settings => {
   const publisherId = settings.publisher
   return await Organisation.query().findById(publisherId).throwIfNotFound()
@@ -348,10 +383,21 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      let bookComponents = await BookComponent.query().where({
+      let bookComponentsQuery = BookComponent.query().where({
         bookId: book.id,
         parentId: null,
       })
+
+      if (book.pageComponents) {
+        // "bookComponents" is being resolved in the context of "getBookPage"
+        // Fetch only results for the current page
+        bookComponentsQuery = bookComponentsQuery.whereIn(
+          'id',
+          book.pageComponents,
+        )
+      }
+
+      let bookComponents = await bookComponentsQuery
 
       const allIssues = await Issue.query()
         .whereIn(
@@ -409,6 +455,18 @@ module.exports = {
           issues,
         }
       })
+
+      if (book.pageComponents) {
+        // "bookComponents" is being resolved in the context of "getBookPage"
+        // Enforce the ordering defined by "book.pageComponents"
+        // let componentMap = Object.assign({}, ...book.pageComponents.map((bc) => ({[bc.id]: bc})));
+        const componentMap = Object.assign(
+          {},
+          ...bookComponents.map(bc => ({ [bc.id]: bc })),
+        )
+
+        bookComponents = book.pageComponents.map(id => componentMap[id])
+      }
 
       return bookComponents
     },
@@ -495,6 +553,7 @@ module.exports = {
   },
   Query: {
     getBook,
+    getBookPage,
     getBookDivisions,
     getBooks,
     getBookVersions,
