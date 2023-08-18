@@ -13,10 +13,20 @@ const Header = styled.div`
 const ResultSummary = styled.span`
   color: ${th('colorBorder')};
   flex-grow: 1;
+  font-size: 12px;
 `
 
 const ResultSorting = styled.span`
   color: ${th('colorBorder')};
+  font-size: 12px;
+`
+
+const NotificationText = styled.div`
+  color: ${th('colorBorder')};
+  font-size: 12px;
+  margin-right: 10px;
+  margin-top: 5px;
+  text-align: left;
 `
 
 const mapSortByLabel = {
@@ -33,12 +43,20 @@ const SearchResultList = props => {
     endIndex,
     totalResults,
     sortOrder,
+    onClickResult,
   } = props
+
+  const getDivisionLabel = divName => {
+    const divNameParts = divName.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+
+    return divNameParts[0].toUpperCase() + divNameParts.slice(1)
+  }
 
   return loading ? (
     <div>Loading...</div>
   ) : (
     <>
+      <NotificationText>You are seeing search results</NotificationText>
       <Header>
         {totalResults > 0 ? (
           <ResultSummary>
@@ -51,7 +69,9 @@ const SearchResultList = props => {
       </Header>
       {searchResults.map(result => (
         <SearchResultRow
+          divisionName={getDivisionLabel(result.divisionName)}
           key={result.id}
+          onRowClick={onClickResult}
           row={result}
           selectedRows={selectedRows}
           setSelectedRows={setSelectedRows}
@@ -77,7 +97,8 @@ SearchResultList.propTypes = {
   startIndex: PropTypes.number.isRequired,
   endIndex: PropTypes.number.isRequired,
   totalResults: PropTypes.number.isRequired,
-  sortOrder: PropTypes.number.isRequired,
+  sortOrder: PropTypes.string.isRequired,
+  onClickResult: PropTypes.func.isRequired,
 }
 
 export default SearchResultList
