@@ -23,7 +23,6 @@ const {
   Collection,
   Division,
   File,
-  Review,
   User,
   Errors,
   NcbiNotificationMessage,
@@ -275,7 +274,9 @@ const uploadConvertFiles = async (
           },
         })
       } catch (e) {
-        throw new Error('The converted file you uploaded is not correct')
+        throw new Error(
+          `The converted file you uploaded is not correct OR parsing failed with error: ${e} `,
+        )
       }
     }
 
@@ -927,12 +928,7 @@ module.exports = {
         .for([bookComponent.id])
     },
     async reviewsResponse(bookComponent) {
-      if (bookComponent.reviewsResponse) return bookComponent.reviewsResponse
-      return (
-        (await Review.query().where({
-          objectId: bookComponent.id,
-        })) || []
-      )
+      return []
     },
     async supplementaryFiles(bookComponent) {
       return await BookComponent.getFiles()

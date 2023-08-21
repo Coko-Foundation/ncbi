@@ -3,7 +3,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { forwardRef, useRef, useState, useEffect } from 'react'
+import React, { forwardRef, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
 import { get, cloneDeep, uniq } from 'lodash'
@@ -12,8 +12,8 @@ import { useDrag, useDrop } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox, Notification } from '../../../components'
+import { getLongDate } from '../../../common/utils'
 import { Icon, TOCLabel } from '../../../components/common'
-import LastPublishedDate from './Row/PublishedDate'
 import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region  Styles
@@ -194,20 +194,6 @@ const getLatestFileStatus = (sourceFiles, convertedFiles) => {
   }
 
   return ''
-}
-
-const Delayed = ({ children, waitBeforeShow = 500 }) => {
-  const [isShown, setIsShown] = useState(false)
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsShown(true)
-    }, waitBeforeShow)
-
-    return () => clearTimeout(timer)
-  }, [waitBeforeShow])
-
-  return isShown ? children : null
 }
 
 const RowElement = ({
@@ -658,9 +644,20 @@ const RowElement = ({
                 </Label>
               </Column>
               <Column flexgrow={1} onClick={() => onRowClick(row)}>
-                <Delayed>
-                  <LastPublishedDate row={row} />
-                </Delayed>
+                <CenterSpan>
+                  <Label>
+                    <span>Last Published:</span>
+                    <span
+                      title={
+                        row.publishedDate ? getLongDate(row.publishedDate) : ''
+                      }
+                    >
+                      {row.publishedDate
+                        ? `${moment(row.publishedDate).fromNow()}`
+                        : '-'}
+                    </span>
+                  </Label>
+                </CenterSpan>
               </Column>
               <Column flexgrow={2}>
                 <Label>

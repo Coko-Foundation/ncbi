@@ -139,7 +139,7 @@ class SaxParser {
     this.fields.forEach(field => {
       const {
         hasMultiple,
-        path: { location },
+        path: { location, onlyInChildren },
       } = this.schema[field]
 
       const nodes = isArray(location) ? location : [location]
@@ -148,36 +148,40 @@ class SaxParser {
         const [, attribute] = nd.split(':')
 
         if (this.checkNode(n, nd) && this.isClosest()) {
-          const valid = isFunction(this.model.validate)
-            ? this.model.validate(n)
-            : true
+          const proccess = onlyInChildren === true ? !!this.isChildren() : true
 
-          if (valid) {
-            const value =
-              attribute && n.attributes[attribute]
-                ? n.attributes[attribute]
-                : null
+          if (proccess) {
+            const valid = isFunction(this.model.validate)
+              ? this.model.validate(n)
+              : true
 
-            if (this.isSameLevel(nd)) {
-              this.fieldPos[nd].push({
-                start: this.sax.startTagPosition - 1,
-                end: null,
-                value,
-                key: field,
-                level: this.currentLevel,
-                hasMultiple: hasMultiple || false,
-              })
-            } else {
-              this.fieldPos[nd] = [
-                {
+            if (valid) {
+              const value =
+                attribute && n.attributes[attribute]
+                  ? n.attributes[attribute]
+                  : null
+
+              if (this.isSameLevel(nd)) {
+                this.fieldPos[nd].push({
                   start: this.sax.startTagPosition - 1,
                   end: null,
                   value,
                   key: field,
                   level: this.currentLevel,
                   hasMultiple: hasMultiple || false,
-                },
-              ]
+                })
+              } else {
+                this.fieldPos[nd] = [
+                  {
+                    start: this.sax.startTagPosition - 1,
+                    end: null,
+                    value,
+                    key: field,
+                    level: this.currentLevel,
+                    hasMultiple: hasMultiple || false,
+                  },
+                ]
+              }
             }
           }
         }
