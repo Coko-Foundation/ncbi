@@ -2,7 +2,18 @@ import React from 'react'
 
 import SearchResultRow from '../../ui/Pages/Bookmanager/Search/SearchResultRow'
 
-export const Base = () => <SearchResultRow />
+const dummyRow = {
+  id: '1',
+  // ... other properties
+}
+
+export const Base = () => (
+  <SearchResultRow
+    row={dummyRow}
+    selectedRows={[]}
+    setSelectedRows={() => {}}
+  />
+)
 
 export default {
   component: SearchResultRow,

@@ -22,13 +22,18 @@ const mockSearchCall = () =>
 
 export const Base = () => {
   const [selectedRows, setSelectedRows] = useState([])
-  const [searchResults, setSearchResults] = useState()
+  const [searchResults, setSearchResults] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchSearchResults = () => {
       mockSearchCall().then(res => {
-        setSearchResults(res.data)
+        const searchResultsWithStrings = res.data.map(item => ({
+          ...item,
+          id: item.id.toString(), // Convert the ID to a string
+        }))
+
+        setSearchResults(searchResultsWithStrings)
         setLoading(false)
       })
     }
