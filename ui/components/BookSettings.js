@@ -1093,6 +1093,10 @@ const BookSettings = props => {
                           value: 'number',
                           label: s('book.orderChaptersBy.chapterNumber'),
                         },
+                        {
+                          value: 'number_desc',
+                          label: s('book.orderChaptersBy.chapterNumberDesc'),
+                        },
                         // {
                         //   value: 'created',
                         //   label: s('book.orderChaptersBy.dateCreated'),

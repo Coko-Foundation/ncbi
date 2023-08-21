@@ -5,6 +5,7 @@
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 const uuid = require('uuid')
+const { has } = require('lodash')
 
 const {
   arrayOfIdsDefaultEmpty,
@@ -31,7 +32,7 @@ class BookComponent extends BaseModel {
 
   static get orderMappings() {
     const { model: Book } = require('../book')
-
+    // See "orderModel.js" for details on the return value
     return {
       field: {
         idColumn: 'id',
@@ -45,17 +46,20 @@ class BookComponent extends BaseModel {
         foreignColumn: 'bookId',
         field: book => {
           const value = (book.settings.toc || {}).order_chapters_by || 'manual'
+          const numberValues = { number: 'asc', number_desc: 'desc' }
 
-          if (value === 'number')
+          if (has(numberValues, value))
             return {
               field: 'metadata.chapter_number',
               type: 'Number',
+              order: numberValues[value],
               value: v => (v ? v.replace(/\D/g, '') : 0),
             }
           if (value === 'title')
             return {
               field: 'title',
               type: 'String',
+              order: 'asc',
               value: v => {
                 return v === 'Untitled' ? null : v
               },
@@ -64,6 +68,7 @@ class BookComponent extends BaseModel {
           return {
             field: value,
             type: 'String',
+            order: 'asc',
           }
         },
       },

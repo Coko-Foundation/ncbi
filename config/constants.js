@@ -65,7 +65,8 @@ module.exports = {
     individualchapters: ' Individual chapters',
     label: 'Label',
     orderChaptersBy: {
-      chapterNumber: 'Chapter number - ascending',
+      chapterNumber: 'Chapter number – ascending',
+      chapterNumberDesc: 'Document label – descending',
       dateCreated: 'Date created',
       dateUpdated: 'Date updated',
       manual: 'Manual order',

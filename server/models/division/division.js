@@ -1,6 +1,7 @@
 /* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
+const { has } = require('lodash')
 
 class Division extends BaseModel {
   constructor(properties) {
@@ -25,17 +26,20 @@ class Division extends BaseModel {
         foreignColumn: 'bookId',
         field: book => {
           const value = (book.settings.toc || {}).order_chapters_by || 'manual'
+          const numberValues = { number: 'asc', number_desc: 'desc' }
 
-          if (value === 'number')
+          if (has(numberValues, value))
             return {
               field: 'metadata.chapter_number',
               type: 'Number',
+              order: numberValues[value],
               value: v => (v ? v.replace(/\D/g, '') : 0),
             }
           if (value === 'title')
             return {
               field: 'title',
               type: 'String',
+              order: 'asc',
               value: v => {
                 return v === 'Untitled' ? null : v
               },
@@ -44,6 +48,7 @@ class Division extends BaseModel {
           return {
             field: value,
             type: 'String',
+            order: 'asc',
           }
         },
       },
