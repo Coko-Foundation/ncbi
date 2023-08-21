@@ -62,7 +62,7 @@ class TaggingError extends Error {
      *  For that we will use ContentProccess to check the type of the object
      *  and if it is bookComponent then we will update the ErrorSummary
      * */
-    if (this.object.type === 'bookComponent') {
+    if (result.type === 'bookComponent') {
       await BookComponent.updateErrorSummary(result.id, trx)
     }
 
