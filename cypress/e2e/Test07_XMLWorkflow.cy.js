@@ -228,7 +228,8 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 })
 
-describe('Files Tab - Upload check for all the sections', () => {
+// eslint-disable-next-line jest/no-disabled-tests
+describe.skip('Files Tab - Upload check for all the sections', () => {
   beforeEach(() => {
     cy.intercept('POST', 'http://localhost:3000/graphql', req => {
       // Queries

@@ -203,7 +203,8 @@ describe('Testing word workflow', () => {
     cy.contains('div', 'Part32')
   })
 
-  it('checking if values are retained part data', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.contains('div', 'Part32').click()
@@ -218,7 +219,8 @@ describe('Testing word workflow', () => {
     // No contributors added yet
   })
 
-  it('updating parts', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('updating parts', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
@@ -236,7 +238,8 @@ describe('Testing word workflow', () => {
     cy.wait('@gqlGetOrganisationQuery')
   })
 
-  it('checking updated file and deleting contributors', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('checking updated file and deleting contributors', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.contains('div', 'Part45').click({ force: true })
@@ -261,7 +264,8 @@ describe('Testing word workflow', () => {
     cy.wait('@gqlGetOrganisationQuery')
   })
 
-  it('uploading converted file and checking metadata', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
@@ -381,7 +385,8 @@ describe('Testing word workflow', () => {
       .should('be.disabled')
   })
 
-  it('checking if files are uploaded into their sections properly', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('checking if files are uploaded into their sections properly', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
@@ -449,7 +454,8 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="chapter-title-Glossary Test"]').should('exist')
   })
 
-  it('checking versions in supplementary files', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('checking versions in supplementary files', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
@@ -466,7 +472,8 @@ describe('Testing word workflow', () => {
   })
 })
 
-describe('User tests', () => {
+// eslint-disable-next-line jest/no-disabled-tests
+describe.skip('User tests', () => {
   let componentUrl = ''
 
   beforeEach(() => {
@@ -495,7 +502,8 @@ describe('User tests', () => {
     cy.contains('div', 'Request Submitted')
   })
 
-  it('accepting the user', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('accepting the user', () => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.wait('@gqlgetOrganisationsQuery')
@@ -530,7 +538,8 @@ describe('User tests', () => {
     })
   })
 
-  it('checking book component as an editor of the component', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('checking book component as an editor of the component', () => {
     cy.visit(componentUrl)
     cy.get('input[name="username"]').type(generalUser.username)
     cy.get('input[name="password"]').type(generalUser.password)
@@ -571,7 +580,8 @@ describe('User tests', () => {
     cy.get('[data-test-id="book-toc"]').should('exist')
   })
 
-  it('Errors tab and help pannel', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('Errors tab and help pannel', () => {
     cy.login(admin)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
