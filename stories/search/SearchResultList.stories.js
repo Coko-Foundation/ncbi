@@ -4,12 +4,12 @@ import SearchResultList from '../../ui/Pages/Bookmanager/Search/SearchResultList
 
 const searchResultData = {
   data: [
-    { id: 1, divisionId: 2 },
-    { id: 2, divisionId: 2 },
-    { id: 3, divisionId: 2 },
-    { id: 4, divisionId: 2 },
-    { id: 5, divisionId: 2 },
-    { id: 6, divisionId: 2 },
+    { id: 1, divisionId: 2, title: 'chapter or part' },
+    { id: 2, divisionId: 2, title: 'chapter or part' },
+    { id: 3, divisionId: 2, title: 'chapter or part' },
+    { id: 4, divisionId: 2, title: 'chapter or part' },
+    { id: 5, divisionId: 2, title: 'chapter or part' },
+    { id: 6, divisionId: 2, title: 'chapter or part' },
   ],
 }
 
