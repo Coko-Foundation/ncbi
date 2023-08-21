@@ -87,25 +87,40 @@ describe('Ordering chapters', () => {
 
   it('Ordering by Title', () => {
     cy.get('[data-test-id="bookSettings"]').click()
-    cy.get('[data-test-id="order-chapters-select"]').type('A > Z{enter}')
+
+    cy.get('[data-test-id="order-chapters-select"] .select__control').click({
+      force: true,
+    })
+
+    cy.get('.select__option:nth(1)').click()
     cy.get('[data-test-id="save-book-settings"]').click()
   })
 
-  /* it('Validate Order by Title', () => {
-    cy.get('[data-test-id="body"]:first').contains('B sample chapter')
+  it('Validate Order by Title', () => {
+    cy.get('[data-type="chapter"]:nth(0)').contains('B sample chapter')
 
-    cy.get('[data-test-id="chapter-title-C sample chapter"]').contains(
-      'C sample chapter',
-    )
+    cy.get('[data-type="chapter"]:nth(1)').contains('C sample chapter')
 
-    cy.get('[data-test-id="New title for chapter 1-wrapper"]').contains(
-      'New title for chapter 1',
-    )
-  }) */
+    cy.get('[data-type="chapter"]:nth(2)').contains('New title for chapter 1')
+  })
 
   it('Ordering by chapter-numbering', () => {
     cy.get('[data-test-id="bookSettings"]').click()
-    cy.get('[data-test-id="order-chapters-select"]').type('Chapter {enter}')
+
+    cy.get('[data-test-id="order-chapters-select"] .select__control').click({
+      force: true,
+    })
+
+    cy.get('.select__option:nth(2)').click()
+
     cy.get('[data-test-id="save-book-settings"]').click()
+  })
+
+  it('Validate Order by label ascending', () => {
+    cy.get('[data-type="chapter"]:nth(0)').contains('New title for chapter 1')
+
+    cy.get('[data-type="chapter"]:nth(1)').contains('B sample chapter')
+
+    cy.get('[data-type="chapter"]:nth(2)').contains('C sample chapter')
   })
 })
