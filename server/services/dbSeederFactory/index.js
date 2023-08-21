@@ -462,7 +462,7 @@ const addSeedFactory = () => {
       let parent
       let division
 
-      if (data.parentType === Division) {
+      if (!data.parentType || data.parentType === Division) {
         // Insert Division with the expected array of BookComponents
         division = await seeder.insert('division', {
           book,

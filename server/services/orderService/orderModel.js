@@ -41,13 +41,15 @@ const _ = require('lodash')
 
 /**
  * @typedef {orderMapping~sortable}
- * @property {String} field
- *   The name of the "order by column".
+ * @property {String|Function} field
+ *   The name of the "order by column" or a callback function which accepts the
+ *   row being sorted and returns the name of the best available sort field for
+ *   that row.
  * @property {('Number'|'Date'|'String')} type
  *   The type the "field".
  * @property {('asc'|'desc')} order
  *   Sort in ascending or descending order of "value".
- * @property value
+ * @property {Function} value
  *   A callback which coerces the value of "field" to the value to be used for
  *   sorting.
  */
@@ -161,9 +163,22 @@ class OrderModel {
     // If sort(a, b) returns a value > than 0, sort b before a.
     // If sort(a, b) returns a value < than 0, sort a before b.
     return data.sort((a, b) => {
+      let alpha
+      let bhta
       let diff = 0
-      let alpha = value ? value(_.get(a, field)) : _.get(a, field)
-      let bhta = value ? value(_.get(b, field)) : _.get(b, field)
+
+      if (_.isFunction(field)) {
+        alpha = field(a)
+        bhta = field(b)
+      } else {
+        alpha = _.get(a, field)
+        bhta = _.get(b, field)
+      }
+
+      if (value) {
+        alpha = value(alpha)
+        bhta = value(bhta)
+      }
 
       // Bring all "unsortable" rows to the top of the array
       if (!alpha) {
@@ -176,11 +191,12 @@ class OrderModel {
           diff = alpha - bhta
         } else if (type === 'Date') {
           // diff = alpha.localeCompare(bhta)
+
           const diffA = new Date(alpha).getTime()
 
           const diffB = new Date(bhta).getTime()
 
-          diff = diffB - diffA
+          diff = diffA - diffB
         } else if (type === 'String') {
           alpha = alpha.replace(/<[^>]*>?/gm, '').toUpperCase()
 

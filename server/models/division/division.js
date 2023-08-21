@@ -1,7 +1,7 @@
 /* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
-const { has } = require('lodash')
+const _ = require('lodash')
 
 class Division extends BaseModel {
   constructor(properties) {
@@ -28,12 +28,27 @@ class Division extends BaseModel {
           const value = (book.settings.toc || {}).order_chapters_by || 'manual'
           const numberValues = { number: 'asc', number_desc: 'desc' }
 
-          if (has(numberValues, value))
+          if (_.has(numberValues, value))
             return {
               field: 'metadata.chapter_number',
               type: 'Number',
               order: numberValues[value],
               value: v => (v ? v.replace(/\D/g, '') : 0),
+            }
+          // Sort by publication date, updated date, creation date in that order
+          // NB: these are the dates relating to the real world book/chapter
+          // and NOT the dates they were created or published to the database
+          if (value === 'date_desc')
+            return {
+              field: chapter => {
+                return (
+                  _.get(chapter, 'metadata.date_publication', null) ||
+                  _.get(chapter, 'metadata.date_updated', null) ||
+                  _.get(chapter, 'metadata.date_created', null)
+                )
+              },
+              type: 'Date',
+              order: 'desc',
             }
           if (value === 'title')
             return {
