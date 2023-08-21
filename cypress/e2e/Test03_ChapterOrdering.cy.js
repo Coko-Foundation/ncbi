@@ -1,6 +1,5 @@
 /* eslint-disable jest/no-commented-out-tests */
 import { admin, organisation, workflows } from '../support/credentials'
-import { aliasQuery } from '../utils/graphql-test-utils'
 
 describe('Creating a new chapter-processed Word book', () => {
   before(() => {
@@ -80,11 +79,6 @@ describe('Creating a new chapter-processed Word book', () => {
 
 describe('Ordering chapters', () => {
   beforeEach(() => {
-    cy.intercept('POST', 'http://localhost:3000/graphql', req => {
-      // Queries
-      aliasQuery(req, 'getBookComponent')
-    })
-
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.contains(organisation.name).click()
@@ -92,7 +86,6 @@ describe('Ordering chapters', () => {
   })
 
   it('Ordering by Title', () => {
-    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="bookSettings"]').click()
     cy.get('[data-test-id="order-chapters-select"]').type('A > Z{enter}')
     cy.get('[data-test-id="save-book-settings"]').click()
@@ -111,7 +104,6 @@ describe('Ordering chapters', () => {
   }) */
 
   it('Ordering by chapter-numbering', () => {
-    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="bookSettings"]').click()
     cy.get('[data-test-id="order-chapters-select"]').type('Chapter {enter}')
     cy.get('[data-test-id="save-book-settings"]').click()

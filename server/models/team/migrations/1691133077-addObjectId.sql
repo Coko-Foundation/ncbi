@@ -1,0 +1,1 @@
+CREATE INDEX teams_object_id_idx ON public.teams (object_id);

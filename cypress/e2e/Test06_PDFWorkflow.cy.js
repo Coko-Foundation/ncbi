@@ -21,7 +21,6 @@ describe('Testing PDF workflow', () => {
       // Queries
       aliasQuery(req, 'GetOrganisation')
       aliasQuery(req, 'getBook')
-      aliasQuery(req, 'getBookComponent')
     })
 
     cy.login(admin)
@@ -286,7 +285,6 @@ describe('Testing PDF workflow', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
@@ -295,7 +293,6 @@ describe('Testing PDF workflow', () => {
     )
 
     cy.get('[data-test-id="save-btn"]').click()
-    cy.wait('@gqlgetBookComponentQuery')
     cy.reload()
     cy.get('[data-test-id="metadata-tab"]').click()
 
@@ -394,10 +391,8 @@ describe('Testing PDF workflow', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.wait('@gqlgetBookComponentQuery')
     cy.contains('div', 'New Upload')
     cy.contains('div', 'New Upload').click()
-    cy.wait('@gqlgetBookComponentQuery')
     cy.get('[data-test-id="files-tab"]').click()
     cy.contains('Source').click()
     cy.contains('Converted').click()
@@ -481,7 +476,6 @@ describe('Parts - Create Parts and add/remove editors', () => {
       // Queries
       aliasQuery(req, 'GetOrganisation')
       aliasQuery(req, 'getBook')
-      aliasQuery(req, 'getBookComponent')
     })
 
     cy.login(admin)
