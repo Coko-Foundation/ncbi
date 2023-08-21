@@ -4,6 +4,7 @@ import SearchResultRow from '../../ui/Pages/Bookmanager/Search/SearchResultRow'
 
 const dummyRow = {
   id: '1',
+  title: 'row title',
   // ... other properties
 }
 
