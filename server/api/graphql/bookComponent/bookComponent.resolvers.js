@@ -275,7 +275,9 @@ const uploadConvertFiles = async (
           },
         })
       } catch (e) {
-        throw new Error('The converted file you uploaded is not correct')
+        throw new Error(
+          `The converted file you uploaded is not correct OR parsing failed with error: ${e} `,
+        )
       }
     }
 
