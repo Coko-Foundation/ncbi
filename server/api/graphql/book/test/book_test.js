@@ -3,10 +3,12 @@
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
 
-const { Book, User } = require('@pubsweet/models')
-
 const authentication = require('pubsweet-server/src/authentication')
+
+const { db } = require('@coko/server')
+const { Book, User } = require('@pubsweet/models')
 const dbCleaner = require('../../helpers/db_cleaner')
+const addSeedFactory = require('../../../../services/dbSeederFactory')
 
 const fixtures = {
   otherUser: {
@@ -95,6 +97,276 @@ module.exports = {
   createBookAndOrganization,
   createOrganization,
 }
+
+describe('Book GraphQL Query', () => {
+  let token
+  // let user
+  let server
+  let seeder
+  let graphqlQuery
+  let testData
+
+  beforeAll(async () => {
+    seeder = addSeedFactory()
+    server = await startServer()
+    /* await dbCleaner()
+    user = await new User(fixtures.user).save()
+    token = authentication.token.create(user) */
+
+    graphqlQuery = (query, variables) => {
+      const request = supertest(server)
+      const req = request.post('/graphql').send({ query, variables })
+      if (token) req.set('Authorization', `Bearer ${token}`)
+      return req
+    }
+  })
+
+  afterAll(done => {
+    server.close(done)
+  })
+
+  afterEach(async () => {
+    await db.raw('ROLLBACK')
+  })
+
+  beforeEach(async () => {
+    await db.raw('BEGIN')
+
+    const { user } = await seeder.insert('addAdmin', {
+      password: '123456789',
+      username: 'admin',
+      email: 'admin@admin.com',
+    })
+
+    testData = await seeder.insert('addBookDetailed', {
+      user,
+      book: {
+        settings: {
+          toc: { order_chapters_by: 'number' },
+        },
+      },
+      frontMatter: {
+        bookComponents: [{ title: 'Preface' }],
+      },
+      body: {
+        bookComponents: [
+          { metadata: { chapter_number: 'Chapter 1' } },
+          { metadata: { chapter_number: 'Chapter 2' } },
+          { metadata: { chapter_number: 'Chapter 3' } },
+          { metadata: { chapter_number: 'Chapter 4' } },
+          { metadata: { chapter_number: 'Chapter five' } },
+          { metadata: { chapter_number: 'Appendix A' } },
+        ],
+      },
+      backMatter: {
+        bookComponents: [{ title: 'Glossary' }, { title: 'Index' }],
+      },
+    })
+  })
+
+  it('validates pageIndex 0 of the "getBookPage" query', async () => {
+    const { body } = await graphqlQuery(
+      `{ 
+  getBookPage(id: "${testData.book.id}", divisions:["body"], pageSize: 3, pageIndex: 0)
+  {book{id, bookComponents{id, bookComponents, metadata{chapter_number}}}, pageCount, pageIndex, pageSize} 
+}`,
+    )
+
+    expect(body.data.getBookPage.book.id).toEqual(testData.book.id)
+
+    expect(body.data.getBookPage.book.bookComponents).toEqual([
+      {
+        id: testData.body.bookComponents[0].id,
+        bookComponents: [],
+        metadata: { chapter_number: 'Chapter 1' },
+      },
+      {
+        id: testData.body.bookComponents[1].id,
+        bookComponents: [],
+        metadata: { chapter_number: 'Chapter 2' },
+      },
+      {
+        id: testData.body.bookComponents[2].id,
+        bookComponents: [],
+        metadata: { chapter_number: 'Chapter 3' },
+      },
+    ])
+
+    expect(body.data.getBookPage.pageCount).toEqual(2)
+    expect(body.data.getBookPage.pageIndex).toEqual(0)
+    expect(body.data.getBookPage.pageSize).toEqual(3)
+  })
+
+  it('validates last pageIndex of the "getBookPage" query', async () => {
+    const { body } = await graphqlQuery(
+      `{ 
+  getBookPage(id: "${testData.book.id}", divisions:["body"], pageSize: 4, pageIndex: 1)
+  {book{id, bookComponents{id, bookComponents, metadata{chapter_number}}}, pageCount, pageIndex, pageSize} 
+}`,
+    )
+
+    expect(body.data.getBookPage.book.id).toEqual(testData.book.id)
+
+    expect(body.data.getBookPage.book.bookComponents).toEqual([
+      {
+        id: testData.body.bookComponents[4].id,
+        bookComponents: [],
+        metadata: { chapter_number: 'Chapter five' },
+      },
+      {
+        id: testData.body.bookComponents[5].id,
+        bookComponents: [],
+        metadata: { chapter_number: 'Appendix A' },
+      },
+    ])
+
+    expect(body.data.getBookPage.pageCount).toEqual(2)
+    expect(body.data.getBookPage.pageIndex).toEqual(1)
+    expect(body.data.getBookPage.pageSize).toEqual(4)
+  })
+
+  it('validates multi-division "getBookPage" query pageIndex-0', async () => {
+    const { body } = await graphqlQuery(
+      `{ 
+  getBookPage(id: "${testData.book.id}", divisions:["frontMatter", "backMatter"], pageSize: 2, pageIndex: 0)
+  {book{id, bookComponents{title}}, pageCount, pageIndex, pageSize} 
+}`,
+    )
+
+    expect(body.data.getBookPage.book.id).toEqual(testData.book.id)
+
+    expect(body.data.getBookPage.book.bookComponents).toEqual([
+      { title: 'Preface' },
+      { title: 'Glossary' },
+    ])
+
+    expect(body.data.getBookPage.pageCount).toEqual(2)
+    expect(body.data.getBookPage.pageIndex).toEqual(0)
+    expect(body.data.getBookPage.pageSize).toEqual(2)
+  })
+
+  it('validates multi-division "getBookPage" query pageIndex-1', async () => {
+    const { body } = await graphqlQuery(
+      `{ 
+  getBookPage(id: "${testData.book.id}", divisions:["frontMatter", "backMatter"], pageSize: 2, pageIndex: 1)
+  {book{id, bookComponents{title}}, pageCount, pageIndex, pageSize} 
+}`,
+    )
+
+    expect(body.data.getBookPage.book.id).toEqual(testData.book.id)
+
+    expect(body.data.getBookPage.book.bookComponents).toEqual([
+      { title: 'Index' },
+    ])
+
+    expect(body.data.getBookPage.pageCount).toEqual(2)
+    expect(body.data.getBookPage.pageIndex).toEqual(1)
+    expect(body.data.getBookPage.pageSize).toEqual(2)
+  })
+})
+
+describe('Book GraphQL Query nested', () => {
+  let token
+  // let user
+  let server
+  let seeder
+  let graphqlQuery
+  let testData
+
+  beforeAll(async () => {
+    seeder = addSeedFactory()
+    server = await startServer()
+    /* await dbCleaner()
+    user = await new User(fixtures.user).save()
+    token = authentication.token.create(user) */
+
+    graphqlQuery = (query, variables) => {
+      const request = supertest(server)
+      const req = request.post('/graphql').send({ query, variables })
+      if (token) req.set('Authorization', `Bearer ${token}`)
+      return req
+    }
+  })
+
+  afterAll(done => {
+    server.close(done)
+  })
+
+  afterEach(async () => {
+    await db.raw('ROLLBACK')
+  })
+
+  beforeEach(async () => {
+    await db.raw('BEGIN')
+
+    const { user } = await seeder.insert('addAdmin', {
+      password: '123456789',
+      username: 'admin',
+      email: 'admin@admin.com',
+    })
+
+    testData = await seeder.insert('addBookDetailed', {
+      user,
+      book: {
+        settings: {
+          toc: { order_chapters_by: 'number' },
+        },
+      },
+      body: {
+        bookComponents: [
+          {
+            title: 'Part 1',
+            bookComponents: [
+              { metadata: { chapter_number: 'Chapter 1' } },
+              { metadata: { chapter_number: 'Chapter 2' } },
+              { metadata: { chapter_number: 'Chapter 3' } },
+              { metadata: { chapter_number: 'Chapter 4' } },
+              { metadata: { chapter_number: 'Chapter five' } },
+            ],
+          },
+          {
+            title: 'Part 2',
+            bookComponents: [{ metadata: { chapter_number: 'Appendix A' } }],
+          },
+        ],
+      },
+    })
+  })
+
+  it('validates pageIndex 0 of a single page "getBookPage" query', async () => {
+    const { body } = await graphqlQuery(
+      `{ 
+  getBookPage(id: "${testData.book.id}", divisions:["body"], pageSize: 3, pageIndex: 0)
+  {book{id, bookComponents{id, title, bookComponents}}, pageCount, pageIndex, pageSize} 
+}`,
+    )
+
+    expect(body.data.getBookPage.book.id).toEqual(testData.book.id)
+
+    expect(body.data.getBookPage.book.bookComponents).toEqual([
+      {
+        id: testData.body.bookComponents[0].id,
+        title: 'Part 1',
+        bookComponents: [
+          testData.body.bookComponents[0].bookComponents[0].id,
+          testData.body.bookComponents[0].bookComponents[1].id,
+          testData.body.bookComponents[0].bookComponents[2].id,
+          testData.body.bookComponents[0].bookComponents[3].id,
+          testData.body.bookComponents[0].bookComponents[4].id,
+        ],
+      },
+      {
+        id: testData.body.bookComponents[1].id,
+        title: 'Part 2',
+        bookComponents: [testData.body.bookComponents[1].bookComponents[0].id],
+      },
+    ])
+
+    expect(body.data.getBookPage.pageCount).toEqual(1)
+    expect(body.data.getBookPage.pageIndex).toEqual(0)
+    expect(body.data.getBookPage.pageSize).toEqual(3)
+  })
+})
 
 describe.skip('Book GraphQL', () => {
   let token
