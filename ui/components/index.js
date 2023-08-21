@@ -16,7 +16,7 @@ export { default as ModalHeader } from './Modal/ModalHeader'
 export { default as ModalFooter } from './Modal/ModalFooter'
 export { default as ModalBody } from './Modal/ModalBody'
 export { default as ModalMenu } from './ModalMenu'
-export { default as Comment } from './Comment'
+// export { default as Comment } from './Comment'
 
 export { default as Confirm } from './Confirm'
 export { default as Information } from './Information'

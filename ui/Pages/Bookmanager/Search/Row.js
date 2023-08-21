@@ -11,7 +11,7 @@ import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import Status from '../../../components/Status'
 import Checkbox from '../../../components/common/Checkbox'
-import { Icon, TOCLabel } from '../../../components/common'
+import { TOCLabel, Tag } from '../../../components/common'
 // import LastPublishedDate from '../Book/Row/PublishedDate'
 import PermissionsGate from '../../../common/PermissionsGate'
 
@@ -80,10 +80,6 @@ const CenterSpan = styled.span`
   margin: 0 8px;
 `
 
-const EmptySpace = styled.div`
-  width: 32px;
-`
-
 const Version = styled.span`
   background: ${th('colorTextPlaceholder')};
   border-radius: ${th('borderRadius')};
@@ -120,6 +116,11 @@ const ColumnTitle = styled.div`
   justify-content: center;
   margin: 0px;
   text-align: left;
+`
+
+const FlexRow = styled.div`
+  display: flex;
+  gap: 4px;
 `
 
 const ChapterNumber = styled.div`
@@ -318,6 +319,8 @@ const RowElement = ({
     space = '65px'
   }
 
+  const tagLabel = row.componentType === 'part' ? 'Part' : divisionName
+
   return (
     <Wrapper
       data-test-id={`${row.title}-wrapper`}
@@ -340,12 +343,6 @@ const RowElement = ({
           }}
         >
           <Flex>
-            {row.componentType === 'part' && (
-              <Icon color="colorText" onClick={() => setCollapsed()}>
-                {collapsed ? 'chevron-right' : 'chevron-down'}
-              </Icon>
-            )}
-
             {canDrag && (
               <PermissionsGate scopes={['order-by-drag-drop']}>
                 <MoveIcon ref={dragHandlerRef} testId={`${row?.title}-dnd`} />
@@ -381,16 +378,24 @@ const RowElement = ({
             onClick={() => onRowClick(row)}
             type={row.componentType}
           >
-            {/* eslint-disable-next-line react/no-danger */}
-            <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
+            <FlexRow>
+              {/* eslint-disable-next-line react/no-danger */}
+              <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
+              <Tag color="lightgrey" label={tagLabel} size="small" />
+            </FlexRow>
           </ColumnTitle>
-          {counter > 1 && <TOCLabel dublicate />}
-          <TOCLabel excluded={row.metadata?.hideInTOC} missing={showTOCLabel} />
+
+          {counter > 1 && <TOCLabel duplicate />}
+          <TOCLabel
+            duplicate={false}
+            excluded={row.metadata?.hideInTOC}
+            missing={showTOCLabel}
+          />
         </Row>
         {showRowDetails && (
           <Row onClick={() => onRowClick(row)}>
             <LeftAlign>
-              {row.componentType === 'part' && <EmptySpace />}
+              {row.componentType === 'part'}
               <Column flexgrow={0}>
                 <Version>V{row.versionName}</Version>{' '}
               </Column>
