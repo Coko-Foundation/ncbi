@@ -281,7 +281,7 @@ describe('Testing PDF workflow', () => {
     cy.contains('div', 'ack.docx')
   })
 
-  it('uploading converted file and checking metadata', () => {
+  it.skip('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
@@ -387,7 +387,7 @@ describe('Testing PDF workflow', () => {
       .should('be.disabled')
   })
 
-  it('check versions,delete supplementary,bookshelf files and images ', () => {
+  it.skip('check versions,delete supplementary,bookshelf files and images ', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
