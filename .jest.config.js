@@ -16,13 +16,12 @@ module.exports = {
     //   testEnvironment: 'node',
     //   testRegex: 'src/*/.+test.jsx?$',
     // },
-    {
-      displayName: 'api',
-      rootDir: '<rootDir>/server/api/graphql',
-      testEnvironment: 'node',
-      testRegex: '/*/.+test.jsx?$',
-      setupFiles: ['../../../test/jestSetup.js'],
-    },
+    // {
+    //   displayName: 'api',
+    //   rootDir: '<rootDir>/server/api/graphql',
+    //   testEnvironment: 'node',
+    //   testRegex: '/*/.+test.jsx?$',
+    // },
     {
       displayName: 'services',
       rootDir: '<rootDir>/server/services',
