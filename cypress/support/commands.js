@@ -734,7 +734,6 @@ Cypress.Commands.add(
     for (let i = 1; i < 3; i++) {
       cy.get(`[data-test-id="upload-${dataId}-input"]`).attachFile(fileName)
       cy.get(`[data-test-id="save-btn"]`).click()
-      cy.wait('@gqlgetBookComponentQuery')
 
       cy.contains(
         `[aria-rowindex="1"] [aria-colindex="${versionCol}"]`,

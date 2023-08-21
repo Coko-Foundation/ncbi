@@ -651,10 +651,6 @@ const SUBMIT_BOOK_COMPONENTS = gql`
         divisionId
         versionName
         status
-
-        publishedVersions {
-          ...publishedVersions
-        }
         teams {
           id
           role
@@ -750,10 +746,6 @@ const UPLOAD_CONVERT_FILE = gql`
         divisionId
         versionName
         status
-
-        publishedVersions {
-          ...publishedVersions
-        }
         teams {
           id
           role

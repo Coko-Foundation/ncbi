@@ -39,6 +39,7 @@ const SettingsOrganisation = ({ organization, readonly }) => {
     <Wrapper>
       <ContentWraper>
         <FormOrganisation
+          disableAbbreviation
           formikFormRef={modalRef}
           readonly={readonly}
           values={organization}

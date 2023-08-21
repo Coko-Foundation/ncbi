@@ -1,0 +1,1 @@
+CREATE INDEX team_members_team_id_idx ON public.team_members (team_id);
