@@ -7,24 +7,45 @@ const range = n => Array.from({ length: n }, (_, i) => i)
 
 const createData = (n, callback) => range(n).map(callback)
 
-const data = createData(10, () => ({
-  id: faker.random.uuid(),
-  divisionId: faker.random.uuid(),
-  title: faker.lorem.sentence(),
-  versionName: faker.random.number(10).toString(),
-  metadata: {
-    filename: faker.system.fileName(),
-  },
-  updated: faker.date.past(),
-  componentType: faker.random.arrayElement(['part', 'component']),
-}))
+const data = n =>
+  createData(n, () => ({
+    id: faker.random.uuid(),
+    divisionId: faker.random.uuid(),
+    title: faker.lorem.sentence(),
+    versionName: faker.random.number(10).toString(),
+    metadata: {
+      filename: faker.system.fileName(),
+    },
+    updated: faker.date.past(),
+    componentType: faker.random.arrayElement(['part', 'component']),
+  }))
 
-const mockSearchCall = () =>
-  new Promise((resolve, reject) => {
+const mockSearchCall = (count = 50) => {
+  const totalResults = count
+  const perPage = 10
+
+  const currentPage = faker.random.number({
+    min: 1,
+    max: Math.ceil(totalResults / perPage),
+  })
+
+  const fromResult = (currentPage - 1) * perPage + 1
+  const toResult = Math.min(fromResult + perPage - 1, totalResults)
+
+  return new Promise((resolve, reject) => {
     setTimeout(() => {
-      resolve({ data })
+      resolve({
+        data: data(totalResults),
+        total: totalResults,
+        perPage,
+        currentPage,
+        from: fromResult,
+        to: toResult,
+        sortBy: 'updatedAt',
+      })
     }, 1000)
   })
+}
 
 export const Base = () => {
   const [selectedRows, setSelectedRows] = useState([])
@@ -38,12 +59,7 @@ export const Base = () => {
   useEffect(() => {
     const fetchSearchResults = () => {
       mockSearchCall().then(res => {
-        const searchResultsWithStrings = res.data.map(item => ({
-          ...item,
-          id: item.id.toString(), // Convert the ID to a string
-        }))
-
-        setSearchResults(searchResultsWithStrings)
+        setSearchResults(res)
         setLoading(false)
       })
     }
@@ -53,10 +69,48 @@ export const Base = () => {
 
   return (
     <SearchResultList
+      endIndex={searchResults.to}
       loading={loading}
-      searchResults={searchResults}
+      searchResults={searchResults.data}
       selectedRows={selectedRows}
       setSelectedRows={setSelectedRows}
+      sortOrder={searchResults.sortBy}
+      startIndex={searchResults.from}
+      totalResults={searchResults.total}
+    />
+  )
+}
+
+export const NoResults = () => {
+  const [selectedRows, setSelectedRows] = useState([])
+  const [searchResults, setSearchResults] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    console.log('Selected rows changed: ', selectedRows)
+  }, [selectedRows])
+
+  useEffect(() => {
+    const fetchSearchResults = () => {
+      mockSearchCall(0).then(res => {
+        setSearchResults(res)
+        setLoading(false)
+      })
+    }
+
+    fetchSearchResults()
+  }, [])
+
+  return (
+    <SearchResultList
+      endIndex={searchResults.to}
+      loading={loading}
+      searchResults={searchResults.data}
+      selectedRows={selectedRows}
+      setSelectedRows={setSelectedRows}
+      sortOrder={searchResults.sortBy}
+      startIndex={searchResults.from}
+      totalResults={searchResults.total}
     />
   )
 }
