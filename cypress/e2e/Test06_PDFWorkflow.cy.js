@@ -138,7 +138,7 @@ describe('Testing PDF workflow', () => {
 
     cy.get('[data-test-id="book-uplaod"]').click()
 
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[class*=Status__Root]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.log('Source')
@@ -285,7 +285,7 @@ describe('Testing PDF workflow', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[class*=Status__Root]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(

@@ -50,7 +50,6 @@ const Separator = styled.div`
 const Row = styled.div`
   display: flex;
   justify-content: space-between;
-  margin-left: 8px;
   text-align: left;
 `
 

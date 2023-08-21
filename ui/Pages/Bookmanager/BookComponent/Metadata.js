@@ -16,7 +16,7 @@ import Button from '../../../components/common/Button'
 import FormSection from '../../../components/common/FormSection'
 import ConstantsContext from '../../../../app/constantsContext'
 import Granthub from '../../../components/Granthub/Granthub'
-import Note from '../../../components/common/Note'
+import UINote from '../../../components/common/Note'
 
 // #region styled
 const Wrapper = styled.div`
@@ -28,6 +28,10 @@ const Wrapper = styled.div`
   > form > div:not(:last-child) {
     margin-bottom: ${grid(2)};
   }
+`
+
+const Note = styled(UINote)`
+  width: 100%;
 `
 
 const TextField = styled(UITextField)`

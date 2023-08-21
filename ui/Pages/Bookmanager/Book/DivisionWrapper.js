@@ -4,21 +4,26 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 import debounce from 'lodash/debounce'
 
 import DivisionContainer from './DivisionContainer'
-import { Accordion, Button, ButtonGroup, Checkbox } from '../../../components'
 import Search from '../../../components/common/Search'
+import { Button, ButtonGroup, Checkbox } from '../../../components'
 
 import { getDivisionFlatOrderedList } from '../bookManagerFunctions'
 
 import PermissionsGate from '../../../common/PermissionsGate'
 
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+`
+
 const SelectAll = styled.div`
-  border-bottom: 1px solid ${th('colorGreyLight')};
-  padding: ${th('gridUnit')};
-  padding-left: calc(${th('gridUnit')}*2);
+  align-items: center;
+  display: flex;
 `
 
 const Container = styled.div`
@@ -34,6 +39,13 @@ const Container = styled.div`
     height: 35px;
     justify-content: 'center';
   }
+`
+
+const DivisionHeader = styled.div`
+  border-bottom: 1px solid ${th('bottomBorderColor')};
+  display: flex;
+  padding: ${grid(1)};
+  padding-left: ${grid(2)};
 `
 
 const checkStrings = (str1 = '', str2 = '') => {
@@ -126,109 +138,104 @@ const DivisionWrapper = ({
   }, [JSON.stringify(collapsed)])
 
   return (
-    <Accordion
-      headerRightComponent={
-        <>
-          {showHeaderRightComponent(section) && (
-            <ButtonGroup>
-              <PermissionsGate scopes={['add-part']}>
-                <Button
-                  data-test-id="addBookPart"
-                  icon="plus"
-                  onClick={addPartFn}
-                  primary
-                  size="small"
-                >
-                  Add Part
-                </Button>
-              </PermissionsGate>
-              <Button
-                color="colorPrimaryDarker"
-                onClick={handleCollapseAll}
-                outline
-                size="small"
-              >
-                {collapseAll ? 'Expand all' : 'Collapse all'}
-              </Button>
-            </ButtonGroup>
-          )}
-
-          <Container onClick={e => e.stopPropagation()}>
-            <Search
-              id="header-search"
-              name=""
-              placeholder="Search"
-              //   onChange={debounce(v => handleSearchDivision(v, section), 1000)}
-              triggerSearch={debounce(v => {
-                handleSearchDivision(v, section)
-              }, 700)}
-              type="text"
-              value={selectedValue}
-            />
-
-            {selectedValue !== '' && (
-              <Button
-                disabled={
-                  indexes.length > 0 ? currentIndex === indexes[0] : true
-                }
-                onClick={e => {
-                  e.stopPropagation()
-                  const inx = indexes.findIndex(i => i === currentIndex)
-                  setCurrentIndex(indexes[inx - 1])
-                }}
-                outline
-                status="primary"
-              >
-                Previous
-              </Button>
-            )}
-            {selectedValue !== '' && (
-              <Button
-                disabled={
-                  indexes.length > 0
-                    ? currentIndex === indexes[indexes.length - 1]
-                    : true
-                }
-                onClick={e => {
-                  e.stopPropagation()
-                  const inx = indexes.findIndex(i => i === currentIndex)
-                  setCurrentIndex(indexes[inx + 1])
-                }}
-                outline
-                status="primary"
-              >
-                Next
-              </Button>
-            )}
-            {selectedValue !== '' && indexes.length === 0 && (
-              <small>
-                <i>No results found</i>
-              </small>
-            )}
-            {selectedValue !== '' && indexes.length > 0 && (
-              <small>
-                <i>{indexes.length} results</i>
-              </small>
-            )}
-          </Container>
-        </>
-      }
-      key="acc_1"
-      label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-      section={section}
-      startExpanded
-    >
-      {section.label === 'body' && (
+    <Wrapper>
+      <DivisionHeader>
         <SelectAll>
           <Checkbox
-            checked={selectAll}
+            checked={selectAll[section.label]}
             label="Select all"
             name="selectAll"
-            onClick={() => setSelectAll(!selectAll)}
+            onClick={() =>
+              setSelectAll({
+                ...selectAll,
+                [section.label]: !selectAll[section.label],
+              })
+            }
             value={selectAll}
           />
         </SelectAll>
-      )}
+
+        {showHeaderRightComponent(section) && (
+          <ButtonGroup>
+            <PermissionsGate scopes={['add-part']}>
+              <Button
+                data-test-id="addBookPart"
+                icon="plus"
+                onClick={addPartFn}
+                primary
+                size="small"
+              >
+                Add Part
+              </Button>
+            </PermissionsGate>
+            <Button
+              color="colorPrimaryDarker"
+              onClick={handleCollapseAll}
+              outline
+              size="small"
+            >
+              {collapseAll ? 'Expand all' : 'Collapse all'}
+            </Button>
+          </ButtonGroup>
+        )}
+
+        <Container onClick={e => e.stopPropagation()}>
+          <Search
+            id="header-search"
+            name=""
+            placeholder="Search"
+            //   onChange={debounce(v => handleSearchDivision(v, section), 1000)}
+            triggerSearch={debounce(v => {
+              handleSearchDivision(v, section)
+            }, 700)}
+            type="text"
+            value={selectedValue}
+          />
+
+          {selectedValue !== '' && (
+            <Button
+              disabled={indexes.length > 0 ? currentIndex === indexes[0] : true}
+              onClick={e => {
+                e.stopPropagation()
+                const inx = indexes.findIndex(i => i === currentIndex)
+                setCurrentIndex(indexes[inx - 1])
+              }}
+              outline
+              status="primary"
+            >
+              Previous
+            </Button>
+          )}
+          {selectedValue !== '' && (
+            <Button
+              disabled={
+                indexes.length > 0
+                  ? currentIndex === indexes[indexes.length - 1]
+                  : true
+              }
+              onClick={e => {
+                e.stopPropagation()
+                const inx = indexes.findIndex(i => i === currentIndex)
+                setCurrentIndex(indexes[inx + 1])
+              }}
+              outline
+              status="primary"
+            >
+              Next
+            </Button>
+          )}
+          {selectedValue !== '' && indexes.length === 0 && (
+            <small>
+              <i>No results found</i>
+            </small>
+          )}
+          {selectedValue !== '' && indexes.length > 0 && (
+            <small>
+              <i>{indexes.length} results</i>
+            </small>
+          )}
+        </Container>
+      </DivisionHeader>
 
       <DivisionContainer
         allowedStatusesToMove={allowedStatusesToMove}
@@ -253,7 +260,7 @@ const DivisionWrapper = ({
         testId={section.label}
         updateOrder={handleUpdateOrder}
       />
-    </Accordion>
+    </Wrapper>
   )
 }
 
