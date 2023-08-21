@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react'
 
 import SearchResultList from '../../ui/Pages/Bookmanager/Search/SearchResultList'
+import InfoBox from '../../ui/Pages/Bookmanager/Search/InfoBox'
 
 const searchResultData = {
   data: [
@@ -74,6 +75,7 @@ export const Base = () => {
   const [selectedRows, setSelectedRows] = useState([])
   const [searchResults, setSearchResults] = useState([])
   const [loading, setLoading] = useState(true)
+  const [infoBoxVisible, setInfoBoxVisible] = useState(true)
 
   useEffect(() => {
     console.log('Selected rows changed: ', selectedRows)
@@ -96,12 +98,15 @@ export const Base = () => {
   }, [])
 
   return (
-    <SearchResultList
-      loading={loading}
-      searchResults={searchResults}
-      selectedRows={selectedRows}
-      setSelectedRows={setSelectedRows}
-    />
+    <div>
+      {infoBoxVisible && <InfoBox onClose={() => setInfoBoxVisible(false)} />}
+      <SearchResultList
+        loading={loading}
+        searchResults={searchResults}
+        selectedRows={selectedRows}
+        setSelectedRows={setSelectedRows}
+      />
+    </div>
   )
 }
 
