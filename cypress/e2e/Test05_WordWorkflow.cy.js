@@ -99,7 +99,7 @@ describe('Testing word workflow', () => {
     )
 
     cy.get('[data-test-id="book-uplaod"]').click()
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[class*=Status__Root]').click()
 
     cy.log('Adding files to review tab')
 
@@ -265,7 +265,7 @@ describe('Testing word workflow', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[class*=Status__Root]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
@@ -425,10 +425,28 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.contains('[data-test-id="frontMatter"]', 'frontmatterpart.xml')
 
-    cy.contains('[data-test-id="body"]', 'bgd-biotin.xml')
-    cy.contains('[data-test-id="backMatter"]', 'glossary.xml')
+    cy.get('[data-test-id="-tab"]')
+      .first()
+      .should('have.text', 'front Matter')
+      .click()
+
+    cy.get('[data-test-id="chapter-title-Frontmatter Part Test"]').should(
+      'exist',
+    )
+
+    cy.get('[data-test-id="-tab"]:nth(1)').should('have.text', 'body').click()
+
+    cy.get(
+      '[data-test-id="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file-wrapper"]',
+    ).should('exist')
+
+    cy.get('[data-test-id="-tab"]')
+      .last()
+      .should('have.text', 'back Matter')
+      .click()
+
+    cy.get('[data-test-id="chapter-title-Glossary Test"]').should('exist')
   })
 
   it('checking versions in supplementary files', () => {
@@ -559,7 +577,7 @@ describe('User tests', () => {
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
     cy.wait('@gqlgetBookQuery')
-    cy.contains('bgd-biotin.xml').click()
+    cy.contains('bgd-biotin.xml').click({ force: true })
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
     cy.get('.mentions__input').type(`hi @${generalUser.givenName}{enter}`)

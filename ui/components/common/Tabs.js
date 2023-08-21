@@ -14,21 +14,19 @@ const Wrapper = styled.div`
 const TabsContainer = styled.div`
   background: ${props =>
     props.outlined ? th('colorBackground') : th('colorTextPlaceholder')};
-  border-bottom: ${props => (props.outlined ? '1px solid ' : 'none')};
-  border-color: ${th('bottomBorderColor')};
+  border-bottom: ${props => (props.outlined ? '2px solid ' : 'none')};
+  border-color: ${th('colorText')};
   display: flex;
-  padding: 0 ${grid(2)} 0 ${grid(2)};
+  padding-right: ${grid(2)};
 `
 
 const TabItemsWrapper = styled.div`
-  flex-grow: 1;
-  padding-top: ${grid(1)};
+  margin-left: ${grid(2)};
 `
 
 const RightBox = styled.div`
   display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
+  flex-grow: 1;
 `
 
 const TabContent = styled.div`

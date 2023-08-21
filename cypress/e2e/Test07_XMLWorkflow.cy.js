@@ -243,8 +243,15 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Source files', () => {
+    // cy.wait(5000)
     cy.get('[data-test-id="bookUpload"]').click()
-    cy.get('input[type="file"]').attachFile(['PB-0016-Bland.xml'])
+
+    cy.get(
+      'input[type="file"]',
+    ).selectFile('./cypress/fixtures/PB-0016-Bland.xml', { force: true })
+
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    // cy.wait(2000)
     cy.get('button[data-test-id="book-uplaod"]').click()
     cy.contains('Untitled').click()
     cy.get('[data-test-id="metadata-tab"]').click()
@@ -317,7 +324,8 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Bookshelf Display PDFs file', () => {
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    // cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[class*=Status__Root]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-displayPDFs-input"]').attachFile([
@@ -329,7 +337,8 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading a single file in Supplementary', () => {
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    // cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[class*=Status__Root]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
@@ -340,9 +349,10 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.contains('Save').scrollIntoView().click()
   })
 
-  // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Deleting a file from Supplementary', () => {
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+  it('Deleting a file from Supplementary', () => {
+    // cy.get('[data-test-id="Untitled-wrapper"]').click({ force: true })
+    cy.get('[class*=Status__Root]').click()
+    // cy.wait('@gqlgetBookQuery')
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.contains('Supplementary').click()
@@ -353,7 +363,9 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading multiple Supplementary files', () => {
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    // cy.get('[data-test-id="Untitled-wrapper"]').click({ force: true })
+    cy.get('[class*=Status__Root]').click()
+    // cy.wait('@gqlgetBookQuery')
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-supplementary-input"]').attachFile([
@@ -368,7 +380,9 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading one Image', () => {
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    // cy.get('[data-test-id="Untitled-wrapper"]').click()?
+    cy.get('[class*=Status__Root]').click()
+    // cy.wait('@gqlgetBookQuery')
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-images-input"]').attachFile(['img13.jpg'])
@@ -378,7 +392,9 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Deleting a file from Images', () => {
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    // cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[class*=Status__Root]').click()
+    // cy.wait('@gqlgetBookQuery')
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.contains('Images').click()
@@ -389,8 +405,9 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Images', () => {
-    cy.contains('div', 'New Upload')
-    cy.contains('div', 'New Upload').click()
+    // cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[class*=Status__Root]').click()
+    // cy.wait('@gqlgetBookQuery')
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-images-input"]').attachFile([
@@ -403,7 +420,8 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Errors tab and help pannel', () => {
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    // cy.get('[data-test-id="Untitled-wrapper"]').click({ force: true })
+    cy.get('[class*=Status__Root]').click()
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
     cy.get('.mentions__input').type('Message from Admin')
@@ -421,7 +439,8 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Preview tab and Review files', () => {
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    // cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[class*=Status__Root]').click()
     cy.get('[data-test-id="preview-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
     cy.get('.mentions__input').type('Review from Admin')
@@ -449,7 +468,8 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   it('Uploading Converted file and Checking Metadata', () => {
-    cy.get('[data-test-id="Untitled-wrapper"]').click()
+    // cy.get('[data-test-id="Untitled-wrapper"]').click()
+    cy.get('[class*=Status__Root]').click()
 
     cy.get('div[data-test-id="files-tab"]').click()
 
