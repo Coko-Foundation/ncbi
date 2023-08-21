@@ -2,6 +2,8 @@ const { db } = require('@coko/server')
 
 // eslint-disable-next-line import/no-extraneous-dependencies
 const { ref, default: DbSeeder } = require('rs-db-seeder')
+const { v4: uuidv4 } = require('uuid')
+const _ = require('lodash')
 
 const {
   Book,
@@ -104,6 +106,7 @@ const addSeedFactory = () => {
     tableName: Division,
     dataProvider: data => ({
       label: 'body',
+      bookComponents: [],
       ...data,
     }),
     refs: [ref('book', 'id', 'bookId')],
@@ -422,6 +425,155 @@ const addSeedFactory = () => {
 
       knex.raw('COMMIT')
       return { bookComponent, book, user, fileVersion }
+    },
+  })
+
+  seeder.addScenario({
+    id: 'addBookDetailed',
+    // eslint-disable-next-line no-shadow
+    insert: async (storage, data) => {
+      const { knex } = storage
+      knex.raw('BEGIN')
+
+      const user = data.user || (await seeder.insert('user', {}))
+
+      const bookData = data.book || {}
+
+      const book = await seeder.insert('book', {
+        // DEFAULTS (may be overwritten by "bookData")
+        status: 'in-review',
+        // book data specified by the current test
+        ...bookData,
+        // FIXED VALUES (cannot be overwritten by "bookData")
+        user,
+      })
+
+      // Prepare bookComponent ids upfront for 'Division.bookComponents'
+      const coerceBookComponentIds = bc => {
+        const result = _.clone(bc)
+
+        if (!result.id) {
+          result.id = uuidv4()
+        }
+
+        if (result.bookComponents) {
+          result.bookComponents = result.bookComponents.map(
+            coerceBookComponentIds,
+          )
+        } else {
+          result.bookComponents = []
+        }
+
+        return result
+      }
+
+      const addDivision = async label => {
+        // Get bookComponents and inject ids as needed
+        const bookComponentsData = _.get(
+          data,
+          `${label}.bookComponents`,
+          [],
+        ).map(coerceBookComponentIds)
+
+        // Insert current division into the database
+        const division = await seeder.insert('division', {
+          book,
+          label,
+          bookComponents: bookComponentsData.map(bc => bc.id),
+        })
+
+        // Insert all (nested) bookComponents into the database
+        division.bookComponents = await addBookComponents(
+          division,
+          bookComponentsData,
+        )
+
+        return division
+      }
+
+      const addBookComponents = async (division, bookComponentsData) => {
+        const bookComponents = await Promise.all(
+          bookComponentsData.map(async bookComponentData => {
+            const bookComponent = await seeder.insert('bookComponent', {
+              // DEFAULTS (may be overwritten by "bookComponentData")
+              status: 'in-review',
+              componentType: bookComponentsData.bookComponents
+                ? 'part'
+                : 'chapter',
+              // book component data specified by the current test
+              ...bookComponentData,
+              // FIXED VALUES (cannot be overwritten by "bookComponentData")
+              bookComponents: bookComponentData.bookComponents.map(bc => bc.id),
+              book,
+              user,
+              division,
+            })
+
+            if (bookComponentData.bookComponents) {
+              // Insert all (nested) bookComponents into the database
+              bookComponent.bookComponents = await addBookComponents(
+                division,
+                bookComponentData.bookComponents,
+              )
+            }
+
+            return bookComponent
+          }),
+        )
+
+        return bookComponents
+      }
+
+      let frontMatter = null
+      let body = null
+      let backMatter = null
+
+      if (data.frontMatter) {
+        // Insert Division with the expected array of BookComponents
+        frontMatter = await addDivision('frontMatter')
+      }
+
+      if (data.body) {
+        // Insert Division with the expected array of BookComponents
+        body = await addDivision('body')
+      }
+
+      if (data.backMatter) {
+        // Insert Division with the expected array of BookComponents
+        backMatter = await addDivision('backMatter')
+      }
+
+      const fvData = data.fileVersion || {}
+
+      const fileVersion = await seeder.insert('fileVersion', {
+        status: 'loading-preview',
+        ...fvData,
+        bookId: book.id,
+        user,
+        file: {
+          category: 'converted',
+        },
+      })
+
+      await seeder.insert('fileVersion', {
+        status: 'loading-preview',
+        ...fvData,
+        category: 'source',
+        bookId: book.id,
+        user,
+        file: {
+          category: 'source',
+        },
+      })
+
+      await seeder.insert('error', {
+        objectId: book.id,
+        severity: 'error',
+        errorCategory: 'loading-errors',
+      })
+
+      knex.raw('COMMIT')
+      return { book, frontMatter, body, backMatter, user, fileVersion }
     },
   })
 
