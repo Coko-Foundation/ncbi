@@ -1,73 +1,28 @@
 /* eslint-disable no-console */
 import React, { useState, useEffect } from 'react'
-
+import faker from 'faker'
 import SearchResultList from '../../ui/Pages/Bookmanager/Search/SearchResultList'
-import InfoBox from '../../ui/Pages/Bookmanager/Search/InfoBox'
 
-const searchResultData = {
-  data: [
-    {
-      id: 1,
-      divisionId: 2,
-      title:
-        'National Inpatient Hospital Costs: The Most Expensive Conditions by Payer, 2017',
-      versionName: '1',
-      metadata: {
-        filename: 'file.docx',
-      },
-    },
-    {
-      id: 2,
-      divisionId: 2,
-      title: 'chapter or part',
-      versionName: '2',
-      metadata: {
-        filename: 'file.docx',
-      },
-    },
-    {
-      id: 3,
-      divisionId: 2,
-      title: 'chapter or part',
-      versionName: '2',
-      metadata: {
-        filename: 'file.docx',
-      },
-    },
-    {
-      id: 4,
-      divisionId: 2,
-      title: 'chapter or part',
-      versionName: '2',
-      metadata: {
-        filename: 'file.docx',
-      },
-    },
-    {
-      id: 5,
-      divisionId: 2,
-      title: 'chapter or part',
-      versionName: '2',
-      metadata: {
-        filename: 'file.docx',
-      },
-    },
-    {
-      id: 6,
-      divisionId: 2,
-      title: 'chapter or part',
-      versionName: '2',
-      metadata: {
-        filename: 'file.docx',
-      },
-    },
-  ],
-}
+const range = n => Array.from({ length: n }, (_, i) => i)
+
+const createData = (n, callback) => range(n).map(callback)
+
+const data = createData(10, () => ({
+  id: faker.random.uuid(),
+  divisionId: faker.random.uuid(),
+  title: faker.lorem.sentence(),
+  versionName: faker.random.number(10).toString(),
+  metadata: {
+    filename: faker.system.fileName(),
+  },
+  updated: faker.date.past(),
+  componentType: faker.random.arrayElement(['part', 'component']),
+}))
 
 const mockSearchCall = () =>
   new Promise((resolve, reject) => {
     setTimeout(() => {
-      resolve(searchResultData)
+      resolve({ data })
     }, 1000)
   })
 
@@ -75,7 +30,6 @@ export const Base = () => {
   const [selectedRows, setSelectedRows] = useState([])
   const [searchResults, setSearchResults] = useState([])
   const [loading, setLoading] = useState(true)
-  const [infoBoxVisible, setInfoBoxVisible] = useState(true)
 
   useEffect(() => {
     console.log('Selected rows changed: ', selectedRows)
@@ -98,15 +52,12 @@ export const Base = () => {
   }, [])
 
   return (
-    <div>
-      {infoBoxVisible && <InfoBox onClose={() => setInfoBoxVisible(false)} />}
-      <SearchResultList
-        loading={loading}
-        searchResults={searchResults}
-        selectedRows={selectedRows}
-        setSelectedRows={setSelectedRows}
-      />
-    </div>
+    <SearchResultList
+      loading={loading}
+      searchResults={searchResults}
+      selectedRows={selectedRows}
+      setSelectedRows={setSelectedRows}
+    />
   )
 }
 
