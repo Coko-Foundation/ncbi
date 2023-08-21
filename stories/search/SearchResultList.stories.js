@@ -1,8 +1,50 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 
 import SearchResultList from '../../ui/Pages/Bookmanager/Search/SearchResultList'
 
-export const Base = () => <SearchResultList />
+const searchResultData = {
+  data: [
+    { id: 1, divisionId: 2 },
+    { id: 2, divisionId: 2 },
+    { id: 3, divisionId: 2 },
+    { id: 4, divisionId: 2 },
+    { id: 5, divisionId: 2 },
+    { id: 6, divisionId: 2 },
+  ],
+}
+
+const mockSearchCall = () =>
+  new Promise((resolve, reject) => {
+    setTimeout(() => {
+      resolve(searchResultData)
+    }, 1000)
+  })
+
+export const Base = () => {
+  const [selectedRows, setSelectedRows] = useState([])
+  const [searchResults, setSearchResults] = useState()
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchSearchResults = () => {
+      mockSearchCall().then(res => {
+        setSearchResults(res.data)
+        setLoading(false)
+      })
+    }
+
+    fetchSearchResults()
+  }, [])
+
+  return (
+    <SearchResultList
+      loading={loading}
+      searchResults={searchResults}
+      selectedRows={selectedRows}
+      setSelectedRows={setSelectedRows}
+    />
+  )
+}
 
 export default {
   component: SearchResultList,
