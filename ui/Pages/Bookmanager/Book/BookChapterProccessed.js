@@ -106,6 +106,8 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const [modalValues, setModalValues] = useState({})
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
 
+  const [selectedTab, setSelectedTab] = useState('body')
+
   const {
     GET_BOOK,
     GET_ORGANIZATION,
@@ -335,7 +337,8 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     }
   }
 
-  const handleTabChange = () => {
+  const handleTabChange = tab => {
+    setSelectedTab(tab)
     setSelectedRows([])
 
     setSelectAll({
@@ -774,7 +777,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
             </ActionRow>
           </PermissionsGate>
           <Tabs
-            activeKey="body"
+            activeKey={selectedTab}
             onChangeTab={handleTabChange}
             outlined
             tabItems={data.getBook.divisions.map((section, sectionIndex) => {
@@ -889,22 +892,23 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 />
               </PermissionsGate>
             )}
-            {data?.getBook?.settings.toc.group_chapters_in_parts && (
-              <PermissionsGate scopes={['repeat-book-to']}>
-                <MoveComponents
-                  idDisabled={!isAllowedToRepeatChapters}
-                  isLoading={loadingRepeat}
-                  key="repeat-book-component"
-                  listOfParts={partsList}
-                  repeatChapters
-                  selectedBookComponents={selectedRows}
-                  updatePlacement={params => {
-                    repeatChapters(params)
-                    setIsMoved(isMoved + 1)
-                  }}
-                />
-              </PermissionsGate>
-            )}
+            {data?.getBook?.settings.toc.group_chapters_in_parts &&
+              selectedTab === 'body' && (
+                <PermissionsGate scopes={['repeat-book-to']}>
+                  <MoveComponents
+                    idDisabled={!isAllowedToRepeatChapters}
+                    isLoading={loadingRepeat}
+                    key="repeat-book-component"
+                    listOfParts={partsList}
+                    repeatChapters
+                    selectedBookComponents={selectedRows}
+                    updatePlacement={params => {
+                      repeatChapters(params)
+                      setIsMoved(isMoved + 1)
+                    }}
+                  />
+                </PermissionsGate>
+              )}
           </ButtonGroup>
         }
       />
