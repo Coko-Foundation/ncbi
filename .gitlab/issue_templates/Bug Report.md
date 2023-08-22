@@ -35,12 +35,9 @@
 
 <!-- Select all the relevant options -->
 
-- [ ] This issue is blocking current user testing
-- [ ] This issue is blocking current migration testing
-- [ ] Fixing this issue is required for [Priority 1: Deploy MVP](https://gitlab.coko.foundation/groups/ncbi/-/epics/56)
-- [ ] This issue should be triaged into later epics in the PM weekly meeting
+
 
 /label ~bug
 /label ~"wf::triage" 
-/assign @ChristinaTromp
+/assign @DioneMentis
 

@@ -43,8 +43,6 @@ export default ({
     bookComponents.map(item => ({
       ...item,
       checked: true,
-      hasQueries:
-        (item.errors || []).filter(itm => itm?.severity === 'query').length > 0,
       option: { label: 'New Published version', value: 'new' },
     })) || [],
   )
@@ -54,18 +52,12 @@ export default ({
       bookComponents.map(item => ({
         ...item,
         checked: true,
-        hasQueries:
-          (item.errors || []).filter(itm => itm.severity === 'query').length >
-          0,
         option: { label: 'New Published version', value: 'new' },
       })),
     )
   }, [bookComponents])
 
   const { s } = useContext(ConstantsContext)
-
-  const hasQueries = obj =>
-    obj.errors?.filter(x => x.severity === 'query').length > 0
 
   const columns = [
     {
@@ -93,7 +85,7 @@ export default ({
       cellRenderer: () => ({ cellData, rowData }) => (
         <>
           <Status status={cellData} />
-          {hasQueries(rowData) ? <QueryIcon /> : ''}
+          {rowData.hasWarnings ? <QueryIcon /> : ''}
         </>
       ),
       dataKey: 'status',
@@ -124,7 +116,7 @@ export default ({
               <Inline>
                 {s('pages.status')}:{' '}
                 <Status status={bookComponents[0]?.status} />
-                {hasQueries(bookComponents[0]) ? <QueryIcon /> : ''}
+                {bookComponents[0].hasWarnings ? <QueryIcon /> : ''}
               </Inline>
             </Part>
           </Inline>
@@ -139,7 +131,7 @@ export default ({
           {bookComponents.length === 1 ? (
             <>
               {s('confirm.publishBook')} {/* if has Query errors */}
-              {hasQueries(bookComponents[0]) ? (
+              {bookComponents[0].hasWarnings ? (
                 <>
                   ? There are unresolved queries in{' '}
                   <strong>
@@ -159,7 +151,7 @@ export default ({
               {selectedRows.length > 0 &&
               selectedOptions
                 ?.filter(x => selectedRows.includes(x.id))
-                .some(arr => hasQueries(arr))
+                .some(arr => arr.hasWarnings)
                 ? 'There are unresolved queries. Refer to the Errors tab.'
                 : null}
               <TableWithToolbar selected={selectedOptions.map(sel => sel.id)}>

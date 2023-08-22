@@ -10,11 +10,40 @@
 
 ## Design
 
-<!-- Include sketches or wireframes of the UI suggested for this feature -->
+<!-- Include sketches or wireframes of the UI suggested for this feature. -->
 
-## Implementation (if applicable)
+## Acceptance criteria
 
-<!-- A description of the steps to implement the feature.-->
+<!-- Provide the criteria that should be met for this feature. These criteria must be clearly defined customer requirements aligned to NCBI’s user stories in its Statement of Work. These criteria must be testable by either user testing, unit tests or integration tests.-->
+
+## Definition of ready
+
+<!-- A checklist of what needs to be done to a product backlog item before the team can start implementing it in the next sprint. --> 
+
+- [ ] BCMS User Story / Context has been well defined
+- [ ] The priority of the user story is specified and agreed
+- [ ] Digital assets added (design, database scheme, mockups etc if relevant)
+- [ ] Coko Technical Proposal approved by NCBI
+- [ ] Testable Acceptance Criteria approved by NCBI
+- [ ] Estimate of effort to complete (time or points)
+- [ ] The issue has been broken down into development tasks (if necessary)
+- [ ] Requirements Clarified
+- [ ] The product owner and development team agree that the user story is ready for development
+- [ ] NCBI adds “Dev_Ready”
+
+## Definition of done
+
+<!-- A checklist of criteria that must be completed for a story to be considered “done.” --> 
+
+- [ ] All coding tasks are finished and implemented
+- [ ] QA approved
+- [ ] Deployed and tested on “ncbidev” (by Coko team)
+- [ ] Deployed and tested on “ncbi” (by NCBI team)
+- [ ] Acceptance Criteria Met
+
+## Implementation 
+
+<!-- A description of the steps to implement the feature. To be completed by the lead dev. If there are multiple tasks, then break these down into "task" below.-->
 
 ## Alternative approaches (if applicable)
 
@@ -22,20 +51,14 @@
 
 ## Scheduling
 
-<!-- Delete the irrelevant options -->
-
-Schedule this feature to be scoped and designed for Epic:
-
-- [1.0 Priority: Deploy MVP](https://gitlab.coko.foundation/groups/ncbi/-/epics/56)
-- [2.0 Priority: FTP support and onboarding power users](https://gitlab.coko.foundation/groups/ncbi/-/epics/60)
-- [3.0 Priority: Support all funding use cases](https://gitlab.coko.foundation/groups/ncbi/-/epics/83)
-- [4.0 Priority: Onboard remaining XML and PDF users and advanced admin features](https://gitlab.coko.foundation/groups/ncbi/-/epics/59)
-- [5.0 Priority: Possible Post-Onboarding Improvements](https://gitlab.coko.foundation/groups/ncbi/-/epics/91)
+* [ ] Milestone is linked 
+* [ ] Iteration is linked 
+* [ ] Dependencies: ("None" or list issue numbers if relevant)
+* [ ] Development estimate is added to issue time tracking
 
 
-<!-- Assignee and labels are added automatically. After creating this issue you can link other related or blocking issues with the Gitlab's Linked issues functionality. -->
-
-/label ~feature
-/label ~"wf::triage" 
-/assign @ChristinaTromp
+---
+/label ~"feature::new"
+/label ~"Backlog triage" 
+/assign @suelaP
 

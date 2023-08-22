@@ -2,13 +2,6 @@
 const XmlBase = require('./xmlBase')
 
 class Section extends XmlBase {
-  constructor(path, id, label) {
-    const xml = super(path)
-    this.id = id
-    this.label = label
-    return xml
-  }
-
   get OverwriteSchema() {
     return true
   }
@@ -35,16 +28,19 @@ class Section extends XmlBase {
       label: {
         path: {
           location: `label`,
+          onlyInChildren: true,
         },
       },
       p: {
         path: {
           location: `p`,
+          onlyInChildren: true,
         },
       },
       title: {
         path: {
           location: `title`,
+          onlyInChildren: true,
         },
       },
     }

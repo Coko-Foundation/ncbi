@@ -2,8 +2,20 @@
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import { VariableSizeList as List } from 'react-window'
+import styled from 'styled-components'
+
 import BookComponentRow from './BookComponentRow'
 import Row from './Row'
+
+const Wrapper = styled.div`
+  flex-grow: 1;
+  overflow: auto;
+
+  .List {
+    /* stylelint-disable-next-line declaration-no-important */
+    overflow: unset !important;
+  }
+`
 
 class Container extends Component {
   constructor(props) {
@@ -14,6 +26,7 @@ class Container extends Component {
   render() {
     let style = {
       minHeight: '80px',
+      paddingLeft: '8px',
     }
 
     const {
@@ -115,11 +128,19 @@ class Container extends Component {
       )
     }
 
+    const chapterHeight = 89
+    const partHeight = 50
+    const chaptersLength = root.filter(c => c.componentType !== 'part').length
+    const partLength = root.length - chaptersLength
+
+    const listHeight =
+      chapterHeight * chaptersLength + partHeight * partLength + 10
+
     return (
-      <div data-test-id={testId} style={{ ...style }}>
+      <Wrapper data-test-id={testId} style={{ ...style }}>
         <List
           className="List"
-          height={Math.min(500, 89 * root.length)}
+          height={listHeight}
           itemCount={root.length}
           itemKey={listIndex => {
             const elementI = root[listIndex]
@@ -130,7 +151,7 @@ class Container extends Component {
         >
           {Rows}
         </List>
-      </div>
+      </Wrapper>
     )
   }
 }

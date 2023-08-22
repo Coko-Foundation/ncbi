@@ -59,7 +59,7 @@ const credentials = {
   organisation2: {
     name: `another one ${randomNumber}`,
     email: 'another@testorg.com',
-    abbreviatedName: `anotherOrg${randomNumber}`,
+    abbreviatedName: `another-Org${randomNumber}`,
   },
   book: {
     title: `Cypress Test Book Title ${randomNumber}`,

@@ -3,7 +3,6 @@
 import React, { Component } from 'react'
 import { map } from 'lodash'
 import { countComponents } from '../bookManagerFunctions'
-// import RowComponent from './Row'
 import PermissionsGate from '../../../common/PermissionsGate'
 
 const canDragComp = ({

@@ -1,3 +1,4 @@
+/* eslint-disable no-shadow */
 /* eslint-disable import/no-unresolved */
 /* eslint-disable no-return-await */
 /* eslint-disable global-require */
@@ -5,6 +6,7 @@
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 const uuid = require('uuid')
+const { has, uniq, get } = require('lodash')
 
 const {
   arrayOfIdsDefaultEmpty,
@@ -18,6 +20,7 @@ const {
 } = require('../_helpers/types')
 
 const StatusService = require('../../services/statusService/statusService')
+const Errors = require('../error/errors')
 
 class BookComponent extends BaseModel {
   constructor(properties) {
@@ -31,7 +34,7 @@ class BookComponent extends BaseModel {
 
   static get orderMappings() {
     const { model: Book } = require('../book')
-
+    // See "orderModel.js" for details on the return value
     return {
       field: {
         idColumn: 'id',
@@ -45,17 +48,35 @@ class BookComponent extends BaseModel {
         foreignColumn: 'bookId',
         field: book => {
           const value = (book.settings.toc || {}).order_chapters_by || 'manual'
+          const numberValues = { number: 'asc', number_desc: 'desc' }
 
-          if (value === 'number')
+          if (has(numberValues, value))
             return {
               field: 'metadata.chapter_number',
               type: 'Number',
+              order: numberValues[value],
               value: v => (v ? v.replace(/\D/g, '') : 0),
+            }
+          // Sort by publication date, updated date, creation date in that order
+          // NB: these are the dates relating to the real world book/chapter
+          // and NOT the dates they were created or published to the database
+          if (value === 'date_desc')
+            return {
+              field: chapter => {
+                return (
+                  get(chapter, 'metadata.date_publication', null) ||
+                  get(chapter, 'metadata.date_updated', null) ||
+                  get(chapter, 'metadata.date_created', null)
+                )
+              },
+              type: 'Date',
+              order: 'desc',
             }
           if (value === 'title')
             return {
               field: 'title',
               type: 'String',
+              order: 'asc',
               value: v => {
                 return v === 'Untitled' ? null : v
               },
@@ -64,6 +85,7 @@ class BookComponent extends BaseModel {
           return {
             field: value,
             type: 'String',
+            order: 'asc',
           }
         },
       },
@@ -314,6 +336,8 @@ class BookComponent extends BaseModel {
         ownerId: stringNullable,
         parentId: stringNullable,
         publishedDate: stringNullable,
+        assigneeErrors: arrayOfStringsDefaultEmpty,
+        hasWarnings: booleanDefaultFalse,
         status: {
           type: 'string',
           default: 'new-upload',
@@ -496,6 +520,29 @@ class BookComponent extends BaseModel {
       .orderByRaw(
         '"file_versions"."parent_id" , "file_versions"."created" desc',
       )
+  }
+
+  static async updateErrorSummary(id, trx) {
+    const errors = await Errors.query(trx)
+      .where({ objectId: id, history: false })
+      .orderBy('created')
+
+    const asignes = errors
+      .filter(x => x.severity === 'error')
+      .map(err => err.assignee)
+      .sort()
+
+    const assigneeErrors = (uniq(asignes) || []).filter(
+      x => x.toLowerCase() !== 'unknown',
+    )
+
+    const warnings = errors.filter(err => err.severity === 'query')
+
+    const hasWarnings = !!warnings.length
+
+    await BookComponent.query(trx)
+      .patch({ assigneeErrors, hasWarnings })
+      .findOne({ id })
   }
 
   async hasPublishedChildren() {

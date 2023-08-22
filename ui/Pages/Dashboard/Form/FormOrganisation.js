@@ -26,6 +26,7 @@ const Basic = ({
   setFieldValue,
   errors,
   touched,
+  disableAbbreviation,
 }) => {
   const isTouchedType =
     touched?.settings?.type?.publisher || touched?.settings?.type?.funder
@@ -94,7 +95,7 @@ const Basic = ({
         <Column grow={0}>
           <Field
             component={TextFieldComponent}
-            disabled={readonly}
+            disabled={readonly || disableAbbreviation}
             label={`${s('form.abbreviatedName')} *`}
             name="abbreviation"
           />
@@ -266,9 +267,9 @@ const FormOrganisation = withFormik({
       errors.abbreviation = 'Abbreviated name is required'
     }
 
-    if (values.abbreviation && !/^[0-9A-Za-z_]+$/i.test(values.abbreviation)) {
+    if (values.abbreviation && !/^[a-zA-Z][\w-]+$/i.test(values.abbreviation)) {
       errors.abbreviation =
-        'Abbreviated name may only contain letters, numbers, and underscore character'
+        'Abbreviated name may only contain letters, numbers, underscore, and hyphen character'
     }
 
     if (!(values.settings.type.publisher || values.settings.type.funder)) {

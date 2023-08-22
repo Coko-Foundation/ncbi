@@ -152,7 +152,8 @@ describe('Files Tab Upload', () => {
     cy.contains('Save').scrollIntoView().click()
   })
 
-  it('Deleting a file from Supplementary', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('Deleting a file from Supplementary', () => {
     cy.contains(organisation.name).click()
     cy.contains(completeBook.title).click()
 

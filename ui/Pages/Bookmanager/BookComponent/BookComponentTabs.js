@@ -438,6 +438,7 @@ const BookComponentTabs = props => {
           activeKey={activeKey}
           book={book}
           onChangeTab={handleChangeTab}
+          outlined
           rightComponent={tabsRightComponent}
           tabItems={isOnlyPreviewerRole ? [previewTab] : sections}
         />

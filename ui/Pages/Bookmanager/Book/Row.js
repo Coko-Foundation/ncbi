@@ -3,17 +3,17 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { forwardRef, useRef, useState, useEffect } from 'react'
+import React, { forwardRef, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-import { get, cloneDeep, uniq } from 'lodash'
+import { get, cloneDeep } from 'lodash'
 import { useDrag, useDrop } from 'react-dnd'
 // import { DragSource, DropTarget } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox, Notification } from '../../../components'
+import { getLongDate } from '../../../common/utils'
 import { Icon, TOCLabel } from '../../../components/common'
-import LastPublishedDate from './Row/PublishedDate'
 import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region  Styles
@@ -50,7 +50,6 @@ const Separator = styled.div`
 const Row = styled.div`
   display: flex;
   justify-content: space-between;
-  margin-left: 8px;
   text-align: left;
 `
 
@@ -194,20 +193,6 @@ const getLatestFileStatus = (sourceFiles, convertedFiles) => {
   }
 
   return ''
-}
-
-const Delayed = ({ children, waitBeforeShow = 500 }) => {
-  const [isShown, setIsShown] = useState(false)
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsShown(true)
-    }, waitBeforeShow)
-
-    return () => clearTimeout(timer)
-  }, [waitBeforeShow])
-
-  return isShown ? children : null
 }
 
 const RowElement = ({
@@ -469,33 +454,6 @@ const RowElement = ({
   const showRowDetails =
     row.componentType !== 'part' || !!row?.metadata?.filename || ''
 
-  const getErrorAsignees = errors => {
-    const asignes = errors
-      .filter(x => x.severity === 'error')
-      .map(err => err.assignee)
-      .sort()
-
-    const unique = (uniq(asignes) || []).filter(
-      x => x.toLowerCase() !== 'unknown',
-    )
-
-    if (unique.length) {
-      return (
-        <>
-          <Separator /> {unique.join(' | ')}
-        </>
-      )
-    }
-
-    return ''
-  }
-
-  const getWarnings = errors => {
-    const warnings = errors.filter(err => err.severity === 'query')
-
-    return warnings.length ? <Status status="query" /> : ''
-  }
-
   let showTOCLabel = false
 
   const tocStatusShow = [
@@ -508,16 +466,22 @@ const RowElement = ({
   ].includes(row.status)
 
   if (divisionName === 'body' && tocStatusShow) {
-    if (book?.settings?.toc?.order_chapters_by === 'title') {
+    const orderChaptersBy = book?.settings?.toc?.order_chapters_by
+
+    if (orderChaptersBy === 'title') {
       showTOCLabel = get(row, 'title') === 'Untitled'
-    } else if (
-      book?.settings?.toc?.order_chapters_by !== 'manual' &&
-      row.componentType !== 'part'
-    ) {
+    } else if (orderChaptersBy === 'date_desc') {
+      showTOCLabel = !(
+        get(row, 'metadata.date_publication', null) ||
+        get(row, 'metadata.date_updated', null) ||
+        get(row, 'metadata.date_created', null)
+      )
+    } else if (orderChaptersBy !== 'manual' && row.componentType !== 'part') {
       // To get here, the order_chpaters_by === 'number'
       // so we need to check the existence of the chapter_number
-      // in metadata
-      showTOCLabel = !get(row, 'metadata.chapter_number')
+      // in metadata AND that chapter_number endswith a number
+      showTOCLabel = get(row, 'metadata.chapter_number')
+      showTOCLabel = !showTOCLabel || !showTOCLabel.replace(/\D/g, '')
     }
   }
 
@@ -616,10 +580,19 @@ const RowElement = ({
                   'submission-errors',
                   'conversion-errors',
                   'loading-errors',
-                ].includes(row.status) && getErrorAsignees(row.errors)}
+                ].includes(row.status) &&
+                  (row.assigneeErrors || []).length > 0 && (
+                    <>
+                      <Separator /> {(row.assigneeErrors || []).join(' | ')}
+                    </>
+                  )}
                 {['preview', 'pre-published', 'published'].includes(
                   row.status,
-                ) && getWarnings(row.errors)}
+                ) && row.hasWarnings ? (
+                  <Status status="query" />
+                ) : (
+                  ''
+                )}
               </Column>
 
               {row.status === 'in-review' &&
@@ -652,9 +625,20 @@ const RowElement = ({
                 </Label>
               </Column>
               <Column flexgrow={1} onClick={() => onRowClick(row)}>
-                <Delayed>
-                  <LastPublishedDate row={row} />
-                </Delayed>
+                <CenterSpan>
+                  <Label>
+                    <span>Last Published:</span>
+                    <span
+                      title={
+                        row.publishedDate ? getLongDate(row.publishedDate) : ''
+                      }
+                    >
+                      {row.publishedDate
+                        ? `${moment(row.publishedDate).fromNow()}`
+                        : '-'}
+                    </span>
+                  </Label>
+                </CenterSpan>
               </Column>
               <Column flexgrow={2}>
                 <Label>

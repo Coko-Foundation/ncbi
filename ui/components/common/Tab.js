@@ -1,22 +1,28 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import styled from 'styled-components'
+import styled, { css } from 'styled-components'
 import { th, grid } from '@pubsweet/ui-toolkit'
 
 const Item = styled.div`
   align-items: center;
   background: ${props =>
     props.isActive ? th('colorBackground') : 'transparent'};
-  border: ${props => (props.outlined && props.isActive ? '1px solid' : 'none')};
-  border-bottom: none;
-  border-color: ${th('bottomBorderColor')};
+  border: ${props => (props.outlined && props.isActive ? '2px solid' : 'none')};
+  border-color: ${th('colorText')};
   border-radius: ${props => (props.isActive ? '4px 4px 0 0 ' : '0')};
   cursor: pointer;
   display: inline-flex;
-  height: ${grid(5)};
   margin: 0;
-  margin-bottom: -1px;
-  padding: 0 ${grid(2)};
+  margin-bottom: -2px;
+  padding: ${grid(1)} ${grid(2)};
+
+  /* stylelint-disable-next-line order/properties-alphabetical-order */
+  ${props =>
+    props.outlined &&
+    props.isActive &&
+    css`
+      border-bottom: 2px solid ${th('colorBackground')};
+    `}
 
   > button {
     margin: 0 ${grid(1)};

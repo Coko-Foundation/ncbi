@@ -18,7 +18,7 @@ If you don't have yarn installed you can make use of NCBI script to install the 
 
 If you opt to use the `Postgres` docker container for the database, you should also have `docker` and `docker-compose` installed.
 
-The current release (`v0.0.1`) has been developed with `node v12.14.1`, `yarn v1.22.4`, `docker v1.13.1` and `docker-compose v1.22.0`.
+The current release (`v0.0.1`) has been developed with `node v16.19.1`, `yarn v1.22.4`, `docker 18+` and `docker-compose v1.27+`.
 
 You can try newer versions of these dependencies (or use `npm` instead of `yarn`), but the above setup is the one supported by the development team, as well as the one assumed for these instructions.
 
@@ -37,6 +37,8 @@ git clone https://gitlab.coko.foundation/ncbi/ncbi.git ncbi
 ### 2. Running installation script
 
 ---
+
+It is recommended to run the app through docker and not yarn, in that case skip step 2 & 3.
 
 Installation script is located under `/scripts` folder.
 Main job of this script is:
@@ -105,6 +107,34 @@ Below you can see the variables currently exist table explaining and a short exp
 | ADMIN_EMAIL           | admin@example.com                                     |                                                                                                  the email fo the first user |
 | ADMIN_PASSWORD        | password                                              |                                                                              the first password of the app in order to login |
 | YARN_VERSION          | 1.22.4                                                |                            the version of yarn to be installed by installation script in order yarn is missing of the system |
+| WORD_TARGET_SERVER    | dev   (for local developlement)                          |   |
+| NCBI_DOMAIN_URL       | eg:   http://localhost:3000                        |   this value is for local dev when we want to mock the process of domain creation                |
+| USE_RANDOM_STRING_FOR_DOMAIN_NAMES | true/false                               | For local development this is set to true, so that we grenerate random domain names that will be deleted in e future. |
+| KAFKA_CONSUMER_GROUP   |  Add some random characters as the value of it   | This value has to be unique for each deplomyment
+| DEBUG                 | True/false                                       |                           |
+| KAFKA_URL               | Url value                                      |                           |
+| DISABLE_FTP           | Set to `true` for local dev                        |                           |
+| ENABLE_DEVELOPMENT_LOGIN | Set to `true` for local developement          |                           |
+
+Other variables, which can be set as for your preferences or you leave the default values from docker-compose.yml
+
+`CLIENT_PROTOCOL=http`  
+`CLIENT_HOST=0.0.0.0`  
+`CLIENT_PORT=3020`  
+`SERVER_PROTOCOL=http`  
+`SERVER_HOST=localhost`  
+`SERVER_PORT=3000`  
+`SERVER_SERVE_CLIENT=0`  
+
+Variables for the FTP connections:
+`NCBI_FTP_HOST=`  
+`NCBI_FTP_USER=`  
+`NCBI_FTP_PASSWORD=`  
+
+`APEX_FTP_HOST=`  
+`APEX_FTP_USER=`  
+`APEX_FTP_PASSWORD=`  
+
 
 # Local development with Docker
 
@@ -118,12 +148,13 @@ Docker compose configuration files are available for now is only for development
 Run:
 
 ```
-docker-compose up app
+docker-compose build (for the first time running the app)
+docker-compose up
 ```
 
 the above command will build the image where the dependencies of the app are installed( npm install ) and then run the app which includes running migration scripts, seeds scripts, bring PubSweet server up and running.
 
-if you need to reinstall the dependencies you can re-build the image by `docker-compose build --no-cache app`
+if you need to reinstall the dependencies you can re-build the image by `docker-compose build --no-cache`.
 
 **Attention:**
 
@@ -145,6 +176,6 @@ docker-compose down
 sudo rm -rf data
 
 docker-compose build --no-cache
-docker-compose up app
+docker-compose up
 
 ```

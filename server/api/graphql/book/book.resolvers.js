@@ -1,6 +1,5 @@
 /* eslint-disable no-return-await */
 const flatten = require('lodash/flatten')
-// const sortBy = require('lodash/sortBy')
 const { useTransaction } = require('@coko/server')
 
 const {
@@ -15,7 +14,6 @@ const {
   Collection,
   Toc,
   Issue,
-  Review,
 } = require('@pubsweet/models')
 
 const { SearchService, Domain, Notify } = require('../../../services')
@@ -222,11 +220,7 @@ module.exports = {
         .for([book.id])
     },
     async reviewsResponse(book) {
-      return (
-        (await Review.query().where({
-          objectId: book.id,
-        })) || []
-      )
+      return []
     },
     async supplementaryFiles(book) {
       if (book.workflow === 'word') {
@@ -359,32 +353,11 @@ module.exports = {
         parentId: null,
       })
 
-      // const AllPublishedBookComponent = await BookComponent.query()
-      //   .where({
-      //     bookId: book.id,
-      //   })
-      //   .andWhere(builder => {
-      //     return builder.whereNotNull('parentId')
-      //   })
-
-      const allReviewsResponse = await Review.query().whereIn(
-        'objectId',
-        bookComponents.map(bc => bc.id),
-      )
-
       const allIssues = await Issue.query()
         .whereIn(
           'objectId',
           bookComponents.map(bc => bc.id),
         )
-        .orderBy('created')
-
-      const allErrors = await Errors.query()
-        .whereIn(
-          'objectId',
-          bookComponents.map(bc => bc.id),
-        )
-        .andWhere({ history: false })
         .orderBy('created')
 
       const allTeams = await Team.query()
@@ -415,30 +388,14 @@ module.exports = {
           conv => conv.bookComponentId === bc.id,
         )
 
-        const errors = allErrors.filter(err => err.objectId === bc.id)
-
         const issues = allIssues.filter(is => is.objectId === bc.id)
-
-        const reviewsResponse =
-          allReviewsResponse.filter(re => re.objectId === bc.id) || []
-
-        // let publishedVersions = AllPublishedBookComponent.filter(
-        //   allbc => allbc.parentId === bc.id,
-        // )
-
-        // publishedVersions.push(bc)
-
-        // publishedVersions = sortBy(publishedVersions, ['versionName'], ['asc'])
 
         return {
           ...bc,
           teams,
           sourceFiles,
           convertedFile,
-          errors,
           issues,
-          reviewsResponse,
-          // publishedVersions,
         }
       })
 

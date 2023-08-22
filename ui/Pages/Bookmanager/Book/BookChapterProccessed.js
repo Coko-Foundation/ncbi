@@ -19,9 +19,9 @@ import {
   ButtonGroup,
   DragAndDrop,
   FixedLoader,
-  Line,
   Notification,
   Status,
+  Tabs as UITabs,
 } from '../../../components'
 
 import {
@@ -54,12 +54,10 @@ import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
 
 const Root = styled.div`
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow-y: auto;
-  padding: ${grid(1)} ${grid(2)} 0;
 `
 
 const RootPage = styled.div`
@@ -68,12 +66,19 @@ const RootPage = styled.div`
   height: 100%;
 `
 
-const Space = styled.br`
-  margin-bottom: 60px;
-  width: 100%;
+const Tabs = styled(UITabs)`
+  overflow-y: auto;
+`
+
+const TabHeaderLabel = styled.span`
+  text-transform: capitalize;
 `
 
 const ActionBar = styled(uiActionBar)``
+
+const ActionRow = styled.div`
+  padding: ${grid(1)};
+`
 
 const PART = 'part'
 // eslint-disable-next-line no-unused-vars
@@ -89,7 +94,13 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const [selectedRows, setSelectedRows] = useState([])
   const [collapseAll, setCollapseAll] = useState(false)
-  const [selectAll, setSelectAll] = useState(false)
+
+  const [selectAll, setSelectAll] = useState({
+    frontMatter: false,
+    body: false,
+    backMatter: false,
+  })
+
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
   const [modalPartIsOpen, setPartIsOpen] = useState(false)
@@ -97,6 +108,8 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const [modalValues, setModalValues] = useState({})
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
+
+  const [selectedTab, setSelectedTab] = useState('body')
 
   const {
     GET_BOOK,
@@ -327,7 +340,33 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     }
   }
 
+  const handleTabChange = tab => {
+    setSelectedTab(tab)
+    setSelectedRows([])
+
+    setSelectAll({
+      frontMatter: false,
+      body: false,
+      backMatter: false,
+    })
+  }
+
   const body = data?.getBook.divisions.find(div => div.label === 'body')
+
+  const frontMatter = data?.getBook.divisions.find(
+    div => div.label === 'frontMatter',
+  )
+
+  const backMatter = data?.getBook.divisions.find(
+    div => div.label === 'backMatter',
+  )
+
+  const divisionsMap = {
+    body,
+    frontMatter,
+    backMatter,
+  }
+
   const bodyDivisionId = body?.id
   const { currentUser } = useContext(CurrentUserContext)
 
@@ -517,22 +556,37 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     }
   }, [collapseAll])
 
-  useEffect(() => {
-    if (selectAll) {
-      setSelectedRows(
-        cloneDeep(
+  const handleSelectAllForTab = tab => {
+    if (selectAll[tab]) {
+      setSelectedRows([
+        ...selectedRows,
+        ...cloneDeep(
           data?.getBook?.bookComponents.filter(
             itm =>
               itm.componentType !== PART &&
               itm.status !== 'converting' &&
-              itm.divisionId === body?.id,
+              itm.divisionId === divisionsMap[tab]?.id,
           ),
         ),
-      )
+      ])
     } else {
-      setSelectedRows([])
+      setSelectedRows(
+        selectedRows.filter(itm => itm.divisionId !== divisionsMap[tab]?.id),
+      )
     }
-  }, [selectAll])
+  }
+
+  useEffect(() => {
+    handleSelectAllForTab('frontMatter')
+  }, [selectAll.frontMatter])
+
+  useEffect(() => {
+    handleSelectAllForTab('body')
+  }, [selectAll.body])
+
+  useEffect(() => {
+    handleSelectAllForTab('backMatter')
+  }, [selectAll.backMatter])
 
   useEffect(() => {
     if (data && data.getBook) {
@@ -698,7 +752,6 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 iconPosition="end"
                 onClick={() => {
                   const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}/toc/${tocComponent?.id}`
-
                   history.push(bookUrl)
                 }}
                 outlined
@@ -722,40 +775,52 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       <PermissionsGate scopes={['view-book']} showPermissionInfo>
         <Root>
           <PermissionsGate scopes={['upload-bulk-chapters']}>
-            <div>
+            <ActionRow>
               <BookUpload book={data && data.getBook} />
-            </div>
+            </ActionRow>
           </PermissionsGate>
-          {data.getBook.divisions.map((section, sectionIndex) => [
-            <DivisionWrapper
-              addPartFn={addPartFn}
-              allowedStatusesToMove={allowedStatusesToMove}
-              book={data?.getBook}
-              canDragItemsInDivision={canDragItemsInDivision}
-              collapseAll={collapseAll}
-              collapsed={collapsed}
-              handleCollapseAll={handleCollapseAll}
-              handleDragComponent={handleDragComponent}
-              handleRowClick={handleRowClick}
-              handleUpdateOrder={handleUpdateOrder}
-              isMoved={isMoved}
-              key={section.id}
-              section={section}
-              selectAll={selectAll}
-              selectedRows={selectedRows}
-              setCollapsedPart={setCollapsedPart}
-              setModalValues={setModalValues}
-              setPartIsOpen={setPartIsOpen}
-              setSelectAll={setSelectAll}
-              setSelectedRows={setSelectedRows}
-              showHeaderRightComponent={showHeaderRightComponent}
-              treeList={treeList}
-            />,
-            sectionIndex !== 2 ? <Line key="line" /> : '',
-          ])}
-          <Space />
-
-          {/*  todo: should we remove this?  */}
+          <Tabs
+            activeKey={selectedTab}
+            onChangeTab={handleTabChange}
+            outlined
+            tabItems={data.getBook.divisions.map((section, sectionIndex) => {
+              const { label } = section
+              return {
+                key: label,
+                label: (
+                  <TabHeaderLabel>
+                    {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+                  </TabHeaderLabel>
+                ),
+                content: (
+                  <DivisionWrapper
+                    addPartFn={addPartFn}
+                    allowedStatusesToMove={allowedStatusesToMove}
+                    book={data?.getBook}
+                    canDragItemsInDivision={canDragItemsInDivision}
+                    collapseAll={collapseAll}
+                    collapsed={collapsed}
+                    handleCollapseAll={handleCollapseAll}
+                    handleDragComponent={handleDragComponent}
+                    handleRowClick={handleRowClick}
+                    handleUpdateOrder={handleUpdateOrder}
+                    isMoved={isMoved}
+                    key={section.id}
+                    section={section}
+                    selectAll={selectAll}
+                    selectedRows={selectedRows}
+                    setCollapsedPart={setCollapsedPart}
+                    setModalValues={setModalValues}
+                    setPartIsOpen={setPartIsOpen}
+                    setSelectAll={setSelectAll}
+                    setSelectedRows={setSelectedRows}
+                    showHeaderRightComponent={showHeaderRightComponent}
+                    treeList={treeList}
+                  />
+                ),
+              }
+            })}
+          />
         </Root>
       </PermissionsGate>{' '}
       {publishing && <FixedLoader title="Publishing in progress..." />}
@@ -830,22 +895,23 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 />
               </PermissionsGate>
             )}
-            {data?.getBook?.settings.toc.group_chapters_in_parts && (
-              <PermissionsGate scopes={['repeat-book-to']}>
-                <MoveComponents
-                  idDisabled={!isAllowedToRepeatChapters}
-                  isLoading={loadingRepeat}
-                  key="repeat-book-component"
-                  listOfParts={partsList}
-                  repeatChapters
-                  selectedBookComponents={selectedRows}
-                  updatePlacement={params => {
-                    repeatChapters(params)
-                    setIsMoved(isMoved + 1)
-                  }}
-                />
-              </PermissionsGate>
-            )}
+            {data?.getBook?.settings.toc.group_chapters_in_parts &&
+              selectedTab === 'body' && (
+                <PermissionsGate scopes={['repeat-book-to']}>
+                  <MoveComponents
+                    idDisabled={!isAllowedToRepeatChapters}
+                    isLoading={loadingRepeat}
+                    key="repeat-book-component"
+                    listOfParts={partsList}
+                    repeatChapters
+                    selectedBookComponents={selectedRows}
+                    updatePlacement={params => {
+                      repeatChapters(params)
+                      setIsMoved(isMoved + 1)
+                    }}
+                  />
+                </PermissionsGate>
+              )}
           </ButtonGroup>
         }
       />
