@@ -39,13 +39,6 @@ type Book {
   channels: [Channel!]
 }
 
-type BookPage {
-  book: Book!
-  pageIndex: Int!
-  pageSize: Int!
-  pageCount: Int!
-}
-
 type BookTeam {
   id: ID!
   type: String!
@@ -352,13 +345,7 @@ type BookOutput {
 }
 
 extend type Query {
-  getBook(id: ID!, limit: Int, before: ID): Book!
-  getBookPage(
-    id: ID!
-    divisions: [String]
-    pageIndex: Int
-    pageSize: Int
-  ): BookPage!
+  getBook(id: ID!, divisionIds: [ID], skip: Int, take: Int): BookOutput!
   getBooks(input: SearchModelInput): BookOutput!
   getBookDivisions(bookId: ID!): [Division!]
   getBookVersions(bookId: ID!): [Book!]

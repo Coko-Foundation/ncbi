@@ -1,5 +1,6 @@
 /* eslint-disable no-return-await */
 const flatten = require('lodash/flatten')
+const isEmpty = require('lodash/isEmpty')
 const { useTransaction } = require('@coko/server')
 
 const {
@@ -48,45 +49,14 @@ const createBookVersion = async (_, { input }, ctx) =>
   })
 
 const getBook = async (_, args, ctx) => {
-  const { id, limit = 50, before } = args
-
-  const book = await Book.query().findOne({ id })
-
-  book.divisions = await Division.query()
-    .where({ bookId: book.id })
-    .orderByRaw(
-      `array_position(array['${Division.DivisionConfig.join(
-        "'::text,'",
-      )}'::text], label)`,
-    )
-
-  let bookComponents = flatten(
-    book.divisions.map(division => division.bookComponents),
-  )
-
-  let start = 0
-
-  if (before) {
-    start =
-      bookComponents.indexOf(before) >= 0
-        ? bookComponents.indexOf(before)
-        : limit
-  }
-
-  bookComponents = bookComponents.slice(start, limit)
-
-  return { ...book, bookComponents }
-}
-
-const getBookPage = async (_, args, ctx) => {
-  let { id, divisions = null, pageIndex = 0, pageSize = 100 } = args
+  const { id, divisionIds = [], skip = 0, take = 50 } = args
 
   const book = await Book.query().findOne({ id })
 
   let divisionsQuery = Division.query().where({ bookId: book.id })
 
-  if (divisions) {
-    divisionsQuery = divisionsQuery.whereIn('label', divisions)
+  if (!isEmpty(divisionIds)) {
+    divisionsQuery = divisionsQuery.whereIn('id', divisionIds)
   }
 
   book.divisions = await divisionsQuery.orderByRaw(
@@ -100,16 +70,12 @@ const getBookPage = async (_, args, ctx) => {
     book.divisions.map(division => division.bookComponents),
   )
 
-  const pageCount = Math.ceil(bookComponents.length / pageSize)
-  pageIndex = Math.min(pageIndex, Math.max(pageCount - 1, 0))
-  const start = pageIndex * pageSize
-  bookComponents = bookComponents.slice(start, start + pageSize)
+  const total = bookComponents.length
+  bookComponents = bookComponents.slice(skip, skip + take)
 
   return {
-    book: { ...book, pageComponents: bookComponents },
-    pageIndex,
-    pageSize,
-    pageCount,
+    metadata: { total, skip, take },
+    results: [{ ...book, bookComponents }],
   }
 }
 
@@ -388,12 +354,11 @@ module.exports = {
         parentId: null,
       })
 
-      if (book.pageComponents) {
-        // "bookComponents" is being resolved in the context of "getBookPage"
+      if (book.bookComponents) {
         // Fetch only results for the current page
         bookComponentsQuery = bookComponentsQuery.whereIn(
           'id',
-          book.pageComponents,
+          book.bookComponents,
         )
       }
 
@@ -456,16 +421,14 @@ module.exports = {
         }
       })
 
-      if (book.pageComponents) {
-        // "bookComponents" is being resolved in the context of "getBookPage"
-        // Enforce the ordering defined by "book.pageComponents"
-        // let componentMap = Object.assign({}, ...book.pageComponents.map((bc) => ({[bc.id]: bc})));
+      if (book.bookComponents) {
+        // Enforce the ordering defined by "book.bookComponents"
         const componentMap = Object.assign(
           {},
           ...bookComponents.map(bc => ({ [bc.id]: bc })),
         )
 
-        bookComponents = book.pageComponents.map(id => componentMap[id])
+        bookComponents = book.bookComponents.map(id => componentMap[id])
       }
 
       return bookComponents
@@ -553,7 +516,6 @@ module.exports = {
   },
   Query: {
     getBook,
-    getBookPage,
     getBookDivisions,
     getBooks,
     getBookVersions,
