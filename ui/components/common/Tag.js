@@ -1,5 +1,7 @@
 import React from 'react'
+import PropTypes from 'prop-types'
 import styled from 'styled-components'
+import { th } from '@pubsweet/ui-toolkit'
 import Icon from './Icon'
 
 const StyledTag = styled.span`
@@ -15,20 +17,29 @@ const StyledTag = styled.span`
   }
 `
 
-const Tag = props => <span>hello</span>
+// const Tag = props => <span>hello</span>
 
 const Tag = props => {
   const { color, label, onClickRemove } = props
   return (
-    <Tag color={color}>
+    <StyledTag color={color}>
       <span>{label}</span>
-      {handleRemove && (
-        <Icon color="white" onClick={onClickRemove} size={2}>
-          x
-        </Icon>
-      )}
-    </Tag>
+      <Icon color="white" onClick={onClickRemove} size={2}>
+        x
+      </Icon>
+    </StyledTag>
   )
+}
+
+Tag.propTypes = {
+  color: PropTypes.string,
+  label: PropTypes.string.isRequired,
+  onClickRemove: PropTypes.func,
+}
+
+Tag.defaultProps = {
+  color: 'grey',
+  onClickRemove: null,
 }
 
 export default Tag
