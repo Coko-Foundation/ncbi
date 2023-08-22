@@ -1,7 +1,7 @@
 /* eslint-disable no-shadow */
 /* eslint-disable jest/no-disabled-tests */
 const { startServer } = require('pubsweet-server')
-const { db, useTransaction } = require('@coko/server')
+const { db } = require('@coko/server')
 const { BookComponent } = require('@pubsweet/models')
 const addSeedFactory = require('../../../dbSeederFactory')
 const { Chapter } = require('../../..')
@@ -35,32 +35,28 @@ describe('Create a chapter and increase file version', () => {
     } = await seeder.insert('addBookComponentWithCustomStatus', { user })
 
     // eslint-disable-next-line no-console
-    const { ownerId, metadata } = await BookComponent.query().findOne({
+    const { ownerId, metadata } = await BookComponent.query(db).findOne({
       id: bookComponent.id,
     })
 
-    await useTransaction(async transaction => {
-      const chapter = new Chapter({
-        ...bookComponent,
-        ownerId,
-        currentUser: ownerId,
-        metadata: {
-          ...bookComponent.metadata,
-          fileId: metadata.fileId,
-          filename: metadata.filename,
-        },
-        files: metadata.files || null,
-        transaction,
-        category: metadata.category || 'source',
-      })
-
-      expect.assertions(1)
-
-      await expect(
-        chapter.executeCommand('increaseFileVersion'),
-      ).rejects.toThrow(
-        `Validation Failure for command: Chapter IncreaseFileVersion Command. Cannot increase the file version as the previous version is either loading-preview or converting.`,
-      )
+    const chapter = new Chapter({
+      ...bookComponent,
+      ownerId,
+      currentUser: ownerId,
+      metadata: {
+        ...bookComponent.metadata,
+        fileId: metadata.fileId,
+        filename: metadata.filename,
+      },
+      files: metadata.files || null,
+      transaction: db,
+      category: metadata.category || 'source',
     })
+
+    expect.assertions(1)
+
+    await expect(chapter.executeCommand('increaseFileVersion')).rejects.toThrow(
+      `Validation Failure for command: Chapter IncreaseFileVersion Command. Cannot increase the file version as the previous version is either loading-preview or converting.`,
+    )
   })
 })

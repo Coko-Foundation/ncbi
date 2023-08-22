@@ -33,11 +33,11 @@ describe('Create a chapter and version', () => {
     const { bookComponent } = await seeder.insert('addBookComponent', { user })
 
     // eslint-disable-next-line no-console
-    const { ownerId, bookId } = await BookComponent.query().findOne({
+    const { ownerId, bookId } = await BookComponent.query(db).findOne({
       id: bookComponent.id,
     })
 
-    const chapter = new Chapter({ bookComponent, ownerId })
+    const chapter = new Chapter({ bookComponent, ownerId, transaction: db })
 
     expect.assertions(1)
 

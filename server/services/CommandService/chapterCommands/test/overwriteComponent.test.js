@@ -1,7 +1,7 @@
 /* eslint-disable no-shadow */
 /* eslint-disable jest/no-disabled-tests */
 const { startServer } = require('pubsweet-server')
-const { db, useTransaction } = require('@coko/server')
+const { db } = require('@coko/server')
 const { BookComponent, FileVersion } = require('@pubsweet/models')
 const addSeedFactory = require('../../../dbSeederFactory')
 const { Chapter } = require('../../..')
@@ -35,47 +35,43 @@ describe('Create a chapter and increase file version', () => {
     } = await seeder.insert('addBookComponentWithCustomStatus', { user })
 
     // eslint-disable-next-line no-console
-    const { ownerId, metadata } = await BookComponent.query().findOne({
+    const { ownerId, metadata } = await BookComponent.query(db).findOne({
       id: bookComponent.id,
     })
 
-    await useTransaction(async transaction => {
-      const latestBookComponentFile = await FileVersion.query(transaction)
-        .select(['*'])
-        .distinctOn('file_versions.parent_id')
-        .joinEager('file')
-        .where({
-          bookComponentId: bookComponent.id,
-          status: 'new-upload',
-          'file_versions.category': 'source',
-        })
-        .andWhere(builder => {
-          builder.where(
-            'name',
-            'like',
-            `${metadata.filename.toLowerCase().replace(/\.[^/.]+$/, '')}.%`,
-          )
-        })
-        .orderByRaw(
-          '"file_versions"."parent_id" , "file_versions"."created" desc',
-        )
-
-      const chapter = new Chapter({
-        latestBookComponentFile,
-        bookComponent,
-        fileId: metadata.fileId,
-        filename: metadata.filename,
-        ownerId,
-        transaction,
+    const latestBookComponentFile = await FileVersion.query(db)
+      .select(['*'])
+      .distinctOn('file_versions.parent_id')
+      .joinEager('file')
+      .where({
+        bookComponentId: bookComponent.id,
+        status: 'new-upload',
+        'file_versions.category': 'source',
       })
-
-      expect.assertions(1)
-
-      await expect(
-        chapter.executeCommand('overwriteComponent'),
-      ).rejects.toThrow(
-        `Validation Failure for command: Chapter Overwrite Command. Cannot overwrite the chapter as it is either processing or under review.`,
+      .andWhere(builder => {
+        builder.where(
+          'name',
+          'like',
+          `${metadata.filename.toLowerCase().replace(/\.[^/.]+$/, '')}.%`,
+        )
+      })
+      .orderByRaw(
+        '"file_versions"."parent_id" , "file_versions"."created" desc',
       )
+
+    const chapter = new Chapter({
+      latestBookComponentFile,
+      bookComponent,
+      fileId: metadata.fileId,
+      filename: metadata.filename,
+      ownerId,
+      transaction: db,
     })
+
+    expect.assertions(1)
+
+    await expect(chapter.executeCommand('overwriteComponent')).rejects.toThrow(
+      `Validation Failure for command: Chapter Overwrite Command. Cannot overwrite the chapter as it is either processing or under review.`,
+    )
   })
 })
