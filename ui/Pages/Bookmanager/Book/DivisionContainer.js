@@ -128,11 +128,19 @@ class Container extends Component {
       )
     }
 
+    const chapterHeight = 89
+    const partHeight = 50
+    const chaptersLength = root.filter(c => c.componentType !== 'part').length
+    const partLength = root.length - chaptersLength
+
+    const listHeight =
+      chapterHeight * chaptersLength + partHeight * partLength + 10
+
     return (
       <Wrapper data-test-id={testId} style={{ ...style }}>
         <List
           className="List"
-          height={Math.min(500, 89 * root.length)}
+          height={listHeight}
           itemCount={root.length}
           itemKey={listIndex => {
             const elementI = root[listIndex]
