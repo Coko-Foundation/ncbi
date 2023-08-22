@@ -3,7 +3,6 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import without from 'lodash/without'
 import { grid, th } from '@pubsweet/ui-toolkit'
-import Icon from './Icon'
 import Tag from './Tag'
 
 import SelectUI from './Select'

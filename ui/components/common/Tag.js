@@ -17,16 +17,16 @@ const StyledTag = styled.span`
   }
 `
 
-// const Tag = props => <span>hello</span>
-
 const Tag = props => {
   const { color, label, onClickRemove } = props
   return (
     <StyledTag color={color}>
       <span>{label}</span>
-      <Icon color="white" onClick={onClickRemove} size={2}>
-        x
-      </Icon>
+      {onClickRemove && (
+        <Icon color="white" onClick={onClickRemove} size={2}>
+          x
+        </Icon>
+      )}
     </StyledTag>
   )
 }
