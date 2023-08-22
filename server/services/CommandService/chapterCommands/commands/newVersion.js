@@ -21,13 +21,16 @@ const logger = getRawLogger()
 const { getNewAlias } = require('../../../../_helpers')
 
 class NewVersionCommand {
-  constructor({ bookComponent, ownerId }) {
+  constructor({ bookComponent, ownerId, transaction }) {
     this.data = bookComponent
     this.currentOwnerId = ownerId
+    this.transaction = transaction
   }
 
   async validate() {
-    const book = await Book.query().findOne({ id: this.data.bookId })
+    const book = await Book.query(this.transaction).findOne({
+      id: this.data.bookId,
+    })
 
     if (!book.settings.multiplePublishedVersions)
       throw new Error(
@@ -47,8 +50,6 @@ class NewVersionCommand {
   async run() {
     const { bookComponentVersionId, versionName, publishedDate } = this.data
 
-    const trx = await BookComponent.startTransaction()
-
     const bookComponent = new BookComponent({
       ...this.data,
       versionName: (Number.parseInt(this.data.versionName, 10) + 1).toString(),
@@ -63,7 +64,7 @@ class NewVersionCommand {
       alias: await getNewAlias({ from: this.data.alias }),
     })
 
-    const newVersion = await bookComponent.save(trx)
+    const newVersion = await bookComponent.save(this.transaction)
 
     const clonedComponent = new BookComponent(
       Object.assign(omit(this.data, ['id', 'alias']), {
@@ -75,25 +76,25 @@ class NewVersionCommand {
       }),
     )
 
-    const savedPreviousComponent = await clonedComponent.save(trx)
+    const savedPreviousComponent = await clonedComponent.save(this.transaction)
 
-    await FileVersion.query(trx)
+    await FileVersion.query(this.transaction)
       .patch({ bookComponentId: savedPreviousComponent.id })
       .where('bookComponentId', this.data.id)
 
-    await NcbiNotificationMessage.query(trx)
+    await NcbiNotificationMessage.query(this.transaction)
       .patch({ objectId: savedPreviousComponent.id })
       .andWhere('objectId', this.data.id)
 
-    await Issue.query(trx)
+    await Issue.query(this.transaction)
       .patch({ objectId: savedPreviousComponent.id })
       .andWhere('objectId', this.data.id)
 
-    await Errors.query(trx)
+    await Errors.query(this.transaction)
       .patch({ objectId: savedPreviousComponent.id })
       .andWhere('objectId', this.data.id)
 
-    await Channel.query(trx).upsertGraphAndFetch(
+    await Channel.query(this.transaction).upsertGraphAndFetch(
       {
         objectId: newVersion.id,
         members: [{ user: { id: this.data.ownerId } }],
@@ -102,7 +103,7 @@ class NewVersionCommand {
       { relate: true },
     )
 
-    await Channel.query(trx).upsertGraphAndFetch(
+    await Channel.query(this.transaction).upsertGraphAndFetch(
       {
         objectId: newVersion.id,
         members: [{ user: { id: this.data.ownerId } }],
@@ -115,10 +116,10 @@ class NewVersionCommand {
     const supplementaryFiles = await BookComponent.latestComponentFiles(
       savedPreviousComponent,
       'supplement',
-      trx,
+      this.transaction,
     )
 
-    await BookComponent.relatedQuery('files', trx)
+    await BookComponent.relatedQuery('files', this.transaction)
       .for(newVersion)
       .insert(
         supplementaryFiles.map(sf =>
@@ -143,14 +144,16 @@ class NewVersionCommand {
         ),
       )
 
-    const book = await Book.query(trx).findOne({ id: this.data.bookId })
-    await book.updateStatus(trx)
+    const book = await Book.query(this.transaction).findOne({
+      id: this.data.bookId,
+    })
+
+    await book.updateStatus(this.transaction)
 
     logger.info(
       `New Version of Chapter with id: ${newVersion.id}, ${newVersion.alias}, ${newVersion.domain} is Created. with Version: ${newVersion.versionName}`,
     )
 
-    await trx.commit()
     return newVersion
   }
 }

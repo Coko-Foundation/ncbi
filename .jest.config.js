@@ -25,7 +25,7 @@ module.exports = {
     {
       displayName: 'services',
       rootDir: '<rootDir>/server/services',
-      testEnvironment: 'node',
+      testEnvironment: 'jsdom',
       testRegex: '/*/.+test.js$',
       setupFiles: ['../../test/jestSetup.js'],
     },

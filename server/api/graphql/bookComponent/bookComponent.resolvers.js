@@ -187,13 +187,18 @@ const getBookComponent = async (_, { id }, ctx) =>
 const getBookComponentById = async (_, { id }, ctx) =>
   BookComponent.query().findById(id).throwIfNotFound()
 
-const createNewPublishedVersion = async (_, { id }, context) => {
-  const bookComponent = await BookComponent.query().findOne({ id })
+const createNewPublishedVersion = async (_, { id }, context) =>
+  useTransaction(async transaction => {
+    const bookComponent = await BookComponent.query().findOne({ id })
 
-  const chapter = new Chapter({ bookComponent, ownerId: context.user })
+    const chapter = new Chapter({
+      bookComponent,
+      ownerId: context.user,
+      transaction,
+    })
 
-  return chapter.executeCommand('newVersion')
-}
+    return chapter.executeCommand('newVersion')
+  })
 
 const getChaptersOverview = async (_, args, ctx) => {
   const searchedChapters = new SearchService(BookComponent, {
