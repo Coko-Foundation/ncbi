@@ -23,5 +23,6 @@ config/local*
 data/
 coverage/
 logs/
+scripts/local
 tmp/
 uploads/

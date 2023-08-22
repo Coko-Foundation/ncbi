@@ -21,7 +21,7 @@ import {
   FixedLoader,
   Notification,
   Status,
-  Tabs,
+  Tabs as UITabs,
 } from '../../../components'
 
 import {
@@ -54,7 +54,6 @@ import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
 
 const Root = styled.div`
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -65,6 +64,10 @@ const RootPage = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
+`
+
+const Tabs = styled(UITabs)`
+  overflow-y: auto;
 `
 
 const TabHeaderLabel = styled.span`

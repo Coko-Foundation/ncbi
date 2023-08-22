@@ -156,27 +156,29 @@ const DivisionWrapper = ({
         </SelectAll>
 
         {showHeaderRightComponent(section) && (
-          <ButtonGroup>
-            <PermissionsGate scopes={['add-part']}>
+          <Container>
+            <ButtonGroup>
+              <PermissionsGate scopes={['add-part']}>
+                <Button
+                  data-test-id="addBookPart"
+                  icon="plus"
+                  onClick={addPartFn}
+                  primary
+                  size="small"
+                >
+                  Add Part
+                </Button>
+              </PermissionsGate>
               <Button
-                data-test-id="addBookPart"
-                icon="plus"
-                onClick={addPartFn}
-                primary
+                color="colorPrimaryDarker"
+                onClick={handleCollapseAll}
+                outline
                 size="small"
               >
-                Add Part
+                {collapseAll ? 'Expand all' : 'Collapse all'}
               </Button>
-            </PermissionsGate>
-            <Button
-              color="colorPrimaryDarker"
-              onClick={handleCollapseAll}
-              outline
-              size="small"
-            >
-              {collapseAll ? 'Expand all' : 'Collapse all'}
-            </Button>
-          </ButtonGroup>
+            </ButtonGroup>
+          </Container>
         )}
 
         <Container onClick={e => e.stopPropagation()}>
