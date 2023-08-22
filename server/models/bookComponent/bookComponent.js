@@ -6,8 +6,7 @@
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 const uuid = require('uuid')
-const { has } = require('lodash')
-const { uniq } = require('lodash')
+const { has, uniq, get } = require('lodash')
 
 const {
   arrayOfIdsDefaultEmpty,
@@ -51,7 +50,7 @@ class BookComponent extends BaseModel {
           const value = (book.settings.toc || {}).order_chapters_by || 'manual'
           const numberValues = { number: 'asc', number_desc: 'desc' }
 
-          if (_.has(numberValues, value))
+          if (has(numberValues, value))
             return {
               field: 'metadata.chapter_number',
               type: 'Number',
@@ -65,9 +64,9 @@ class BookComponent extends BaseModel {
             return {
               field: chapter => {
                 return (
-                  _.get(chapter, 'metadata.date_publication', null) ||
-                  _.get(chapter, 'metadata.date_updated', null) ||
-                  _.get(chapter, 'metadata.date_created', null)
+                  get(chapter, 'metadata.date_publication', null) ||
+                  get(chapter, 'metadata.date_updated', null) ||
+                  get(chapter, 'metadata.date_created', null)
                 )
               },
               type: 'Date',
