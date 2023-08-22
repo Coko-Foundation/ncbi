@@ -10,6 +10,15 @@ const StyledTag = styled.span`
   border-radius: 6px;
   color: ${th('colorTextReverse')};
   display: inline-flex;
+
+  ${props =>
+    props.size === 'small' &&
+    `
+    font-size: ${props.theme.fontSizeBaseVerySmall};
+    line-height: 1;
+    padding: 0 6px;
+  `}
+
   padding: 2px 8px;
 
   > span:last-child {
@@ -18,9 +27,9 @@ const StyledTag = styled.span`
 `
 
 const Tag = props => {
-  const { color, label, onClickRemove } = props
+  const { color, label, onClickRemove, size } = props
   return (
-    <StyledTag color={color}>
+    <StyledTag color={color} size={size}>
       <span>{label}</span>
       {onClickRemove && (
         <Icon color="white" onClick={onClickRemove} size={2}>
@@ -35,11 +44,13 @@ Tag.propTypes = {
   color: PropTypes.string,
   label: PropTypes.string.isRequired,
   onClickRemove: PropTypes.func,
+  size: PropTypes.string,
 }
 
 Tag.defaultProps = {
   color: 'grey',
   onClickRemove: null,
+  size: 'middle',
 }
 
 export default Tag
