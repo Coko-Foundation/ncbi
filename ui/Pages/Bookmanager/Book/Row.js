@@ -6,7 +6,7 @@
 import React, { forwardRef, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-import { get, cloneDeep, uniq } from 'lodash'
+import { get, cloneDeep } from 'lodash'
 import { useDrag, useDrop } from 'react-dnd'
 // import { DragSource, DropTarget } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
@@ -454,33 +454,6 @@ const RowElement = ({
   const showRowDetails =
     row.componentType !== 'part' || !!row?.metadata?.filename || ''
 
-  const getErrorAsignees = errors => {
-    const asignes = errors
-      .filter(x => x.severity === 'error')
-      .map(err => err.assignee)
-      .sort()
-
-    const unique = (uniq(asignes) || []).filter(
-      x => x.toLowerCase() !== 'unknown',
-    )
-
-    if (unique.length) {
-      return (
-        <>
-          <Separator /> {unique.join(' | ')}
-        </>
-      )
-    }
-
-    return ''
-  }
-
-  const getWarnings = errors => {
-    const warnings = errors.filter(err => err.severity === 'query')
-
-    return warnings.length ? <Status status="query" /> : ''
-  }
-
   let showTOCLabel = false
 
   const tocStatusShow = [
@@ -607,10 +580,19 @@ const RowElement = ({
                   'submission-errors',
                   'conversion-errors',
                   'loading-errors',
-                ].includes(row.status) && getErrorAsignees(row.errors)}
+                ].includes(row.status) &&
+                  (row.assigneeErrors || []).length > 0 && (
+                    <>
+                      <Separator /> {(row.assigneeErrors || []).join(' | ')}
+                    </>
+                  )}
                 {['preview', 'pre-published', 'published'].includes(
                   row.status,
-                ) && getWarnings(row.errors)}
+                ) && row.hasWarnings ? (
+                  <Status status="query" />
+                ) : (
+                  ''
+                )}
               </Column>
 
               {row.status === 'in-review' &&
