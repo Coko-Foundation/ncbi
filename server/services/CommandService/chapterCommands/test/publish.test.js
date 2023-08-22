@@ -2,7 +2,7 @@
 /* eslint-disable jest/no-disabled-tests */
 const { startServer } = require('pubsweet-server')
 
-const { db, useTransaction } = require('@coko/server')
+const { db } = require('@coko/server')
 
 const { BookComponent, Errors } = require('@pubsweet/models')
 
@@ -41,20 +41,18 @@ describe('Publish Chapter and Book', () => {
     const { bookComponent } = await seeder.insert('addBookComponent', { user })
 
     // eslint-disable-next-line no-console
-    const { id, ownerId } = await BookComponent.query().findOne({
+    const { id, ownerId } = await BookComponent.query(db).findOne({
       id: bookComponent.id,
     })
 
-    await useTransaction(async transaction => {
-      const chapter = new Chapter({ id, userId: ownerId, transaction })
-      await chapter.executeCommand('publishComponent')
-    })
+    const chapter = new Chapter({ id, userId: ownerId, transaction: db })
+    await chapter.executeCommand('publishComponent')
 
-    const afterPublish = await BookComponent.query().findOne({
+    const afterPublish = await BookComponent.query(db).findOne({
       id: bookComponent.id,
     })
 
-    const errors = await Errors.query().findOne({
+    const errors = await Errors.query(db).findOne({
       objectId: afterPublish.id,
     })
 

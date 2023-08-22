@@ -1,7 +1,7 @@
 /* eslint-disable no-shadow */
 /* eslint-disable jest/no-disabled-tests */
 const { startServer } = require('pubsweet-server')
-const { db, useTransaction } = require('@coko/server')
+const { db } = require('@coko/server')
 const faker = require('faker')
 const addSeedFactory = require('../../../dbSeederFactory')
 const { Domain } = require('../../..')
@@ -51,14 +51,12 @@ describe('Create a book and version', () => {
       workflow: 'pdf',
     }
 
-    await useTransaction(async transaction => {
-      const domain = new Domain({ ...newVersionData, user, transaction })
+    const domain = new Domain({ ...newVersionData, user, transaction: db })
 
-      expect.assertions(1)
+    expect.assertions(1)
 
-      await expect(domain.executeCommand('newVersion')).rejects.toThrow(
-        'Validation Error: A book with the requested version already exist!',
-      )
-    })
+    await expect(domain.executeCommand('newVersion')).rejects.toThrow(
+      'Validation Error: A book with the requested version already exist!',
+    )
   })
 })

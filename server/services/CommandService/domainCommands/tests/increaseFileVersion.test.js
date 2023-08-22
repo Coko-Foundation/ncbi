@@ -1,7 +1,7 @@
 /* eslint-disable no-shadow */
 /* eslint-disable jest/no-disabled-tests */
 const { startServer } = require('pubsweet-server')
-const { db, useTransaction } = require('@coko/server')
+const { db } = require('@coko/server')
 const addSeedFactory = require('../../../dbSeederFactory')
 const { Domain } = require('../../..')
 
@@ -31,28 +31,24 @@ describe('Create a Book and increase file version', () => {
 
     const { book } = await seeder.insert('addBookWithCustomStatus', { user })
 
-    await useTransaction(async transaction => {
-      const domain = new Domain({
-        ...book,
-        ownerId: book.ownerId,
-        currentUser: book.ownerId,
-        metadata: {
-          ...book.metadata,
-          fileId: book.metadata.fileId,
-          filename: book.metadata.filename,
-        },
-        files: book.metadata.files || null,
-        transaction,
-        category: book.metadata.category || 'source',
-      })
-
-      expect.assertions(1)
-
-      await expect(
-        domain.executeCommand('increaseFileVersion'),
-      ).rejects.toThrow(
-        `Validation Failure for command: Chapter IncreaseFileVersion Command. Cannot increase the file version as the previous version is either loading-preview or converting.`,
-      )
+    const domain = new Domain({
+      ...book,
+      ownerId: book.ownerId,
+      currentUser: book.ownerId,
+      metadata: {
+        ...book.metadata,
+        fileId: book.metadata.fileId,
+        filename: book.metadata.filename,
+      },
+      files: book.metadata.files || null,
+      transaction: db,
+      category: book.metadata.category || 'source',
     })
+
+    expect.assertions(1)
+
+    await expect(domain.executeCommand('increaseFileVersion')).rejects.toThrow(
+      `Validation Failure for command: Chapter IncreaseFileVersion Command. Cannot increase the file version as the previous version is either loading-preview or converting.`,
+    )
   })
 })
