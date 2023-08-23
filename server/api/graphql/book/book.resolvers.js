@@ -49,14 +49,14 @@ const createBookVersion = async (_, { input }, ctx) =>
   })
 
 const getBook = async (_, args, ctx) => {
-  const { id, divisionIds = [], skip = 0, take = 50 } = args
+  const { id, divisionLabel = [], skip = 0, take = 50 } = args
 
   const book = await Book.query().findOne({ id })
 
   let divisionsQuery = Division.query().where({ bookId: book.id })
 
-  if (!isEmpty(divisionIds)) {
-    divisionsQuery = divisionsQuery.whereIn('id', divisionIds)
+  if (!isEmpty(divisionLabel)) {
+    divisionsQuery = divisionsQuery.whereIn('label', divisionLabel)
   }
 
   book.divisions = await divisionsQuery.orderByRaw(
@@ -66,16 +66,15 @@ const getBook = async (_, args, ctx) => {
   )
 
   // The ordering of book components is defined by this Array
-  let bookComponents = flatten(
-    book.divisions.map(division => division.bookComponents),
-  )
+  let bookComponents =
+    flatten(book.divisions.map(division => division.bookComponents)) || []
 
   const total = bookComponents.length
   bookComponents = bookComponents.slice(skip, skip + take)
 
   return {
     metadata: { total, skip, take },
-    results: [{ ...book, bookComponents }],
+    results: { ...book, bookComponents },
   }
 }
 
@@ -349,20 +348,12 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      let bookComponentsQuery = BookComponent.query().where({
-        bookId: book.id,
-        parentId: null,
-      })
-
-      if (book.bookComponents) {
-        // Fetch only results for the current page
-        bookComponentsQuery = bookComponentsQuery.whereIn(
-          'id',
-          book.bookComponents,
-        )
-      }
-
-      let bookComponents = await bookComponentsQuery
+      let bookComponents = BookComponent.query()
+        .where({
+          bookId: book.id,
+          parentId: null,
+        })
+        .whereIn('id', book.bookComponents)
 
       const allIssues = await Issue.query()
         .whereIn(
