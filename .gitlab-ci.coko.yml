@@ -83,6 +83,7 @@ test-chrome:
   only:
     - develop
     - staging
+    - master
 
 build_develop_image:
   stage: build_deploy_image
