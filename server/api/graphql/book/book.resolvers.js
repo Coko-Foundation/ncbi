@@ -66,8 +66,9 @@ const getBook = async (_, args, ctx) => {
   )
 
   // The ordering of book components is defined by this Array
-  let bookComponents =
-    flatten(book.divisions.map(division => division.bookComponents)) || []
+  let bookComponents = flatten(
+    book.divisions.map(division => division.bookComponents || []),
+  )
 
   const total = bookComponents.length
   bookComponents = bookComponents.slice(skip, skip + take)
@@ -348,7 +349,7 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      let bookComponents = BookComponent.query()
+      let bookComponents = await BookComponent.query()
         .where({
           bookId: book.id,
           parentId: null,
