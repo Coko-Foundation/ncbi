@@ -164,17 +164,27 @@ describe('Book GraphQL Query', () => {
     })
   })
 
-  it('validates pageIndex 0 of the "getBookPage" query', async () => {
+  it('validates "getBook" query with skip 0', async () => {
     const { body } = await graphqlQuery(
       `{ 
-  getBookPage(id: "${testData.book.id}", divisions:["body"], pageSize: 3, pageIndex: 0)
-  {book{id, bookComponents{id, bookComponents, metadata{chapter_number}}}, pageCount, pageIndex, pageSize} 
+  getBook(id: "${testData.book.id}", divisionIds:["${testData.body.id}"], take: 3, skip: 0)
+  {metadata{skip, take, total}, 
+  results{id, divisions{id}, bookComponents{id, bookComponents, metadata{chapter_number}}}} 
 }`,
     )
 
-    expect(body.data.getBookPage.book.id).toEqual(testData.book.id)
+    expect(body.data.getBook.metadata).toEqual({
+      skip: '0',
+      take: '3',
+      total: '6',
+    })
 
-    expect(body.data.getBookPage.book.bookComponents).toEqual([
+    expect(body.data.getBook.results.length).toEqual(1)
+    const bookResult = body.data.getBook.results[0]
+    expect(bookResult.id).toEqual(testData.book.id)
+    expect(bookResult.divisions).toEqual([{ id: testData.body.id }])
+
+    expect(bookResult.bookComponents).toEqual([
       {
         id: testData.body.bookComponents[0].id,
         bookComponents: [],
@@ -191,23 +201,29 @@ describe('Book GraphQL Query', () => {
         metadata: { chapter_number: 'Chapter 3' },
       },
     ])
-
-    expect(body.data.getBookPage.pageCount).toEqual(2)
-    expect(body.data.getBookPage.pageIndex).toEqual(0)
-    expect(body.data.getBookPage.pageSize).toEqual(3)
   })
 
-  it('validates last pageIndex of the "getBookPage" query', async () => {
+  it('validates last page of the "getBook" query', async () => {
     const { body } = await graphqlQuery(
       `{ 
-  getBookPage(id: "${testData.book.id}", divisions:["body"], pageSize: 4, pageIndex: 1)
-  {book{id, bookComponents{id, bookComponents, metadata{chapter_number}}}, pageCount, pageIndex, pageSize} 
+  getBook(id: "${testData.book.id}", divisionIds:["${testData.body.id}"], take: 4, skip: 4)
+  {metadata{skip, take, total}, 
+  results{id, divisions{id}, bookComponents{id, bookComponents, metadata{chapter_number}}}} 
 }`,
     )
 
-    expect(body.data.getBookPage.book.id).toEqual(testData.book.id)
+    expect(body.data.getBook.metadata).toEqual({
+      skip: '4',
+      take: '4',
+      total: '6',
+    })
 
-    expect(body.data.getBookPage.book.bookComponents).toEqual([
+    expect(body.data.getBook.results.length).toEqual(1)
+    const bookResult = body.data.getBook.results[0]
+    expect(bookResult.id).toEqual(testData.book.id)
+    expect(bookResult.divisions).toEqual([{ id: testData.body.id }])
+
+    expect(bookResult.bookComponents).toEqual([
       {
         id: testData.body.bookComponents[4].id,
         bookComponents: [],
@@ -219,49 +235,61 @@ describe('Book GraphQL Query', () => {
         metadata: { chapter_number: 'Appendix A' },
       },
     ])
-
-    expect(body.data.getBookPage.pageCount).toEqual(2)
-    expect(body.data.getBookPage.pageIndex).toEqual(1)
-    expect(body.data.getBookPage.pageSize).toEqual(4)
   })
 
-  it('validates multi-division "getBookPage" query pageIndex-0', async () => {
+  it('validates multi-division "getBook" query with skip 0', async () => {
     const { body } = await graphqlQuery(
       `{ 
-  getBookPage(id: "${testData.book.id}", divisions:["frontMatter", "backMatter"], pageSize: 2, pageIndex: 0)
-  {book{id, bookComponents{title}}, pageCount, pageIndex, pageSize} 
+  getBook(id: "${testData.book.id}", divisionIds:["${testData.frontMatter.id}", "${testData.backMatter.id}"], take: 2, skip: 0)
+  {metadata{skip, take, total}, results{id, divisions{id}, bookComponents{title}}}
 }`,
     )
 
-    expect(body.data.getBookPage.book.id).toEqual(testData.book.id)
+    expect(body.data.getBook.metadata).toEqual({
+      skip: '0',
+      take: '2',
+      total: '3',
+    })
 
-    expect(body.data.getBookPage.book.bookComponents).toEqual([
+    expect(body.data.getBook.results.length).toEqual(1)
+    const bookResult = body.data.getBook.results[0]
+    expect(bookResult.id).toEqual(testData.book.id)
+
+    expect(bookResult.divisions).toEqual([
+      { id: testData.frontMatter.id },
+      { id: testData.backMatter.id },
+    ])
+
+    expect(bookResult.bookComponents).toEqual([
       { title: 'Preface' },
       { title: 'Glossary' },
     ])
-
-    expect(body.data.getBookPage.pageCount).toEqual(2)
-    expect(body.data.getBookPage.pageIndex).toEqual(0)
-    expect(body.data.getBookPage.pageSize).toEqual(2)
   })
 
-  it('validates multi-division "getBookPage" query pageIndex-1', async () => {
+  it('validates multi-division "getBook" query with skip 1', async () => {
     const { body } = await graphqlQuery(
       `{ 
-  getBookPage(id: "${testData.book.id}", divisions:["frontMatter", "backMatter"], pageSize: 2, pageIndex: 1)
-  {book{id, bookComponents{title}}, pageCount, pageIndex, pageSize} 
+  getBook(id: "${testData.book.id}", divisionIds:["${testData.frontMatter.id}", "${testData.backMatter.id}"], take: 2, skip: 2)
+  {metadata{skip, take, total}, results{id, divisions{id}, bookComponents{title}}}
 }`,
     )
 
-    expect(body.data.getBookPage.book.id).toEqual(testData.book.id)
+    expect(body.data.getBook.metadata).toEqual({
+      skip: '2',
+      take: '2',
+      total: '3',
+    })
 
-    expect(body.data.getBookPage.book.bookComponents).toEqual([
-      { title: 'Index' },
+    expect(body.data.getBook.results.length).toEqual(1)
+    const bookResult = body.data.getBook.results[0]
+    expect(bookResult.id).toEqual(testData.book.id)
+
+    expect(bookResult.divisions).toEqual([
+      { id: testData.frontMatter.id },
+      { id: testData.backMatter.id },
     ])
 
-    expect(body.data.getBookPage.pageCount).toEqual(2)
-    expect(body.data.getBookPage.pageIndex).toEqual(1)
-    expect(body.data.getBookPage.pageSize).toEqual(2)
+    expect(bookResult.bookComponents).toEqual([{ title: 'Index' }])
   })
 })
 
@@ -333,17 +361,26 @@ describe('Book GraphQL Query nested', () => {
     })
   })
 
-  it('validates pageIndex 0 of a single page "getBookPage" query', async () => {
+  it('validates single page "getBook" query', async () => {
     const { body } = await graphqlQuery(
       `{ 
-  getBookPage(id: "${testData.book.id}", divisions:["body"], pageSize: 3, pageIndex: 0)
-  {book{id, bookComponents{id, title, bookComponents}}, pageCount, pageIndex, pageSize} 
+  getBook(id: "${testData.book.id}", divisionIds:["${testData.body.id}"], take: 3, skip: 0)
+  {metadata{skip, take, total}, results{id, divisions{id}, bookComponents{id, title, bookComponents}}} 
 }`,
     )
 
-    expect(body.data.getBookPage.book.id).toEqual(testData.book.id)
+    expect(body.data.getBook.metadata).toEqual({
+      skip: '0',
+      take: '3',
+      total: '2',
+    })
 
-    expect(body.data.getBookPage.book.bookComponents).toEqual([
+    expect(body.data.getBook.results.length).toEqual(1)
+    const bookResult = body.data.getBook.results[0]
+    expect(bookResult.id).toEqual(testData.book.id)
+    expect(bookResult.divisions).toEqual([{ id: testData.body.id }])
+
+    expect(bookResult.bookComponents).toEqual([
       {
         id: testData.body.bookComponents[0].id,
         title: 'Part 1',
@@ -361,10 +398,6 @@ describe('Book GraphQL Query nested', () => {
         bookComponents: [testData.body.bookComponents[1].bookComponents[0].id],
       },
     ])
-
-    expect(body.data.getBookPage.pageCount).toEqual(1)
-    expect(body.data.getBookPage.pageIndex).toEqual(0)
-    expect(body.data.getBookPage.pageSize).toEqual(3)
   })
 })
 
