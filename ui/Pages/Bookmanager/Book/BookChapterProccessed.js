@@ -52,6 +52,7 @@ import PermissionsGate from '../../../common/PermissionsGate'
 import useGetCollections from '../../../common/useGetCollectionsList'
 import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
+import SearchResultList from '../Search/SearchResultList'
 
 const Root = styled.div`
   display: flex;
@@ -110,6 +111,23 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
 
   const [selectedTab, setSelectedTab] = useState('body')
+
+  const [searchOrFilterActive, setSearchOrFilterActive] = useState(
+    Math.random() < 0.5,
+  )
+
+  const [queryParams, setQueryParams] = useState({
+    filters: [],
+    search: '',
+  })
+
+  useEffect(() => {
+    if (queryParams.filters.length === 0 && queryParams.search === '') {
+      setSearchOrFilterActive(false)
+    } else {
+      setSearchOrFilterActive(true)
+    }
+  }, [queryParams])
 
   const {
     GET_BOOK,
@@ -779,48 +797,73 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
               <BookUpload book={data && data.getBook} />
             </ActionRow>
           </PermissionsGate>
-          <Tabs
-            activeKey={selectedTab}
-            onChangeTab={handleTabChange}
-            outlined
-            tabItems={data.getBook.divisions.map((section, sectionIndex) => {
-              const { label } = section
-              return {
-                key: label,
-                label: (
-                  <TabHeaderLabel>
-                    {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-                  </TabHeaderLabel>
-                ),
-                content: (
-                  <DivisionWrapper
-                    addPartFn={addPartFn}
-                    allowedStatusesToMove={allowedStatusesToMove}
-                    book={data?.getBook}
-                    canDragItemsInDivision={canDragItemsInDivision}
-                    collapseAll={collapseAll}
-                    collapsed={collapsed}
-                    handleCollapseAll={handleCollapseAll}
-                    handleDragComponent={handleDragComponent}
-                    handleRowClick={handleRowClick}
-                    handleUpdateOrder={handleUpdateOrder}
-                    isMoved={isMoved}
-                    key={section.id}
-                    section={section}
-                    selectAll={selectAll}
-                    selectedRows={selectedRows}
-                    setCollapsedPart={setCollapsedPart}
-                    setModalValues={setModalValues}
-                    setPartIsOpen={setPartIsOpen}
-                    setSelectAll={setSelectAll}
-                    setSelectedRows={setSelectedRows}
-                    showHeaderRightComponent={showHeaderRightComponent}
-                    treeList={treeList}
-                  />
-                ),
-              }
-            })}
-          />
+          {searchOrFilterActive ? (
+            <div>
+              <row>
+                {/* MultiSelect Status */}
+                {/* Last Updated */}
+                {/* Last Published */}
+                {/* Filter Checkbox */}
+                {/* Search Input */}
+                {/* Search Button */}
+                {/* Clear Button */}
+              </row>
+              <SearchResultList
+                endIndex={0}
+                loading={false}
+                onClickResult={() => {}}
+                searchResults={[]}
+                selectedRows={[]}
+                setSelectedRows={() => {}}
+                sortOrder="updatedAt"
+                startIndex={0}
+                totalResults={0}
+              />
+            </div>
+          ) : (
+            <Tabs
+              activeKey="body"
+              onChangeTab={handleTabChange}
+              outlined
+              tabItems={data.getBook.divisions.map((section, sectionIndex) => {
+                const { label } = section
+                return {
+                  key: label,
+                  label: (
+                    <TabHeaderLabel>
+                      {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+                    </TabHeaderLabel>
+                  ),
+                  content: (
+                    <DivisionWrapper
+                      addPartFn={addPartFn}
+                      allowedStatusesToMove={allowedStatusesToMove}
+                      book={data?.getBook}
+                      canDragItemsInDivision={canDragItemsInDivision}
+                      collapseAll={collapseAll}
+                      collapsed={collapsed}
+                      handleCollapseAll={handleCollapseAll}
+                      handleDragComponent={handleDragComponent}
+                      handleRowClick={handleRowClick}
+                      handleUpdateOrder={handleUpdateOrder}
+                      isMoved={isMoved}
+                      key={section.id}
+                      section={section}
+                      selectAll={selectAll}
+                      selectedRows={selectedRows}
+                      setCollapsedPart={setCollapsedPart}
+                      setModalValues={setModalValues}
+                      setPartIsOpen={setPartIsOpen}
+                      setSelectAll={setSelectAll}
+                      setSelectedRows={setSelectedRows}
+                      showHeaderRightComponent={showHeaderRightComponent}
+                      treeList={treeList}
+                    />
+                  ),
+                }
+              })}
+            />
+          )}
         </Root>
       </PermissionsGate>{' '}
       {publishing && <FixedLoader title="Publishing in progress..." />}
