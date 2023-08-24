@@ -179,6 +179,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const [searchValue, setSearchValue] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [selectedStatus, setSelectedStatus] = useState(null)
+  const [selectedDivision, setSelectedDivision] = useState(null)
 
   useEffect(() => {
     if (queryParams.filters.length === 0 && queryParams.search === '') {
@@ -804,6 +805,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     }
   }
 
+  const handelDivisionChange = selectedOption => {
+    setSelectedDivision(selectedOption)
+  }
+
   return (
     <RootPage>
       <BookPartModal
@@ -870,9 +875,14 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                     <Filter
                       data-test-id="division-select"
                       isClearable
-                      // onChange={}
-                      // options={}
+                      onChange={handelDivisionChange}
+                      options={[
+                        { value: 'front-matter', label: 'Front' },
+                        { value: 'body', label: 'Body' },
+                        { value: 'back-matter', label: 'Back' },
+                      ]}
                       placeholder="Division"
+                      value={selectedDivision}
                     />
 
                     {/* MultiSelect Status */}
