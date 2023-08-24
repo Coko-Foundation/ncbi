@@ -349,12 +349,16 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      let bookComponents = await BookComponent.query()
-        .where({
-          bookId: book.id,
-          parentId: null,
-        })
-        .whereIn('id', book.bookComponents)
+      const bookComponentsQuery = BookComponent.query().where({
+        bookId: book.id,
+        parentId: null,
+      })
+
+      if (book.bookComponents) {
+        bookComponentsQuery.whereIn('id', book.bookComponents)
+      }
+
+      let bookComponents = await bookComponentsQuery
 
       const allIssues = await Issue.query()
         .whereIn(

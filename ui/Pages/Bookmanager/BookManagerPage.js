@@ -25,7 +25,8 @@ const BookManagerPage = ({
 
   if (loading) return <Spinner label="Loading data..." pageLoader />
 
-  const chapterIndependently = data?.getBook.settings.chapterIndependently
+  const chapterIndependently =
+    data?.getBook.results.settings.chapterIndependently
 
   if (chapterIndependently)
     return (

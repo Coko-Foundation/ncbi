@@ -117,11 +117,11 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     REPEAT_BOOK_COMPONENT,
   } = query
 
-  const tocComponent = data?.getBook.toc
+  const tocComponent = data?.getBook.results.toc
 
-  const chapterProcessedSourceType = data?.getBook?.collection
-    ? !!data?.getBook?.collection?.metadata?.chapterProcessedSourceType
-    : !!data?.getBook?.metadata?.sourceType
+  const chapterProcessedSourceType = data?.getBook.results?.collection
+    ? !!data?.getBook.results?.collection?.metadata?.chapterProcessedSourceType
+    : !!data?.getBook.results?.metadata?.sourceType
 
   const { data: organizationData, loading: organizationLoading } = useQuery(
     GET_ORGANIZATION,
@@ -131,10 +131,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   )
 
   const differentOrganizations =
-    organizationId !== data?.getBook.organisation.id
+    organizationId !== data?.getBook.results.organisation.id
 
   const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
-    variables: { id: data?.getBook.organisation.id },
+    variables: { id: data?.getBook.results.organisation.id },
     skip: !differentOrganizations,
   })
 
@@ -146,8 +146,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     differentOrganizations,
   })
 
-  const workflow = data?.getBook.workflow
-  const chapterIndependently = data?.getBook.settings.chapterIndependently
+  const workflow = data?.getBook.results.workflow
+
+  const chapterIndependently =
+    data?.getBook.results.settings.chapterIndependently
 
   const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
     UPDATE_BOOK_COMPONENT_ORDER,
@@ -214,14 +216,15 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   }) => {
     const correctDivision =
       divisionId &&
-      data.getBook.divisions.findIndex(x => x.id === divisionId) > -1
+      data.getBook.results.divisions.findIndex(x => x.id === divisionId) > -1
 
     const correctPart = partId
-      ? data.getBook.parts.findIndex(x => x.id === partId) > -1
+      ? data.getBook.results.parts.findIndex(x => x.id === partId) > -1
       : true
 
     const div =
-      divisionId && data.getBook.divisions.find(x => x.id === divisionId)
+      divisionId &&
+      data.getBook.results.divisions.find(x => x.id === divisionId)
 
     let idPart = partId
 
@@ -234,7 +237,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
         const dataUpdate = cloneDeep(data)
 
         const updatedData = casheUpdate({
-          dataUpdate: dataUpdate.getBook,
+          dataUpdate: dataUpdate.getBook.results,
           divisionId,
           id,
           index: index < 0 ? 0 : index,
@@ -245,7 +248,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
           data: cloneDeep({ getBook: updatedData }),
           query: query.GET_BOOK_USERS,
           variables: {
-            id: data.getBook.id,
+            id: data.getBook.results.id,
             input: {
               skip: 0,
               sort: { direction: 'asc', field: ['username'] },
@@ -327,7 +330,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const handlePublish = () => {
     if (chapterProcessedSourceType) {
-      data?.getBook.settings.approvalPreviewer
+      data?.getBook.results.settings.approvalPreviewer
         ? setReviewConfirmIsOpen(true)
         : setConfirmIsOpen(true)
     } else {
@@ -345,13 +348,13 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     })
   }
 
-  const body = data?.getBook.divisions.find(div => div.label === 'body')
+  const body = data?.getBook.results.divisions.find(div => div.label === 'body')
 
-  const frontMatter = data?.getBook.divisions.find(
+  const frontMatter = data?.getBook.results.divisions.find(
     div => div.label === 'frontMatter',
   )
 
-  const backMatter = data?.getBook.divisions.find(
+  const backMatter = data?.getBook.results.divisions.find(
     div => div.label === 'backMatter',
   )
 
@@ -410,7 +413,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     selectedRows.every(x => isAllowedToMoveOne(x, bodyDivisionId))
 
   const parentParts = selectedParentParts({
-    book: data?.getBook,
+    book: data?.getBook.results,
     bookComponentId: selectedRows.length === 1 && selectedRows[0].id,
   })
 
@@ -423,12 +426,12 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     canPublishMultiple({
       currentUser,
       organizationId,
-      bookId: data?.getBook.id,
+      bookId: data?.getBook.results.id,
       bookComponentId: selectedRows.map(x => x.id),
-    }) && data?.getBook.settings.approvalOrgAdminEditor
+    }) && data?.getBook.results.settings.approvalOrgAdminEditor
 
   const getReviewData = () => {
-    const userRoles = data?.getBook.teams.filter(
+    const userRoles = data?.getBook.results.teams.filter(
       item => item.role === 'previewer',
     )
 
@@ -536,7 +539,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     if (collapseAll) {
       setCollapsed(
         cloneDeep(
-          data?.getBook?.bookComponents.map(itm => {
+          data?.getBook?.results.bookComponents.map(itm => {
             if (itm.componentType === PART) {
               return itm.id
             }
@@ -555,7 +558,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       setSelectedRows([
         ...selectedRows,
         ...cloneDeep(
-          data?.getBook?.bookComponents.filter(
+          data?.getBook?.results.bookComponents.filter(
             itm =>
               itm.componentType !== PART &&
               itm.status !== 'converting' &&
@@ -583,11 +586,11 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   }, [selectAll.backMatter])
 
   useEffect(() => {
-    if (data && data.getBook) {
+    if (data && data.getBook.results) {
       const updatedSelection = selectedRows.map(item => {
         let selectedItem = item
 
-        data.getBook.divisions.forEach(div => {
+        data.getBook.results.divisions.forEach(div => {
           div.bookComponents.forEach(bc => {
             if (item.id === bc.id) {
               selectedItem = bc
@@ -616,11 +619,12 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     })
   })
 
-  const partsList = data?.getBook && bodyPartsList(data?.getBook)
+  const partsList =
+    data?.getBook.results && bodyPartsList(data?.getBook.results)
 
   const showHeaderRightComponent = section =>
     section.label === 'body' &&
-    data?.getBook?.settings.toc.group_chapters_in_parts
+    data?.getBook?.results.settings.toc.group_chapters_in_parts
 
   const addPartFn = e => {
     e.stopPropagation()
@@ -648,7 +652,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       moveIndex,
       client,
       data,
-      bookData: data?.getBook,
+      bookData: data?.getBook.results,
     })
 
     return returnObj
@@ -660,11 +664,11 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   }
 
   const canDragItemsInDivision =
-    data?.getBook?.settings?.toc?.order_chapters_by === 'manual'
+    data?.getBook?.results?.settings?.toc?.order_chapters_by === 'manual'
 
   const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
     const finalPostObject = {
-      bookId: data?.getBook.id,
+      bookId: data?.getBook.results.id,
       divisionId: bodyDivisionId,
       ids: selectedBookComponents.map(x => x.id),
       index: 0,
@@ -691,7 +695,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const repeatChapters = ({ selectedBookComponents, selectedParts }) => {
     const finalPostObject = {
-      bookId: data?.getBook.id,
+      bookId: data?.getBook.results.id,
       componentId: selectedBookComponents[0].id,
       partIds: selectedParts,
     }
@@ -715,7 +719,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   return (
     <RootPage>
       <BookPartModal
-        book={data?.getBook}
+        book={data?.getBook.results}
         modalIsOpen={modalPartIsOpen}
         setIsOpen={setPartIsOpen}
         values={modalValues}
@@ -724,19 +728,19 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
         childrenRight={
           <ButtonGroup>
             <PermissionsGate scopes={['view-book-metadata']}>
-              <BookMetadata book={data && data.getBook} />
+              <BookMetadata book={data && data.getBook.results} />
             </PermissionsGate>
 
             <PermissionsGate scopes={['view-book-settings']}>
               <BookSettings
-                book={data && data.getBook}
+                book={data && data.getBook.results}
                 collectionOptions={collectionOptions}
                 loading={organizationLoading}
               />
             </PermissionsGate>
 
             <PermissionsGate scopes={['view-book-team']}>
-              <BookTeams book={data && data.getBook} />
+              <BookTeams book={data && data.getBook.results} />
             </PermissionsGate>
 
             <PermissionsGate scopes={['view-book-toc']}>
@@ -758,7 +762,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
             <FilterButton />
           </ButtonGroup>
         }
-        title={data?.getBook.title}
+        title={data?.getBook.results.title}
         type={
           workflow === 'word' || chapterIndependently
             ? 'bookWithChapters'
@@ -770,50 +774,52 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
         <Root>
           <PermissionsGate scopes={['upload-bulk-chapters']}>
             <ActionRow>
-              <BookUpload book={data && data.getBook} />
+              <BookUpload book={data && data.getBook.results} />
             </ActionRow>
           </PermissionsGate>
           <Tabs
             activeKey="body"
             onChangeTab={handleTabChange}
             outlined
-            tabItems={data.getBook.divisions.map((section, sectionIndex) => {
-              const { label } = section
-              return {
-                key: label,
-                label: (
-                  <TabHeaderLabel>
-                    {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-                  </TabHeaderLabel>
-                ),
-                content: (
-                  <DivisionWrapper
-                    addPartFn={addPartFn}
-                    allowedStatusesToMove={allowedStatusesToMove}
-                    book={data?.getBook}
-                    canDragItemsInDivision={canDragItemsInDivision}
-                    collapseAll={collapseAll}
-                    collapsed={collapsed}
-                    handleCollapseAll={handleCollapseAll}
-                    handleDragComponent={handleDragComponent}
-                    handleRowClick={handleRowClick}
-                    handleUpdateOrder={handleUpdateOrder}
-                    isMoved={isMoved}
-                    key={section.id}
-                    section={section}
-                    selectAll={selectAll}
-                    selectedRows={selectedRows}
-                    setCollapsedPart={setCollapsedPart}
-                    setModalValues={setModalValues}
-                    setPartIsOpen={setPartIsOpen}
-                    setSelectAll={setSelectAll}
-                    setSelectedRows={setSelectedRows}
-                    showHeaderRightComponent={showHeaderRightComponent}
-                    treeList={treeList}
-                  />
-                ),
-              }
-            })}
+            tabItems={data.getBook.results.divisions.map(
+              (section, sectionIndex) => {
+                const { label } = section
+                return {
+                  key: label,
+                  label: (
+                    <TabHeaderLabel>
+                      {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+                    </TabHeaderLabel>
+                  ),
+                  content: (
+                    <DivisionWrapper
+                      addPartFn={addPartFn}
+                      allowedStatusesToMove={allowedStatusesToMove}
+                      book={data?.getBook.results}
+                      canDragItemsInDivision={canDragItemsInDivision}
+                      collapseAll={collapseAll}
+                      collapsed={collapsed}
+                      handleCollapseAll={handleCollapseAll}
+                      handleDragComponent={handleDragComponent}
+                      handleRowClick={handleRowClick}
+                      handleUpdateOrder={handleUpdateOrder}
+                      isMoved={isMoved}
+                      key={section.id}
+                      section={section}
+                      selectAll={selectAll}
+                      selectedRows={selectedRows}
+                      setCollapsedPart={setCollapsedPart}
+                      setModalValues={setModalValues}
+                      setPartIsOpen={setPartIsOpen}
+                      setSelectAll={setSelectAll}
+                      setSelectedRows={setSelectedRows}
+                      showHeaderRightComponent={showHeaderRightComponent}
+                      treeList={treeList}
+                    />
+                  ),
+                }
+              },
+            )}
           />
         </Root>
       </PermissionsGate>{' '}
@@ -873,7 +879,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
               </Button>
             </PermissionsGate>
 
-            {data?.getBook?.settings.toc.group_chapters_in_parts && (
+            {data?.getBook.results?.settings.toc.group_chapters_in_parts && (
               <PermissionsGate scopes={['move-book-to']}>
                 <MoveComponents
                   bodyId={bodyDivisionId}
@@ -889,7 +895,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 />
               </PermissionsGate>
             )}
-            {data?.getBook?.settings.toc.group_chapters_in_parts && (
+            {data?.getBook.results?.settings.toc.group_chapters_in_parts && (
               <PermissionsGate scopes={['repeat-book-to']}>
                 <MoveComponents
                   idDisabled={!isAllowedToRepeatChapters}

@@ -12,10 +12,12 @@ const NAVIGATION_ORGANIZATION = gql`
 const NAVIGATION_BOOK = gql`
   query NavigationBook($id: ID!) {
     getBook(id: $id) {
-      id
-      title
-      settings {
-        chapterIndependently
+      results {
+        id
+        title
+        settings {
+          chapterIndependently
+        }
       }
     }
   }
