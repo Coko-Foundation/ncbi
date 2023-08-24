@@ -3,19 +3,16 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { forwardRef, useRef } from 'react'
+import React from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-import { get, /* cloneDeep, */ uniq } from 'lodash'
+import { get, uniq } from 'lodash'
 import { th, grid } from '@pubsweet/ui-toolkit'
-import * as icons from 'react-feather'
 import Status from '../../../components/Status'
 import Checkbox from '../../../components/common/Checkbox'
 import { TOCLabel, Tag } from '../../../components/common'
-// import LastPublishedDate from '../Book/Row/PublishedDate'
-import PermissionsGate from '../../../common/PermissionsGate'
+import { getLongDate } from '../../../common/utils'
 
-// #region  Styles
 const Wrapper = styled.div`
   opacity: ${props => (props.hide ? 0 : 1)};
   padding-left: ${props => props.space};
@@ -24,7 +21,6 @@ const Wrapper = styled.div`
 const BookComponentStyled = styled.div`
   background-color: ${props =>
     props.checked || props.highlight ? th('colorTextPlaceholder') : 'none'};
-  /* background: ${props => (props.highlight ? '#eee' : 'transparent')}; */
 
   border-bottom: 1px solid ${th('colorTextPlaceholder')};
   display: flex;
@@ -127,38 +123,6 @@ const ChapterNumber = styled.div`
   margin: 0 8px 0px 0px;
 `
 
-const MoveIconContainer = styled.span`
-  cursor: grab;
-  display: inline-flex;
-  padding: calc(${th('gridUnit')} / 2);
-
-  svg {
-    height: calc(${props => props.size} * ${th('gridUnit')});
-    stroke: ${props => props.theme[props.color] || props.theme.colorText};
-    width: calc(${props => props.size} * ${th('gridUnit')});
-  }
-`
-
-// #endregion
-
-const MoveIcon = forwardRef(
-  ({ children, color, size = 3, theme, testId, ...props }, ref) => {
-    const icon = icons.Move
-
-    return (
-      <MoveIconContainer
-        color="colorText"
-        data-test-id={testId}
-        ref={ref}
-        role="img"
-        size={size}
-      >
-        {icon ? icon({}) : ''}
-      </MoveIconContainer>
-    )
-  },
-)
-
 const getLatestFileStatus = (sourceFiles, convertedFiles) => {
   const sortedSource = sourceFiles.sort((a, b) => {
     return new Date(b.created) - new Date(a.created)
@@ -196,20 +160,6 @@ const getLatestFileStatus = (sourceFiles, convertedFiles) => {
   return ''
 }
 
-// const Delayed = ({ children, waitBeforeShow = 500 }) => {
-//   const [isShown, setIsShown] = useState(false)
-
-//   useEffect(() => {
-//     const timer = setTimeout(() => {
-//       setIsShown(true)
-//     }, waitBeforeShow)
-
-//     return () => clearTimeout(timer)
-//   }, [waitBeforeShow])
-
-//   return isShown ? children : null
-// }
-
 const RowElement = ({
   book,
   divisionName,
@@ -225,17 +175,11 @@ const RowElement = ({
   setCollapsed,
   disableCheck,
   isOver,
-  canDrag,
   counter,
   style,
   highlight,
   updateOrder,
-  dragComponent,
 }) => {
-  const elementRef = useRef(null)
-  const dragHandlerRef = useRef(null)
-  // const targetRow = row
-
   let isChecked = !!(
     selectedRows.length && selectedRows.find(x => x.id === row.id)
   )
@@ -311,14 +255,6 @@ const RowElement = ({
     }
   }
 
-  let space = ''
-
-  if (row.level === 1) {
-    space = '33px'
-  } else if (row.level === 2) {
-    space = '65px'
-  }
-
   const tagLabel = row.componentType === 'part' ? 'Part' : divisionName
 
   return (
@@ -327,9 +263,6 @@ const RowElement = ({
       data-type={row.componentType}
       hide={false}
       index={index}
-      ref={elementRef}
-      space={space}
-      style={style}
     >
       <BookComponentStyled
         checked={isChecked}
@@ -343,12 +276,6 @@ const RowElement = ({
           }}
         >
           <Flex>
-            {canDrag && (
-              <PermissionsGate scopes={['order-by-drag-drop']}>
-                <MoveIcon ref={dragHandlerRef} testId={`${row?.title}-dnd`} />
-              </PermissionsGate>
-            )}
-
             <CenterSpan>
               {showRowDetails && (
                 <Checkbox
@@ -446,7 +373,20 @@ const RowElement = ({
                 </Label>
               </Column>
               <Column flexgrow={1} onClick={() => onRowClick(row)}>
-                {/* <Delayed> <LastPublishedDate row={row} /> </Delayed> */}
+                <CenterSpan>
+                  <Label>
+                    <span>Last Published:</span>
+                    <span
+                      title={
+                        row.publishedDate ? getLongDate(row.publishedDate) : ''
+                      }
+                    >
+                      {row.publishedDate
+                        ? `${moment(row.publishedDate).fromNow()}`
+                        : '-'}
+                    </span>
+                  </Label>
+                </CenterSpan>
               </Column>
               <Column flexgrow={2}>
                 <Label>

@@ -31,6 +31,7 @@ const data = n =>
       'tagging',
       'failed',
     ]),
+    publishedDate: faker.random.arrayElement([faker.date.past(), '']),
   }))
 
 const mockSearchCall = (count = 50) => {
