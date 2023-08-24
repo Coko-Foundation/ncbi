@@ -5,6 +5,7 @@
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
+import { debounce } from 'lodash'
 import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
 import { grid } from '@pubsweet/ui-toolkit'
@@ -12,6 +13,7 @@ import { grid } from '@pubsweet/ui-toolkit'
 import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
+import ConstantsContext from '../../../../app/constantsContext'
 import {
   ActionBar as uiActionBar,
   BookHeader,
@@ -22,6 +24,7 @@ import {
   Notification,
   Status,
   Tabs as UITabs,
+  Checkbox,
 } from '../../../components'
 
 import {
@@ -46,6 +49,8 @@ import {
   bodyPartsList,
   selectedParentParts,
 } from '../bookManagerFunctions'
+
+import { Search, Select } from '../../../components/common'
 
 import MoveComponents from '../../../components/MoveComponents'
 import PermissionsGate from '../../../common/PermissionsGate'
@@ -77,8 +82,56 @@ const TabHeaderLabel = styled.span`
 
 const ActionBar = styled(uiActionBar)``
 
-const ActionRow = styled.div`
-  padding: ${grid(1)};
+// const ActionRow = styled.div`
+//   padding: ${grid(1)};
+// `
+
+const Container = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+`
+
+const SearchContainer = styled.div`
+  display: flex;
+  align-items: center;
+  margin: 4px;
+`
+
+const SearchInput = styled(Search)`
+  width: 30%;
+`
+
+const ClearButton = styled(Button)`
+  height: 33px;
+  background-color: white;
+  border: 1px solid blue;
+  color: blue;
+  margin-left: 5px;
+`
+
+const SearchButton = styled(Button)`
+  height: 33px;
+  margin-left: ${grid(2)};
+`
+
+const StyledCheckbox = styled(Checkbox)`
+  margin: 0 ${grid(2)};
+`
+
+const FiltersRow = styled.div`
+  display: flex;
+  justify-content: flex-start;
+`
+
+const Filter = styled(Select)`
+  width: 150px;
+  border: 1px solid blue;
+  color: blue;
+
+  &:not(:last-child) {
+    margin-right: ${grid(1)};
+  }
 `
 
 const PART = 'part'
@@ -89,6 +142,8 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const history = useHistory()
   const { bookId, organizationId } = useParams()
   const client = useApolloClient()
+  const { s } = useContext(ConstantsContext)
+  const delay = 1000
 
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
   const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
@@ -120,6 +175,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     filters: [],
     search: '',
   })
+
+  const [searchValue, setSearchValue] = useState('')
+  const [showFilters, setShowFilters] = useState(false)
+  const [selectedStatus, setSelectedStatus] = useState(null)
 
   useEffect(() => {
     if (queryParams.filters.length === 0 && queryParams.search === '') {
@@ -736,6 +795,15 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   if (!treeList) return null
 
+  const showFilter = () => {
+    if (showFilters) {
+      setShowFilters(!showFilters)
+      setSelectedStatus(null)
+    } else {
+      setShowFilters(!showFilters)
+    }
+  }
+
   return (
     <RootPage>
       <BookPartModal
@@ -793,21 +861,117 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       <PermissionsGate scopes={['view-book']} showPermissionInfo>
         <Root>
           <PermissionsGate scopes={['upload-bulk-chapters']}>
-            <ActionRow>
+            <Container>
               <BookUpload book={data && data.getBook} />
-            </ActionRow>
+              <SearchContainer>
+                {showFilters && (
+                  <FiltersRow>
+                    {/* Division Select */}
+                    <Filter
+                      data-test-id="division-select"
+                      isClearable
+                      // onChange={}
+                      // options={}
+                      placeholder="Division"
+                    />
+
+                    {/* MultiSelect Status */}
+                    <Filter
+                      data-test-id="status-select"
+                      isClearable
+                      isMulti
+                      onChange={selectedOptions => {
+                        if (!selectedOptions) setSelectedStatus([])
+                        else
+                          setSelectedStatus(
+                            selectedOptions.map(option => option.value),
+                          )
+                      }}
+                      options={[
+                        { value: 'new-book', label: s('status.newBook') },
+                        {
+                          value: 'converting',
+                          label: s('status.converting'),
+                        },
+                        {
+                          value: 'in-production',
+                          label: s('status.inProduction'),
+                        },
+                        { value: 'tagging', label: s('status.tagging') },
+                        { value: 'preview', label: s('status.preview') },
+                        { value: 'in-review', label: s('status.inReview') },
+                        { value: 'published', label: s('status.published') },
+                        {
+                          value: 'conversion-errors',
+                          label: s('status.conversionErrors'),
+                        },
+                        {
+                          value: 'loading-errors',
+                          label: s('status.loadingErrors'),
+                        },
+                        {
+                          value: 'submission-errors',
+                          label: s('status.submissionErrors'),
+                        },
+                        {
+                          value: 'failed',
+                          label: s('status.failed'),
+                        },
+                      ]}
+                      placeholder="Status"
+                    />
+
+                    {/* Last Updated */}
+                    <Filter
+                      data-test-id="last-update-filter"
+                      isClearable
+                      // onChange={}
+                      // options={}
+                      placeholder="Last Update"
+                    />
+
+                    {/* Last Published */}
+                    <Filter
+                      data-test-id="last-published-filter"
+                      isClearable
+                      // onChange={}
+                      // options={}
+                      placeholder="Last Published"
+                    />
+                  </FiltersRow>
+                )}
+
+                {/* Filter Checkbox */}
+                <StyledCheckbox
+                  checked={showFilters}
+                  data-test-id="show-filter-checkbox"
+                  label="Show filters"
+                  onClick={() => showFilter()}
+                />
+
+                {/* Search Input */}
+                <SearchInput
+                  triggerSearch={debounce(v => {
+                    setSearchValue(v)
+                  }, delay)}
+                />
+
+                {/* Search Button */}
+                <SearchButton
+                  // onClick={() => handleSearchButtonClick()}
+                  status="primary"
+                >
+                  Search
+                </SearchButton>
+
+                {/* Clear Button */}
+                <ClearButton>Clear</ClearButton>
+              </SearchContainer>
+            </Container>
           </PermissionsGate>
           {searchOrFilterActive ? (
             <div>
-              <row>
-                {/* MultiSelect Status */}
-                {/* Last Updated */}
-                {/* Last Published */}
-                {/* Filter Checkbox */}
-                {/* Search Input */}
-                {/* Search Button */}
-                {/* Clear Button */}
-              </row>
+              <row />
               <SearchResultList
                 endIndex={0}
                 loading={false}
