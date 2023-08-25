@@ -32,6 +32,7 @@ const BookManagerPage = ({
     query.GET_BOOK,
     {
       variables,
+      fetchPolicy: 'network-only',
     },
   )
 
