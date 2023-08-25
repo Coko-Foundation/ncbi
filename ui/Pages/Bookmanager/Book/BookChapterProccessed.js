@@ -105,7 +105,6 @@ const SearchInput = styled(Search)`
 const ClearButton = styled(Button)`
   height: 33px;
   background-color: white;
-  border: 1px solid blue;
   color: blue;
   margin-left: 5px;
 `
@@ -126,7 +125,6 @@ const FiltersRow = styled.div`
 
 const Filter = styled(Select)`
   width: 150px;
-  border: 1px solid blue;
   color: blue;
 
   &:not(:last-child) {
@@ -182,7 +180,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const [selectedDivision, setSelectedDivision] = useState(null)
 
   useEffect(() => {
-    if (queryParams.filters.length === 0 && queryParams.search === '') {
+    if (
+      queryParams.filters.length === 0 &&
+      queryParams.search === '' &&
+    ) {
       setSearchOrFilterActive(false)
     } else {
       setSearchOrFilterActive(true)
@@ -981,7 +982,6 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
           </PermissionsGate>
           {searchOrFilterActive ? (
             <div>
-              <row />
               <SearchResultList
                 endIndex={0}
                 loading={false}
