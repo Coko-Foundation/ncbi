@@ -104,7 +104,6 @@ const SearchInput = styled(Search)`
 
 const ClearButton = styled(Button)`
   background-color: white;
-  color: blue;
   height: 33px;
   margin-left: 5px;
 `
@@ -176,7 +175,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const [/* searchValue, */ setSearchValue] = useState('')
   const [showFilters, setShowFilters] = useState(false)
-  const [/* selectedStatus, */ setSelectedStatus] = useState(null)
+  const [/* selectedStatus, */ setSelectedStatus] = useState([])
   const [selectedDivision, setSelectedDivision] = useState(null)
 
   useEffect(() => {
@@ -973,7 +972,15 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 </SearchButton>
 
                 {/* Clear Button */}
-                <ClearButton>Clear</ClearButton>
+                <ClearButton
+                  onClick={() => {
+                    // refetch()
+                  }}
+                  outlined
+                  status="primary"
+                >
+                  Clear
+                </ClearButton>
               </SearchContainer>
             </Container>
           </PermissionsGate>
