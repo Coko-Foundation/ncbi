@@ -10,7 +10,7 @@ const StyledTextField = styled(TextField)`
   width: 400px;
 `
 
-const Search = ({ triggerSearch }) => {
+const Search = ({ triggerSearch, className }) => {
   const [textSearch, setTextSearch] = useState('')
 
   const handleChange = e => {
@@ -22,6 +22,7 @@ const Search = ({ triggerSearch }) => {
 
   return (
     <StyledTextField
+      className={className}
       onChange={handleChange}
       placeholder="Search"
       value={textSearch}

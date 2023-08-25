@@ -87,25 +87,25 @@ const ActionBar = styled(uiActionBar)``
 // `
 
 const Container = styled.div`
+  align-items: center;
   display: flex;
   justify-content: space-between;
-  align-items: center;
 `
 
 const SearchContainer = styled.div`
-  display: flex;
   align-items: center;
+  display: flex;
   margin: 4px;
 `
 
 const SearchInput = styled(Search)`
-  width: 30%;
+  width: 240px;
 `
 
 const ClearButton = styled(Button)`
-  height: 33px;
   background-color: white;
   color: blue;
+  height: 33px;
   margin-left: 5px;
 `
 
@@ -124,8 +124,8 @@ const FiltersRow = styled.div`
 `
 
 const Filter = styled(Select)`
-  width: 150px;
   color: blue;
+  width: 150px;
 
   &:not(:last-child) {
     margin-right: ${grid(1)};
@@ -169,21 +169,18 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     Math.random() < 0.5,
   )
 
-  const [queryParams, setQueryParams] = useState({
+  const [queryParams /* setQueryParams */] = useState({
     filters: [],
     search: '',
   })
 
-  const [searchValue, setSearchValue] = useState('')
+  const [/* searchValue, */ setSearchValue] = useState('')
   const [showFilters, setShowFilters] = useState(false)
-  const [selectedStatus, setSelectedStatus] = useState(null)
+  const [/* selectedStatus, */ setSelectedStatus] = useState(null)
   const [selectedDivision, setSelectedDivision] = useState(null)
 
   useEffect(() => {
-    if (
-      queryParams.filters.length === 0 &&
-      queryParams.search === '' &&
-    ) {
+    if (queryParams.filters.length === 0 && queryParams.search === '') {
       setSearchOrFilterActive(false)
     } else {
       setSearchOrFilterActive(true)
