@@ -173,7 +173,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     search: '',
   })
 
-  const [/* searchValue, */ setSearchValue] = useState('')
+  const [searchValue, setSearchValue] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [/* selectedStatus, */ setSelectedStatus] = useState([])
   const [selectedDivision, setSelectedDivision] = useState(null)
@@ -806,6 +806,12 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     setSelectedDivision(selectedOption)
   }
 
+  const clearFiltersAndSearch = () => {
+    setSelectedDivision(null)
+    setSelectedStatus([])
+    setSearchValue('')
+  }
+
   return (
     <RootPage>
       <BookPartModal
@@ -961,6 +967,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                   triggerSearch={debounce(v => {
                     setSearchValue(v)
                   }, delay)}
+                  value={searchValue}
                 />
 
                 {/* Search Button */}
@@ -973,9 +980,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
                 {/* Clear Button */}
                 <ClearButton
-                  onClick={() => {
-                    // refetch()
-                  }}
+                  onClick={clearFiltersAndSearch}
                   outlined
                   status="primary"
                 >
