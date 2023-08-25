@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React from 'react'
+import React, { useState } from 'react'
 import { useQuery } from '@apollo/client'
 import query from './graphql'
 import { Spinner } from '../../components'
@@ -12,16 +12,22 @@ const BookManagerPage = ({
     params: { bookId, organizationId },
   },
 }) => {
-  const { data, loading, subscribeToMore } = useQuery(query.GET_BOOK, {
-    variables: {
-      id: bookId,
-      input: {
-        skip: 0,
-        sort: { direction: 'asc', field: ['username'] },
-        take: 10,
-      },
-    },
+  const PAGE_SIZE = 3
+  const [isChangingPage, setIsChangingPage] = useState(false)
+
+  const [variables, setPageVariables] = useState({
+    id: bookId,
+    divisionLabel: ['body'],
+    skip: 0,
+    take: PAGE_SIZE,
   })
+
+  const { data, loading, subscribeToMore, fetchMore } = useQuery(
+    query.GET_BOOK,
+    {
+      variables,
+    },
+  )
 
   if (loading) return <Spinner label="Loading data..." pageLoader />
 
@@ -30,7 +36,16 @@ const BookManagerPage = ({
 
   if (chapterIndependently)
     return (
-      <BookChapterProccessed data={data} subscribeToMore={subscribeToMore} />
+      <BookChapterProccessed
+        data={data}
+        fetchMore={fetchMore}
+        isChangingPage={isChangingPage}
+        pageSize={PAGE_SIZE}
+        pageVariables={variables}
+        setIsChangingPage={setIsChangingPage}
+        setPageVariables={setPageVariables}
+        subscribeToMore={subscribeToMore}
+      />
     )
 
   if (!chapterIndependently) {

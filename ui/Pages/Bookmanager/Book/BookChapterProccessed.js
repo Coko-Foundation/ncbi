@@ -22,6 +22,7 @@ import {
   Notification,
   Status,
   Tabs,
+  Pagination,
 } from '../../../components'
 
 import {
@@ -80,8 +81,16 @@ const ActionRow = styled.div`
 const PART = 'part'
 // eslint-disable-next-line no-unused-vars
 const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
+const DEFAULT_TAB = 'body'
 
-const BookManagerPage = ({ data, subscribeToMore }) => {
+const BookManagerPage = ({
+  data,
+  pageSize,
+  pageVariables,
+  setIsChangingPage,
+  setPageVariables,
+  subscribeToMore,
+}) => {
   const history = useHistory()
   const { bookId, organizationId } = useParams()
   const client = useApolloClient()
@@ -90,13 +99,21 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([])
-  const [collapseAll, setCollapseAll] = useState(false)
+  const [collapseAll, setCollapseAll] = useState(true)
 
   const [selectAll, setSelectAll] = useState({
     frontMatter: false,
     body: false,
     backMatter: false,
   })
+
+  const [currentPages, setCurrentPages] = useState({
+    frontMatter: 1,
+    body: pageVariables.skip / pageVariables.take + 1,
+    backMatter: 1,
+  })
+
+  const [activeTab, setActiveTab] = useState(DEFAULT_TAB)
 
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
@@ -338,7 +355,18 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     }
   }
 
-  const handleTabChange = () => {
+  const handleTabChange = async selectedTab => {
+    setIsChangingPage(true)
+
+    const variables = {
+      id: data?.getBook.results.id,
+      divisionLabel: [selectedTab],
+      skip: pageSize * (currentPages[selectedTab] - 1),
+      take: pageSize,
+    }
+
+    setPageVariables(variables)
+
     setSelectedRows([])
 
     setSelectAll({
@@ -346,6 +374,30 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       body: false,
       backMatter: false,
     })
+
+    setActiveTab(selectedTab)
+    setIsChangingPage(false)
+  }
+
+  const handlePageChange = async page => {
+    setIsChangingPage(true)
+
+    const { currentPage } = page
+    setCurrentPages({ ...currentPages, [activeTab]: currentPage })
+    setSelectedRows([])
+
+    const variables = {
+      id: data?.getBook.results.id,
+      divisionLabel: [activeTab],
+      skip: pageSize * (currentPage - 1),
+      take: pageSize,
+    }
+
+    setPageVariables(variables)
+
+    // await fetchMore({ variables })
+
+    setIsChangingPage(false)
   }
 
   const body = data?.getBook.results.divisions.find(div => div.label === 'body')
@@ -551,7 +603,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     } else {
       setCollapsed([])
     }
-  }, [collapseAll])
+  }, [collapseAll, JSON.stringify(data?.getBook?.results.bookComponents)])
 
   const handleSelectAllForTab = tab => {
     if (selectAll[tab]) {
@@ -912,6 +964,17 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
               </PermissionsGate>
             )}
           </ButtonGroup>
+        }
+        middleComponent={
+          <Pagination
+            currentPage={currentPages[activeTab]}
+            key="pagination"
+            onPageChanged={handlePageChange}
+            pageLimit={pageSize}
+            pageNeighbours={1}
+            showFirstPage
+            totalRecords={parseInt(data?.getBook.metadata.total, 10)}
+          />
         }
       />
       <ConfirmReviewPublish

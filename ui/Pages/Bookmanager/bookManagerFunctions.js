@@ -59,54 +59,57 @@ export const getDivisionFlatOrderedList = ({
 }) => {
   const flatObj = []
 
-  division.bookComponents.forEach((item, index1) => {
-    // root elements
-    const rootEl = fullBookComponents.find(x => x.id === item)
+  division.bookComponents
+    .filter(bc => fullBookComponents.map(f => f.id).includes(bc))
+    .forEach((item, index1) => {
+      // root elements
+      const rootEl = fullBookComponents.find(x => x.id === item)
 
-    flatObj.push({
-      level: 0,
-      index: index1,
-      ...{
-        parentId: division.id,
-        parentComponentType: 'division',
-        childrenLevel: getChildren(rootEl, fullBookComponents),
-        // collapsed: collapsed.includes(item),
-        ...rootEl,
-      },
-    })
-
-    if (rootEl.bookComponents.length > 0) {
-      rootEl.bookComponents.forEach((item1, indx) => {
-        const elementLevel1 = fullBookComponents.find(x => x.id === item1)
-
-        flatObj.push({
-          level: 1,
-          index: indx,
-          ...{
-            parentId: item,
-            parentComponentType: rootEl.componentType,
-            collapsed: collapsed.includes(item),
-            childrenLevel: getChildren(elementLevel1, fullBookComponents),
-            ...elementLevel1,
-          },
-        })
-
-        if (elementLevel1.bookComponents.length > 0) {
-          flatObj.push(
-            ...elementLevel1.bookComponents.map((bcL3, i) => ({
-              level: 2,
-              index: i,
-              parentComponentType: elementLevel1.componentType,
-              parentId: elementLevel1.id,
-              collapsed: collapsed.includes(item1) || collapsed.includes(item),
-              childrenLevel: [],
-              ...fullBookComponents.find(x => x.id === bcL3),
-            })),
-          )
-        }
+      flatObj.push({
+        level: 0,
+        index: index1,
+        ...{
+          parentId: division.id,
+          parentComponentType: 'division',
+          childrenLevel: getChildren(rootEl, fullBookComponents),
+          // collapsed: collapsed.includes(item),
+          ...rootEl,
+        },
       })
-    }
-  })
+
+      if (rootEl.bookComponents.length > 0) {
+        rootEl.bookComponents.forEach((item1, indx) => {
+          const elementLevel1 = fullBookComponents.find(x => x.id === item1)
+
+          flatObj.push({
+            level: 1,
+            index: indx,
+            ...{
+              parentId: item,
+              parentComponentType: rootEl.componentType,
+              collapsed: collapsed.includes(item),
+              childrenLevel: getChildren(elementLevel1, fullBookComponents),
+              ...elementLevel1,
+            },
+          })
+
+          if (elementLevel1.bookComponents.length > 0) {
+            flatObj.push(
+              ...elementLevel1.bookComponents.map((bcL3, i) => ({
+                level: 2,
+                index: i,
+                parentComponentType: elementLevel1.componentType,
+                parentId: elementLevel1.id,
+                collapsed:
+                  collapsed.includes(item1) || collapsed.includes(item),
+                childrenLevel: [],
+                ...fullBookComponents.find(x => x.id === bcL3),
+              })),
+            )
+          }
+        })
+      }
+    })
 
   return flatObj
 }
