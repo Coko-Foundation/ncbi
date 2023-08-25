@@ -49,6 +49,10 @@ createPreview () {
   node ./scripts/triggerCreatePreview.js --bookComponent dbc929bb-7d42-4d90-9a88-7249a9bd91bb
 }
 
+sendFiles () {
+  node ./scripts/triggerFtpSendFile.js 
+}
+
 loadJobString () {
   node ./server/services/kafkaService/consoleProducer.js --topic submit_package_receipt
   node ./server/services/kafkaService/consoleProducer.js --topic convert_word_book_chapter_receipt
@@ -205,6 +209,12 @@ while test $# -gt 0; do
     -s|--start)
       if test $# -gt 0; then
         startApp
+      fi
+      shift
+      ;;
+    --send-files)
+      if test $# -gt 0; then
+        sendFiles
       fi
       shift
       ;;
