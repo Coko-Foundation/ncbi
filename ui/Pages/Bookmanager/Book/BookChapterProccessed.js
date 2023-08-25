@@ -84,9 +84,11 @@ const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 const DEFAULT_TAB = 'body'
 
 const BookManagerPage = ({
+  currentPages,
   data,
   pageSize,
   pageVariables,
+  setCurrentPages,
   setIsChangingPage,
   setPageVariables,
   subscribeToMore,
@@ -107,13 +109,11 @@ const BookManagerPage = ({
     backMatter: false,
   })
 
-  const [currentPages, setCurrentPages] = useState({
-    frontMatter: 1,
-    body: pageVariables.skip / pageVariables.take + 1,
-    backMatter: 1,
-  })
-
-  const [activeTab, setActiveTab] = useState(DEFAULT_TAB)
+  const [activeTab, setActiveTab] = useState(
+    pageVariables.divisionLabel.length === 1
+      ? pageVariables.divisionLabel[0]
+      : DEFAULT_TAB,
+  )
 
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
@@ -358,6 +358,8 @@ const BookManagerPage = ({
   const handleTabChange = async selectedTab => {
     setIsChangingPage(true)
 
+    setActiveTab(selectedTab)
+
     const variables = {
       id: data?.getBook.results.id,
       divisionLabel: [selectedTab],
@@ -375,7 +377,6 @@ const BookManagerPage = ({
       backMatter: false,
     })
 
-    setActiveTab(selectedTab)
     setIsChangingPage(false)
   }
 
@@ -830,7 +831,7 @@ const BookManagerPage = ({
             </ActionRow>
           </PermissionsGate>
           <Tabs
-            activeKey="body"
+            activeKey={activeTab}
             onChangeTab={handleTabChange}
             outlined
             tabItems={data.getBook.results.divisions.map(

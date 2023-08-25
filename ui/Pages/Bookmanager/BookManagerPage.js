@@ -12,7 +12,7 @@ const BookManagerPage = ({
     params: { bookId, organizationId },
   },
 }) => {
-  const PAGE_SIZE = 3
+  const PAGE_SIZE = 100
   const [isChangingPage, setIsChangingPage] = useState(false)
 
   const [variables, setPageVariables] = useState({
@@ -20,6 +20,12 @@ const BookManagerPage = ({
     divisionLabel: ['body'],
     skip: 0,
     take: PAGE_SIZE,
+  })
+
+  const [currentPages, setCurrentPages] = useState({
+    frontMatter: 1,
+    body: 1,
+    backMatter: 1,
   })
 
   const { data, loading, subscribeToMore, fetchMore } = useQuery(
@@ -37,11 +43,13 @@ const BookManagerPage = ({
   if (chapterIndependently)
     return (
       <BookChapterProccessed
+        currentPages={currentPages}
         data={data}
         fetchMore={fetchMore}
         isChangingPage={isChangingPage}
         pageSize={PAGE_SIZE}
         pageVariables={variables}
+        setCurrentPages={setCurrentPages}
         setIsChangingPage={setIsChangingPage}
         setPageVariables={setPageVariables}
         subscribeToMore={subscribeToMore}
