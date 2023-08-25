@@ -1,6 +1,5 @@
 /* eslint-disable no-return-await */
-const flatten = require('lodash/flatten')
-const isEmpty = require('lodash/isEmpty')
+const { flatten, includes, isEmpty } = require('lodash')
 const { useTransaction } = require('@coko/server')
 
 const {
@@ -53,22 +52,37 @@ const getBook = async (_, args, ctx) => {
 
   const book = await Book.query().findOne({ id })
 
-  let divisionsQuery = Division.query().where({ bookId: book.id })
-
-  if (!isEmpty(divisionLabel)) {
-    divisionsQuery = divisionsQuery.whereIn('label', divisionLabel)
-  }
-
-  book.divisions = await divisionsQuery.orderByRaw(
-    `array_position(array['${Division.DivisionConfig.join(
-      "'::text,'",
-    )}'::text], label)`,
-  )
+  book.divisions = await Division.query()
+    .where({ bookId: book.id })
+    .orderByRaw(
+      `array_position(array['${Division.DivisionConfig.join(
+        "'::text,'",
+      )}'::text], label)`,
+    )
 
   // The ordering of book components is defined by this Array
-  let bookComponents = flatten(
-    book.divisions.map(division => division.bookComponents || []),
-  )
+  let bookComponents
+
+  if (isEmpty(divisionLabel)) {
+    // Return book components from all divisions
+    bookComponents = flatten(
+      book.divisions.map(division => division.bookComponents || []),
+    )
+  } else {
+    // Return book components from specified divisions
+    bookComponents = flatten(
+      book.divisions.map(division => {
+        if (
+          division.bookComponents &&
+          includes(divisionLabel, division.label)
+        ) {
+          return division.bookComponents
+        }
+
+        return []
+      }),
+    )
+  }
 
   const total = bookComponents.length
   bookComponents = bookComponents.slice(skip, skip + take)

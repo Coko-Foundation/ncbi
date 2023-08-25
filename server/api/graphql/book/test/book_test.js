@@ -169,7 +169,7 @@ describe('Book GraphQL Query', () => {
       `{ 
   getBook(id: "${testData.book.id}", divisionLabel:["body"], take: 3, skip: 0)
   {metadata{skip, take, total}, 
-  results{id, divisions{id}, bookComponents{id, bookComponents, metadata{chapter_number}}}} 
+  results{id, divisions{id, label}, bookComponents{id, bookComponents, metadata{chapter_number}}}} 
 }`,
     )
 
@@ -181,7 +181,12 @@ describe('Book GraphQL Query', () => {
 
     const bookResult = body.data.getBook.results
     expect(bookResult.id).toEqual(testData.book.id)
-    expect(bookResult.divisions).toEqual([{ id: testData.body.id }])
+
+    expect(bookResult.divisions).toEqual([
+      { id: testData.frontMatter.id, label: testData.frontMatter.label },
+      { id: testData.body.id, label: testData.body.label },
+      { id: testData.backMatter.id, label: testData.backMatter.label },
+    ])
 
     expect(bookResult.bookComponents).toEqual([
       {
@@ -207,7 +212,7 @@ describe('Book GraphQL Query', () => {
       `{ 
   getBook(id: "${testData.book.id}", divisionLabel:["body"], take: 4, skip: 4)
   {metadata{skip, take, total}, 
-  results{id, divisions{id}, bookComponents{id, bookComponents, metadata{chapter_number}}}} 
+  results{id, divisions{id, label}, bookComponents{id, bookComponents, metadata{chapter_number}}}} 
 }`,
     )
 
@@ -219,7 +224,12 @@ describe('Book GraphQL Query', () => {
 
     const bookResult = body.data.getBook.results
     expect(bookResult.id).toEqual(testData.book.id)
-    expect(bookResult.divisions).toEqual([{ id: testData.body.id }])
+
+    expect(bookResult.divisions).toEqual([
+      { id: testData.frontMatter.id, label: testData.frontMatter.label },
+      { id: testData.body.id, label: testData.body.label },
+      { id: testData.backMatter.id, label: testData.backMatter.label },
+    ])
 
     expect(bookResult.bookComponents).toEqual([
       {
@@ -239,7 +249,7 @@ describe('Book GraphQL Query', () => {
     const { body } = await graphqlQuery(
       `{ 
   getBook(id: "${testData.book.id}", divisionLabel:["frontMatter", "backMatter"], take: 2, skip: 0)
-  {metadata{skip, take, total}, results{id, divisions{id}, bookComponents{title}}}
+  {metadata{skip, take, total}, results{id, divisions{id, label}, bookComponents{title}}}
 }`,
     )
 
@@ -253,8 +263,9 @@ describe('Book GraphQL Query', () => {
     expect(bookResult.id).toEqual(testData.book.id)
 
     expect(bookResult.divisions).toEqual([
-      { id: testData.frontMatter.id },
-      { id: testData.backMatter.id },
+      { id: testData.frontMatter.id, label: testData.frontMatter.label },
+      { id: testData.body.id, label: testData.body.label },
+      { id: testData.backMatter.id, label: testData.backMatter.label },
     ])
 
     expect(bookResult.bookComponents).toEqual([
@@ -267,7 +278,7 @@ describe('Book GraphQL Query', () => {
     const { body } = await graphqlQuery(
       `{ 
   getBook(id: "${testData.book.id}", divisionLabel:["frontMatter", "backMatter"], take: 2, skip: 2)
-  {metadata{skip, take, total}, results{id, divisions{id}, bookComponents{title}}}
+  {metadata{skip, take, total}, results{id, divisions{id, label}, bookComponents{title}}}
 }`,
     )
 
@@ -281,8 +292,9 @@ describe('Book GraphQL Query', () => {
     expect(bookResult.id).toEqual(testData.book.id)
 
     expect(bookResult.divisions).toEqual([
-      { id: testData.frontMatter.id },
-      { id: testData.backMatter.id },
+      { id: testData.frontMatter.id, label: testData.frontMatter.label },
+      { id: testData.body.id, label: testData.body.label },
+      { id: testData.backMatter.id, label: testData.backMatter.label },
     ])
 
     expect(bookResult.bookComponents).toEqual([{ title: 'Index' }])
@@ -336,6 +348,7 @@ describe('Book GraphQL Query nested', () => {
           toc: { order_chapters_by: 'number' },
         },
       },
+      frontMatter: { bookComponents: [] },
       body: {
         bookComponents: [
           {
@@ -354,6 +367,7 @@ describe('Book GraphQL Query nested', () => {
           },
         ],
       },
+      backMatter: { bookComponents: [] },
     })
   })
 
@@ -361,7 +375,7 @@ describe('Book GraphQL Query nested', () => {
     const { body } = await graphqlQuery(
       `{ 
   getBook(id: "${testData.book.id}", divisionLabel:["body"], take: 3, skip: 0)
-  {metadata{skip, take, total}, results{id, divisions{id}, bookComponents{id, title, bookComponents}}} 
+  {metadata{skip, take, total}, results{id, divisions{id, label}, bookComponents{id, title, bookComponents}}} 
 }`,
     )
 
@@ -373,7 +387,12 @@ describe('Book GraphQL Query nested', () => {
 
     const bookResult = body.data.getBook.results
     expect(bookResult.id).toEqual(testData.book.id)
-    expect(bookResult.divisions).toEqual([{ id: testData.body.id }])
+
+    expect(bookResult.divisions).toEqual([
+      { id: testData.frontMatter.id, label: testData.frontMatter.label },
+      { id: testData.body.id, label: testData.body.label },
+      { id: testData.backMatter.id, label: testData.backMatter.label },
+    ])
 
     expect(bookResult.bookComponents).toEqual([
       {
