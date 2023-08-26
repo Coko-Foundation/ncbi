@@ -175,7 +175,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const [searchValue, setSearchValue] = useState('')
   const [showFilters, setShowFilters] = useState(false)
-  const [/* selectedStatus, */ setSelectedStatus] = useState([])
+  const [selectedStatus, setSelectedStatus] = useState([])
   const [selectedDivision, setSelectedDivision] = useState(null)
 
   useEffect(() => {
@@ -806,10 +806,19 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     setSelectedDivision(selectedOption)
   }
 
+  const handleSearchButtonClick = () => {
+    if (selectedDivision && selectedStatus.length > 0 && searchValue !== '') {
+      setSearchOrFilterActive(true)
+    } else {
+      setSearchOrFilterActive(false)
+    }
+  }
+
   const clearFiltersAndSearch = () => {
     setSelectedDivision(null)
     setSelectedStatus([])
     setSearchValue('')
+    setSearchOrFilterActive(false)
   }
 
   return (
@@ -972,7 +981,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
                 {/* Search Button */}
                 <SearchButton
-                  // onClick={() => handleSearchButtonClick()}
+                  onClick={() => handleSearchButtonClick()}
                   status="primary"
                 >
                   Search
