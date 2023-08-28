@@ -179,7 +179,6 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
         { value: 'back-matter', label: 'Back' },
       ],
       placeholder: 'Division',
-      value: '',
     },
     {
       name: 'status',
@@ -227,7 +226,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   })
 
   useEffect(() => {
-    if (queryParams.filters.length === 0 && queryParams.search === '') {
+    if (queryParams.filters.length === 0) {
       setSearchOrFilterActive(false)
     } else {
       setSearchOrFilterActive(true)
@@ -864,6 +863,17 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     })
   }
 
+  const handleFilterChange = (name, value) => {
+    // const appliedFilters = queryParams.filters
+    // setQueryParams({
+    //   ...queryParams,
+    //   filters: {
+    //     ...queryParams.filters,
+    //     [name]: value,
+    //   },
+    // })
+  }
+
   return (
     <RootPage>
       <BookPartModal
@@ -927,7 +937,11 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 {showFilters && (
                   <FiltersRow>
                     {filters.map(({ name, ...filterProps }) => (
-                      <Filter key={name} {...filterProps} />
+                      <Filter
+                        key={name}
+                        {...filterProps}
+                        onChange={value => handleFilterChange(name, value)}
+                      />
                     ))}
                   </FiltersRow>
                 )}
@@ -947,6 +961,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 />
 
                 <SearchButton
+                  disabled={queryParams.search === ''}
                   onClick={() => handleSearchButtonClick()}
                   status="primary"
                 >

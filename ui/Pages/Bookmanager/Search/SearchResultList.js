@@ -29,8 +29,12 @@ const NotificationText = styled.div`
   text-align: left;
 `
 
+const SearchResultWrapper = styled.div`
+  padding: 0 ${grid(1)};
+`
+
 const mapSortByLabel = {
-  updatedAt: 'Most Recently Updated',
+  updatedAt: 'most recently updated',
 }
 
 const SearchResultList = props => {
@@ -55,17 +59,17 @@ const SearchResultList = props => {
   return loading ? (
     <div>Loading...</div>
   ) : (
-    <>
+    <SearchResultWrapper>
       <NotificationText>You are seeing search results</NotificationText>
       <Header>
         {totalResults > 0 ? (
           <ResultSummary>
-            Showing results: {startIndex}-{endIndex} of {totalResults}
+            Showing results {startIndex}-{endIndex} of {totalResults}
           </ResultSummary>
         ) : (
           <ResultSummary>No results found</ResultSummary>
         )}
-        <ResultSorting>Sorted by: {mapSortByLabel[sortOrder]}</ResultSorting>
+        <ResultSorting>Sorted by {mapSortByLabel[sortOrder]}</ResultSorting>
       </Header>
       {searchResults.map(result => (
         <SearchResultRow
@@ -77,7 +81,7 @@ const SearchResultList = props => {
           setSelectedRows={setSelectedRows}
         />
       ))}
-    </>
+    </SearchResultWrapper>
   )
 }
 
