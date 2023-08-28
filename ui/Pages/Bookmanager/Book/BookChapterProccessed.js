@@ -164,19 +164,67 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const [selectedTab, setSelectedTab] = useState('body')
 
-  const [searchOrFilterActive, setSearchOrFilterActive] = useState(
-    Math.random() < 0.5,
-  )
+  const [searchOrFilterActive, setSearchOrFilterActive] = useState()
 
-  const [queryParams /* setQueryParams */] = useState({
+  const [showFilters, setShowFilters] = useState(false)
+
+  const filters = [
+    {
+      name: 'division',
+      'data-test-id': 'division-select',
+      isClearable: true,
+      options: [
+        { value: 'front-matter', label: 'Front' },
+        { value: 'body', label: 'Body' },
+        { value: 'back-matter', label: 'Back' },
+      ],
+      placeholder: 'Division',
+      value: '',
+    },
+    {
+      name: 'status',
+      'data-test-id': 'status-select',
+      isClearable: true,
+      isMulti: true,
+      options: [
+        { value: 'new-book', label: s('status.newBook') },
+        {
+          value: 'converting',
+          label: s('status.converting'),
+        },
+        {
+          value: 'in-production',
+          label: s('status.inProduction'),
+        },
+        { value: 'tagging', label: s('status.tagging') },
+        { value: 'preview', label: s('status.preview') },
+        { value: 'in-review', label: s('status.inReview') },
+        { value: 'published', label: s('status.published') },
+        {
+          value: 'conversion-errors',
+          label: s('status.conversionErrors'),
+        },
+        {
+          value: 'loading-errors',
+          label: s('status.loadingErrors'),
+        },
+        {
+          value: 'submission-errors',
+          label: s('status.submissionErrors'),
+        },
+        {
+          value: 'failed',
+          label: s('status.failed'),
+        },
+      ],
+      placeholder: 'Status',
+    },
+  ]
+
+  const [queryParams, setQueryParams] = useState({
     filters: [],
     search: '',
   })
-
-  const [searchValue, setSearchValue] = useState('')
-  const [showFilters, setShowFilters] = useState(false)
-  const [selectedStatus, setSelectedStatus] = useState([])
-  const [selectedDivision, setSelectedDivision] = useState(null)
 
   useEffect(() => {
     if (queryParams.filters.length === 0 && queryParams.search === '') {
@@ -796,18 +844,13 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const showFilter = () => {
     if (showFilters) {
       setShowFilters(!showFilters)
-      setSelectedStatus(null)
     } else {
       setShowFilters(!showFilters)
     }
   }
 
-  const handelDivisionChange = selectedOption => {
-    setSelectedDivision(selectedOption)
-  }
-
   const handleSearchButtonClick = () => {
-    if (selectedDivision && selectedStatus.length > 0 && searchValue !== '') {
+    if (queryParams.search !== '') {
       setSearchOrFilterActive(true)
     } else {
       setSearchOrFilterActive(false)
@@ -815,10 +858,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   }
 
   const clearFiltersAndSearch = () => {
-    setSelectedDivision(null)
-    setSelectedStatus([])
-    setSearchValue('')
-    setSearchOrFilterActive(false)
+    setQueryParams({
+      filters: [],
+      search: '',
+    })
   }
 
   return (
@@ -883,87 +926,12 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
               <SearchContainer>
                 {showFilters && (
                   <FiltersRow>
-                    {/* Division Select */}
-                    <Filter
-                      data-test-id="division-select"
-                      isClearable
-                      onChange={handelDivisionChange}
-                      options={[
-                        { value: 'front-matter', label: 'Front' },
-                        { value: 'body', label: 'Body' },
-                        { value: 'back-matter', label: 'Back' },
-                      ]}
-                      placeholder="Division"
-                      value={selectedDivision}
-                    />
-
-                    {/* MultiSelect Status */}
-                    <Filter
-                      data-test-id="status-select"
-                      isClearable
-                      isMulti
-                      onChange={selectedOptions => {
-                        if (!selectedOptions) setSelectedStatus([])
-                        else
-                          setSelectedStatus(
-                            selectedOptions.map(option => option.value),
-                          )
-                      }}
-                      options={[
-                        { value: 'new-book', label: s('status.newBook') },
-                        {
-                          value: 'converting',
-                          label: s('status.converting'),
-                        },
-                        {
-                          value: 'in-production',
-                          label: s('status.inProduction'),
-                        },
-                        { value: 'tagging', label: s('status.tagging') },
-                        { value: 'preview', label: s('status.preview') },
-                        { value: 'in-review', label: s('status.inReview') },
-                        { value: 'published', label: s('status.published') },
-                        {
-                          value: 'conversion-errors',
-                          label: s('status.conversionErrors'),
-                        },
-                        {
-                          value: 'loading-errors',
-                          label: s('status.loadingErrors'),
-                        },
-                        {
-                          value: 'submission-errors',
-                          label: s('status.submissionErrors'),
-                        },
-                        {
-                          value: 'failed',
-                          label: s('status.failed'),
-                        },
-                      ]}
-                      placeholder="Status"
-                    />
-
-                    {/* Last Updated */}
-                    <Filter
-                      data-test-id="last-update-filter"
-                      isClearable
-                      // onChange={}
-                      // options={}
-                      placeholder="Last Update"
-                    />
-
-                    {/* Last Published */}
-                    <Filter
-                      data-test-id="last-published-filter"
-                      isClearable
-                      // onChange={}
-                      // options={}
-                      placeholder="Last Published"
-                    />
+                    {filters.map(({ name, ...filterProps }) => (
+                      <Filter key={name} {...filterProps} />
+                    ))}
                   </FiltersRow>
                 )}
 
-                {/* Filter Checkbox */}
                 <StyledCheckbox
                   checked={showFilters}
                   data-test-id="show-filter-checkbox"
@@ -971,15 +939,13 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                   onClick={() => showFilter()}
                 />
 
-                {/* Search Input */}
                 <SearchInput
                   triggerSearch={debounce(v => {
-                    setSearchValue(v)
+                    setQueryParams({ ...queryParams, search: v })
                   }, delay)}
-                  value={searchValue}
+                  value={queryParams.search}
                 />
 
-                {/* Search Button */}
                 <SearchButton
                   onClick={() => handleSearchButtonClick()}
                   status="primary"
@@ -987,7 +953,6 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                   Search
                 </SearchButton>
 
-                {/* Clear Button */}
                 <ClearButton
                   onClick={clearFiltersAndSearch}
                   outlined
@@ -999,19 +964,17 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
             </Container>
           </PermissionsGate>
           {searchOrFilterActive ? (
-            <div>
-              <SearchResultList
-                endIndex={0}
-                loading={false}
-                onClickResult={() => {}}
-                searchResults={[]}
-                selectedRows={[]}
-                setSelectedRows={() => {}}
-                sortOrder="updatedAt"
-                startIndex={0}
-                totalResults={0}
-              />
-            </div>
+            <SearchResultList
+              endIndex={0}
+              loading={false}
+              onClickResult={() => {}}
+              searchResults={[]}
+              selectedRows={[]}
+              setSelectedRows={() => {}}
+              sortOrder="updatedAt"
+              startIndex={0}
+              totalResults={0}
+            />
           ) : (
             <Tabs
               activeKey="body"
