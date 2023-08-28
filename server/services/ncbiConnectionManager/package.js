@@ -2,7 +2,6 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-return-await */
-const { Duplex } = require('stream')
 const fs = require('fs')
 const archiver = require('archiver')
 const crypto = require('crypto')
@@ -91,11 +90,11 @@ class Package {
       package: `${name}.zip`,
     }
 
-    const readStream = Duplex()
-    readStream.push(JSON.stringify(data))
-    readStream.push(null)
+    const packageName = `/tmp/package-${+new Date()}`
 
-    return readStream
+    fs.writeFileSync(packageName, JSON.stringify(data))
+
+    return packageName
   }
 
   setRecipients(value, state = 'success') {

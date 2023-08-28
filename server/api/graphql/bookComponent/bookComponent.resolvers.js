@@ -299,8 +299,6 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
   const isSysAdmin = user.hasGlobalRole('sysAdmin')
 
   return await useTransaction(async trx => {
-    const pubsub = await getPubsub()
-
     const bcFileMapper = {}
 
     const dbFileModels = await Promise.all(
@@ -454,43 +452,25 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       book.settings.citationType
     ]
 
-    const iteration = await PackageCollection.sendForConversion(
-      action,
-      dbFileModels,
-      {
-        domain: book.domain,
-        citation_type: citationTypeId,
-        ...options,
-      },
-      trx,
-    )
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0, len = dbFileModels.length; i < len; i++) {
+      const objectId = bcFileMapper[dbFileModels[i][0].id]
 
-    let msg = await iteration.next()
-
-    while (!msg.done) {
-      const data = msg.value
-
-      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-        uploadConvertFileProgress: {
-          file: data.files[0].name,
-          percentage: 100,
-          status: 'uploaded',
-          total: bookComponents.length,
+      await PackageCollection.sendForConversion(
+        action,
+        dbFileModels[i],
+        {
+          domain: book.domain,
+          citation_type: citationTypeId,
+          ...options,
         },
-      })
-
-      data.objectId = bcFileMapper[data.files[0].id]
-      const Command = contentProccess.command
-
-      const content = new Command({
-        id: bcFileMapper[data.files[0].id],
-        transaction: trx,
-        currentUser: context.user,
-      })
-
-      await content.executeCommand('submitComponent')
-
-      msg = await iteration.next()
+        {
+          objectId,
+          pushToQueue: 'submit-queue',
+          userId: context.user,
+        },
+        trx,
+      )
     }
 
     book = await book.getDivisions(trx)

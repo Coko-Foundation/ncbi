@@ -91,24 +91,20 @@ class SendTocPmcCommand {
     useTransaction(async transaction => {
       // eslint-disable-next-line no-plusplus
       for (let i = 0, len = updatedToc.length; i < len; i++) {
-        const iteration = await PackageCollection.sendForConversion(
+        await PackageCollection.sendForConversion(
           'tocPreview',
-          [updatedToc[i].files],
+          updatedToc[i].files,
           {
             isCollection: updatedToc[i].isCollection,
             domain: updatedToc[i].domain,
             release: true,
             target_database: 'prod',
           },
+          {
+            objectId: updatedToc[i].objectId,
+          },
           transaction,
         )
-
-        let msg = await iteration.next()
-
-        while (!msg.done) {
-          msg.value.objectId = updatedToc[i].objectId
-          msg = await iteration.next()
-        }
       }
     })
   }

@@ -344,6 +344,7 @@ type BookOutput {
   results: [Book!]
 }
 
+
 extend type Query {
   getBook(id: ID!, limit: Int, before: ID): Book!
   getBooks(input: SearchModelInput): BookOutput!
@@ -359,3 +360,4 @@ extend type Mutation {
   checkAllBook(action: Actions!): String!
   createBookVersion(input: CreateBookVersionInput!): Book!
 }
+

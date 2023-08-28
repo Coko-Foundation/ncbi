@@ -2,6 +2,10 @@
 const flatten = require('lodash/flatten')
 const { useTransaction } = require('@coko/server')
 
+const { getPubsub } = require('pubsweet-server/src/graphql/pubsub')
+
+const ON_OBJECT_UPDATE = 'OBJECT_UPDATED'
+
 const {
   Book,
   Channel,
@@ -487,5 +491,13 @@ module.exports = {
     getBookDivisions,
     getBooks,
     getBookVersions,
+  },
+  Subscription: {
+    objectUpdated: {
+      subscribe: async (_, vars, context) => {
+        const pubsub = await getPubsub()
+        return pubsub.asyncIterator(`${ON_OBJECT_UPDATE}.${vars.id}`)
+      },
+    },
   },
 }
