@@ -359,7 +359,7 @@ const BookManagerPage = ({
       backMatter: false,
     })
 
-    await onTabChange(selectedTab)
+    onTabChange(selectedTab)
   }
 
   const handlePageChange = async page => {
@@ -371,7 +371,7 @@ const BookManagerPage = ({
       backMatter: false,
     })
 
-    await onPageChange(page)
+    onPageChange(page)
   }
 
   const body = data?.getBook.results.divisions.find(div => div.label === 'body')
