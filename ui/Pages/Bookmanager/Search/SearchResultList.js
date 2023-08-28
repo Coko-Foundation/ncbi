@@ -37,6 +37,28 @@ const mapSortByLabel = {
   updatedAt: 'most recently updated',
 }
 
+const FilterNotification = styled.div`
+  color: ${th('colorBorder')};
+  font-size: 12px;
+  margin-top: 5px;
+  text-align: left;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    margin-top: ${grid(0.5)};
+  }
+
+  li::before {
+    content: '•';
+    margin-right: ${grid(0.5)};
+  }
+`
+
 const SearchResultList = props => {
   const {
     selectedRows,
@@ -50,6 +72,12 @@ const SearchResultList = props => {
     onClickResult,
   } = props
 
+  const filters = [
+    'Status in new book, processing',
+    'Division in body',
+    // Add more filters here if needed
+  ]
+
   const getDivisionLabel = divName => {
     const divNameParts = divName.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
 
@@ -61,6 +89,14 @@ const SearchResultList = props => {
   ) : (
     <SearchResultWrapper>
       <NotificationText>You are seeing search results</NotificationText>
+      <FilterNotification>
+        Filtered by:
+        <ul>
+          {filters.map(filter => (
+            <li key={filter}>{filter}</li>
+          ))}
+        </ul>
+      </FilterNotification>
       <Header>
         {totalResults > 0 ? (
           <ResultSummary>
