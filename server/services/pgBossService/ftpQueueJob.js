@@ -44,7 +44,7 @@ class FtpQueueJob {
     await this.service.connection()
 
     if (action === 'download') {
-      //   await this.download(data.files)
+      await this.download(data.files)
     } else if (action === 'upload') {
       await this.upload(data.files)
 
@@ -72,7 +72,9 @@ class FtpQueueJob {
     }
   }
 
-  //   async download(files) {}
+  async download(files) {
+    await this.service.receive(files[0].local, files[0].remote)
+  }
 
   async upload(files) {
     await this.service.send(files[0].local, files[0].remote)

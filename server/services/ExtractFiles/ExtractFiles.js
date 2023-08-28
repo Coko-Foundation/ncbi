@@ -75,7 +75,7 @@ class ExtractFiles {
         (fetchedJob[0].data.state !== 'completed' &&
           fetchedJob[0].data.state !== 'failed')
       ) {
-        fetchedJob = await boss.fetchCompleted('myJobType', 1)
+        fetchedJob = await boss.fetchCompleted('ftp-queue', 1)
 
         if (fetchedJob && fetchedJob[0].data) {
           fetchedJob =
@@ -84,6 +84,8 @@ class ExtractFiles {
 
         await new Promise(resolve => setTimeout(resolve, 1000)) // Wait before fetching again
       }
+
+      boss.complete(publishedJobId)
 
       return new Promise(resolve => {
         this.files[this.notification.id] = {}

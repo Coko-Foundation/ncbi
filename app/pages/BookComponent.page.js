@@ -13,6 +13,7 @@ import {
   CONVERT_SUBSCRIPTION,
   UPDATE_BOOK_COMPONENT,
   GET_NEXT_PREVIOUS_BOOK_COMPONENT,
+  OBJECT_UPDATE_SUBSCRIPTION,
 } from '../graphql/bookComponent'
 
 import { GET_ORGANIZATION } from '../graphql/createBook'
@@ -47,19 +48,21 @@ const BookComponentManager = () => {
     variables: { id: bookComponentId, partId: partId.substring(1) },
   })
 
-  const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
-    GET_BOOK_USERS,
-    {
-      variables: {
-        id: bookId,
-        input: {
-          skip: 0,
-          sort: { direction: 'asc', field: ['username'] },
-          take: 10,
-        },
+  const {
+    loading: loadingBook,
+    data: bookData,
+    subscribeToMore,
+    refetch,
+  } = useQuery(GET_BOOK_USERS, {
+    variables: {
+      id: bookId,
+      input: {
+        skip: 0,
+        sort: { direction: 'asc', field: ['username'] },
+        take: 10,
       },
     },
-  )
+  })
 
   const differentOrganizations =
     !!bookData?.getBook.organisation.id &&
@@ -138,6 +141,17 @@ const BookComponentManager = () => {
         return null
       },
       variables: { bookId },
+    })
+
+    subscribeToMore({
+      document: OBJECT_UPDATE_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+
+        refetch()
+        return null
+      },
+      variables: { id: bookComponentData?.getBookComponent?.id },
     })
   })
 
