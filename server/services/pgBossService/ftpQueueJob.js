@@ -2,7 +2,6 @@ const fs = require('fs')
 const { NcbiNotificationMessage, Errors } = require('@pubsweet/models')
 
 const {
-  boss,
   logger: { getRawLogger },
 } = require('@coko/server')
 
@@ -15,9 +14,9 @@ const logger = getRawLogger()
 const NcbiService = require('../ncbiConnectionManager/ncbiService')
 
 class FtpQueueJob {
-  constructor() {
+  constructor(boss) {
+    this.boss = boss
     this.service = null
-    this.notifyOnComplete = {}
   }
 
   static instance
@@ -48,28 +47,28 @@ class FtpQueueJob {
       //   await this.download(data.files)
     } else if (action === 'upload') {
       await this.upload(data.files)
+
+      await this.service.close()
+
+      await Errors.query().patch({ history: true }).where({ objectId })
+
+      /** We have normalize only the BookComponent Errors
+       *  For that we will use ContentProccess to check the type of the object
+       *  and if it is bookComponent then we will update the ErrorSummary
+       * */
+      const contentProccess = await ContentProccess.findBestContent(objectId)
+
+      if (contentProccess.type === 'chapterProccessed') {
+        await contentProccess.model.updateErrorSummary(objectId)
+      }
+
+      await NcbiNotificationMessage.query()
+        .patch({ objectId, uploaded: true })
+        .findOne({ id: notificationId })
     }
-
-    await this.service.close()
-
-    await Errors.query().patch({ history: true }).where({ objectId })
-
-    /** We have normalize only the BookComponent Errors
-     *  For that we will use ContentProccess to check the type of the object
-     *  and if it is bookComponent then we will update the ErrorSummary
-     * */
-    const contentProccess = await ContentProccess.findBestContent(objectId)
-
-    if (contentProccess.type === 'chapterProccessed') {
-      await contentProccess.model.updateErrorSummary(objectId)
-    }
-
-    await NcbiNotificationMessage.query()
-      .patch({ objectId, uploaded: true })
-      .findOne({ id: notificationId })
 
     if (pushToQueue) {
-      boss.publish(pushToQueue, { userId, objectId })
+      this.boss.send(pushToQueue, { userId, objectId })
     }
   }
 
@@ -90,12 +89,12 @@ class FtpQueueJob {
     return true
   }
 
-  static getInstance() {
+  static getInstance(boss) {
     if (FtpQueueJob.instance) {
       return FtpQueueJob.instance
     }
 
-    FtpQueueJob.instance = new FtpQueueJob()
+    FtpQueueJob.instance = new FtpQueueJob(boss)
     return FtpQueueJob.instance
   }
 }

@@ -16,6 +16,10 @@ const OBJECT_UPDATED = 'OBJECT_UPDATED'
 const logger = getRawLogger()
 
 class SubmitQueueJob {
+  constructor(boss) {
+    this.boss = boss
+  }
+
   static instance
 
   static name() {
@@ -72,12 +76,12 @@ class SubmitQueueJob {
     }
   }
 
-  static getInstance() {
+  static getInstance(boss) {
     if (SubmitQueueJob.instance) {
       return SubmitQueueJob.instance
     }
 
-    SubmitQueueJob.instance = new SubmitQueueJob()
+    SubmitQueueJob.instance = new SubmitQueueJob(boss)
     return SubmitQueueJob.instance
   }
 }

@@ -1,3 +1,4 @@
+/* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable no-restricted-syntax */
@@ -13,6 +14,8 @@ const {
 
 const NcbiService = require('../ncbiConnectionManager/ncbiService')
 const FileService = require('../file/fileService')
+
+const PgBossService = require('../pgBossService/pgBossService')
 
 const logger = getRawLogger()
 
@@ -41,21 +44,46 @@ class ExtractFiles {
   }
 
   async downLoadFile() {
-    await this.service.connection()
+    const boss = await PgBossService.getInstance()
 
     if (this.notification.remoteFiles) {
       const filename = `/tmp/${new Date().getTime().toString()}-${path.basename(
         `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
       )}`
 
-      logger.info(
-        `Download file from ftp for parsing: ${this.entity.remoteFolderPath}/${this.notification.remoteFiles} ${this.notification.id}`,
+      const publishedJobId = await boss.send(
+        'ftp-queue',
+        {
+          isApex: false,
+          action: 'download',
+          files: [
+            {
+              local: filename,
+              remote: `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
+            },
+          ],
+        },
+        {
+          onComplete: true,
+        },
       )
 
-      await this.service.receive(
-        filename,
-        `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
-      )
+      let fetchedJob = null
+
+      while (
+        !fetchedJob ||
+        (fetchedJob[0].data.state !== 'completed' &&
+          fetchedJob[0].data.state !== 'failed')
+      ) {
+        fetchedJob = await boss.fetchCompleted('myJobType', 1)
+
+        if (fetchedJob && fetchedJob[0].data) {
+          fetchedJob =
+            fetchedJob[0].data.request.id === publishedJobId ? fetchedJob : null
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 1000)) // Wait before fetching again
+      }
 
       return new Promise(resolve => {
         this.files[this.notification.id] = {}

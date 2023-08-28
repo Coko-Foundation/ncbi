@@ -50,7 +50,8 @@ createPreview () {
 }
 
 sendFiles () {
-  node ./scripts/triggerFtpSendFile.js 
+  # node ./scripts/triggerFtpSendFile.js 
+  node ./scripts/triggerFtpSimple.js 
 }
 
 loadJobString () {

@@ -1,15 +1,9 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-await-in-loop */
-const {
-  boss,
-  // logger: { getRawLogger },
-} = require('@coko/server')
-
-// const logger = getRawLogger()
-
 const { NcbiNotificationMessage } = require('@pubsweet/models')
 
 const PackageFactory = require('./packageFactory')
+const PgBossService = require('../pgBossService/pgBossService')
 
 class PackageCollection {
   static async sendForConversion(
@@ -19,6 +13,7 @@ class PackageCollection {
     jobsParams,
     transaction,
   ) {
+    const boss = await PgBossService.getInstance()
     const { objectId, userId = null, pushToQueue = null } = jobsParams
 
     const packageInstance = await PackageFactory.create(
@@ -48,7 +43,7 @@ class PackageCollection {
     const destFolder = `${packageInstance.path()}${name}`
 
     // eslint-disable-next-line no-return-await
-    return await boss.publish(
+    return await boss.send(
       'ftp-queue',
       {
         isApex,
