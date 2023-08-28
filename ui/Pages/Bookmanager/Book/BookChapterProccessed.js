@@ -84,16 +84,14 @@ const ActionRow = styled.div`
 const PART = 'part'
 // eslint-disable-next-line no-unused-vars
 const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
-const DEFAULT_TAB = 'body'
 
 const BookManagerPage = ({
+  activeTab,
   currentPages,
   data,
+  onPageChange,
+  onTabChange,
   pageSize,
-  pageVariables,
-  setCurrentPages,
-  setIsChangingPage,
-  setPageVariables,
   subscribeToMore,
 }) => {
   const history = useHistory()
@@ -111,12 +109,6 @@ const BookManagerPage = ({
     body: false,
     backMatter: false,
   })
-
-  const [activeTab, setActiveTab] = useState(
-    pageVariables.divisionLabel.length === 1
-      ? pageVariables.divisionLabel[0]
-      : DEFAULT_TAB,
-  )
 
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
@@ -359,19 +351,6 @@ const BookManagerPage = ({
   }
 
   const handleTabChange = async selectedTab => {
-    setIsChangingPage(true)
-
-    setActiveTab(selectedTab)
-
-    const variables = {
-      id: data?.getBook.results.id,
-      divisionLabel: [selectedTab],
-      skip: pageSize * (currentPages[selectedTab] - 1),
-      take: pageSize,
-    }
-
-    setPageVariables(variables)
-
     setSelectedRows([])
 
     setSelectAll({
@@ -380,28 +359,19 @@ const BookManagerPage = ({
       backMatter: false,
     })
 
-    setIsChangingPage(false)
+    await onTabChange(selectedTab)
   }
 
   const handlePageChange = async page => {
-    setIsChangingPage(true)
-
-    const { currentPage } = page
-    setCurrentPages({ ...currentPages, [activeTab]: currentPage })
     setSelectedRows([])
 
-    const variables = {
-      id: data?.getBook.results.id,
-      divisionLabel: [activeTab],
-      skip: pageSize * (currentPage - 1),
-      take: pageSize,
-    }
+    setSelectAll({
+      frontMatter: false,
+      body: false,
+      backMatter: false,
+    })
 
-    setPageVariables(variables)
-
-    // await fetchMore({ variables })
-
-    setIsChangingPage(false)
+    await onPageChange(page)
   }
 
   const body = data?.getBook.results.divisions.find(div => div.label === 'body')

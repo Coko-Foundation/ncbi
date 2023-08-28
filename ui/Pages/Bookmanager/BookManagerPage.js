@@ -13,14 +13,11 @@ const BookManagerPage = ({
   },
 }) => {
   const PAGE_SIZE = 100
-  const [isChangingPage, setIsChangingPage] = useState(false)
+  const DEFAULT_TAB = 'body'
 
-  const [variables, setPageVariables] = useState({
-    id: bookId,
-    divisionLabel: ['body'],
-    skip: 0,
-    take: PAGE_SIZE,
-  })
+  const [data, setData] = useState(null)
+  const [activeTab, setActiveTab] = useState(DEFAULT_TAB)
+  const [fetching, setFetching] = useState(false)
 
   const [currentPages, setCurrentPages] = useState({
     frontMatter: 1,
@@ -28,15 +25,57 @@ const BookManagerPage = ({
     backMatter: 1,
   })
 
-  const { data, loading, subscribeToMore, fetchMore } = useQuery(
-    query.GET_BOOK,
-    {
-      variables,
-      fetchPolicy: 'network-only',
+  const { loading, subscribeToMore, fetchMore } = useQuery(query.GET_BOOK, {
+    variables: {
+      id: bookId,
+      divisionLabel: ['body'],
+      skip: 0,
+      take: PAGE_SIZE,
     },
-  )
+    fetchPolicy: 'network-only',
+    onCompleted: initData => {
+      setData(initData)
+    },
+  })
 
-  if (loading) return <Spinner label="Loading data..." pageLoader />
+  if (loading || fetching) return <Spinner label="Loading data..." pageLoader />
+
+  const handleTabChange = async selectedTab => {
+    setFetching(true)
+    setActiveTab(selectedTab)
+
+    const { data: fetchMoreData } = await fetchMore({
+      variables: {
+        id: bookId,
+        divisionLabel: [selectedTab],
+        skip: PAGE_SIZE * (currentPages[selectedTab] - 1),
+        take: PAGE_SIZE,
+      },
+    })
+
+    setData(fetchMoreData)
+    setFetching(false)
+  }
+
+  const handlePageChange = async page => {
+    setFetching(true)
+
+    const { currentPage } = page
+
+    setCurrentPages({ ...currentPages, [activeTab]: currentPage })
+
+    const { data: fetchMoreData } = await fetchMore({
+      variables: {
+        id: bookId,
+        divisionLabel: [activeTab],
+        skip: PAGE_SIZE * (currentPage - 1),
+        take: PAGE_SIZE,
+      },
+    })
+
+    setData(fetchMoreData)
+    setFetching(false)
+  }
 
   const chapterIndependently =
     data?.getBook.results.settings.chapterIndependently
@@ -44,15 +83,14 @@ const BookManagerPage = ({
   if (chapterIndependently)
     return (
       <BookChapterProccessed
+        activeTab={activeTab}
         currentPages={currentPages}
         data={data}
         fetchMore={fetchMore}
-        isChangingPage={isChangingPage}
+        onPageChange={handlePageChange}
+        onTabChange={handleTabChange}
         pageSize={PAGE_SIZE}
-        pageVariables={variables}
         setCurrentPages={setCurrentPages}
-        setIsChangingPage={setIsChangingPage}
-        setPageVariables={setPageVariables}
         subscribeToMore={subscribeToMore}
       />
     )

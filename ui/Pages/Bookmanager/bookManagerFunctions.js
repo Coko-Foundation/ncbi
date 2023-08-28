@@ -618,8 +618,8 @@ export const StatusView = ({ bookComponent, book }) => {
     item => item.decision === 'approve',
   ).length
 
-  let bcStatus = bookComponent.status
-  if (bookComponent.status === 'error') bcStatus = 'errors'
+  let bcStatus = bookComponent?.status
+  if (bookComponent?.status === 'error') bcStatus = 'errors'
   return (
     <Status
       approved={approved}
