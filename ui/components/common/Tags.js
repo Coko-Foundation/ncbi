@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import without from 'lodash/without'
 import { grid, th } from '@pubsweet/ui-toolkit'
-import Icon from './Icon'
+import Tag from './Tag'
 
 import SelectUI from './Select'
 
@@ -21,19 +21,6 @@ const TagsWrapper = styled.div`
 
   > span:not(:last-child) {
     margin-right: ${grid(0.5)};
-  }
-`
-
-const Tag = styled.span`
-  align-items: center;
-  background-color: ${props => props.color || 'grey'};
-  border-radius: 6px;
-  color: ${th('colorTextReverse')};
-  display: inline-flex;
-  padding: 2px 8px;
-
-  > span:last-child {
-    padding-right: 0;
   }
 `
 
@@ -83,12 +70,12 @@ const Tags = props => {
           const { value, label, color } = selected
 
           return (
-            <Tag color={color} key={label}>
-              <span>{label}</span>
-              <Icon color="white" onClick={() => handleRemove(value)} size={2}>
-                x
-              </Icon>
-            </Tag>
+            <Tag
+              color={color}
+              key={label}
+              label={label}
+              onClickRemove={() => handleRemove(value)}
+            />
           )
         })}
       </TagsWrapper>

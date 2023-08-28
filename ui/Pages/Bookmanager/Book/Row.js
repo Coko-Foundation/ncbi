@@ -559,7 +559,7 @@ const RowElement = ({
             {/* eslint-disable-next-line react/no-danger */}
             <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
           </ColumnTitle>
-          {counter > 1 && <TOCLabel dublicate />}
+          {counter > 1 && <TOCLabel duplicate />}
           <TOCLabel excluded={row.metadata?.hideInTOC} missing={showTOCLabel} />
         </Row>
         {showRowDetails && (
