@@ -13,7 +13,7 @@ import { grid } from '@pubsweet/ui-toolkit'
 import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
-import ConstantsContext from '../../../../app/constantsContext'
+// import ConstantsContext from '../../../../app/constantsContext'
 import {
   ActionBar as uiActionBar,
   BookHeader,
@@ -50,7 +50,8 @@ import {
   selectedParentParts,
 } from '../bookManagerFunctions'
 
-import { Search, Select } from '../../../components/common'
+import { Search } from '../../../components/common'
+import FilterSelect from '../../../components/common/FilterSelect'
 
 import MoveComponents from '../../../components/MoveComponents'
 import PermissionsGate from '../../../common/PermissionsGate'
@@ -117,19 +118,19 @@ const StyledCheckbox = styled(Checkbox)`
   margin: 0 ${grid(2)};
 `
 
-const FiltersRow = styled.div`
-  display: flex;
-  justify-content: flex-start;
-`
+// const FiltersRow = styled.div`
+//   display: flex;
+//   justify-content: flex-start;
+// `
 
-const Filter = styled(Select)`
-  color: blue;
-  width: 150px;
+// const Filter = styled(FilterSelect)`
+//   color: blue;
+//   width: 150px;
 
-  &:not(:last-child) {
-    margin-right: ${grid(1)};
-  }
-`
+//   &:not(:last-child) {
+//     margin-right: ${grid(1)};
+//   }
+// `
 
 const PART = 'part'
 // eslint-disable-next-line no-unused-vars
@@ -139,7 +140,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const history = useHistory()
   const { bookId, organizationId } = useParams()
   const client = useApolloClient()
-  const { s } = useContext(ConstantsContext)
+  // const { s } = useContext(ConstantsContext)
   const delay = 1000
 
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
@@ -168,57 +169,57 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const [showFilters, setShowFilters] = useState(false)
 
-  const filters = [
-    {
-      name: 'division',
-      'data-test-id': 'division-select',
-      isClearable: true,
-      options: [
-        { value: 'front-matter', label: 'Front' },
-        { value: 'body', label: 'Body' },
-        { value: 'back-matter', label: 'Back' },
-      ],
-      placeholder: 'Division',
-    },
-    {
-      name: 'status',
-      'data-test-id': 'status-select',
-      isClearable: true,
-      isMulti: true,
-      options: [
-        { value: 'new-book', label: s('status.newBook') },
-        {
-          value: 'converting',
-          label: s('status.converting'),
-        },
-        {
-          value: 'in-production',
-          label: s('status.inProduction'),
-        },
-        { value: 'tagging', label: s('status.tagging') },
-        { value: 'preview', label: s('status.preview') },
-        { value: 'in-review', label: s('status.inReview') },
-        { value: 'published', label: s('status.published') },
-        {
-          value: 'conversion-errors',
-          label: s('status.conversionErrors'),
-        },
-        {
-          value: 'loading-errors',
-          label: s('status.loadingErrors'),
-        },
-        {
-          value: 'submission-errors',
-          label: s('status.submissionErrors'),
-        },
-        {
-          value: 'failed',
-          label: s('status.failed'),
-        },
-      ],
-      placeholder: 'Status',
-    },
-  ]
+  // const filters = [
+  //   {
+  //     name: 'division',
+  //     'data-test-id': 'division-select',
+  //     isClearable: true,
+  //     options: [
+  //       { value: 'front-matter', label: 'Front' },
+  //       { value: 'body', label: 'Body' },
+  //       { value: 'back-matter', label: 'Back' },
+  //     ],
+  //     placeholder: 'Division',
+  //   },
+  //   {
+  //     name: 'status',
+  //     'data-test-id': 'status-select',
+  //     isClearable: true,
+  //     isMulti: true,
+  //     options: [
+  //       { value: 'new-book', label: s('status.newBook') },
+  //       {
+  //         value: 'converting',
+  //         label: s('status.converting'),
+  //       },
+  //       {
+  //         value: 'in-production',
+  //         label: s('status.inProduction'),
+  //       },
+  //       { value: 'tagging', label: s('status.tagging') },
+  //       { value: 'preview', label: s('status.preview') },
+  //       { value: 'in-review', label: s('status.inReview') },
+  //       { value: 'published', label: s('status.published') },
+  //       {
+  //         value: 'conversion-errors',
+  //         label: s('status.conversionErrors'),
+  //       },
+  //       {
+  //         value: 'loading-errors',
+  //         label: s('status.loadingErrors'),
+  //       },
+  //       {
+  //         value: 'submission-errors',
+  //         label: s('status.submissionErrors'),
+  //       },
+  //       {
+  //         value: 'failed',
+  //         label: s('status.failed'),
+  //       },
+  //     ],
+  //     placeholder: 'Status',
+  //   },
+  // ]
 
   const [queryParams, setQueryParams] = useState({
     filters: [],
@@ -863,15 +864,20 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     })
   }
 
-  const handleFilterChange = (name, value) => {
-    // const appliedFilters = queryParams.filters
-    // setQueryParams({
-    //   ...queryParams,
-    //   filters: {
-    //     ...queryParams.filters,
-    //     [name]: value,
-    //   },
-    // })
+  // const handleFilterChange = (name, value) => {
+  //   const appliedFilters = queryParams.filters
+  //   setQueryParams({
+  //     ...queryParams,
+  //     filters: {
+  //       ...queryParams.filters,
+  //       [name]: value,
+  //     },
+  //   })
+  // }
+
+  const handleFilterSelect = (name, selectedOption) => {
+    // Handle the selected option here
+    // console.log(`Selected ${name}:`, selectedOption)
   }
 
   return (
@@ -935,15 +941,17 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
               <BookUpload book={data && data.getBook} />
               <SearchContainer>
                 {showFilters && (
-                  <FiltersRow>
-                    {filters.map(({ name, ...filterProps }) => (
-                      <Filter
-                        key={name}
-                        {...filterProps}
-                        onChange={value => handleFilterChange(name, value)}
-                      />
-                    ))}
-                  </FiltersRow>
+                  // <FiltersRow>
+                  //   {filters.map(({ name, ...filterProps }) => (
+                  //     <Filter
+                  //       key={name}
+                  //       {...filterProps}
+                  //       onChange={value => handleFilterChange(name, value)}
+                  //       value={isDisabled}
+                  //     />
+                  //   ))}
+                  // </FiltersRow>
+                  <FilterSelect onSelect={handleFilterSelect} options={[]} />
                 )}
 
                 <StyledCheckbox
