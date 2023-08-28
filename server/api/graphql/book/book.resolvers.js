@@ -381,14 +381,6 @@ module.exports = {
         )
         .orderBy('created')
 
-      const allErrors = await Errors.query()
-        .whereIn(
-          'objectId',
-          bookComponents.map(bc => bc.id),
-        )
-        .andWhere({ history: false })
-        .orderBy('created')
-
       const allTeams = await Team.query()
         .whereIn(
           'objectId',
@@ -417,8 +409,6 @@ module.exports = {
           conv => conv.bookComponentId === bc.id,
         )
 
-        const errors = allErrors.filter(err => err.objectId === bc.id)
-
         const issues = allIssues.filter(is => is.objectId === bc.id)
 
         return {
@@ -426,7 +416,6 @@ module.exports = {
           teams,
           sourceFiles,
           convertedFile,
-          errors,
           issues,
         }
       })

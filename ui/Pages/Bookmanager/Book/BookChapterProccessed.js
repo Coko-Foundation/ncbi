@@ -21,7 +21,7 @@ import {
   FixedLoader,
   Notification,
   Status,
-  Tabs,
+  Tabs as UITabs,
   Pagination,
 } from '../../../components'
 
@@ -55,7 +55,6 @@ import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
 
 const Root = styled.div`
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -66,6 +65,10 @@ const RootPage = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
+`
+
+const Tabs = styled(UITabs)`
+  overflow-y: auto;
 `
 
 const TabHeaderLabel = styled.span`
@@ -948,22 +951,23 @@ const BookManagerPage = ({
                 />
               </PermissionsGate>
             )}
-            {data?.getBook.results?.settings.toc.group_chapters_in_parts && (
-              <PermissionsGate scopes={['repeat-book-to']}>
-                <MoveComponents
-                  idDisabled={!isAllowedToRepeatChapters}
-                  isLoading={loadingRepeat}
-                  key="repeat-book-component"
-                  listOfParts={partsList}
-                  repeatChapters
-                  selectedBookComponents={selectedRows}
-                  updatePlacement={params => {
-                    repeatChapters(params)
-                    setIsMoved(isMoved + 1)
-                  }}
-                />
-              </PermissionsGate>
-            )}
+            {data?.getBook.results?.settings.toc.group_chapters_in_parts &&
+              activeTab === 'body' && (
+                <PermissionsGate scopes={['repeat-book-to']}>
+                  <MoveComponents
+                    idDisabled={!isAllowedToRepeatChapters}
+                    isLoading={loadingRepeat}
+                    key="repeat-book-component"
+                    listOfParts={partsList}
+                    repeatChapters
+                    selectedBookComponents={selectedRows}
+                    updatePlacement={params => {
+                      repeatChapters(params)
+                      setIsMoved(isMoved + 1)
+                    }}
+                  />
+                </PermissionsGate>
+              )}
           </ButtonGroup>
         }
         middleComponent={

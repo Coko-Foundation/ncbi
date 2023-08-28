@@ -27,6 +27,8 @@ type BookComponent {
   isDuplicate: Boolean
   owner: User
   alias: String
+  assigneeErrors: [String]
+  hasWarnings: Boolean
   errors: [Error]
   issues: [Issue]
 }

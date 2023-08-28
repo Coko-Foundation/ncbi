@@ -1,4 +1,4 @@
-const { Errors } = require('@pubsweet/models')
+const { Errors, BookComponent } = require('@pubsweet/models')
 const decoder = require('html-entities')
 const pick = require('lodash/pick')
 
@@ -57,6 +57,14 @@ class TaggingError extends Error {
         }),
       ),
     )
+
+    /** We have normalize only the BookComponent Errors
+     *  For that we will use ContentProccess to check the type of the object
+     *  and if it is bookComponent then we will update the ErrorSummary
+     * */
+    if (result.type === 'bookComponent') {
+      await BookComponent.updateErrorSummary(result.id, trx)
+    }
 
     logger.info(`kafka Errors Saved for BookComponent alias: ${result.alias} `)
   }

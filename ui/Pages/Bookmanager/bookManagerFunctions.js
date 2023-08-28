@@ -610,11 +610,11 @@ export const StatusView = ({ bookComponent, book }) => {
     return <Status hasBackground status={book.status} />
   }
 
-  const revise = bookComponent.reviewsResponse.filter(
+  const revise = bookComponent?.reviewsResponse.filter(
     item => item.decision === 'requestChanges',
   ).length
 
-  const approved = bookComponent.reviewsResponse.filter(
+  const approved = bookComponent?.reviewsResponse.filter(
     item => item.decision === 'approve',
   ).length
 

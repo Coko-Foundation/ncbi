@@ -307,9 +307,8 @@ const GET_BOOK_USERS = gql`
         }
         organisation {
           id
-          settings
-          {
-            type{
+          settings {
+            type {
               publisher
               funder
             }
@@ -375,7 +374,7 @@ const GET_BOOK_USERS = gql`
             message
             objectId
           }
-  
+
           sourceFiles {
             id
             status
@@ -390,7 +389,7 @@ const GET_BOOK_USERS = gql`
             created
             updated
           }
-           teams {
+          teams {
             id
             role
             members {
@@ -435,7 +434,7 @@ const GET_BOOK_USERS = gql`
             url
             hideInTOC
           }
-          owner{
+          owner {
             id
             username
           }
@@ -467,7 +466,7 @@ const GET_BOOK_USERS = gql`
           bookId
           bookComponents
           bookComponentVersionId
-           title
+          title
           updated
           created
           publishedDate
@@ -525,7 +524,7 @@ const GET_BOOK_USERS = gql`
           versionLinkText
           versionLinkUri
           xrefAnchorStyle
-  
+
           # publisher
           # qaStatus
           # releaseStatus
