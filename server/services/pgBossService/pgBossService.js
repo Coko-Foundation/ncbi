@@ -13,7 +13,8 @@ class PgBossService {
   static instance
   // eslint-disable-next-line class-methods-use-this
   async start() {
-    this.boss = new PgBoss(process.env.DATABASE_URL)
+    const connectionString = `postgres://${process.env.POSTGRES_USER}:${process.env.POSTGRES_PASSWORD}@${process.env.POSTGRES_HOST}:${process.env.POSTGRES_PORT}/${process.env.POSTGRES_DB}`
+    this.boss = new PgBoss(connectionString)
     this.boss.on('error', error => console.error(error))
     // eslint-disable-next-line no-return-await
     return await this.boss.start()
