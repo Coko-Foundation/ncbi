@@ -3,38 +3,52 @@ const { useTransaction } = require('@coko/server')
 const archiver = require('archiver')
 const lodash = require('lodash')
 const moment = require('moment')
+
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const FileVersion = require('../../../models/fileVersion/fileVersion')
 const File = require('../../../models/file/file')
 const FileService = require('../../../services/file/fileService')
 const ContentProccess = require('../../../services/ContentProccess')
 
 module.exports = app => {
-  app.get('/downloadFileVersion', async (req, res) => {
-    const { id } = req.query
+  app.get('/downloadFileVersion', async (req, res, next) => {
+    try {
+      const { id } = req.query
 
-    const { name, oid, mimeType } = await File.query()
-      .findOne({ id })
-      .throwIfNotFound()
+      if (!id) throw new Error('Provide the id of File to download')
 
-    res.setHeader(
-      'Content-disposition',
-      `attachment; filename=${encodeURIComponent(name)}`,
-    )
+      const { name, oid, mimeType } = await File.query()
+        .findOne({ id })
+        .throwIfNotFound()
 
-    res.setHeader('Content-type', mimeType)
+      res.setHeader(
+        'Content-disposition',
+        `attachment; filename=${encodeURIComponent(name)}`,
+      )
 
-    await useTransaction(async transaction => {
-      return new Promise(resolve => {
-        FileService.read({
-          stream: res,
-          oid,
-          transaction,
-          end: resolve,
+      res.setHeader('Content-type', mimeType)
+
+      await useTransaction(async transaction => {
+        return new Promise(resolve => {
+          FileService.read({
+            stream: res,
+            oid,
+            transaction,
+            end: resolve,
+          })
         })
       })
-    })
 
-    res.end()
+      res.end()
+    } catch (e) {
+      logger.info(e)
+      next(e)
+    }
   })
 
   app.post('/downloadFileVersionsAsZip', async (req, res) => {
