@@ -1,5 +1,4 @@
-const isEmpty = require('lodash/isEmpty')
-const isFunction = require('lodash/isFunction')
+const { isEmpty, isFunction, upperFirst, replace } = require('lodash')
 
 const parseJsonField = (criterion, operator) => {
   const pieces = criterion.field.split('.')
@@ -25,7 +24,13 @@ class SearchService {
 
     this.or = options.or
 
-    this.query = Model.query()
+    if (Model.query === undefined) {
+      // Assume that model is already a query
+      this.query = Model
+    } else {
+      // Assume that Model is a subclass of BaseModel
+      this.query = Model.query()
+    }
   }
 
   get metadata() {
@@ -48,8 +53,9 @@ class SearchService {
           const fn = Object.keys(current)[0]
           const fnArgs = current[fn]
 
-          if (index === 0) return builder.where(...fnArgs)
-          return builder.orWhere(...fnArgs)
+          if (index === 0) return builder[fn](...fnArgs)
+          // get the equivalent "orWhereXYZ" function for fn
+          return builder[`or${upperFirst(fn)}`](...fnArgs)
         }, builder)
       }
 
@@ -58,6 +64,7 @@ class SearchService {
 
     if (
       criterion.operator.fullSearch === '' ||
+      criterion.operator.containsAny === '' ||
       criterion.operator.contains === '' ||
       criterion.operator.eq === '' ||
       criterion.operator.eq === null
@@ -70,6 +77,16 @@ class SearchService {
         whereRaw: [
           `${criterion.field} @@ to_tsquery(?)`,
           [`${criterion.operator.fullSearch}:*`],
+        ],
+      }
+    }
+
+    if (criterion.operator.containsAny) {
+      return {
+        whereRaw: [
+          `to_tsvector(${criterion.field}) @@ to_tsquery(?)`,
+          // Replace full search syntax with "|"; ie: "or" tokens together
+          [`${replace(criterion.operator.containsAny, /([\s&|]|:\*)+/g, '|')}`],
         ],
       }
     }
