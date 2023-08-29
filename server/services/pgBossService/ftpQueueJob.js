@@ -50,7 +50,7 @@ class FtpQueueJob {
 
       await this.service.close()
 
-      await Errors.query().patch({ history: true }).where({ objectId })
+      await Errors.query().patch({ history: true }).where({ objectId }).debug()
 
       /** We have normalize only the BookComponent Errors
        *  For that we will use ContentProccess to check the type of the object

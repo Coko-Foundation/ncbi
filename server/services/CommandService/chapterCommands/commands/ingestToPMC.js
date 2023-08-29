@@ -108,7 +108,7 @@ class IngestToPMC {
         ...this.options,
       },
       {
-        objectId: this.objectId,
+        objectId: this.object.id,
       },
       this.transaction,
     )

@@ -61,49 +61,6 @@ class PackageCollection {
         onComplete: true,
       },
     )
-
-    // return new Promise((resolve, reject) => {
-    //   boss.onComplete(FtpQueueJob.name(), async job => {
-    //     console.log(
-    //       '#######',
-    //       jobId,
-    //       job.data.request,
-    //       job.data.state,
-    //       '################',
-    //     )
-
-    //     if (jobId === job.data.request.id && job.data.state === 'completed') {
-    //       // pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-    //       //   uploadConvertFileProgress: {
-    //       //     file: dbFileModels[i].name,
-    //       //     percentage: 100,
-    //       //     status: 'uploaded',
-    //       //     total: bookComponents.length,
-    //       //   },
-    //       // })
-
-    //       // const Command = contentProccess.command
-
-    //       // const content = new Command({
-    //       //   id: objectId,
-    //       //   // transaction: trx,
-    //       //   currentUser: context.user,
-    //       // })
-
-    //       // await content.executeCommand('submitComponent')
-    //       resolve(true)
-    //       return true
-    //     }
-
-    //     if (jobId === job.data.request.id && job.data.state === 'failed') {
-    //       console.log(reject, 'Job failed')
-    //       reject(new Error('it is an error'))
-    //       return false
-    //     }
-
-    //     return false
-    //   })
-    // })
   }
 }
 
