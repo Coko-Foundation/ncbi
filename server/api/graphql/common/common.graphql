@@ -42,6 +42,7 @@ input OperatorInput {
   ge: String
   gt: String
   contains: String
+  containsAny: String
   notContains: String
   beginsWith: String
 }

@@ -4,7 +4,9 @@
 /* eslint-disable no-param-reassign */
 const cheerio = require('cheerio')
 const { UserInputError } = require('apollo-server-express')
-const { flatten, uniq, get, orderBy } = require('lodash')
+
+const { flatten, uniq, get, orderBy, isEmpty, remove } = require('lodash')
+
 const moment = require('moment')
 const config = require('config')
 
@@ -57,6 +59,70 @@ const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 const getBookComponents = async (_, { bookId }, ctx) => {
   const bookComponent = await BookComponent.query().where({ bookId })
   return bookComponent
+}
+
+const searchBookComponents = async (_, { input }, ctx) => {
+  const filter = get(input, 'search.criteria', [])
+  let search = get(remove(filter, { field: 'search' }), '0.operator', {})
+  const searchOperator = get(Object.keys(search), '0', 'containsAny')
+
+  search = get(search, searchOperator, '').trim().toLowerCase()
+
+  if (!isEmpty(search)) {
+    if (searchOperator !== 'containsAny') {
+      throw new Error("'search' is required to use the 'containsAny' operator")
+    }
+
+    const orCondition = [
+      {
+        // Remove all xml tags from title
+        field: "regexp_replace(title, '<[a-zA-z/][^>]+>', ' ', 'g')",
+        operator: { containsAny: search },
+      },
+      {
+        field: "metadata->>'sub_title'",
+        operator: { containsAny: search },
+      },
+      {
+        // to_tsvector does not always split "filename" as expected so
+        // replace all non-alpha characters with spaces
+        field: "regexp_replace(metadata->>'filename', '[^a-zA-Z]', ' ', 'g')",
+        operator: { containsAny: search },
+      },
+    ]
+
+    // Identify bcms ids to be compaired to "BookComponent.alias"
+    Array.from(
+      search.matchAll(/(?<=^|[\s&|])bcms[0-9]+(\.[0-9]*)?(?=$|[\s&|])/g),
+    ).forEach(bcmsMatch => {
+      let token = bcmsMatch[0].slice(4, bcmsMatch[0].length)
+
+      if (bcmsMatch[1] === undefined) {
+        // For containsAny, bcms id requires the full code up to the "."; this
+        // bcms id does not include a "." so add it to the end
+        token = `${token}.`
+      }
+
+      orCondition.push({ field: 'alias', operator: { contains: token } })
+    })
+
+    filter.push({ or: orCondition })
+  }
+
+  const searchedBookComponents = new SearchService(BookComponent, {
+    // Default search/sort settings
+    sort: { field: ['updated'], direction: 'desc' },
+    // Override search/sort settings with request preferences
+    ...(input || {}),
+    filter,
+  })
+
+  const results = await searchedBookComponents.search()
+
+  return {
+    metadata: searchedBookComponents.metadata,
+    results,
+  }
 }
 
 const getBookComponent = async (_, { id }, ctx) =>
@@ -869,6 +935,7 @@ const getNextPrevious = async (_, { id, partId }, context) => {
 module.exports = {
   BookComponent: {
     async alias(bookComponent) {
+      if (isEmpty(bookComponent.alias)) return ''
       return `bcms${bookComponent.alias}`
     },
     async isDuplicate(bookComponent) {
@@ -1004,6 +1071,7 @@ module.exports = {
   Query: {
     getBookComponent,
     getBookComponents,
+    searchBookComponents,
     getChaptersOverview,
     getNextPrevious,
   },
