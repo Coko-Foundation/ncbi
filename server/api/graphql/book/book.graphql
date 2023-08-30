@@ -350,7 +350,7 @@ type BookOutput {
 }
 
 extend type Query {
-  getBook(id: ID!, divisionLabel: [String], skip: Int, take: Int): BookOutput!
+  getBook(id: ID!, divisionLabel: String, skip: Int, take: Int): BookOutput!
   getBooks(input: SearchModelInput): BooksOutput!
   getBookDivisions(bookId: ID!): [Division!]
   getBookVersions(bookId: ID!): [Book!]

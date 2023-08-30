@@ -1,5 +1,5 @@
 /* eslint-disable no-return-await */
-const { flatten, includes, isEmpty } = require('lodash')
+const { compact, flatten, isEmpty } = require('lodash')
 const { useTransaction } = require('@coko/server')
 
 const {
@@ -48,7 +48,7 @@ const createBookVersion = async (_, { input }, ctx) =>
   })
 
 const getBook = async (_, args, ctx) => {
-  const { id, divisionLabel = [], skip = 0, take = 50 } = args
+  const { id, divisionLabel, skip = 0, take = 50 } = args
 
   const book = await Book.query().findOne({ id })
 
@@ -60,36 +60,37 @@ const getBook = async (_, args, ctx) => {
       )}'::text], label)`,
     )
 
-  // The ordering of book components is defined by this Array
-  let bookComponents
+  // Paginate the targeted divisions
+  let total = 0
 
-  if (isEmpty(divisionLabel)) {
-    // Return book components from all divisions
-    bookComponents = flatten(
-      book.divisions.map(division => division.bookComponents || []),
-    )
-  } else {
-    // Return book components from specified divisions
-    bookComponents = flatten(
-      book.divisions.map(division => {
-        if (
-          division.bookComponents &&
-          includes(divisionLabel, division.label)
-        ) {
-          return division.bookComponents
+  if (!isEmpty(divisionLabel)) {
+    book.divisions = book.divisions.map(division => {
+      if (division.label !== divisionLabel) {
+        return {
+          ...division,
+          bookComponents: [],
         }
+      }
 
-        return []
-      }),
-    )
+      total = division.bookComponents.length
+      return {
+        ...division,
+        bookComponents: division.bookComponents.slice(skip, skip + take),
+      }
+    })
+
+    return {
+      metadata: { total, skip, take },
+      results: book,
+    }
   }
 
-  const total = bookComponents.length
-  bookComponents = bookComponents.slice(skip, skip + take)
+  total = flatten(book.divisions.map(division => division.bookComponents || []))
+    .length
 
   return {
-    metadata: { total, skip, take },
-    results: { ...book, bookComponents },
+    metadata: { total, skip: 0, take: total },
+    results: book,
   }
 }
 
@@ -363,16 +364,18 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      const bookComponentsQuery = BookComponent.query().where({
-        bookId: book.id,
-        parentId: null,
-      })
+      const nonEmptyDivisionIds = compact(
+        book.divisions.map(div =>
+          isEmpty(div.bookComponents) ? null : div.id,
+        ),
+      )
 
-      if (book.bookComponents) {
-        bookComponentsQuery.whereIn('id', book.bookComponents)
-      }
-
-      let bookComponents = await bookComponentsQuery
+      let bookComponents = await BookComponent.query()
+        .where({
+          bookId: book.id,
+          parentId: null,
+        })
+        .whereIn('divisionId', nonEmptyDivisionIds)
 
       const allIssues = await Issue.query()
         .whereIn(
@@ -419,16 +422,6 @@ module.exports = {
           issues,
         }
       })
-
-      if (book.bookComponents) {
-        // Enforce the ordering defined by "book.bookComponents"
-        const componentMap = Object.assign(
-          {},
-          ...bookComponents.map(bc => ({ [bc.id]: bc })),
-        )
-
-        bookComponents = book.bookComponents.map(id => componentMap[id])
-      }
 
       return bookComponents
     },
