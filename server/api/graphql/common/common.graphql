@@ -33,7 +33,6 @@ input SearchModelInput {
 
 input OperatorInput {
   fullSearch: String
-  ne: String
   eq: String
   noteq: String
   is: Boolean
