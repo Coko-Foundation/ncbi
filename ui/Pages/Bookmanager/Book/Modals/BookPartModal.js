@@ -75,7 +75,7 @@ export default ({
               query: query.GET_BOOK,
               variables: {
                 id: book.id,
-                divisionLabel: [section],
+                divisionLabel: section,
                 skip: 0,
                 take: pageSize,
               },

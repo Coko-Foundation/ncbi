@@ -30,7 +30,7 @@ const BookManagerPage = ({
     {
       variables: {
         id: bookId,
-        divisionLabel: [DEFAULT_TAB],
+        divisionLabel: DEFAULT_TAB,
         skip,
         take: PAGE_SIZE,
       },
@@ -59,7 +59,7 @@ const BookManagerPage = ({
     const { data: fetchMoreData } = await fetchMore({
       variables: {
         id: bookId,
-        divisionLabel: [selectedTab],
+        divisionLabel: selectedTab,
         skip: skipComps,
         take: PAGE_SIZE,
       },
@@ -78,7 +78,7 @@ const BookManagerPage = ({
     const { data: fetchMoreData } = await fetchMore({
       variables: {
         id: bookId,
-        divisionLabel: [activeTab],
+        divisionLabel: activeTab,
         skip: PAGE_SIZE * (currentPage - 1),
         take: PAGE_SIZE,
       },

@@ -97,7 +97,7 @@ const GET_TOC = gql`
 const GET_BOOK_COMPONENT_STATUSES = gql`
   query getBookStatuses(
     $id: ID!
-    $divisionLabel: [String]
+    $divisionLabel: String
     $skip: Int
     $take: Int
   ) {
@@ -133,7 +133,7 @@ mutation publishTocs(
 `
 
 const GET_BOOK = gql`
-  query getBook($id: ID!, $divisionLabel: [String], $skip: Int, $take: Int) {
+  query getBook($id: ID!, $divisionLabel: String, $skip: Int, $take: Int) {
     getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
       metadata {
         total

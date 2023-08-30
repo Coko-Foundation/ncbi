@@ -283,7 +283,7 @@ const BookManagerPage = ({
             query: GET_BOOK,
             variables: {
               id: bookId,
-              divisionLabel: [activeTab],
+              divisionLabel: activeTab,
               skip: skipEntries,
               take: pageSize,
             },

@@ -196,7 +196,7 @@ const COMPONENT_FILE = gql`
 
 const GET_BOOK_USERS = gql`
   ${COMPONENT_FILE}
-  query getBook($id: ID!, $divisionLabel: [String], $skip: Int, $take: Int) {
+  query getBook($id: ID!, $divisionLabel: String, $skip: Int, $take: Int) {
     getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
       metadata {
         total
@@ -625,7 +625,7 @@ const GET_BOOK_USERS = gql`
 
 const GET_BOOK = gql`
   ${COMPONENT_FILE}
-  query getBook($id: ID!, $divisionLabel: [String], $skip: Int, $take: Int) {
+  query getBook($id: ID!, $divisionLabel: String, $skip: Int, $take: Int) {
     getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
       metadata {
         total

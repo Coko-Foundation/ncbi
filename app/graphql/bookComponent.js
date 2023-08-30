@@ -180,7 +180,7 @@ const GET_BOOK_USERS = gql`
   ${CONTRIBUTOR_FIELDS}
   ${COMPONENT_FILE}
 
-  query getBook($id: ID!, $divisionLabel: [String], $skip: Int, $take: Int) {
+  query getBook($id: ID!, $divisionLabel: String, $skip: Int, $take: Int) {
     getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
       metadata {
         total
