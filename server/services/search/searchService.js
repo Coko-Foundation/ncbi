@@ -1,4 +1,4 @@
-const { isEmpty, isFunction, upperFirst, replace } = require('lodash')
+const { get, isEmpty, isFunction, upperFirst, replace } = require('lodash')
 
 const parseJsonField = (criterion, operator) => {
   const pieces = criterion.field.split('.')
@@ -9,6 +9,89 @@ const parseJsonField = (criterion, operator) => {
   return {
     whereJsonSupersetOf: [pieces.join(':'), objForQuery],
   }
+}
+
+// Implement graphql search operators; see "common.graphql: OperatorInput"
+const searchOperators = {
+  fullSearch: criterion => {
+    if (criterion.operator.fullSearch === '') {
+      return null
+    }
+
+    return {
+      whereRaw: [
+        `${criterion.field} @@ to_tsquery(?)`,
+        [`${criterion.operator.fullSearch}:*`],
+      ],
+    }
+  },
+  containsAny: criterion => {
+    if (criterion.operator.containsAny === '') {
+      return null
+    }
+
+    return {
+      whereRaw: [
+        `to_tsvector(${criterion.field}) @@ to_tsquery(?)`,
+        // Replace full search syntax with "|"; ie: "or" tokens together
+        [`${replace(criterion.operator.containsAny, /([\s&|]|:\*)+/g, '|')}`],
+      ],
+    }
+  },
+  eq: criterion => {
+    if (criterion.operator.eq === '' || criterion.operator.eq === null) {
+      return null
+    }
+
+    if (criterion.field.includes('.')) {
+      return parseJsonField(criterion, 'eq')
+    }
+
+    return {
+      where: [criterion.field, criterion.operator.eq],
+    }
+  },
+  noteq: criterion => {
+    return {
+      whereNot: [criterion.field, criterion.operator.noteq],
+    }
+  },
+
+  le: criterion => {
+    return {
+      where: [criterion.field, '<=', criterion.operator.le],
+    }
+  },
+  lt: criterion => {
+    return {
+      where: [criterion.field, '<', criterion.operator.lt],
+    }
+  },
+  ge: criterion => {
+    return {
+      where: [criterion.field, '>=', criterion.operator.ge],
+    }
+  },
+  gt: criterion => {
+    return {
+      where: [criterion.field, '>', criterion.operator.gt],
+    }
+  },
+  contains: criterion => {
+    if (criterion.operator.contains === '') {
+      return null
+    }
+
+    return {
+      where: [
+        `${criterion.field}`,
+        `ilike`,
+        `%${criterion.operator.contains}%`,
+      ],
+    }
+  },
+  //  notContains: String
+  //  beginsWith: String
 }
 
 class SearchService {
@@ -62,33 +145,15 @@ class SearchService {
       return { where: orFn }
     }
 
-    if (
-      criterion.operator.fullSearch === '' ||
-      criterion.operator.containsAny === '' ||
-      criterion.operator.contains === '' ||
-      criterion.operator.eq === '' ||
-      criterion.operator.eq === null
-    ) {
-      return null
-    }
+    // Get the searchOperators function matching criterion.operator.<keys[0]>
+    const operatorFn = get(
+      searchOperators,
+      Object.keys(criterion.operator)[0],
+      null,
+    )
 
-    if (criterion.operator.fullSearch) {
-      return {
-        whereRaw: [
-          `${criterion.field} @@ to_tsquery(?)`,
-          [`${criterion.operator.fullSearch}:*`],
-        ],
-      }
-    }
-
-    if (criterion.operator.containsAny) {
-      return {
-        whereRaw: [
-          `to_tsvector(${criterion.field}) @@ to_tsquery(?)`,
-          // Replace full search syntax with "|"; ie: "or" tokens together
-          [`${replace(criterion.operator.containsAny, /([\s&|]|:\*)+/g, '|')}`],
-        ],
-      }
+    if (isFunction(operatorFn)) {
+      return operatorFn(criterion)
     }
 
     if ('is' in criterion.operator) {
@@ -98,32 +163,6 @@ class SearchService {
 
       return {
         where: [criterion.field, criterion.operator.is],
-      }
-    }
-
-    if (criterion.operator.eq) {
-      if (criterion.field.includes('.')) {
-        return parseJsonField(criterion, 'eq')
-      }
-
-      return {
-        where: [criterion.field, criterion.operator.eq],
-      }
-    }
-
-    if (criterion.operator.noteq) {
-      return {
-        whereNot: [criterion.field, criterion.operator.noteq],
-      }
-    }
-
-    if (criterion.operator.contains) {
-      return {
-        where: [
-          `${criterion.field}`,
-          `ilike`,
-          `%${criterion.operator.contains}%`,
-        ],
       }
     }
 
