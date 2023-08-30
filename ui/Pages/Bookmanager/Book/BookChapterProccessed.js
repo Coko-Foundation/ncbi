@@ -43,7 +43,7 @@ import {
 import {
   dragComponentFn,
   bcListFlat,
-  casheUpdate,
+  //   casheUpdate,
   bodyPartsList,
   selectedParentParts,
 } from '../bookManagerFunctions'
@@ -90,9 +90,12 @@ const BookManagerPage = ({
   currentPages,
   data,
   onPageChange,
+  onSkipEntriesChange,
   onTabChange,
   pageSize,
+  skipEntries,
   subscribeToMore,
+  totalRecords,
 }) => {
   const history = useHistory()
   const { bookId, organizationId } = useParams()
@@ -245,47 +248,53 @@ const BookManagerPage = ({
     }
 
     if (correctDivision && correctPart) {
-      try {
-        const dataUpdate = cloneDeep(data)
+      //   try {
+      //     const dataUpdate = cloneDeep(data)
 
-        const updatedData = casheUpdate({
-          dataUpdate: dataUpdate.getBook.results,
-          divisionId,
-          id,
-          index: index < 0 ? 0 : index,
-          partId: partId || null,
-        })
+      //     const updatedData = casheUpdate({
+      //       dataUpdate: dataUpdate.getBook.results,
+      //       divisionId,
+      //       id,
+      //       index: index < 0 ? 0 : index,
+      //       partId: partId || null,
+      //     })
 
-        client.writeQuery({
-          data: cloneDeep({ getBook: updatedData }),
-          query: query.GET_BOOK_USERS,
-          variables: {
-            id: data.getBook.results.id,
-            input: {
-              skip: 0,
-              sort: { direction: 'asc', field: ['username'] },
-              take: 10,
-            },
-          },
-        })
-      } catch (error) {
-        console.error(error)
-        // expected output: ReferenceError: nonExistentFunction is not defined
-        // Note - error messages will vary depending on browser
-      }
+      //     client.writeQuery({
+      //       data: cloneDeep({ getBook: updatedData }),
+      //       query: query.GET_BOOK_USERS,
+      //       variables: {
+      //         id: data.getBook.id,
+      //         input: {
+      //           skip: 0,
+      //           sort: { direction: 'asc', field: ['username'] },
+      //           take: 10,
+      //         },
+      //       },
+      //     })
+      //   } catch (error) {
+      //     console.error(error)
+      //     // expected output: ReferenceError: nonExistentFunction is not defined
+      //     // Note - error messages will vary depending on browser
+      //   }
 
       updateBookComponentOrder({
         refetchQueries: [
           {
             query: GET_BOOK,
-            variables: { id: bookId },
+            variables: {
+              id: bookId,
+              divisionLabel: [activeTab],
+              skip: skipEntries,
+              take: pageSize,
+            },
           },
+          //   'BookManagerPage_getBook',
         ],
         variables: {
           bookId,
           divisionId,
           ids: [id],
-          index,
+          index: index + skipEntries,
           partId: idPart,
         },
       })
@@ -747,6 +756,9 @@ const BookManagerPage = ({
       <BookPartModal
         book={data?.getBook.results}
         modalIsOpen={modalPartIsOpen}
+        onSkipEntriesChange={onSkipEntriesChange}
+        pageSize={pageSize}
+        section={activeTab}
         setIsOpen={setPartIsOpen}
         values={modalValues}
       />
@@ -948,7 +960,7 @@ const BookManagerPage = ({
             pageLimit={pageSize}
             pageNeighbours={1}
             showFirstPage
-            totalRecords={parseInt(data?.getBook.metadata.total, 10)}
+            totalRecords={totalRecords}
           />
         }
       />

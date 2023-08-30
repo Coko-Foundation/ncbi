@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useQuery } from '@apollo/client'
 import query from './graphql'
 import { Spinner } from '../../components'
@@ -15,8 +15,9 @@ const BookManagerPage = ({
   const PAGE_SIZE = 100
   const DEFAULT_TAB = 'body'
 
-  const [data, setData] = useState(null)
   const [activeTab, setActiveTab] = useState(DEFAULT_TAB)
+  const [skip, setSkip] = useState(0)
+  const [totalRecords, setTotalRecords] = useState(0)
 
   const [currentPages, setCurrentPages] = useState({
     frontMatter: 1,
@@ -24,40 +25,53 @@ const BookManagerPage = ({
     backMatter: 1,
   })
 
-  const { loading, subscribeToMore, fetchMore } = useQuery(query.GET_BOOK, {
-    variables: {
-      id: bookId,
-      divisionLabel: [DEFAULT_TAB],
-      skip: 0,
-      take: PAGE_SIZE,
+  const { data, loading, subscribeToMore, fetchMore } = useQuery(
+    query.GET_BOOK,
+    {
+      variables: {
+        id: bookId,
+        divisionLabel: [DEFAULT_TAB],
+        skip,
+        take: PAGE_SIZE,
+      },
+      //   fetchPolicy: 'network-only',
+      //   notifyOnNetworkStatusChange: true,
+      onCompleted: initData => {
+        setTotalRecords(parseInt(initData.getBook.metadata.total, 10))
+
+        return initData
+      },
+      // skip: data !== null,
     },
-    fetchPolicy: 'network-only',
-    notifyOnNetworkStatusChange: true,
-    onCompleted: initData => {
-      setData(initData)
-    },
-    skip: data !== null,
-  })
+  )
+
+  useEffect(() => {
+    setCurrentPages({ ...currentPages, [activeTab]: skip / PAGE_SIZE + 1 })
+  }, [skip])
 
   if (loading) return <Spinner label="Loading data..." pageLoader />
 
   const handleTabChange = async selectedTab => {
     setActiveTab(selectedTab)
 
+    const skipComps = PAGE_SIZE * (currentPages[selectedTab] - 1)
+
     const { data: fetchMoreData } = await fetchMore({
       variables: {
         id: bookId,
         divisionLabel: [selectedTab],
-        skip: PAGE_SIZE * (currentPages[selectedTab] - 1),
+        skip: skipComps,
         take: PAGE_SIZE,
       },
     })
 
-    setData(fetchMoreData)
+    setSkip(skipComps)
+    setTotalRecords(parseInt(fetchMoreData.getBook.metadata.total, 10))
   }
 
   const handlePageChange = async page => {
     const { currentPage } = page
+    const skipComps = PAGE_SIZE * (currentPage - 1)
 
     setCurrentPages({ ...currentPages, [activeTab]: currentPage })
 
@@ -70,7 +84,8 @@ const BookManagerPage = ({
       },
     })
 
-    setData(fetchMoreData)
+    setSkip(skipComps)
+    setTotalRecords(parseInt(fetchMoreData.getBook.metadata.total, 10))
   }
 
   const chapterIndependently =
@@ -84,10 +99,12 @@ const BookManagerPage = ({
         data={data}
         fetchMore={fetchMore}
         onPageChange={handlePageChange}
+        onSkipEntriesChange={setSkip}
         onTabChange={handleTabChange}
         pageSize={PAGE_SIZE}
-        setCurrentPages={setCurrentPages}
+        skipEntries={skip}
         subscribeToMore={subscribeToMore}
+        totalRecords={totalRecords}
       />
     )
 

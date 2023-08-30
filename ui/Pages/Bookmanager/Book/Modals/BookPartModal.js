@@ -25,7 +25,15 @@ const BookTitle = styled.span`
   font-family: ${th('fontInterface')};
 `
 
-export default ({ book, modalIsOpen, setIsOpen, values = {} }) => {
+export default ({
+  book,
+  modalIsOpen,
+  onSkipEntriesChange,
+  pageSize,
+  section,
+  setIsOpen,
+  values = {},
+}) => {
   const modalRef = useRef(null)
   const [addPart, { loading: loadingAddPart }] = useMutation(query.NEW_PART, {})
 
@@ -58,9 +66,20 @@ export default ({ book, modalIsOpen, setIsOpen, values = {} }) => {
           })
         })
       } else {
+        onSkipEntriesChange(0)
+
         addPart({
           refetchQueries: [
-            { query: query.GET_BOOK_USERS, variables: { id: book.id } },
+            // { query: query.GET_BOOK_USERS, variables: { id: book.id } },
+            {
+              query: query.GET_BOOK,
+              variables: {
+                id: book.id,
+                divisionLabel: [section],
+                skip: 0,
+                take: pageSize,
+              },
+            },
           ],
           variables: { id: book.id, input: formData },
         }).catch(res => {
