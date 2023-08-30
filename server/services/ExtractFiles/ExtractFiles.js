@@ -179,6 +179,14 @@ class ExtractFiles {
   }
 
   async UpdateCategory(id, category) {
+    if (!id) {
+      logger.error(
+        `There is no file in the package that matches this category: ${category} `,
+      )
+
+      return null
+    }
+
     return await File.query(this.transaction)
       .patch({
         category,
