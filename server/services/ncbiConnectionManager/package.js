@@ -8,6 +8,7 @@ const crypto = require('crypto')
 
 const {
   logger: { getRawLogger },
+  uuid,
 } = require('@coko/server')
 
 const FileService = require('../file/fileService')
@@ -42,7 +43,7 @@ class Package {
   }
 
   async zipFile(options = {}) {
-    const packageName = `/tmp/package-${+new Date()}`
+    const packageName = `/tmp/package-zip-${uuid()}`
     const writeStream = fs.createWriteStream(packageName)
     const archive = archiver('zip', { zlib: { level: 9 } })
 
@@ -90,7 +91,7 @@ class Package {
       package: `${name}.zip`,
     }
 
-    const packageName = `/tmp/package-${+new Date()}`
+    const packageName = `/tmp/package-json-${uuid()}`
 
     fs.writeFileSync(packageName, JSON.stringify(data))
 
