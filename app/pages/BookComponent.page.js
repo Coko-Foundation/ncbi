@@ -9,11 +9,12 @@ import { Spinner, Notification } from '../../ui/components'
 import {
   GET_BOOK_COMPONENT,
   NEW_BOOK_COMPONENT_VERSION,
-  GET_BOOK_USERS,
+  // GET_BOOK_USERS,
   CONVERT_SUBSCRIPTION,
   UPDATE_BOOK_COMPONENT,
   GET_NEXT_PREVIOUS_BOOK_COMPONENT,
   OBJECT_UPDATE_SUBSCRIPTION,
+  GET_BOOK_USERS_OPTIMIZED,
 } from '../graphql/bookComponent'
 
 import { GET_ORGANIZATION } from '../graphql/createBook'
@@ -53,7 +54,7 @@ const BookComponentManager = () => {
     data: bookData,
     subscribeToMore,
     refetch,
-  } = useQuery(GET_BOOK_USERS, {
+  } = useQuery(GET_BOOK_USERS_OPTIMIZED, {
     variables: {
       id: bookId,
       input: {
