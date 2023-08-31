@@ -364,18 +364,26 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      const nonEmptyDivisionIds = compact(
-        book.divisions.map(div =>
-          isEmpty(div.bookComponents) ? null : div.id,
-        ),
-      )
+      let bookComponents = BookComponent.query().where({
+        bookId: book.id,
+        parentId: null,
+      })
 
-      let bookComponents = await BookComponent.query()
-        .where({
-          bookId: book.id,
-          parentId: null,
-        })
-        .whereIn('divisionId', nonEmptyDivisionIds)
+      // Filter by division if book.divisions is specified
+      if (!isEmpty(book.divisions)) {
+        const nonEmptyDivisionIds = compact(
+          book.divisions.map(div =>
+            isEmpty(div.bookComponents) ? null : div.id,
+          ),
+        )
+
+        bookComponents = bookComponents.whereIn(
+          'divisionId',
+          nonEmptyDivisionIds,
+        )
+      }
+
+      bookComponents = await bookComponents
 
       const allIssues = await Issue.query()
         .whereIn(
