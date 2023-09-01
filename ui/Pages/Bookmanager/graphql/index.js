@@ -1345,6 +1345,29 @@ const GET_BOOK_COMPONENTS = gql`
   }
 `
 
+const SEARCH_BOOK_COMPONENTS = gql`
+  query searchBookComponents($input: SearchModelInput) {
+    searchBookComponents(input: $input) {
+      metadata {
+        total
+        skip
+        take
+      }
+      results {
+        ${bookComponent}
+        sourceFiles {
+          id
+          status
+        }
+        convertedFile {
+          id
+          status
+        }
+      }
+    }
+  }
+`
+
 const GET_BOOK_COMPONENT = gql`
   query getBookComponent($id: ID!) {
     getBookComponent(id: $id) {
@@ -2040,6 +2063,7 @@ export default {
   DELETE_BOOKS,
   CHECKALL_BOOK,
   GET_BOOK_COMPONENTS,
+  SEARCH_BOOK_COMPONENTS,
   GET_BOOK_COMPONENT,
   UPDATE_BOOK_TEAM,
   UPLOAD_CONVERT_FILE,
