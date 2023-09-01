@@ -1134,6 +1134,14 @@ const CONVERT_SUBSCRIPTION = gql`
   }
 `
 
+const OBJECT_UPDATE_SUBSCRIPTION = gql`
+  subscription objectUpdated($id: ID) {
+    objectUpdated(id: $id) {
+      id
+    }
+  }
+`
+
 const RECONVERT_FILE = gql`
   ${BOOK_COMPONENT_FIELDS}
   mutation reconvertBookComponent($ids: [ID!]!) {
@@ -1320,6 +1328,7 @@ export {
   FEEDBACK_PANEL_MESSAGES,
   MESSAGES_SUBSCRIPTION,
   CONVERT_SUBSCRIPTION,
+  OBJECT_UPDATE_SUBSCRIPTION,
   NEW_PART,
   NEW_ISSUE,
   NEW_COMMENT,

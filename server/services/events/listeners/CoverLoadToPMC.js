@@ -26,25 +26,18 @@ class CoverLoadToPMC {
         )
 
         await useTransaction(async transaction => {
-          const iteration = await PackageCollection.sendForConversion(
+          await PackageCollection.sendForConversion(
             'coverPreview',
-            [[cover]],
+            [cover],
             {
               domain: bcmsDomains[i],
               id: bcmsDomains[i],
             },
+            {
+              objectId: domains[i],
+            },
             transaction,
           )
-
-          let msg = await iteration.next()
-
-          while (!msg.done) {
-            const data = msg.value
-
-            data.objectId = domains[i]
-            // eslint-disable-next-line no-await-in-loop
-            msg = await iteration.next()
-          }
         })
       }
     } else {

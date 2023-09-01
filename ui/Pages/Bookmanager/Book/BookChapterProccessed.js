@@ -139,7 +139,7 @@ const PART = 'part'
 // eslint-disable-next-line no-unused-vars
 const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
-const BookManagerPage = ({ data, subscribeToMore }) => {
+const BookManagerPage = ({ data, subscribeToMore, refetch }) => {
   const history = useHistory()
   const { bookId, organizationId } = useParams()
   const client = useApolloClient()
@@ -253,6 +253,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     SUBMIT_BOOK_COMPONENTS,
     BOOK_COMPONENT_PUBLISH,
     CONVERT_SUBSCRIPTION,
+    OBJECT_UPDATE_SUBSCRIPTION,
     RECONVERT_FILE,
     UPDATE_BOOK_COMPONENT_ORDER,
     REPEAT_BOOK_COMPONENT,
@@ -767,6 +768,17 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
         return null
       },
       variables: { bookId },
+    })
+
+    subscribeToMore({
+      document: OBJECT_UPDATE_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+
+        refetch()
+        return null
+      },
+      variables: { id: data?.getBook.id },
     })
   })
 

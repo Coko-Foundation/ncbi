@@ -40,6 +40,7 @@ class Ftp {
   close() {
     if (this.client) this.client.close()
     this.client = null
+    logger.info(`Connection has been Closed`)
   }
 
   get isClosed() {

@@ -80,3 +80,10 @@ enum UserStatus {
   disabled
   rejected
 }
+
+type ObjectOutput {
+  id: ID!
+}
+extend type Subscription {
+  objectUpdated(id: ID): ObjectOutput!
+}

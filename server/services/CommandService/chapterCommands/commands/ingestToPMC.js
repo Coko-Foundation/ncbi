@@ -97,11 +97,9 @@ class IngestToPMC {
       ])
     }
 
-    let iteration = {}
-
-    iteration = await PackageCollection.sendForConversion(
+    await PackageCollection.sendForConversion(
       'preview',
-      [packageFiles],
+      packageFiles,
       {
         domain: book.domain,
         book: bookWithAppliedValues,
@@ -109,22 +107,11 @@ class IngestToPMC {
         versionName: this.object.versionName,
         ...this.options,
       },
+      {
+        objectId: this.object.id,
+      },
       this.transaction,
     )
-
-    let msg = await iteration.next()
-
-    while (!msg.done) {
-      const data = msg.value
-
-      if (data.error) {
-        throw new NCBIError(data.error)
-      }
-
-      data.objectId = this.object.id
-      // eslint-disable-next-line no-await-in-loop
-      msg = await iteration.next()
-    }
 
     if (this.type === 'preview' || this.type === 'preview-published') {
       const result = await this.updateStatus('loading-preview')
