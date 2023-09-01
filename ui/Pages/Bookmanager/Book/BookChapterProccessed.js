@@ -2,27 +2,38 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable react/prop-types */
+/* eslint-disable no-console */
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
-import { useQuery, useMutation, useApolloClient } from '@apollo/client'
+import {
+  useQuery,
+  useLazyQuery,
+  useMutation,
+  useApolloClient,
+} from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
+import debounce from 'lodash/debounce'
 import { grid } from '@pubsweet/ui-toolkit'
 
 import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
+import ConstantsContext from '../../../../app/constantsContext'
 import {
   ActionBar as uiActionBar,
   BookHeader,
   Button,
   ButtonGroup,
+  Checkbox,
   DragAndDrop,
   FixedLoader,
   Notification,
+  Select,
   Status,
   Tabs as UITabs,
 } from '../../../components'
+import Search from '../../../components/common/Search'
 
 import {
   disableReloadPreview,
@@ -30,7 +41,6 @@ import {
   disablePublish,
 } from '../../../common/statusActions'
 
-import { FilterButton } from '../../Filters'
 import { ConfirmPublishing, ConfirmReviewPublish } from '../BookComponent'
 import {
   BookMetadata,
@@ -52,6 +62,8 @@ import PermissionsGate from '../../../common/PermissionsGate'
 import useGetCollections from '../../../common/useGetCollectionsList'
 import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
+import SearchResultList from '../Search/SearchResultList'
+import DateRangePicker from '../../../components/common/DateRangePicker'
 
 const Root = styled.div`
   display: flex;
@@ -78,6 +90,49 @@ const ActionBar = styled(uiActionBar)``
 
 const ActionRow = styled.div`
   padding: ${grid(1)};
+`
+
+const SearchInput = styled(Search)`
+  width: 240px;
+`
+
+const ClearButton = styled(Button)`
+  margin: 0;
+`
+
+const SearchButton = styled(Button)``
+
+const StyledCheckbox = styled(Checkbox)`
+  margin: 0 ${grid(2)};
+`
+
+const BookManagerActions = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${grid(2)};
+  justify-content: space-between;
+  padding-right: ${grid(2)};
+`
+
+const FilterSearchGroup = styled.div`
+  display: flex;
+  gap: ${grid(0.5)};
+  height: 34px;
+  justify-content: flex-end;
+`
+
+const StyledSelect = styled(Select)`
+  width: 120px;
+
+  .select__value-container {
+    flex-wrap: nowrap;
+  }
+
+  .select__control {
+    background-color: ${({ selected }) =>
+      selected ? '#eaf3ff' : 'transparent'};
+    flex-wrap: no-wrap;
+  }
 `
 
 const PART = 'part'
@@ -111,6 +166,87 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const [selectedTab, setSelectedTab] = useState('body')
 
+  const [searchOrFilterActive, setSearchOrFilterActive] = useState()
+
+  const [showFilters, setShowFilters] = useState(false)
+
+  const [queryParams, setQueryParams] = useState({
+    filters: [],
+    search: '',
+    sort: { field: ['updated'], direction: 'desc' },
+  })
+
+  const [appliedQueryParams, setAppliedQueryParams] = useState()
+
+  const { s } = useContext(ConstantsContext)
+
+  const filters = [
+    {
+      name: 'division',
+      component: StyledSelect,
+      'data-test-id': 'division-select',
+      isClearable: true,
+      options: data.getBook.divisions.map(division => ({
+        value: division.id,
+        label: division.label,
+      })),
+      placeholder: 'Division',
+      selected: !!queryParams.filters.find(f => f.name === 'division')?.value,
+    },
+    {
+      name: 'status',
+      component: StyledSelect,
+      'data-test-id': 'status-select',
+      isClearable: true,
+      isMulti: true,
+      options: [
+        { value: 'new-upload', label: s('status.newUpload') },
+        {
+          value: 'converting',
+          label: s('status.converting'),
+        },
+        {
+          value: 'in-production',
+          label: s('status.inProduction'),
+        },
+        { value: 'tagging', label: s('status.tagging') },
+        { value: 'preview', label: s('status.preview') },
+        { value: 'in-review', label: s('status.inReview') },
+        { value: 'published', label: s('status.published') },
+        {
+          value: 'conversion-errors',
+          label: s('status.conversionErrors'),
+        },
+        {
+          value: 'loading-errors',
+          label: s('status.loadingErrors'),
+        },
+        {
+          value: 'submission-errors',
+          label: s('status.submissionErrors'),
+        },
+        {
+          value: 'failed',
+          label: s('status.failed'),
+        },
+      ],
+      placeholder: 'Status',
+      selected: !!queryParams.filters.find(f => f.name === 'status')?.value,
+    },
+    {
+      name: 'lastUpdated',
+      component: DateRangePicker,
+      label: 'Last updated',
+      dateFormat: 'yyyy-MM-dd',
+    },
+    {
+      name: 'lastPublished',
+      component: DateRangePicker,
+      label: 'Last published',
+      dateFormat: 'yyyy-MM-dd',
+    },
+  ]
+
   const {
     GET_BOOK,
     GET_ORGANIZATION,
@@ -120,6 +256,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     RECONVERT_FILE,
     UPDATE_BOOK_COMPONENT_ORDER,
     REPEAT_BOOK_COMPONENT,
+    SEARCH_BOOK_COMPONENTS,
   } = query
 
   const tocComponent = data?.getBook.toc
@@ -134,6 +271,17 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       variables: { id: organizationId },
     },
   )
+
+  const [
+    searchBookComponents,
+    { loading: loadingSearchResults, data: searchBookComponentsData },
+  ] = useLazyQuery(SEARCH_BOOK_COMPONENTS, {
+    variables: {
+      input: queryParams,
+    },
+  })
+
+  const searchResults = searchBookComponentsData?.searchBookComponents
 
   const differentOrganizations =
     organizationId !== data?.getBook.organisation.id
@@ -665,6 +813,96 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     history.push(bookComponentUrl)
   }
 
+  const handleSearch = () => {
+    const criteria = [
+      {
+        field: 'bookId',
+        operator: { eq: data.getBook.id },
+      },
+    ]
+
+    queryParams.filters.forEach(filter => {
+      if (filter.name === 'division') {
+        criteria.push({
+          field: 'divisionId',
+          operator: { eq: filter.value.value },
+        })
+      } else if (filter.name === 'status') {
+        criteria.push({
+          field: 'status',
+          operator: {
+            fullSearch: filter.value.map(obj => obj.value).join(' | '),
+          },
+        })
+      } else if (
+        filter.name === 'lastUpdated' ||
+        filter.name === 'lastPublished'
+      ) {
+        const [startDate, endDate] = filter.value
+
+        const fieldToQuery =
+          filter.name === 'lastUpdated' ? 'updated' : 'publishedDate'
+
+        if (startDate !== null) {
+          const formattedStartDate = startDate.toISOString().split('T')[0]
+
+          criteria.push({
+            field: fieldToQuery,
+            operator: { ge: formattedStartDate },
+          })
+        }
+
+        if (endDate !== null) {
+          const formattedEndDate = endDate.toISOString().split('T')[0]
+
+          criteria.push({
+            field: fieldToQuery,
+            operator: { lt: formattedEndDate },
+          })
+        }
+      }
+    })
+
+    if (queryParams.search) {
+      criteria.push({
+        field: 'search',
+        operator: { containsAny: queryParams.search },
+      })
+    }
+
+    searchBookComponents({
+      variables: {
+        input: {
+          search: {
+            criteria,
+          },
+        },
+      },
+    })
+
+    setSearchOrFilterActive(true)
+    setAppliedQueryParams(queryParams)
+  }
+
+  const handleClear = () => {
+    window.location.reload()
+  }
+
+  const handleChangeFilterValue = (filterName, value) => {
+    const updatedFilters = queryParams.filters.filter(
+      filter => filter.name !== filterName,
+    )
+
+    if (value !== null) {
+      updatedFilters.push({ name: filterName, value })
+    }
+
+    setQueryParams({
+      ...queryParams,
+      filters: updatedFilters,
+    })
+  }
+
   const canDragItemsInDivision =
     data?.getBook?.settings?.toc?.order_chapters_by === 'manual'
 
@@ -761,7 +999,6 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 TOC
               </Button>
             </PermissionsGate>
-            <FilterButton />
           </ButtonGroup>
         }
         title={data?.getBook.title}
@@ -774,53 +1011,121 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       />
       <PermissionsGate scopes={['view-book']} showPermissionInfo>
         <Root>
-          <PermissionsGate scopes={['upload-bulk-chapters']}>
-            <ActionRow>
-              <BookUpload book={data && data.getBook} />
-            </ActionRow>
-          </PermissionsGate>
-          <Tabs
-            activeKey={selectedTab}
-            onChangeTab={handleTabChange}
-            outlined
-            tabItems={data.getBook.divisions.map((section, sectionIndex) => {
-              const { label } = section
-              return {
-                key: label,
-                label: (
-                  <TabHeaderLabel>
-                    {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-                  </TabHeaderLabel>
-                ),
-                content: (
-                  <DivisionWrapper
-                    addPartFn={addPartFn}
-                    allowedStatusesToMove={allowedStatusesToMove}
-                    book={data?.getBook}
-                    canDragItemsInDivision={canDragItemsInDivision}
-                    collapseAll={collapseAll}
-                    collapsed={collapsed}
-                    handleCollapseAll={handleCollapseAll}
-                    handleDragComponent={handleDragComponent}
-                    handleRowClick={handleRowClick}
-                    handleUpdateOrder={handleUpdateOrder}
-                    isMoved={isMoved}
-                    key={section.id}
-                    section={section}
-                    selectAll={selectAll}
-                    selectedRows={selectedRows}
-                    setCollapsedPart={setCollapsedPart}
-                    setModalValues={setModalValues}
-                    setPartIsOpen={setPartIsOpen}
-                    setSelectAll={setSelectAll}
-                    setSelectedRows={setSelectedRows}
-                    showHeaderRightComponent={showHeaderRightComponent}
-                    treeList={treeList}
-                  />
-                ),
+          <BookManagerActions>
+            <PermissionsGate scopes={['upload-bulk-chapters']}>
+              <ActionRow>
+                <BookUpload book={data && data.getBook} />
+              </ActionRow>
+            </PermissionsGate>
+
+            <FilterSearchGroup>
+              {showFilters &&
+                filters.map(
+                  ({ name, component: FilterComponent, ...filterProps }) => (
+                    <FilterComponent
+                      key={name}
+                      {...filterProps}
+                      onChange={val => handleChangeFilterValue(name, val)}
+                    />
+                  ),
+                )}
+
+              <StyledCheckbox
+                checked={showFilters}
+                data-test-id="show-filter-checkbox"
+                label="Show filters"
+                onClick={() => setShowFilters(!showFilters)}
+              />
+
+              <SearchInput
+                triggerSearch={debounce(v => {
+                  setQueryParams({ ...queryParams, search: v })
+                }, 1000)}
+                value={queryParams.search}
+              />
+              <SearchButton
+                // disabled={
+                //   queryParams.search === '' || queryParams.filters.length === 0
+                // }
+                onClick={handleSearch}
+                status="primary"
+              >
+                Search
+              </SearchButton>
+
+              <ClearButton onClick={handleClear} outlined status="primary">
+                Clear
+              </ClearButton>
+            </FilterSearchGroup>
+          </BookManagerActions>
+
+          {searchOrFilterActive && data?.getBook?.divisions ? (
+            <SearchResultList
+              divisions={data?.getBook?.divisions}
+              endIndex={
+                searchResults?.metadata.take === '-1'
+                  ? searchResults?.metadata.total
+                  : parseInt(searchResults?.metadata.skip, 10) +
+                    parseInt(searchResults?.metadata.take, 10)
               }
-            })}
-          />
+              loading={loadingSearchResults}
+              onClickResult={() => {}}
+              queryParams={appliedQueryParams}
+              searchResults={searchResults?.results}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+              sortOrder="updatedAt"
+              startIndex={
+                searchResults?.metadata.total === '0'
+                  ? 0
+                  : parseInt(searchResults?.metadata.skip, 10) + 1
+              }
+              totalResults={searchResults?.metadata.total}
+            />
+          ) : (
+            <Tabs
+              activeKey={selectedTab}
+              onChangeTab={handleTabChange}
+              outlined
+              tabItems={data.getBook.divisions.map((section, sectionIndex) => {
+                const { label } = section
+                return {
+                  key: label,
+                  label: (
+                    <TabHeaderLabel>
+                      {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+                    </TabHeaderLabel>
+                  ),
+                  content: (
+                    <DivisionWrapper
+                      addPartFn={addPartFn}
+                      allowedStatusesToMove={allowedStatusesToMove}
+                      book={data?.getBook}
+                      canDragItemsInDivision={canDragItemsInDivision}
+                      collapseAll={collapseAll}
+                      collapsed={collapsed}
+                      handleCollapseAll={handleCollapseAll}
+                      handleDragComponent={handleDragComponent}
+                      handleRowClick={handleRowClick}
+                      handleUpdateOrder={handleUpdateOrder}
+                      isMoved={isMoved}
+                      key={section.id}
+                      section={section}
+                      selectAll={selectAll}
+                      selectedRows={selectedRows}
+                      setCollapsedPart={setCollapsedPart}
+                      setModalValues={setModalValues}
+                      setPartIsOpen={setPartIsOpen}
+                      setSelectAll={setSelectAll}
+                      setSelectedRows={setSelectedRows}
+                      showHeaderRightComponent={showHeaderRightComponent}
+                      treeList={treeList}
+                    />
+                  ),
+                }
+              })}
+            />
+          )}
         </Root>
       </PermissionsGate>{' '}
       {publishing && <FixedLoader title="Publishing in progress..." />}
