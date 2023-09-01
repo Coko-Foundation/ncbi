@@ -1,3 +1,4 @@
+CREATE EXTENSION pgcrypto;
 create table files (
   -- base
   id uuid primary key,
