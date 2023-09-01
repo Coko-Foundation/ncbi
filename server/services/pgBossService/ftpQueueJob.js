@@ -48,8 +48,6 @@ class FtpQueueJob {
     } else if (action === 'upload') {
       await this.upload(data.files)
 
-      await this.service.close()
-
       await Errors.query().patch({ history: true }).where({ objectId })
 
       /** We have normalize only the BookComponent Errors
@@ -66,6 +64,8 @@ class FtpQueueJob {
         .patch({ objectId, uploaded: true })
         .findOne({ id: notificationId })
     }
+
+    await this.service.close()
 
     if (pushToQueue) {
       this.boss.send(pushToQueue, { userId, objectId })
