@@ -96,8 +96,6 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       category: 'source',
     })
 
-    let iteration = {}
-
     const opt = {
       domain: book.domain,
     }
@@ -122,26 +120,17 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       opt.chapter = submitMeta.chapterId
     }
 
-    iteration = await PackageCollection.sendForConversion(
+    await PackageCollection.sendForConversion(
       type,
-      [source],
+      source,
       opt,
+      {
+        objectId: createdBookComponent.id,
+        userId: this.user.id || null,
+        pushToQueue: 'submit-queue',
+      },
       this.trx,
     )
-
-    const { value } = await iteration.next()
-
-    value.objectId = createdBookComponent.id
-
-    await iteration.next()
-
-    const chapter = new Chapter({
-      id: createdBookComponent.id,
-      transaction: this.trx,
-      currentUser: this.user.id || null,
-    })
-
-    await chapter.executeCommand('submitComponent')
 
     this.bookComponent = createdBookComponent
   }

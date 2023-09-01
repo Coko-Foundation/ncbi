@@ -27,8 +27,6 @@ const { model: Events } = require('../events/eventService')
 
 const ExtractFactory = require('../ExtractFiles/ExtractFactory')
 
-const ContentProccess = require('../ContentProccess')
-
 class Submit {
   remoteFolderPath = '/submit'
 
@@ -136,8 +134,6 @@ class Submit {
       createdBookComponent = data
     }
 
-    let iteration = {}
-
     const opt = {
       domain: book.domain,
     }
@@ -162,31 +158,17 @@ class Submit {
       opt.chapter = submitMeta.chapterId
     }
 
-    iteration = await PackageCollection.sendForConversion(
+    await PackageCollection.sendForConversion(
       type,
-      [source],
+      source,
       opt,
+      {
+        objectId: createdBookComponent.id,
+        pushToQueue: 'submit-queue',
+        userId: this.user.id || null,
+      },
       transaction,
     )
-
-    const { value } = await iteration.next()
-
-    value.objectId = createdBookComponent.id
-
-    await iteration.next()
-
-    const { command: Command, object } = await ContentProccess.findBestContent(
-      createdBookComponent.id,
-      transaction,
-    )
-
-    const content = new Command({
-      id: object.id,
-      transaction,
-      currentUser: this.user.id || null,
-    })
-
-    await content.executeCommand('submitComponent')
 
     this.bookComponent = createdBookComponent
   }

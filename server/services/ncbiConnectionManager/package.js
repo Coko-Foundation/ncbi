@@ -2,13 +2,13 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-return-await */
-const { Duplex } = require('stream')
 const fs = require('fs')
 const archiver = require('archiver')
 const crypto = require('crypto')
 
 const {
   logger: { getRawLogger },
+  uuid,
 } = require('@coko/server')
 
 const FileService = require('../file/fileService')
@@ -43,7 +43,7 @@ class Package {
   }
 
   async zipFile(options = {}) {
-    const packageName = `/tmp/package-${+new Date()}`
+    const packageName = `/tmp/package-zip-${uuid()}`
     const writeStream = fs.createWriteStream(packageName)
     const archive = archiver('zip', { zlib: { level: 9 } })
 
@@ -91,11 +91,11 @@ class Package {
       package: `${name}.zip`,
     }
 
-    const readStream = Duplex()
-    readStream.push(JSON.stringify(data))
-    readStream.push(null)
+    const packageName = `/tmp/package-json-${uuid()}`
 
-    return readStream
+    fs.writeFileSync(packageName, JSON.stringify(data))
+
+    return packageName
   }
 
   setRecipients(value, state = 'success') {
