@@ -42,16 +42,11 @@ startApp () {
 }
 
 loadJobMessage () {
-  node ./server/services/kafkaService/messageProducer.js --message 8bcba2e5-4546-4ea5-9542-47bbc8c300a4
+  node ./server/services/kafkaService/messageProducer.js --message fc43ca41-0b01-4c00-9eec-a0e8df24f178
 }
 
 createPreview () {
   node ./scripts/triggerCreatePreview.js --bookComponent dbc929bb-7d42-4d90-9a88-7249a9bd91bb
-}
-
-sendFiles () {
-  # node ./scripts/triggerFtpSendFile.js 
-  node ./scripts/triggerFtpSimple.js 
 }
 
 loadJobString () {
@@ -210,12 +205,6 @@ while test $# -gt 0; do
     -s|--start)
       if test $# -gt 0; then
         startApp
-      fi
-      shift
-      ;;
-    --send-files)
-      if test $# -gt 0; then
-        sendFiles
       fi
       shift
       ;;
