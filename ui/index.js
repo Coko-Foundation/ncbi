@@ -6,6 +6,7 @@ export { default as ModalFooter } from './components/Modal/ModalFooter'
 export { default as ModalHeader } from './components/Modal/ModalHeader'
 export { default as Pagination } from './components/Datatable/Pagination'
 
+// eslint-disable-next-line import/no-cycle
 export { ActionBar } from './components'
 
 // Pages

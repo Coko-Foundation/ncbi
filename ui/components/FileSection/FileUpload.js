@@ -9,6 +9,7 @@ import styled from 'styled-components'
 import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { Icon } from '../common'
+// eslint-disable-next-line import/no-cycle
 import { Button, ProgressBar, ButtonGroup } from '..'
 import ConstantsContext from '../../../app/constantsContext'
 

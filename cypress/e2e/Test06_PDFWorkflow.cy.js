@@ -1,3 +1,5 @@
+/* eslint-disable cypress/unsafe-to-chain-command */
+/* eslint-disable jest/no-disabled-tests */
 /* eslint-disable jest/no-commented-out-tests */
 import {
   admin,

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useFormikContext } from 'formik'
 
 const ScrollToFieldError = props => {
+  // eslint-disable-next-line react/prop-types
   const { errors, scrollBehavior } = props
 
   const getFieldErrorNames = formikErrors => {

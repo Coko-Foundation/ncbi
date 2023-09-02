@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 
+// eslint-disable-next-line import/no-cycle
 import Confirm from './Confirm'
 
 const UpdateConfirmation = ({

@@ -18,6 +18,7 @@ import {
   FixedLoader,
 } from '../../../components'
 import UIDisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
+// eslint-disable-next-line import/no-cycle
 import { AddGroupForm } from '../index'
 import query from '../graphql'
 

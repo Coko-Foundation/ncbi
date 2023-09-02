@@ -1,3 +1,4 @@
+/* eslint-disable react/forbid-prop-types */
 const {
   logger: { getRawLogger },
 } = require('@coko/server')

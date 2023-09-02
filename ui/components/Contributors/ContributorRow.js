@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-key */
 /* eslint-disable react/prop-types */
 import React, { useState, forwardRef } from 'react'
 import PropTypes from 'prop-types'
@@ -254,6 +255,7 @@ const ContributorRow = props => {
 }
 
 ContributorRow.propTypes = {
+  // eslint-disable-next-line react/forbid-prop-types
   arrayHelpers: PropTypes.objectOf(PropTypes.object).isRequired,
   addOption: PropTypes.func,
   fields: PropTypes.arrayOf(

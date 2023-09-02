@@ -3,6 +3,7 @@ import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { Button } from './common'
 
+// eslint-disable-next-line import/no-cycle
 import { Modal as UIModal, ModalBody, ModalHeader, ModalFooter } from '../index'
 
 const Center = styled.div`

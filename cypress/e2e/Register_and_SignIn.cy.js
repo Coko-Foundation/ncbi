@@ -1,3 +1,4 @@
+/* eslint-disable cypress/unsafe-to-chain-command */
 const { admin, generalUser } = require('../support/credentials')
 
 describe('Ncbi Register  ', () => {

@@ -10,6 +10,7 @@ import {
   Button,
   Tabs as UITabs,
 } from '../../../components'
+// eslint-disable-next-line import/no-cycle
 import { CollectionSettingsForm } from '../index'
 import BookSettingsTemplateChooser from '../../Dashboard/BookSettingsTemplateChooser'
 import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'

@@ -10,6 +10,7 @@ import { grid } from '@pubsweet/ui-toolkit'
 
 import { getDataTableFiles } from './common'
 import useUploadFile from '../../common/useUploadFile'
+// eslint-disable-next-line import/no-cycle
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 
 import {

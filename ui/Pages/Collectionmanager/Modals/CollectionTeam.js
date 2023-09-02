@@ -14,6 +14,7 @@ import {
   ModalHeader,
   Button,
 } from '../../../components'
+// eslint-disable-next-line import/no-cycle
 import { CollectionTeamForm } from '../index'
 
 const Root = styled.div`

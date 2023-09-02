@@ -3,6 +3,7 @@ export { default as BookComponentTabs } from './BookComponentTabs'
 
 export { default as Metadata } from './Metadata'
 
+// eslint-disable-next-line import/no-cycle
 export { default as Files } from './FilesTab'
 
 export { default as ManageTeams } from './ManageTeams'

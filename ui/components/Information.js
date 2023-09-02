@@ -2,6 +2,7 @@ import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { Button, Icon } from './common'
+// eslint-disable-next-line import/no-cycle
 import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
 
 const Center = styled.div`
