@@ -4,6 +4,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
+// eslint-disable-next-line import/no-cycle
 import { Link } from '.'
 import { getDownloadLink } from '../common/utilsConfig'
 
