@@ -4,6 +4,7 @@
  * You can filter using the flattenKeys function in the _helpers file:
  * pickBy(flattenKeys(values), (value, key) => BCMSSettings.includes(key))
  */
+const cloneDeep = require('lodash/cloneDeep')
 
 const BCMSTemplateSettings = [
   'settings.approvalOrgAdminEditor',
@@ -41,9 +42,7 @@ const BCMSTemplateDefaults = {
   },
 }
 
-const BCMSBookDefaults = {
-  ...BCMSTemplateDefaults,
-}
+const BCMSBookDefaults = cloneDeep(BCMSTemplateDefaults)
 
 const citationTypeIds = {
   harvard: 0,

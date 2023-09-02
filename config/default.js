@@ -83,7 +83,7 @@ module.exports = {
     },
     acquireConnectionTimeout: 850000,
     tokenExpiresIn: '360 days',
-    useJobQueue: true,
+    useJobQueue: false,
   },
   permissions,
   bookSettings,
