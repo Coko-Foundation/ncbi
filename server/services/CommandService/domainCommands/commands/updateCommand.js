@@ -11,7 +11,7 @@ const {
   Division,
   Collection,
   File,
-  Organisation,
+  OrganizationBooks,
 } = require('@pubsweet/models')
 
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
@@ -32,7 +32,17 @@ class UpdateCommand {
   constructor(data) {
     this.id = data.id
 
-    this.data = omit(data.input, ['fileCover', 'fileAbstract', 'transaction'])
+    this.data = omit(data.input, [
+      'fileCover',
+      'fileAbstract',
+      'transaction',
+      'settings.namedPublisher',
+    ])
+
+    this.namedPublisher = data.input.settings
+      ? data.input.settings.namedPublisher
+      : null
+
     this.fileCover = data.input && data.input.fileCover
     this.fileAbstract = data.input && data.input.fileAbstract
     this.transaction = data.transaction
@@ -61,7 +71,10 @@ class UpdateCommand {
     const ncbiBook = getDetails.domain
     const book = getDetails.model
 
-    const updateObject = await this.update(ncbiBook)
+    const updateObject = DomainTranslation.createBookDomainUpdateObjectFromData(
+      ncbiBook,
+      cloneDeep(this.data),
+    )
 
     const domainId = this.data.domainId ? this.data.domainId : book.domainId
 
@@ -109,6 +122,16 @@ class UpdateCommand {
         patchData,
       )
 
+      if (this.namedPublisher) {
+        await OrganizationBooks.query(this.transaction)
+          .where({
+            organizationType: 'namedPublisher',
+            bookId: updatedBook.id,
+          })
+          .patch({ organizationId: this.namedPublisher })
+      }
+
+      //
       // handle book belonging to collection
       // We cannot pass the updatedBook here as there can be a case that
       // updatedBook has the ID of a collection to which it is yet to be added.
@@ -129,9 +152,13 @@ class UpdateCommand {
         // We don't want to send an email if the user changed "Settings" , only "Metadata" changes should get an email.
 
         if (this.data.settings === undefined) {
+          const { id: organisationId } = updatedBook
+            .$relatedQuery('organizations')
+            .findOne({ organizationType: 'publisher' })
+
           notify('bookMetadataUpdated', {
             bookTitle: updatedBook.title,
-            organisationId: updatedBook.organisationId,
+            organisationId,
             userId: this.user,
             alias: updatedBook.alias,
             bookId: updatedBook.id,
@@ -170,29 +197,6 @@ class UpdateCommand {
     }
 
     throw new NCBIError('Could not update Book domain')
-  }
-
-  async update(ncbiBook) {
-    const template = ncbiBook
-    const values = cloneDeep(this.data)
-
-    // publisher for the domain is the abbreviation, not our id
-    if (values.settings && values.settings.publisher) {
-      const publisherId = values.settings.publisher
-
-      const publisherOrg = await Organisation.query(this.transaction).findById(
-        publisherId,
-      )
-
-      values.settings.publisher = publisherOrg.abbreviation
-    }
-
-    const domainUpdateData = DomainTranslation.createBookDomainUpdateObjectFromData(
-      template,
-      values,
-    )
-
-    return domainUpdateData
   }
 
   async updateComponentsOrder(restUpdate, book) {

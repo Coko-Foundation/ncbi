@@ -39,12 +39,9 @@ const {
   const bookData = {
     title: 'chapBook1354',
     workflow: 'word',
-    organisationId: '',
     collectionId: null,
     settings: {
       chapterIndependently: true,
-      // publisher: null,
-      publisher: '',
     },
   }
   const settingUpdate = {
@@ -60,7 +57,6 @@ const {
     },
     UKPMC: false,
     createPdf: true,
-    publisher: '',
     citationType: 'numberedParentheses',
     publisherUrl: '',
     indexInPubmed: false,
@@ -166,21 +162,27 @@ const {
   const createBook = async (orgId, bookName) => {
     try {
       if (!bookName) bookName = 'newBook11112'
-      bookData['settings']['publisher'] = orgId
       bookData['title'] = bookName
-      bookData['organisationId'] = orgId
       const book = await Book.create({
         ...bookData,
         status: 'new-book',
         ownerId: user.id,
-        // transaction: this.transaction,
-      })
-      const updateBook = await Book.query().patchAndFetchById(book.id, {
-        ...bookData,
-        settings: { ...settingUpdate, publisher: orgId },
+        settings: settingUpdate,
         metadata: metadataUpdate,
       })
-      return updateBook
+
+      await book.$relatedQuery('organizations').relate([
+        {
+          id: orgId,
+          organizationType: 'publisher',
+        },
+        {
+          id: orgId,
+          organizationType: 'namedPublisher',
+        },
+      ])
+
+      return book
     } catch (err) {
       console.log(err)
     }

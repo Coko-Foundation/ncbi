@@ -40,7 +40,6 @@ type BookComponentOverview {
   bookComponentVersionId: ID
   bookId: ID
   alias: String
-  organisationId: ID
   notification: Notification
 }
 

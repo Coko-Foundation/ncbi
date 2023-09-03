@@ -14,7 +14,6 @@ const {
   BookComponent,
   Errors,
   Division,
-  Organisation,
   Collection,
   Toc,
   Issue,
@@ -79,12 +78,8 @@ const getBook = async (_, args, ctx) => {
 
   bookComponents = bookComponents.slice(start, limit)
 
-  return { ...book, bookComponents }
-}
-
-const getSettingsPublisher = async settings => {
-  const publisherId = settings.publisher
-  return await Organisation.query().findById(publisherId).throwIfNotFound()
+  book.bookComponents = bookComponents
+  return book
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -434,18 +429,22 @@ module.exports = {
       return Toc.query().findOne({ bookId: book.id })
     },
     async organisation(book, _, ctx) {
+      const bookModel = new Book(book)
+
+      const organisation = await bookModel
+        .$relatedQuery('organizations')
+        .findOne({ organizationType: 'publisher' })
+        .throwIfNotFound({
+          message: `Books should belong to at least to one organization.`,
+        })
+
       const teams = await ctx.connectors.Team.fetchAll(
         {
-          objectId: book.organisationId,
+          objectId: organisation.id,
           objectType: 'Organisation',
         },
         ctx,
         { eager: '[members(onlyEnabledUsers).[user, alias]]' },
-      )
-
-      const organisation = await ctx.connectors.Organisation.fetchOne(
-        book.organisationId,
-        ctx,
       )
 
       return Object.assign(organisation, {
@@ -457,6 +456,11 @@ module.exports = {
           ).map(member => member.user),
         },
       })
+    },
+    async namedPublisher(book, _, ctx) {
+      return book
+        .$relatedQuery('organizations')
+        .findOne({ organizationType: 'namedPublisher' })
     },
     async parts(book, _, ctx) {
       return await BookComponent.query().where({
@@ -474,9 +478,6 @@ module.exports = {
       )
     },
     collection: getBookCollection,
-  },
-  SettingsBook: {
-    publisher: getSettingsPublisher,
   },
   Mutation: {
     checkAllBook,

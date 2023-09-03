@@ -299,6 +299,10 @@ const GET_BOOK_USERS = gql`
         id
         name
       }
+      namedPublisher {
+        id
+        name
+      }
       organisation {
         id
         settings
@@ -495,10 +499,6 @@ const GET_BOOK_USERS = gql`
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions
-        publisher {
-          id
-          name
-        }
         publisherUrl
         questionAnswerStyle
         referenceListStyle
@@ -520,7 +520,6 @@ const GET_BOOK_USERS = gql`
         versionLinkUri
         xrefAnchorStyle
 
-        # publisher
         # qaStatus
         # releaseStatus
         # supportMultiplePublishedVersions
@@ -619,7 +618,7 @@ const GET_BOOK_USERS = gql`
 
 const GET_BOOK = gql`
   ${COMPONENT_FILE}
-  query getBook($id: ID!, $limit: Int, $before: ID) {
+  query getBook1($id: ID!, $limit: Int, $before: ID) {
     getBook(id: $id, limit: $limit, before: $before) {
       id
       abstract
@@ -702,6 +701,10 @@ const GET_BOOK = gql`
         name
       }
       fileAbstract {
+        id
+        name
+      }
+      namedPublisher {
         id
         name
       }
@@ -892,10 +895,6 @@ const GET_BOOK = gql`
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions
-        publisher {
-          id
-          name
-        }
         publisherUrl
         questionAnswerStyle
         referenceListStyle
@@ -917,7 +916,6 @@ const GET_BOOK = gql`
         versionLinkUri
         xrefAnchorStyle
 
-        # publisher
         # qaStatus
         # releaseStatus
         # supportMultiplePublishedVersions

@@ -16,6 +16,7 @@ const {
   Team,
   TeamMember,
   Organisation,
+  OrganizationsBooks,
 } = require('@pubsweet/models')
 
 const faker = require('faker')
@@ -120,6 +121,13 @@ const addSeedFactory = () => {
   })
 
   seeder.addFactory({
+    id: 'organizationsBooks',
+    tableName: OrganizationsBooks,
+    dataProvider: data => data,
+    refs: [],
+  })
+
+  seeder.addFactory({
     id: 'error',
     tableName: Errors,
     dataProvider: data => data,
@@ -137,10 +145,7 @@ const addSeedFactory = () => {
       domainId: `${faker.random.number()}`,
       ...data,
     }),
-    refs: [
-      ref('user', 'id', 'ownerId'),
-      ref('organisation', 'id', 'organisationId'),
-    ],
+    refs: [ref('user', 'id', 'ownerId')],
   })
 
   seeder.addScenario({
@@ -277,8 +282,16 @@ const addSeedFactory = () => {
 
       const user = data.user || (await seeder.insert('user', {}))
 
+      const organisation = await seeder.insert('organisation', {})
+
       const book = await seeder.insert('book', {
         user,
+      })
+
+      await seeder.insert('organizationsBooks', {
+        bookId: book.id,
+        organizationType: 'publisher',
+        organizationId: organisation.id,
       })
 
       const division = await seeder.insert('division', { book })

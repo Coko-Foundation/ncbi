@@ -86,6 +86,22 @@ class Book extends BaseModel {
         modelClass: fileVersionModel,
         relation: BaseModel.HasManyRelation,
       },
+      organizations: {
+        relation: Model.ManyToManyRelation,
+        modelClass: Organisation,
+        join: {
+          from: 'books.id',
+          through: {
+            from: 'organizations_books.book_id',
+            to: 'organizations_books.organization_id',
+            extra: {
+              organizationType: 'organization_type',
+            },
+          },
+          to: 'organisations.id',
+        },
+      },
+      // Organisation Should be deprecated
       organisation: {
         join: {
           from: 'books.organisation_id',
@@ -128,7 +144,7 @@ class Book extends BaseModel {
   static get schema() {
     return {
       type: 'object',
-      required: ['organisationId', 'title'],
+      required: ['title'],
       default: {
         agreement: false,
         publishedDate: null,
@@ -396,7 +412,6 @@ class Book extends BaseModel {
             filename: stringNullableDefaultEmpty,
           },
         },
-        organisationId: id,
         ownerId: idNullable,
         publishedDate: stringNullable,
         settings: {
@@ -444,7 +459,6 @@ class Book extends BaseModel {
             indexChaptersInPubmed: boolean,
             indexInPubmed: boolean,
             multiplePublishedVersions: boolean,
-            publisher: id,
             publisherUrl: stringNullable,
             questionAnswerStyle: stringNullable,
             referenceListStyle: stringNullable,
@@ -920,8 +934,7 @@ class Book extends BaseModel {
     const { model: Toc } = require('../toc')
     const Channel = require('../channel/channel')
     // Create Book
-    const book = new Book(data)
-    const savedBook = await book.save(transaction)
+    let savedBook = await Book.query(transaction).insert(data)
 
     // Create Division
     const createdDivisions = await Promise.all(
@@ -930,16 +943,17 @@ class Book extends BaseModel {
           // eslint-disable-next-line no-return-await
           await new Division({
             bookComponents: [],
-            bookId: book.id,
+            bookId: savedBook.id,
             label,
           }).save(transaction),
       ),
     )
 
     // Update Divisions to the book
-    savedBook.divisions = createdDivisions.map(d => d.id)
-
-    await savedBook.save(transaction)
+    savedBook = await savedBook
+      .$query(transaction)
+      .patch({ divisions: createdDivisions.map(d => d.id) })
+      .returning('*')
 
     const bookTeams = Book.Teams()
 
@@ -959,7 +973,7 @@ class Book extends BaseModel {
     // create toc
     if (data.settings.chapterIndependently) {
       await Toc.query(transaction).insertAndFetch({
-        bookId: book.id,
+        bookId: savedBook.id,
         collectionId: null,
         status: 'unpublished',
         title: 'Table of contents',

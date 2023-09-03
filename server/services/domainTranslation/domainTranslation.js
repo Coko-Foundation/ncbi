@@ -56,7 +56,7 @@ const bookSettingsToDomainMapper = {
   'settings.indexChaptersInPubmed': 'index-chapter-level',
   'settings.indexInPubmed': 'index-book-in-pubmed',
   'settings.multiplePublishedVersions': 'publisher-version',
-  'settings.publisher': 'publisher',
+  // 'settings.publisher': 'publisher',
   'settings.publisherUrl': 'journal-url',
   'settings.questionAnswerStyle': 'question-answer-style',
   'settings.referenceListStyle': 'back-reference-list-style',

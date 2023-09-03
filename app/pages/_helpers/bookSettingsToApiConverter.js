@@ -7,7 +7,7 @@ import { reverseMapperCreator } from './conversionHelpers'
 import Granthub from './Granthub'
 import { createImageUrl } from './imageUrl'
 
-const nestedObjectList = ['collection', 'publisher']
+const nestedObjectList = ['collection', 'namedPublisher']
 
 const metadataMapper = {
   abstract: 'abstract',
@@ -70,7 +70,7 @@ const settingsMapper = {
   indexChaptersInPubmed: 'settings.indexChaptersInPubmed',
   indexInPubmed: 'settings.indexInPubmed',
   orderChaptersBy: 'settings.toc.order_chapters_by',
-  publisher: 'settings.publisher',
+  namedPublisher: 'namedPublisher',
   publisherUrl: 'settings.publisherUrl',
   questionAnswerStyle: 'settings.questionAnswerStyle',
   referenceListStyle: 'settings.referenceListStyle',

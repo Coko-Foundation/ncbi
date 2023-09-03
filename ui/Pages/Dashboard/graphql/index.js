@@ -122,7 +122,6 @@ const GET_CHAPTERS_OVERVIEW = gql`
         status
         bookComponentVersionId
         bookId
-        organisationId
         alias
         notification {
           id

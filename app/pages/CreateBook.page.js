@@ -71,7 +71,7 @@ const CreateBook = props => {
       version: values.version.toString(),
       settings: {
         chapterIndependently: values.submissionType === 'individualChapters',
-        publisher: values.publisher,
+        namedPublisher: values.namedPublisher,
       },
     }
 
