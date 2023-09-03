@@ -1,4 +1,3 @@
-/* eslint-disable cypress/unsafe-to-chain-command */
 /* eslint-disable jest/no-commented-out-tests */
 const {
   admin,
