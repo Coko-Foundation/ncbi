@@ -339,14 +339,19 @@ input BookTeamMemberInput {
   team: TeamInput
 }
 
-type BookOutput {
+type BooksOutput {
   metadata: MetadataOutput!
   results: [Book!]
 }
 
+type BookOutput {
+  metadata: MetadataOutput!
+  results: Book!
+}
+
 extend type Query {
-  getBook(id: ID!, limit: Int, before: ID): Book!
-  getBooks(input: SearchModelInput): BookOutput!
+  getBook(id: ID!, divisionLabel: String, skip: Int, take: Int): BookOutput!
+  getBooks(input: SearchModelInput): BooksOutput!
   getBookDivisions(bookId: ID!): [Division!]
   getBookVersions(bookId: ID!): [Book!]
 }

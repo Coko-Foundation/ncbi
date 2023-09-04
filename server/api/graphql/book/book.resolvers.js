@@ -1,5 +1,5 @@
 /* eslint-disable no-return-await */
-const flatten = require('lodash/flatten')
+const { compact, flatten, isEmpty } = require('lodash')
 const { useTransaction } = require('@coko/server')
 
 const { getPubsub } = require('pubsweet-server/src/graphql/pubsub')
@@ -52,7 +52,7 @@ const createBookVersion = async (_, { input }, ctx) =>
   })
 
 const getBook = async (_, args, ctx) => {
-  const { id, limit = 50, before } = args
+  const { id, divisionLabel, skip = 0, take = 50 } = args
 
   const book = await Book.query().findOne({ id })
 
@@ -64,22 +64,44 @@ const getBook = async (_, args, ctx) => {
       )}'::text], label)`,
     )
 
-  let bookComponents = flatten(
-    book.divisions.map(division => division.bookComponents),
-  )
+  // Paginate the targeted divisions
+  let total = 0
 
-  let start = 0
+  if (!isEmpty(divisionLabel)) {
+    book.divisions = book.divisions.map(division => {
+      if (division.label !== divisionLabel) {
+        return {
+          ...division,
+          bookComponents: [],
+          fullBookComponents: division.bookComponents,
+        }
+      }
 
-  if (before) {
-    start =
-      bookComponents.indexOf(before) >= 0
-        ? bookComponents.indexOf(before)
-        : limit
+      total = division.bookComponents.length
+      return {
+        ...division,
+        bookComponents: division.bookComponents.slice(skip, skip + take),
+        fullBookComponents: division.bookComponents,
+      }
+    })
+
+    return {
+      metadata: { total, skip, take },
+      results: book,
+    }
   }
 
-  bookComponents = bookComponents.slice(start, limit)
+  book.divisions = book.divisions.map(division => {
+    return { ...division, fullBookComponents: division.bookComponents }
+  })
 
-  return { ...book, bookComponents }
+  total = flatten(book.divisions.map(division => division.bookComponents || []))
+    .length
+
+  return {
+    metadata: { total, skip: 0, take: total },
+    results: book,
+  }
 }
 
 const getSettingsPublisher = async settings => {
@@ -352,10 +374,26 @@ module.exports = {
       return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
-      let bookComponents = await BookComponent.query().where({
+      let bookComponents = BookComponent.query().where({
         bookId: book.id,
         parentId: null,
       })
+
+      // Filter by division if book.divisions is specified
+      if (!isEmpty(book.divisions)) {
+        const nonEmptyDivisionIds = compact(
+          book.divisions.map(div =>
+            isEmpty(div.bookComponents) ? null : div.id,
+          ),
+        )
+
+        bookComponents = bookComponents.whereIn(
+          'divisionId',
+          nonEmptyDivisionIds,
+        )
+      }
+
+      bookComponents = await bookComponents
 
       const allIssues = await Issue.query()
         .whereIn(

@@ -4,5 +4,6 @@ type Division {
   updated: DateTime
   bookId: ID!
   bookComponents: [ID]
+  fullBookComponents: [ID]
   label: String
 }
