@@ -36,13 +36,13 @@ class Conversion {
     return `/convert/${this.contentProcessing.workflow.type}/${this.contentProcessing.type}/out`
   }
 
-  async extractDatafromConvertedFile(files) {
+  async extractDatafromConvertedFile(files, transaction) {
     let parsedData = null
 
     const { id } = files.find(f => f.category === 'converted')
 
     try {
-      const content = await FileService.getSourceToBuffer(id)
+      const content = await FileService.getSourceToBuffer(id, transaction)
 
       parsedData = await XmlFactory.xmlToModel(
         content.toString(),
@@ -103,7 +103,7 @@ class Conversion {
         this.contentProcessing.notification.data.id,
       )
 
-      parsedData = await this.extractDatafromConvertedFile(files)
+      parsedData = await this.extractDatafromConvertedFile(files, transaction)
 
       if (parsedData) parsedData.files = files
     }

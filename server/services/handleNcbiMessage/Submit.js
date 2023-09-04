@@ -43,6 +43,7 @@ class Submit {
       await FileService.getSourceToBuffer(
         (await this.extractFiles.files[this.notification.data.id]['meta.xml'])
           .id,
+        transaction,
       ),
     )
 

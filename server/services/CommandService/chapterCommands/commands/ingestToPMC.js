@@ -161,7 +161,10 @@ class IngestToPMC {
   }
 
   async updateExtractConvertedFile(book) {
-    let content = await FileService.getSourceToBuffer(this.convertedXml.file.id)
+    let content = await FileService.getSourceToBuffer(
+      this.convertedXml.file.id,
+      this.transaction,
+    )
 
     content = await XmlFactory.addMetadataCollectionToBook(book, content)
 

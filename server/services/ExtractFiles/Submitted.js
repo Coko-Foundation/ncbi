@@ -13,7 +13,7 @@ class Submitted extends ExtractFiles {
 
   // eslint-disable-next-line class-methods-use-this
   async readFileById(id) {
-    const content = await FileService.getSourceToBuffer(id)
+    const content = await FileService.getSourceToBuffer(id, this.transaction)
 
     return content
       .toString()
