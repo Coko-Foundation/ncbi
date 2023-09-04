@@ -19,7 +19,9 @@ class ChapterPdfConversion extends WordPackage {
   async buildPackage(transaction) {
     const { id } = this.files.find(f => f.name === 'vendor-meta.xml')
 
-    const vendorMeta = new VendorMeta(await FileService.getSourceToBuffer(id))
+    const vendorMeta = new VendorMeta(
+      await FileService.getSourceToBuffer(id, transaction),
+    )
 
     this.data[this.id] = vendorMeta.jobId
 
