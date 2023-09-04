@@ -95,12 +95,19 @@ const GET_TOC = gql`
 `
 
 const GET_BOOK_COMPONENT_STATUSES = gql`
-  query getBookStatuses($id: ID!, $limit: Int, $before: ID) {
-    getBook(id: $id, limit: $limit, before: $before) {
-      id
-      bookComponents {
+  query getBookStatuses(
+    $id: ID!
+    $divisionLabel: String
+    $skip: Int
+    $take: Int
+  ) {
+    getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
+      results {
         id
-        status
+        bookComponents {
+          id
+          status
+        }
       }
     }
   }
@@ -126,26 +133,81 @@ mutation publishTocs(
 `
 
 const GET_BOOK = gql`
-  query getBook($id: ID!, $limit: Int, $before: ID) {
-    getBook(id: $id, limit: $limit, before: $before) {
-      id
-      title
-      abstract
-      abstractTitle
-      subTitle
-      altTitle
-      edition
-      workflow
-      domain
-      alias
-      status
-      bookSubmitId
-      publishedDate
-      collection {
-        id
+  query getBook($id: ID!, $divisionLabel: String, $skip: Int, $take: Int) {
+    getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
+      metadata {
+        total
+        skip
+        take
       }
-      organisation {
+      results {
         id
+        title
+        abstract
+        abstractTitle
+        subTitle
+        altTitle
+        edition
+        workflow
+        domain
+        alias
+        status
+        bookSubmitId
+        publishedDate
+        collection {
+          id
+        }
+        organisation {
+          id
+          teams {
+            id
+            role
+            members {
+              id
+              user {
+                username
+                givenName
+                surname
+                id
+                # status
+              }
+              status
+            }
+            object {
+              objectId
+              objectType
+            }
+            name
+          }
+        }
+        bookComponents {
+          id
+          bookId
+          bookComponents
+          bookComponentVersionId
+          title
+          componentType
+          updated
+          created
+          publishedDate
+          abstract
+          divisionId
+          versionName
+          status
+          errors {
+            id
+            noticeTypeName
+            severity
+            assignee
+            message
+            objectId
+          }
+
+          metadata {
+            url
+          }
+        }
+
         teams {
           id
           role
@@ -156,7 +218,7 @@ const GET_BOOK = gql`
               givenName
               surname
               id
-              status
+              #   status
             }
             status
           }
@@ -166,54 +228,6 @@ const GET_BOOK = gql`
           }
           name
         }
-      }
-      bookComponents {
-        id
-        bookId
-        bookComponents
-        bookComponentVersionId
-        title
-        componentType
-        updated
-        created
-        publishedDate
-        abstract
-        divisionId
-        versionName
-        status
-        errors {
-          id
-          noticeTypeName
-          severity
-          assignee
-          message
-          objectId
-        }
-
-        metadata {
-          url
-        }
-      }
-
-      teams {
-        id
-        role
-        members {
-          id
-          user {
-            username
-            givenName
-            surname
-            id
-            status
-          }
-          status
-        }
-        object {
-          objectId
-          objectType
-        }
-        name
       }
     }
   }
