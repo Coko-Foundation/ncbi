@@ -88,6 +88,7 @@ services:
       - KAFKA_URL=${KAFKA_URL}
       - DISABLE_FTP=${DISABLE_FTP}
     volumes:
+      - /tmp:/tmp
       - ./config:/home/node/app/config
       - ./server:/home/node/app/server
 
