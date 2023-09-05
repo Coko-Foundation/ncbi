@@ -831,7 +831,7 @@ const BookManagerPage = ({
         refetch()
         return null
       },
-      variables: { id: data?.getBook.id },
+      variables: { id: bookId },
     })
   })
 
