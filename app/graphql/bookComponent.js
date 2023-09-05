@@ -769,6 +769,12 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
           abstract
           divisionId
         }
+        divisions {
+          id
+          bookComponents
+          fullBookComponents
+          label
+        }
         settings {
           alternateVersionsPdf
           alternateVersionsPdfBook
