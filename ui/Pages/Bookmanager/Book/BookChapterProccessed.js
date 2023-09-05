@@ -758,6 +758,19 @@ const BookManagerPage = ({
     }
   }, [collapseAll, JSON.stringify(data?.getBook?.results.bookComponents)])
 
+  const flattenBookComponentIdsForPage = bookComponentId => {
+    const component = data?.getBook?.results.bookComponents.find(
+      bc => bc.id === bookComponentId,
+    )
+
+    return [
+      bookComponentId,
+      ...component.bookComponents.map(bc => {
+        return flattenBookComponentIdsForPage(bc)
+      }),
+    ].flat(1)
+  }
+
   const handleSelectAllForTab = tab => {
     if (selectAll[tab]) {
       setSelectedRows([
@@ -767,7 +780,11 @@ const BookManagerPage = ({
             itm =>
               itm.componentType !== PART &&
               itm.status !== 'converting' &&
-              itm.divisionId === divisionsMap[tab]?.id,
+              itm.divisionId === divisionsMap[tab]?.id &&
+              divisionsMap[tab].bookComponents
+                .map(bcId => flattenBookComponentIdsForPage(bcId))
+                .flat(1)
+                .includes(itm.id),
           ),
         ),
       ])
