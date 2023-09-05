@@ -623,39 +623,9 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
         workflow
         version
         fundedContentType
-        supplementaryFiles {
-          ...bookComponentFile
-        }
-        convertedFile {
-          ...bookComponentFile
-        }
-        supportFiles {
-          ...bookComponentFile
-        }
-        images {
-          ...bookComponentFile
-        }
-        pdf {
-          ...bookComponentFile
-        }
         sourceFiles {
           ...bookComponentFile
           relatedBookComponentFile
-        }
-        channels {
-          id
-          topic
-        }
-        reviewsFiles {
-          id
-          name
-          created
-          owner {
-            id
-            username
-            givenName
-            surname
-          }
         }
         reviewsResponse {
           id
@@ -706,7 +676,6 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
             wholeBookSourceType
           }
         }
-
         fileCover {
           id
           name
@@ -909,11 +878,6 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
           sourceType
           volume
           url
-        }
-        issues {
-          id
-          status
-          title
         }
       }
     }
