@@ -36,14 +36,19 @@ input OperatorInput {
   eq: String
   noteq: String
   is: Boolean
+  in: [String]
+  notin: [String]
   le: String
   lt: String
   ge: String
   gt: String
   contains: String
-  containsAny: String
   notContains: String
+  containsAll: String
+  containsAny: String
+  containsNone: String
   beginsWith: String
+  endsWith: String
 }
 
 type Grant {
