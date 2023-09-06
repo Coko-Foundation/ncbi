@@ -912,6 +912,226 @@ const getNextPrevious = async (_, { id, partId }, context) => {
   return [previousBookComponent, nextBookComponent]
 }
 
+const moveInsidePart = async (_, { input }, context) => {
+  const { componentIds, targetId } = input
+
+  const componentsToMove = []
+
+  await Promise.all(
+    componentIds.map(async id => {
+      const componentToMove = await BookComponent.query().findById(id)
+
+      componentsToMove.push(componentToMove)
+    }),
+  )
+
+  const { bookId } = componentsToMove[0]
+
+  const targetComponent = await BookComponent.query()
+    .findById(targetId)
+    .where('bookId', bookId)
+
+  if (targetComponent) {
+    const updatedComponents = targetComponent.bookComponents.concat(
+      componentIds,
+    )
+
+    await targetComponent.$query().patch({
+      bookComponents: updatedComponents,
+    })
+  }
+
+  const Divisions = await Division.query()
+    .findOne({ bookId })
+    .where('label', 'body')
+
+  await Promise.all(
+    componentIds.map(async id => {
+      const indexToRemove = Divisions.bookComponents.indexOf(id)
+
+      if (indexToRemove !== -1) {
+        Divisions.bookComponents.splice(indexToRemove, 1)
+
+        await Division.query().patch(Divisions).findById(Divisions.id)
+      }
+    }),
+  )
+
+  const bookComponents = await BookComponent.query().where({
+    bookId,
+    componentType: 'part',
+  })
+
+  await Promise.all(
+    componentIds.map(async id => {
+      const findAllComponentsWithcomponentIdExcludeTargetId = (
+        bookComponentsWithParts,
+        componentId,
+        // eslint-disable-next-line no-shadow
+        targetId,
+      ) => {
+        const matchingComponents = []
+
+        bookComponentsWithParts.map(async component => {
+          if (
+            component.id !== targetId &&
+            component.bookComponents &&
+            component.bookComponents.includes(componentId)
+          ) {
+            matchingComponents.push(component)
+          }
+        })
+
+        return matchingComponents
+      }
+
+      const foundComponents = findAllComponentsWithcomponentIdExcludeTargetId(
+        bookComponents,
+        id,
+        targetId,
+      )
+
+      foundComponents.map(async component => {
+        await Promise.all(
+          // eslint-disable-next-line no-shadow
+          componentIds.map(async id => {
+            const indexToRemove = component.bookComponents.indexOf(id)
+
+            if (indexToRemove !== -1) {
+              component.bookComponents.splice(indexToRemove, 1)
+
+              await BookComponent.query()
+                .patch(component)
+                .findById(component.id)
+            }
+          }),
+        )
+      })
+    }),
+  )
+
+  return componentsToMove
+}
+
+const moveComponent = async (componentIds, targetId, direction = 'above') => {
+  const componentsToMove = []
+
+  await Promise.all(
+    componentIds.map(async id => {
+      const componentToMove = await BookComponent.query().findById(id)
+
+      componentsToMove.push(componentToMove)
+    }),
+  )
+
+  const { bookId } = componentsToMove[0]
+
+  const parentDivision = await Division.query().findById(
+    componentsToMove[0].divisionId,
+  )
+
+  const bookComponentsWithParts = await BookComponent.query().where({
+    bookId,
+    componentType: 'part',
+  })
+
+  await Promise.all(
+    componentIds.map(async id => {
+      const componentIdExistsInDivision = parentDivision.bookComponents.includes(
+        id,
+      )
+
+      if (componentIdExistsInDivision) {
+        const indexOfComponentId = parentDivision.bookComponents.indexOf(id)
+
+        parentDivision.bookComponents.splice(indexOfComponentId, 1)
+
+        await parentDivision.$query().patch({
+          bookComponents: parentDivision.bookComponents,
+        })
+      } else {
+        bookComponentsWithParts.map(async component => {
+          const componentIdExistsInBookComponent = component.bookComponents.includes(
+            id,
+          )
+
+          if (componentIdExistsInBookComponent) {
+            const indexOfComponentId = component.bookComponents.indexOf(id)
+
+            component.bookComponents.splice(indexOfComponentId, 1)
+
+            await component.$query().patch({
+              bookComponents: component.bookComponents,
+            })
+          }
+        })
+      }
+    }),
+  )
+
+  const targetIdExistsInDivision = parentDivision.bookComponents.includes(
+    targetId,
+  )
+
+  if (targetIdExistsInDivision) {
+    const indexOfTargetId = parentDivision.bookComponents.indexOf(targetId)
+
+    if (direction === 'above') {
+      componentIds.map(id =>
+        parentDivision.bookComponents.splice(indexOfTargetId, 0, id),
+      )
+    } else {
+      componentIds.map(id =>
+        parentDivision.bookComponents.splice(indexOfTargetId + 1, 0, id),
+      )
+    }
+
+    await parentDivision.$query().patch({
+      bookComponents: parentDivision.bookComponents,
+    })
+  } else {
+    bookComponentsWithParts.map(async component => {
+      const targetIdExistsInBookComponent = component.bookComponents.includes(
+        targetId,
+      )
+
+      if (targetIdExistsInBookComponent) {
+        const indexOfTargetId = component.bookComponents.indexOf(targetId)
+
+        if (direction === 'above') {
+          componentIds.map(id =>
+            component.bookComponents.splice(indexOfTargetId, 0, id),
+          )
+        } else {
+          componentIds.map(id =>
+            component.bookComponents.splice(indexOfTargetId + 1, 0, id),
+          )
+        }
+
+        await component.$query().patch({
+          bookComponents: component.bookComponents,
+        })
+      }
+    })
+  }
+
+  return componentsToMove
+}
+
+const moveBelow = async (_, { input }, context) => {
+  const { componentIds, targetId } = input
+  const componentsToMove = await moveComponent(componentIds, targetId, 'below')
+
+  return componentsToMove
+}
+
+const moveAbove = async (_, { input }, context) => {
+  const { componentIds, targetId } = input
+  const componentsToMove = await moveComponent(componentIds, targetId, 'above')
+
+  return componentsToMove
+}
+
 module.exports = {
   BookComponent: {
     async alias(bookComponent) {
@@ -1038,6 +1258,9 @@ module.exports = {
     addBookComponent,
     createNewPublishedVersion,
     deleteFile,
+    moveAbove,
+    moveBelow,
+    moveInsidePart,
     publishBookComponents,
     updateBookComponent,
     updateBookComponentOrder,
