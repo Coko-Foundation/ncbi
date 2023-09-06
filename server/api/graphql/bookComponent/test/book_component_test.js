@@ -186,7 +186,7 @@ describe('searchBookComponents GraphQL', () => {
   let testBook1
   let testBook2
 
-  const makeSearchQuery = ({ skip, take, search, criteria = [] }) => {
+  const makeSearchQuery = ({ skip, take, sort, search, criteria = [] }) => {
     // Convert nested arguments to graphql arguments
     const argsString = value => {
       if (value === 0) {
@@ -226,6 +226,10 @@ describe('searchBookComponents GraphQL', () => {
       input.take = take
     }
 
+    if (sort) {
+      input.sort = sort
+    }
+
     if (search) {
       criteria.push({
         field: 'search',
@@ -241,7 +245,7 @@ describe('searchBookComponents GraphQL', () => {
 
     // Render and return template
     return `{searchBookComponents(input: ${input}){
-  metadata{skip, take, total}, results{id, updated, bookId, divisionId, title, 
+  metadata{skip, take, total}, results{id, updated, bookId, divisionId, title,
   alias, metadata{filename, sub_title}}}}`
   }
 
@@ -257,8 +261,8 @@ describe('searchBookComponents GraphQL', () => {
     }
   })
 
-  afterAll(done => {
-    server.close(done)
+  afterAll(async done => {
+    await server.close(done)
   })
 
   afterEach(async () => {
@@ -335,7 +339,11 @@ describe('searchBookComponents GraphQL', () => {
       frontMatter: { bookComponents: [] },
       body: {
         bookComponents: [
-          { title: 'ABC: Apple to zebra', metadata: { filename: 'abc.docx' } },
+          {
+            title: 'ABC: Apple to zebra',
+            alias: '4001.1',
+            metadata: { filename: 'abc.docx' },
+          },
         ],
       },
       backMatter: { bookComponents: [] },
@@ -473,5 +481,417 @@ describe('searchBookComponents GraphQL', () => {
     expect(appleMatch2.divisionId).toEqual(testBook1.body.id)
     expect(fileMatch.metadata.filename).toEqual('file.docx')
     expect(bcmsMatch.alias).toEqual('bcms2003.1')
+  })
+
+  it('sorts and paginates with skip 0', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        skip: 0,
+        take: 3,
+        sort: { field: ['title'], direction: 'desc' },
+        search: ['containsAny', 'bcms2003.1 kitchen bcms2001'],
+      }),
+    )
+
+    expect(body.errors).toBe(undefined)
+    expect(Object.keys(body.data)).toEqual(['searchBookComponents'])
+
+    expect(Object.keys(body.data.searchBookComponents)).toEqual([
+      'metadata',
+      'results',
+    ])
+
+    expect(body.data.searchBookComponents.metadata).toEqual({
+      skip: '0',
+      take: '3',
+      total: '5',
+    })
+
+    const { results } = body.data.searchBookComponents
+
+    expect(
+      results.map(r => _.omit(r, ['id', 'updated', 'bookId', 'divisionId'])),
+    ).toEqual([
+      // Matches "kitchen" on subtitle
+      {
+        title: 'Front matter 2: Cats and dogs',
+        alias: 'bcms1002.1',
+        metadata: {
+          filename: 'file.docx',
+          sub_title: 'keeping the kitchen clean',
+        },
+      },
+      // Matches "kitchen" on subtitle
+      {
+        title: 'Front matter 1: Apple and banana jam',
+        alias: 'bcms1001.1',
+        metadata: { filename: '', sub_title: 'the home kitchen' },
+      },
+      // Matches "kitchen" on metadata.filename
+      {
+        title: 'Basic cooking: Roasting, baking and stuff',
+        alias: 'bcms2002.1',
+        metadata: { filename: 'kitchen_skills.docx', sub_title: 'Beyond jam!' },
+      },
+    ])
+  })
+
+  it('sorts and paginates with skip 3', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        skip: 3,
+        take: 3,
+        sort: { field: ['title'], direction: 'desc' },
+        search: ['containsAny', 'bcms2003.1 kitchen bcms2001'],
+      }),
+    )
+
+    expect(body.data.searchBookComponents.metadata).toEqual({
+      skip: '3',
+      take: '3',
+      total: '5',
+    })
+
+    const { results } = body.data.searchBookComponents
+
+    expect(
+      results.map(r => _.omit(r, ['id', 'updated', 'bookId', 'divisionId'])),
+    ).toEqual([
+      // Matches on bcms id
+      {
+        title: 'Basic cooking: Apple and banana jam',
+        alias: 'bcms2001.1',
+        metadata: { filename: 'fruit2.docx', sub_title: null },
+      },
+      // Matches on bcms id
+      {
+        title: 'Advanced cooking: Everything else',
+        alias: 'bcms2003.1',
+        metadata: { filename: '', sub_title: '' },
+      },
+    ])
+  })
+
+  it('includes BookComponents by id array', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['title'], direction: 'desc' },
+        search: ['containsAny', 'bcms2003.1 kitchen bcms2001'],
+        criteria: [
+          {
+            field: 'id',
+            operator: {
+              in: [
+                testBook1.frontMatter.bookComponents[0].id,
+                testBook1.frontMatter.bookComponents[1].id,
+              ],
+            },
+          },
+        ],
+      }),
+    )
+
+    expect(body.data.searchBookComponents.metadata).toEqual({
+      skip: '0',
+      take: '-1',
+      total: '2',
+    })
+
+    const { results } = body.data.searchBookComponents
+
+    expect(
+      results.map(r => _.omit(r, ['id', 'updated', 'bookId', 'divisionId'])),
+    ).toEqual([
+      // Matches "kitchen" on subtitle; matches "id in" filter
+      {
+        title: 'Front matter 2: Cats and dogs',
+        alias: 'bcms1002.1',
+        metadata: {
+          filename: 'file.docx',
+          sub_title: 'keeping the kitchen clean',
+        },
+      },
+      // Matches "kitchen" on subtitle; matches "id in" filter
+      {
+        title: 'Front matter 1: Apple and banana jam',
+        alias: 'bcms1001.1',
+        metadata: { filename: '', sub_title: 'the home kitchen' },
+      },
+    ])
+  })
+
+  it('excludes BookComponents by id array', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['title'], direction: 'desc' },
+        search: ['containsAny', 'bcms2003.1 kitchen bcms2001'],
+        criteria: [
+          {
+            field: 'id',
+            operator: {
+              notin: [
+                testBook1.frontMatter.bookComponents[0].id,
+                testBook1.frontMatter.bookComponents[1].id,
+              ],
+            },
+          },
+        ],
+      }),
+    )
+
+    expect(body.data.searchBookComponents.metadata).toEqual({
+      skip: '0',
+      take: '-1',
+      total: '3',
+    })
+
+    const { results } = body.data.searchBookComponents
+
+    expect(
+      results.map(r => _.omit(r, ['id', 'updated', 'bookId', 'divisionId'])),
+    ).toEqual([
+      // Matches "kitchen" on filename; matches "id notin" filter
+      {
+        title: 'Basic cooking: Roasting, baking and stuff',
+        alias: 'bcms2002.1',
+        metadata: { filename: 'kitchen_skills.docx', sub_title: 'Beyond jam!' },
+      },
+      // Matches bcms search; matches "id notin" filter
+      {
+        title: 'Basic cooking: Apple and banana jam',
+        alias: 'bcms2001.1',
+        metadata: { filename: 'fruit2.docx', sub_title: null },
+      },
+      // Matches bcms search; matches "id notin" filter
+      {
+        title: 'Advanced cooking: Everything else',
+        alias: 'bcms2003.1',
+        metadata: { filename: '', sub_title: '' },
+      },
+    ])
+  })
+
+  it('extends search with a fullSearch on title', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['title'], direction: 'desc' },
+        search: ['containsAny', 'jam'],
+        criteria: [{ field: 'title', operator: { fullSearch: 'apple&basic' } }],
+      }),
+    )
+
+    expect(body.data.searchBookComponents.metadata).toEqual({
+      skip: '0',
+      take: '-1',
+      total: '1',
+    })
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(1)
+    expect(results[0].title).toEqual('Basic cooking: Apple and banana jam')
+  })
+
+  it('extends search with title != "Basic cooking..."', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['title'], direction: 'asc' },
+        search: ['containsAny', 'jam'],
+        criteria: [
+          {
+            field: 'title',
+            operator: { noteq: 'Basic cooking: Apple and banana jam' },
+          },
+        ],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(2)
+
+    // Not excluded by title
+    expect(results[0].title).toEqual(
+      'Basic cooking: Roasting, baking and stuff',
+    )
+
+    // Matches "jam" on subtitle
+    expect(results[0].metadata.sub_title).toEqual('Beyond jam!')
+    // Not excluded by title; matches "jam" on title
+    expect(results[1].title).toEqual('Front matter 1: Apple and banana jam')
+  })
+
+  it('extends search with alias < 1002.1', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['alias'], direction: 'asc' },
+        search: ['containsAny', 'jam kitchen'],
+        criteria: [{ field: 'alias', operator: { lt: '1002.1' } }],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(1)
+    expect(results[0].title).toEqual('Front matter 1: Apple and banana jam')
+    expect(results[0].alias).toEqual('bcms1001.1')
+  })
+
+  it('extends search with alias <= 1002.1', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['alias'], direction: 'asc' },
+        search: ['containsAny', 'jam kitchen'],
+        criteria: [{ field: 'alias', operator: { le: '1002.1' } }],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(2)
+    expect(results[0].title).toEqual('Front matter 1: Apple and banana jam')
+    expect(results[0].alias).toEqual('bcms1001.1')
+    expect(results[1].metadata.sub_title).toEqual('keeping the kitchen clean')
+    expect(results[1].alias).toEqual('bcms1002.1')
+  })
+
+  it('extends search with alias > 2003.1', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['alias'], direction: 'asc' },
+        search: ['containsAny', 'cooking abc'],
+        criteria: [{ field: 'alias', operator: { gt: '2003.1' } }],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(1)
+    expect(results[0].metadata.filename).toEqual('abc.docx')
+    expect(results[0].alias).toEqual('bcms4001.1')
+  })
+
+  it('extends search with alias >= 2003.1', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['alias'], direction: 'asc' },
+        search: ['containsAny', 'cooking abc'],
+        criteria: [{ field: 'alias', operator: { ge: '2003.1' } }],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(2)
+    expect(results[0].title).toEqual('Advanced cooking: Everything else')
+    expect(results[0].alias).toEqual('bcms2003.1')
+    expect(results[1].metadata.filename).toEqual('abc.docx')
+    expect(results[1].alias).toEqual('bcms4001.1')
+  })
+
+  it('extends search with title contains "cooking: Everything"', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        search: ['containsAny', 'cooking abc'],
+        criteria: [
+          { field: 'title', operator: { contains: 'cooking: Everything' } },
+        ],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(1)
+    expect(results[0].title).toEqual('Advanced cooking: Everything else')
+  })
+
+  it('extends search with title notContains "cooking: Everything"', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['title'], direction: 'asc' },
+        search: ['containsAny', 'cooking abc'],
+        criteria: [
+          { field: 'title', operator: { notContains: 'cooking: Everything' } },
+        ],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(5)
+    expect(results[0].title).toEqual('ABC: Apple to zebra')
+    expect(results[1].title).toEqual('Basic cooking: Apple and banana jam')
+
+    expect(results[2].title).toEqual(
+      'Basic cooking: Roasting, baking and stuff',
+    )
+
+    expect(results[3].title).toEqual('Part 1: Basic cooking skills')
+    expect(results[4].title).toEqual('Part 2: Advanced cooking skills')
+  })
+
+  it('extends search with title beginsWith "basic cooking:"', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['title'], direction: 'asc' },
+        search: ['containsAny', 'cooking abc'],
+        criteria: [
+          { field: 'title', operator: { beginsWith: 'basic cooking:' } },
+        ],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(2)
+    expect(results[0].title).toEqual('Basic cooking: Apple and banana jam')
+
+    expect(results[1].title).toEqual(
+      'Basic cooking: Roasting, baking and stuff',
+    )
+  })
+
+  it('extends search with title endsWith " zebra"', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['title'], direction: 'asc' },
+        search: ['containsAny', 'cooking abc'],
+        criteria: [{ field: 'title', operator: { endsWith: ' zebra' } }],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(1)
+    expect(results[0].title).toEqual('ABC: Apple to zebra')
+  })
+
+  it('extends search with title containsAll "apple ZEBRA"', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['title'], direction: 'asc' },
+        search: ['containsAny', 'cooking abc'],
+        criteria: [
+          { field: 'title', operator: { containsAll: ' apple ZEBRA ' } },
+        ],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(1)
+    expect(results[0].title).toEqual('ABC: Apple to zebra')
+  })
+
+  it('extends search with title containsNone "apple ZEBRA"', async () => {
+    const { body } = await graphqlQuery(
+      makeSearchQuery({
+        sort: { field: ['title'], direction: 'asc' },
+        search: ['containsAny', 'cooking abc'],
+        criteria: [
+          { field: 'title', operator: { containsNone: ' apple ZEBRA ' } },
+        ],
+      }),
+    )
+
+    const { results } = body.data.searchBookComponents
+    expect(results.length).toEqual(4)
+    expect(results[0].title).toEqual('Advanced cooking: Everything else')
+
+    expect(results[1].title).toEqual(
+      'Basic cooking: Roasting, baking and stuff',
+    )
+
+    expect(results[2].title).toEqual('Part 1: Basic cooking skills')
+    expect(results[3].title).toEqual('Part 2: Advanced cooking skills')
   })
 })
