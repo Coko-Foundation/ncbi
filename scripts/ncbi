@@ -41,6 +41,10 @@ startApp () {
   fi
 }
 
+pushBookNotification () {
+  node ./scripts/pushSubscription.js --bookComponent ff534ba5-50a4-450a-8dce-c2224c7aa16f
+}
+
 loadJobMessage () {
   node ./server/services/kafkaService/messageProducer.js --message fc43ca41-0b01-4c00-9eec-a0e8df24f178
 }
@@ -217,6 +221,12 @@ while test $# -gt 0; do
     -lm|--load-data)
       if test $# -gt 0; then
         loadJobMessage
+      fi
+      shift
+      ;;
+    -push)
+      if test $# -gt 0; then
+        pushBookNotification
       fi
       shift
       ;;

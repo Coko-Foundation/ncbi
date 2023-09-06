@@ -846,6 +846,11 @@ const BookManagerPage = ({
         if (!subscriptionData.data) return prev
 
         refetch()
+
+        client.cache.evict({
+          fieldName: SEARCH_BOOK_COMPONENTS.definitions[0].name.value,
+        })
+
         return null
       },
       variables: { id: bookId },
