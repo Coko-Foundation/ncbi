@@ -176,6 +176,7 @@ const Basic = ({
 
         <Column grow={0}>
           <SelectList
+            data-test-id="systemAdmins-select"
             defaultSelection={values.teams[0]?.members?.map(member => ({
               value: member.user.id,
               label: member.user.username,

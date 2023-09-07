@@ -603,6 +603,7 @@ const BookSettings = props => {
                   )}
                   {
                     <Select
+                      data-test-id="contentType-select"
                       description={getDescription('contentType')}
                       disabled={!allowed('contentType')}
                       field={{
@@ -634,6 +635,7 @@ const BookSettings = props => {
                   }
                   {show('conversionWorkflow') && (
                     <Select
+                      data-test-id="conversionWf-select"
                       description={getDescription('conversionWorkflow')}
                       disabled={!allowed('conversionWorkflow')}
                       field={{
@@ -662,6 +664,7 @@ const BookSettings = props => {
 
                   {show('submissionType') && (
                     <Select
+                      data-test-id="submissionType-select"
                       description={getDescription('submissionType')}
                       disabled={!allowed('submissionType')}
                       field={{ name: 'submissionType', value: submissionType }}
@@ -683,6 +686,7 @@ const BookSettings = props => {
 
                   {show('contentType') && (
                     <Select
+                      data-test-id="contentType-select"
                       description={getDescription('contentType')}
                       disabled={!allowed('contentType')}
                       field={{ name: 'contentType', value: contentType }}
@@ -758,6 +762,7 @@ const BookSettings = props => {
 
                   {show('publisher') && (
                     <Select
+                      data-test-id="publisher-select"
                       disabled={!allowed('publisher')}
                       field={{ name: 'publisher', value: publisher }}
                       form={formProps}

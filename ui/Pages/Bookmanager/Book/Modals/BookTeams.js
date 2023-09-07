@@ -120,7 +120,7 @@ export default ({ book }) => {
                     </Button>
                   </PermissionsGate>
                   <Button
-                    data-test-id="cancel-book-metadata"
+                    data-test-id="cancel-book-team"
                     onClick={() => setIsOpen(false)}
                     outlined
                     size="small"
@@ -130,6 +130,7 @@ export default ({ book }) => {
                 </div>
                 <PermissionsGate scopes={['edit-book-team']}>
                   <Button
+                    data-test-id="removeTeam-btn"
                     icon="trash-2"
                     iconPosition="end"
                     onClick={async () => {

@@ -550,6 +550,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                     scopes={['view-book-component-reload-preview']}
                   >
                     <Button
+                      data-test-id="reload-preview-book-components"
                       disabled={
                         isLoadingSubmit ||
                         reconvertingBc ||
@@ -566,6 +567,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                     scopes={['view-book-component-submit']}
                   >
                     <Button
+                      data-test-id="submit-book-component"
                       disabled={
                         !isTagged ||
                         isLoadingSubmit ||

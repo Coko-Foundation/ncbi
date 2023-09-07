@@ -193,7 +193,7 @@ const Basic = ({
                   startExpanded
                 >
                   <HorizontalWrapper>
-                    <UserSelect>
+                    <UserSelect data-test-id="user-select">
                       <Field
                         cacheOptions
                         className="select-user-role"
@@ -225,6 +225,7 @@ const Basic = ({
                     </UserSelect>
                     <div>
                       <Button
+                        data-test-id="addMembers-btn"
                         disabled={readonly}
                         onClick={() => {
                           const foundUsers = findSpecifiedTeamUsers(

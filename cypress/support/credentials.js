@@ -9,6 +9,26 @@ const credentials = {
     username: 'admin',
     password: 'password',
   },
+  sysAdmin: {
+    username: 'sysAdminUser',
+    email: 'sysAdminUser@gmail.com',
+    password: 'Password@123',
+  },
+  orgAdmin: {
+    username: 'orgAdminUser',
+    email: 'orgAdminUser@gmail.com',
+    password: 'Password@123',
+  },
+  editor1: {
+    username: 'editor01',
+    email: 'editor01@gmail.com',
+    password: 'Password@123',
+  },
+  editor2: {
+    username: 'editor02',
+    email: 'editor02@gmail.com',
+    password: 'Password@123',
+  },
   user: {
     username: 'user',
     password: 'User123456',

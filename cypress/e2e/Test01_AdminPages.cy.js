@@ -210,6 +210,7 @@ describe('System Admin pages (Organisation)', () => {
       collection.title,
       collection.publisher,
       collection.location,
+      'Book Series',
     )
   })
 
