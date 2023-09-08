@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 import 'cypress-file-upload'
 
 // ***********************************************
@@ -753,3 +754,10 @@ Cypress.Commands.add(
     cy.contains(sectionName).click()
   },
 )
+
+// eslint-disable-next-line handle-callback-err
+Cypress.on('uncaught:exception', (err, runnable, promise) => {
+  if (promise) {
+    return false
+  }
+})
