@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
-import { useQuery } from '@apollo/client'
+import { useLazyQuery, useQuery } from '@apollo/client'
 import query from './graphql'
 import { Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
@@ -23,7 +23,20 @@ const BookManagerPage = ({
     frontMatter: 1,
     body: 1,
     backMatter: 1,
+    search: 1,
   })
+
+  const [searchQueryParams, setSearchQueryParams] = useState({
+    filters: [],
+    search: '',
+    sort: { field: ['updated'], direction: 'desc' },
+  })
+
+  const [appliedSearchQueryParams, setAppliedSearchQueryParams] = useState()
+  const [searchCriteria, setSearchCriteria] = useState([])
+  const [showingSearch, setShowingSearch] = useState(false)
+  const [searchBookComponentsData, setSearchBookComponentsData] = useState(null)
+  const [changingSearchPage, setChangingSearchPage] = useState(false)
 
   const { data, loading, subscribeToMore, fetchMore, refetch } = useQuery(
     query.GET_BOOK,
@@ -44,6 +57,25 @@ const BookManagerPage = ({
       // skip: data !== null,
     },
   )
+
+  const [
+    searchBookComponents,
+    { loading: loadingSearchResults, fetchMore: searchMore },
+  ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
+    variables: {
+      input: searchQueryParams,
+    },
+    onCompleted: searchData => {
+      setTotalRecords(
+        parseInt(searchData.searchBookComponents.metadata.total, 10),
+      )
+
+      setShowingSearch(true)
+      setCurrentPages({ ...currentPages, search: 1 })
+      setSearchBookComponentsData(searchData)
+    },
+    fetchPolicy: 'no-cache',
+  })
 
   useEffect(() => {
     setCurrentPages({ ...currentPages, [activeTab]: skip / PAGE_SIZE + 1 })
@@ -77,19 +109,45 @@ const BookManagerPage = ({
     const { currentPage } = page
     const skipComps = PAGE_SIZE * (currentPage - 1)
 
-    setCurrentPages({ ...currentPages, [activeTab]: currentPage })
+    if (showingSearch) {
+      setChangingSearchPage(true)
 
-    const { data: fetchMoreData } = await fetchMore({
-      variables: {
-        id: bookId,
-        divisionLabel: activeTab,
-        skip: PAGE_SIZE * (currentPage - 1),
-        take: PAGE_SIZE,
-      },
-    })
+      const { data: searchMoreData } = await searchMore({
+        variables: {
+          input: {
+            skip: skipComps,
+            take: PAGE_SIZE,
+            search: {
+              criteria: searchCriteria,
+            },
+          },
+        },
+      })
 
-    setSkip(skipComps)
-    setTotalRecords(parseInt(fetchMoreData.getBook.metadata.total, 10))
+      setCurrentPages({ ...currentPages, search: currentPage })
+
+      setAppliedSearchQueryParams({
+        ...appliedSearchQueryParams,
+        skip: skipComps,
+      })
+
+      setSearchBookComponentsData(searchMoreData)
+      setChangingSearchPage(false)
+    } else {
+      setCurrentPages({ ...currentPages, [activeTab]: currentPage })
+
+      const { data: fetchMoreData } = await fetchMore({
+        variables: {
+          id: bookId,
+          divisionLabel: activeTab,
+          skip: PAGE_SIZE * (currentPage - 1),
+          take: PAGE_SIZE,
+        },
+      })
+
+      setSkip(skipComps)
+      setTotalRecords(parseInt(fetchMoreData.getBook.metadata.total, 10))
+    }
   }
 
   const chapterIndependently =
@@ -99,14 +157,22 @@ const BookManagerPage = ({
     return (
       <BookChapterProccessed
         activeTab={activeTab}
+        appliedSearchQueryParams={appliedSearchQueryParams}
         currentPages={currentPages}
         data={data}
         fetchMore={fetchMore}
+        loadingSearchResults={loadingSearchResults || changingSearchPage}
         onPageChange={handlePageChange}
         onSkipEntriesChange={setSkip}
         onTabChange={handleTabChange}
         pageSize={PAGE_SIZE}
         refetch={refetch}
+        searchBookComponents={searchBookComponents}
+        searchBookComponentsData={searchBookComponentsData}
+        searchQueryParams={searchQueryParams}
+        setAppliedSearchQueryParams={setAppliedSearchQueryParams}
+        setSearchCriteria={setSearchCriteria}
+        setSearchQueryParams={setSearchQueryParams}
         skipEntries={skip}
         subscribeToMore={subscribeToMore}
         totalRecords={totalRecords}

@@ -5,12 +5,7 @@
 /* eslint-disable no-console */
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
-import {
-  useQuery,
-  useLazyQuery,
-  useMutation,
-  useApolloClient,
-} from '@apollo/client'
+import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
 import debounce from 'lodash/debounce'
@@ -143,13 +138,21 @@ const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
 const BookManagerPage = ({
   activeTab,
+  appliedSearchQueryParams,
   currentPages,
   data,
+  loadingSearchResults,
   onPageChange,
   onSkipEntriesChange,
   onTabChange,
   pageSize,
   refetch,
+  searchBookComponents,
+  searchBookComponentsData,
+  searchQueryParams,
+  setAppliedSearchQueryParams,
+  setSearchCriteria,
+  setSearchQueryParams,
   skipEntries,
   subscribeToMore,
   totalRecords,
@@ -182,14 +185,6 @@ const BookManagerPage = ({
 
   const [showFilters, setShowFilters] = useState(false)
 
-  const [queryParams, setQueryParams] = useState({
-    filters: [],
-    search: '',
-    sort: { field: ['updated'], direction: 'desc' },
-  })
-
-  const [appliedQueryParams, setAppliedQueryParams] = useState()
-
   const { s } = useContext(ConstantsContext)
 
   const divisionFilterLabels = {
@@ -209,7 +204,8 @@ const BookManagerPage = ({
         label: divisionFilterLabels[division.label],
       })),
       placeholder: 'Division',
-      selected: !!queryParams.filters.find(f => f.name === 'division')?.value,
+      selected: !!searchQueryParams.filters.find(f => f.name === 'division')
+        ?.value,
     },
     {
       name: 'status',
@@ -249,7 +245,8 @@ const BookManagerPage = ({
         },
       ],
       placeholder: 'Status',
-      selected: !!queryParams.filters.find(f => f.name === 'status')?.value,
+      selected: !!searchQueryParams.filters.find(f => f.name === 'status')
+        ?.value,
     },
     {
       name: 'lastUpdated',
@@ -290,15 +287,6 @@ const BookManagerPage = ({
       variables: { id: organizationId },
     },
   )
-
-  const [
-    searchBookComponents,
-    { loading: loadingSearchResults, data: searchBookComponentsData },
-  ] = useLazyQuery(SEARCH_BOOK_COMPONENTS, {
-    variables: {
-      input: queryParams,
-    },
-  })
 
   const searchResults = searchBookComponentsData?.searchBookComponents
 
@@ -916,7 +904,7 @@ const BookManagerPage = ({
       },
     ]
 
-    queryParams.filters.forEach(filter => {
+    searchQueryParams.filters.forEach(filter => {
       if (filter.name === 'division') {
         criteria.push({
           field: 'divisionId',
@@ -958,16 +946,18 @@ const BookManagerPage = ({
       }
     })
 
-    if (queryParams.search) {
+    if (searchQueryParams.search) {
       criteria.push({
         field: 'search',
-        operator: { containsAny: queryParams.search },
+        operator: { containsAny: searchQueryParams.search },
       })
     }
 
     searchBookComponents({
       variables: {
         input: {
+          skip: 0,
+          take: pageSize,
           search: {
             criteria,
           },
@@ -976,7 +966,8 @@ const BookManagerPage = ({
     })
 
     setSearchOrFilterActive(true)
-    setAppliedQueryParams(queryParams)
+    setAppliedSearchQueryParams(searchQueryParams)
+    setSearchCriteria(criteria)
   }
 
   const handleClear = () => {
@@ -984,7 +975,7 @@ const BookManagerPage = ({
   }
 
   const handleChangeFilterValue = (filterName, value) => {
-    const updatedFilters = queryParams.filters.filter(
+    const updatedFilters = searchQueryParams.filters.filter(
       filter => filter.name !== filterName,
     )
 
@@ -992,8 +983,8 @@ const BookManagerPage = ({
       updatedFilters.push({ name: filterName, value })
     }
 
-    setQueryParams({
-      ...queryParams,
+    setSearchQueryParams({
+      ...searchQueryParams,
       filters: updatedFilters,
     })
   }
@@ -1157,13 +1148,13 @@ const BookManagerPage = ({
 
               <SearchInput
                 triggerSearch={debounce(v => {
-                  setQueryParams({ ...queryParams, search: v })
+                  setSearchQueryParams({ ...searchQueryParams, search: v })
                 }, 1000)}
-                value={queryParams.search}
+                value={searchQueryParams.search}
               />
               <SearchButton
                 // disabled={
-                //   queryParams.search === '' || queryParams.filters.length === 0
+                //   searchQueryParams.search === '' || searchQueryParams.filters.length === 0
                 // }
                 onClick={handleSearch}
                 status="primary"
@@ -1184,11 +1175,11 @@ const BookManagerPage = ({
                 searchResults?.metadata.take === '-1'
                   ? searchResults?.metadata.total
                   : parseInt(searchResults?.metadata.skip, 10) +
-                    parseInt(searchResults?.metadata.take, 10)
+                    parseInt(searchResults?.results.length, 10)
               }
               loading={loadingSearchResults}
               onClickResult={() => {}}
-              queryParams={appliedQueryParams}
+              queryParams={appliedSearchQueryParams}
               searchResults={searchResults?.results}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
@@ -1341,7 +1332,9 @@ const BookManagerPage = ({
         }
         middleComponent={
           <Pagination
-            currentPage={currentPages[activeTab]}
+            currentPage={
+              currentPages[searchOrFilterActive ? 'search' : activeTab]
+            }
             key="pagination"
             onPageChanged={handlePageChange}
             pageLimit={pageSize}
