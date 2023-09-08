@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { grid, th } from '@pubsweet/ui-toolkit'
@@ -6,6 +6,7 @@ import SearchResultRow from './SearchResultRow'
 import UINote from '../../../components/common/Note'
 import UISpinner from '../../../components/common/Spinner'
 import FilterSummary from './FilterSummary'
+import { Checkbox } from '../../../components'
 
 // #region styled
 const Wrapper = styled.div`
@@ -14,7 +15,9 @@ const Wrapper = styled.div`
   height: 100%;
 `
 
-const HeaderWrapper = styled.div``
+const HeaderWrapper = styled.div`
+  border-bottom: 1px solid ${th('colorBorder')};
+`
 
 const List = styled.div`
   flex-grow: 1;
@@ -22,7 +25,6 @@ const List = styled.div`
 `
 
 const Header = styled.div`
-  border-bottom: 1px solid ${th('colorBorder')};
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -31,7 +33,6 @@ const Header = styled.div`
 `
 
 const ResultSummary = styled.span`
-  display: flex;
   font-size: ${th('fontSizeBaseSmall')};
   font-style: italic;
   width: 50%;
@@ -70,6 +71,10 @@ const StyledFilterSummary = styled(FilterSummary)`
   font-size: ${th('fontSizeBaseSmall')};
 `
 
+const StyledCheckbox = styled(Checkbox)`
+  padding-left: 16px;
+`
+
 const SearchResultList = props => {
   const {
     selectedRows,
@@ -83,6 +88,8 @@ const SearchResultList = props => {
     divisions,
     queryParams,
   } = props
+
+  const [selectAllChecked, setSelectAllChecked] = useState(false)
 
   const getDivisionLabel = divisionId => {
     const division = divisions.find(div => div.id === divisionId)
@@ -99,6 +106,16 @@ const SearchResultList = props => {
 
   if (loading) return <Spinner label="Searching..." pageLoader />
 
+  const onClickSelectAll = () => {
+    setSelectAllChecked(!selectAllChecked)
+
+    if (!selectAllChecked) {
+      setSelectedRows(searchResults)
+    } else {
+      setSelectedRows([])
+    }
+  }
+
   return (
     <Wrapper>
       <HeaderWrapper>
@@ -114,6 +131,12 @@ const SearchResultList = props => {
             ) : null}
           </div>
         </Header>
+        <StyledCheckbox
+          checked={selectAllChecked}
+          label="Select all"
+          name="selectAll"
+          onClick={onClickSelectAll}
+        />
       </HeaderWrapper>
 
       {totalResults === 0 && (

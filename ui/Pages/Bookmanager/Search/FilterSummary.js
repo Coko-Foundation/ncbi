@@ -45,7 +45,10 @@ const FilterSummary = ({ filters, className }) => {
           </span>
         )
       }
-    } else if (['lastUpdated', 'lastPublished'].includes(filter.name)) {
+    } else if (
+      ['lastUpdated', 'lastPublished'].includes(filter.name) &&
+      filter.value
+    ) {
       const startDate = moment(filter.value[0])
       const endDate = moment(filter.value[1])
       const formattedStartDate = startDate.format('MMM D, YYYY')

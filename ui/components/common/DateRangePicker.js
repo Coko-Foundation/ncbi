@@ -10,6 +10,11 @@ const Wrapper = styled.div`
   position: relative;
 `
 
+const StyledButtonContainer = styled.div`
+  align-items: center;
+  display: flex;
+`
+
 const StyledButton = styled(Button)`
   align-items: center;
   background-color: ${({ selected }) => (selected ? '#eaf3ff' : 'transparent')};
@@ -17,10 +22,22 @@ const StyledButton = styled(Button)`
   color: #898a8c;
   display: flex;
   margin: 0;
+  padding-right: 26px;
 
   &:hover {
     background: ${({ selected }) => (selected ? '#eaf3ff' : 'transparent')};
   }
+`
+
+const ClearButton = styled.div`
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  outline: none;
+  position: absolute;
+  right: 12px;
 `
 
 const DatePickerWrapper = styled.div`
@@ -32,6 +49,7 @@ const DateRangePicker = ({ label, onChange, ...props }) => {
   const [startDate, setStartDate] = useState(null)
   const [endDate, setEndDate] = useState(null)
   const [isDatepickerOpen, setIsDatePickerOpen] = useState(false)
+  const [showClearButton, setShowClearButton] = useState(false)
 
   const wrapperRef = useRef(null)
 
@@ -56,17 +74,31 @@ const DateRangePicker = ({ label, onChange, ...props }) => {
   const handleDateChange = date => {
     if (!startDate && !endDate) {
       setStartDate(date)
-      onChange([date, null])
-    } else if (startDate && !endDate) {
       setEndDate(date)
-      onChange([startDate, date])
-    }
-
-    if (startDate && endDate) {
+      onChange([date, date])
+    } else if (startDate && !endDate) {
+      if (date >= startDate) {
+        setEndDate(date)
+        onChange([startDate, date])
+      } else {
+        setEndDate(startDate)
+        setStartDate(date)
+        onChange([date, startDate])
+      }
+    } else {
       setStartDate(date)
       setEndDate(null)
       onChange([date, null])
     }
+
+    setShowClearButton(true)
+  }
+
+  const clearDates = () => {
+    setStartDate(null)
+    setEndDate(null)
+    onChange(null)
+    setShowClearButton(false)
   }
 
   return (
@@ -77,18 +109,25 @@ const DateRangePicker = ({ label, onChange, ...props }) => {
         selected={startDate || endDate}
         status="primary"
       >
-        {label}
+        <StyledButtonContainer>
+          {label}
+          {showClearButton && <ClearButton onClick={clearDates}>X</ClearButton>}
+        </StyledButtonContainer>
       </StyledButton>
       {isDatepickerOpen && (
         <DatePickerWrapper>
           <DatePicker
             dateFormat="yyyy-mm-dd"
+            dateFormatCalendar="MMMM"
             endDate={endDate}
             inline
             onChange={handleDateChange}
+            scrollableYearDropdown
             selected={startDate}
             selectsRange
+            showYearDropdown
             startDate={startDate}
+            yearDropdownItemNumber={15}
             {...props}
           />
         </DatePickerWrapper>
