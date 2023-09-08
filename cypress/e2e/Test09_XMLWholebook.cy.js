@@ -153,7 +153,7 @@ describe('Files Tab Upload', () => {
   })
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Deleting a file from Supplementary', () => {
+  it('Deleting a file from Supplementary', () => {
     cy.contains(organisation.name).click()
     cy.contains(completeBook.title).click()
 
@@ -199,7 +199,7 @@ describe('Files Tab Upload', () => {
   })
 
   /* eslint-disable-next-line jest/no-disabled-tests */
-  it.skip('Deleting a file from Images', () => {
+  it('Deleting a file from Images', () => {
     cy.contains(organisation.name).click()
     cy.contains(completeBook.title).click()
 
