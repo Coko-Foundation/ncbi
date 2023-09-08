@@ -185,7 +185,7 @@ extend type Mutation {
     versionName: Int
     category: String!
   ): Book!
-  submitBookComponents(bookComponents: [ID]): Book!
+  submitBookComponents(bookComponents: [ID]): String!
   deleteFile(versionName: String, parentId: ID!): String
   uploadFile(
     category: String

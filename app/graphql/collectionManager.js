@@ -457,26 +457,7 @@ const COLLECTION_TEMPLATES = gql`
 
 const SUBMIT_BOOK_COMPONENTS = gql`
   mutation submitBookComponents($bookComponents: [ID]) {
-    submitBookComponents(bookComponents: $bookComponents) {
-      id
-      title
-      status
-      bookComponents {
-        id
-        bookId
-        divisionId
-        componentType
-        bookComponentVersionId
-        title
-        status
-      }
-      divisions {
-        id
-        bookId
-        label
-        bookComponents
-      }
-    }
+    submitBookComponents(bookComponents: $bookComponents)
   }
 `
 
