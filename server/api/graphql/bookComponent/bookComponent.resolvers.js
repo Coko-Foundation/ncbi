@@ -364,191 +364,172 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
   const user = await User.query().findById(context.user)
   const isSysAdmin = user.hasGlobalRole('sysAdmin')
 
-  return await useTransaction(async trx => {
-    const bcFileMapper = {}
+  const bcFileMapper = {}
 
-    const dbFileModels = await Promise.all(
-      bookComponents.map(async bc => {
-        const contentProccess = await ContentProccess.findBestContent(bc)
-        const book = await contentProccess.getBook(trx)
-        const { model: Model, object } = contentProccess
+  const dbFileModels = await Promise.all(
+    bookComponents.map(async bc => {
+      const contentProccess = await ContentProccess.findBestContent(bc)
+      const book = await contentProccess.getBook()
+      const { model: Model, object } = contentProccess
 
-        let bcf = await Model.latestComponentFiles(object, 'source', trx)
+      let bcf = await Model.latestComponentFiles(object, 'source')
 
-        if (
-          bcf &&
-          bcf.some(f => f.status !== 'new-upload' && f.status !== 'failed') &&
-          book.workflow !== 'pdf' &&
-          !isSysAdmin
-        ) {
-          return null
-        }
+      if (
+        bcf &&
+        bcf.some(f => f.status !== 'new-upload' && f.status !== 'failed') &&
+        book.workflow !== 'pdf' &&
+        !isSysAdmin
+      ) {
+        return null
+      }
 
-        if (book.workflow === 'pdf') {
-          bcf = bcf.concat(
-            await Model.latestComponentFiles(object, 'support', trx),
-          )
+      if (book.workflow === 'pdf') {
+        bcf = bcf.concat(await Model.latestComponentFiles(object, 'support'))
 
-          bcf = bcf.concat(
-            await Model.latestComponentFiles(object, 'supplement', trx),
-          )
+        bcf = bcf.concat(await Model.latestComponentFiles(object, 'supplement'))
 
-          bcf = bcf.concat(
-            await Model.latestComponentFiles(object, 'image', trx),
-          )
+        bcf = bcf.concat(await Model.latestComponentFiles(object, 'image'))
 
-          bcf = bcf.concat(
-            await Model.latestComponentFiles(object, 'converted', trx),
-          )
+        bcf = bcf.concat(await Model.latestComponentFiles(object, 'converted'))
 
-          const [metadataFile] = await Model.latestComponentFiles(
-            object,
-            'metadata',
-            trx,
-          )
+        const [metadataFile] = await Model.latestComponentFiles(
+          object,
+          'metadata',
+        )
 
-          const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
-
-          const bookMeta = new BookMeta(
-            {
-              ...bookWithAppliedValues,
-              abstractGraphic: await File.query().findOne({
-                id: bookWithAppliedValues.fileAbstract,
-              }),
-              collection: await Collection.query().findOne({
-                id: book.collectionId,
-              }),
-            },
-            {
-              isCollection: false,
-            },
-          )
-
-          const bookMetada = bookMeta.build()
-
-          const collectionMetadata = await createCollectionMeta(
-            bookWithAppliedValues,
-          )
-
-          const content = `${collectionMetadata}${bookMetada}`
-
-          if (metadataFile) {
-            await FileService.update(metadataFile.file.id, {
-              content,
-              filename: metadataFile.file.name,
-            })
-          } else {
-            const file = await FileService.write({
-              content,
-              filename: 'metadata.xml',
-              category: 'metadata',
-            })
-
-            file.bookComponentId =
-              contentProccess.type === 'wholeBook' ? object.id : null
-
-            file.bookId =
-              contentProccess.type === 'chapterProccessed' ? object.id : null
-
-            await object.addFile(file, 'metadata', 'new-upload')
-          }
-
-          bcf = bcf.concat(
-            await Model.latestComponentFiles(object, 'metadata', trx),
-          )
-        }
-
-        const fileIds = bcf.map(bcVer => {
-          bcFileMapper[bcVer.fileId] = object.id
-          return bcVer.fileId
-        })
-
-        const file = await File.query(trx).whereIn('id', fileIds)
-        return file
-      }),
-    )
-
-    if (flatten(dbFileModels).filter(f => !!f).length === 0) {
-      throw new UserInputError('There are no files to sent for Conversion')
-    }
-
-    const contentProccess = await ContentProccess.findBestContent(
-      bookComponents[0],
-    )
-
-    let book = await contentProccess.getBook()
-
-    let action = ''
-    let options = {}
-
-    if (book.workflow === 'word') {
-      action = 'wordConversion'
-    } else if (book.workflow === 'xml') {
-      action = !book.settings.chapterIndependently
-        ? 'wholeBookXmlConversion'
-        : 'xmlConversion'
-
-      if (!book.settings.chapterIndependently) {
         const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
-        const bookCollection = await book.getCollection()
 
-        options = {
-          collection_id: (bookCollection.collection || {}).domain || null,
-          collection_title: (bookCollection.collection || {}).title || null,
-          publisher_name: bookWithAppliedValues.metadata.pub_name,
-          publisher_loc: bookWithAppliedValues.metadata.pub_loc,
-          source_type: bookWithAppliedValues.metadata.sourceType,
+        const bookMeta = new BookMeta(
+          {
+            ...bookWithAppliedValues,
+            abstractGraphic: await File.query().findOne({
+              id: bookWithAppliedValues.fileAbstract,
+            }),
+            collection: await Collection.query().findOne({
+              id: book.collectionId,
+            }),
+          },
+          {
+            isCollection: false,
+          },
+        )
+
+        const bookMetada = bookMeta.build()
+
+        const collectionMetadata = await createCollectionMeta(
+          bookWithAppliedValues,
+        )
+
+        const content = `${collectionMetadata}${bookMetada}`
+
+        if (metadataFile) {
+          await FileService.update(metadataFile.file.id, {
+            content,
+            filename: metadataFile.file.name,
+          })
+        } else {
+          const file = await FileService.write({
+            content,
+            filename: 'metadata.xml',
+            category: 'metadata',
+          })
+
+          file.bookComponentId =
+            contentProccess.type === 'wholeBook' ? object.id : null
+
+          file.bookId =
+            contentProccess.type === 'chapterProccessed' ? object.id : null
+
+          await object.addFile(file, 'metadata', 'new-upload')
         }
-      }
-    } else if (book.workflow === 'pdf') {
-      action = !book.settings.chapterIndependently
-        ? 'wholeBookPdfConversion'
-        : 'pdfConversion'
-    }
 
-    if (['wholeBookPdfConversion', 'wholeBookXmlConversion'].includes(action)) {
+        bcf = bcf.concat(await Model.latestComponentFiles(object, 'metadata'))
+      }
+
+      const fileIds = bcf.map(bcVer => {
+        bcFileMapper[bcVer.fileId] = object.id
+        return bcVer.fileId
+      })
+
+      const file = await File.query().whereIn('id', fileIds)
+      return file
+    }),
+  )
+
+  if (flatten(dbFileModels).filter(f => !!f).length === 0) {
+    throw new UserInputError('There are no files to sent for Conversion')
+  }
+
+  const contentProccess = await ContentProccess.findBestContent(
+    bookComponents[0],
+  )
+
+  const book = await contentProccess.getBook()
+
+  let action = ''
+  let options = {}
+
+  if (book.workflow === 'word') {
+    action = 'wordConversion'
+  } else if (book.workflow === 'xml') {
+    action = !book.settings.chapterIndependently
+      ? 'wholeBookXmlConversion'
+      : 'xmlConversion'
+
+    if (!book.settings.chapterIndependently) {
+      const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+      const bookCollection = await book.getCollection()
+
       options = {
-        ...options,
-        version_name: book.fundedContentType,
-        version_number: book.version,
+        collection_id: (bookCollection.collection || {}).domain || null,
+        collection_title: (bookCollection.collection || {}).title || null,
+        publisher_name: bookWithAppliedValues.metadata.pub_name,
+        publisher_loc: bookWithAppliedValues.metadata.pub_loc,
+        source_type: bookWithAppliedValues.metadata.sourceType,
       }
     }
+  } else if (book.workflow === 'pdf') {
+    action = !book.settings.chapterIndependently
+      ? 'wholeBookPdfConversion'
+      : 'pdfConversion'
+  }
 
-    const citationTypeId = config.get('bookSettings.citationTypeIds')[
-      book.settings.citationType
-    ]
-
-    // eslint-disable-next-line no-plusplus
-    for (let i = 0, len = dbFileModels.length; i < len; i++) {
-      const objectId = bcFileMapper[dbFileModels[i][0].id]
-
-      await PackageCollection.sendForConversion(
-        action,
-        dbFileModels[i],
-        {
-          domain: book.domain,
-          citation_type: citationTypeId,
-          ...options,
-        },
-        {
-          objectId,
-          pushToQueue: 'submit-queue',
-          userId: context.user,
-        },
-        trx,
-      )
+  if (['wholeBookPdfConversion', 'wholeBookXmlConversion'].includes(action)) {
+    options = {
+      ...options,
+      version_name: book.fundedContentType,
+      version_number: book.version,
     }
+  }
 
-    book = await book.getDivisions(trx)
+  const citationTypeId = config.get('bookSettings.citationTypeIds')[
+    book.settings.citationType
+  ]
 
-    let bookComponentsDiv = flatten(
-      book.divisions.map(division => division.bookComponents),
-    )
+  await Promise.all(
+    dbFileModels.map(fileModel =>
+      useTransaction(async trx => {
+        const objectId = bcFileMapper[fileModel[0].id]
+        return await PackageCollection.sendForConversion(
+          action,
+          fileModel,
+          {
+            domain: book.domain,
+            citation_type: citationTypeId,
+            ...options,
+          },
+          {
+            objectId,
+            pushToQueue: 'submit-queue',
+            userId: context.user,
+          },
+          trx,
+        )
+      }),
+    ),
+  )
 
-    bookComponentsDiv = bookComponentsDiv.slice(0, 50)
-
-    return { ...book, bookComponents: bookComponentsDiv }
-  })
+  return true
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
