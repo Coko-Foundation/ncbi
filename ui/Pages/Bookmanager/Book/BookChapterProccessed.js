@@ -15,6 +15,7 @@ import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
 import debounce from 'lodash/debounce'
 import { grid } from '@pubsweet/ui-toolkit'
+import moment from 'moment'
 
 import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
@@ -191,6 +192,12 @@ const BookManagerPage = ({
 
   const { s } = useContext(ConstantsContext)
 
+  const divisionFilterLabels = {
+    frontMatter: 'Front',
+    body: 'Body',
+    backMatter: 'Back',
+  }
+
   const filters = [
     {
       name: 'division',
@@ -199,7 +206,7 @@ const BookManagerPage = ({
       isClearable: true,
       options: data.getBook.results.divisions.map(division => ({
         value: division.id,
-        label: division.label,
+        label: divisionFilterLabels[division.label],
       })),
       placeholder: 'Division',
       selected: !!queryParams.filters.find(f => f.name === 'division')?.value,
@@ -216,29 +223,29 @@ const BookManagerPage = ({
           value: 'converting',
           label: s('status.converting'),
         },
-        {
-          value: 'in-production',
-          label: s('status.inProduction'),
-        },
         { value: 'tagging', label: s('status.tagging') },
         { value: 'preview', label: s('status.preview') },
-        { value: 'in-review', label: s('status.inReview') },
         { value: 'published', label: s('status.published') },
+        { value: 'publishing', label: s('status.publishing') },
+        {
+          value: 'loading-preview',
+          label: s('bookComponent.status.loading-preview'),
+        },
         {
           value: 'conversion-errors',
           label: s('status.conversionErrors'),
+        },
+        {
+          value: 'failed',
+          label: s('status.failed'),
         },
         {
           value: 'loading-errors',
           label: s('status.loadingErrors'),
         },
         {
-          value: 'submission-errors',
-          label: s('status.submissionErrors'),
-        },
-        {
-          value: 'failed',
-          label: s('status.failed'),
+          value: 'tagging-errors',
+          label: s('status.taggingErrors'),
         },
       ],
       placeholder: 'Status',
@@ -923,8 +930,8 @@ const BookManagerPage = ({
           },
         })
       } else if (
-        filter.name === 'lastUpdated' ||
-        filter.name === 'lastPublished'
+        filter.value &&
+        (filter.name === 'lastUpdated' || filter.name === 'lastPublished')
       ) {
         const [startDate, endDate] = filter.value
 
@@ -941,11 +948,11 @@ const BookManagerPage = ({
         }
 
         if (endDate !== null) {
-          const formattedEndDate = endDate.toISOString().split('T')[0]
+          const formattedEndDate = moment(endDate).format('YYYY-MM-DD')
 
           criteria.push({
             field: fieldToQuery,
-            operator: { lt: formattedEndDate },
+            operator: { le: formattedEndDate },
           })
         }
       }
