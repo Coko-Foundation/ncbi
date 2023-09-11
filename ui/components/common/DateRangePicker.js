@@ -45,7 +45,7 @@ const DatePickerWrapper = styled.div`
   z-index: 1000;
 `
 
-const DateRangePicker = ({ label, onChange, ...props }) => {
+const DateRangePicker = ({ label, onChange, value, ...props }) => {
   const [startDate, setStartDate] = useState(null)
   const [endDate, setEndDate] = useState(null)
   const [isDatepickerOpen, setIsDatePickerOpen] = useState(false)
@@ -76,19 +76,15 @@ const DateRangePicker = ({ label, onChange, ...props }) => {
       setStartDate(date)
       setEndDate(date)
       onChange([date, date])
-    } else if (startDate && !endDate) {
-      if (date >= startDate) {
-        setEndDate(date)
-        onChange([startDate, date])
-      } else {
-        setEndDate(startDate)
-        setStartDate(date)
-        onChange([date, startDate])
-      }
+    } else if (date <= startDate) {
+      setStartDate(date)
+      onChange([date, endDate])
+    } else if (date >= endDate) {
+      setEndDate(date)
+      onChange([startDate, date])
     } else {
       setStartDate(date)
-      setEndDate(null)
-      onChange([date, null])
+      onChange([date, endDate])
     }
 
     setShowClearButton(true)
@@ -100,6 +96,12 @@ const DateRangePicker = ({ label, onChange, ...props }) => {
     onChange(null)
     setShowClearButton(false)
   }
+
+  useEffect(() => {
+    if (value.length === 0 && startDate !== null && endDate !== null) {
+      clearDates()
+    }
+  }, [value])
 
   return (
     <Wrapper ref={wrapperRef}>
@@ -139,6 +141,11 @@ const DateRangePicker = ({ label, onChange, ...props }) => {
 DateRangePicker.propTypes = {
   onChange: PropTypes.func.isRequired,
   label: PropTypes.string.isRequired,
+  value: PropTypes.arrayOf(PropTypes.string),
+}
+
+DateRangePicker.defaultProps = {
+  value: [],
 }
 
 export default DateRangePicker

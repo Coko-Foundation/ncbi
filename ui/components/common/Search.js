@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
 
@@ -10,8 +10,8 @@ const StyledTextField = styled(TextField)`
   width: 400px;
 `
 
-const Search = ({ triggerSearch, className }) => {
-  const [textSearch, setTextSearch] = useState('')
+const Search = ({ triggerSearch, value, className }) => {
+  const [textSearch, setTextSearch] = useState(value)
 
   const handleChange = e => {
     const val = e.target.value
@@ -19,6 +19,12 @@ const Search = ({ triggerSearch, className }) => {
 
     triggerSearch(val)
   }
+
+  useEffect(() => {
+    if (value === '' && value !== textSearch) {
+      setTextSearch('')
+    }
+  }, [value])
 
   return (
     <StyledTextField
@@ -33,6 +39,7 @@ const Search = ({ triggerSearch, className }) => {
 Search.propTypes = {
   /** Expands accordion content */
   triggerSearch: PropTypes.func,
+  value: PropTypes.string,
 }
 
 Search.defaultProps = {
@@ -40,6 +47,7 @@ Search.defaultProps = {
     // eslint-disable-next-line no-console
     console.log(e)
   },
+  value: '',
 }
 
 export default Search

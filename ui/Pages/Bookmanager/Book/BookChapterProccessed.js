@@ -8,7 +8,6 @@ import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
-import debounce from 'lodash/debounce'
 import { grid } from '@pubsweet/ui-toolkit'
 import moment from 'moment-timezone'
 
@@ -194,7 +193,7 @@ const BookManagerPage = ({
     backMatter: 'Back',
   }
 
-  const filters = [
+  const [filters, setFilters] = useState([
     {
       name: 'division',
       component: StyledSelect,
@@ -261,7 +260,7 @@ const BookManagerPage = ({
       label: 'Last published',
       dateFormat: 'yyyy-MM-dd',
     },
-  ]
+  ])
 
   const {
     GET_BOOK,
@@ -926,6 +925,36 @@ const BookManagerPage = ({
     return customISOString
   }
 
+  const clearFilters = () => {
+    const currentFilters = cloneDeep(filters)
+
+    filters.forEach((filter, idx) => {
+      if (['lastUpdated', 'lastPublished'].includes(filter.name)) {
+        currentFilters[idx].value = []
+      } else {
+        currentFilters[idx].value = ''
+        currentFilters[idx].selected = false
+      }
+    })
+
+    setFilters(currentFilters)
+  }
+
+  const setFilterValue = (filterName, value) => {
+    const currentFilters = cloneDeep(filters)
+
+    const index = currentFilters.findIndex(f => f.name === filterName)
+
+    if (['lastUpdated', 'lastPublished'].includes(filterName)) {
+      currentFilters[index].value = value || []
+    } else {
+      currentFilters[index].value = value
+      currentFilters[index].selected = !!value
+    }
+
+    setFilters(currentFilters)
+  }
+
   const handleSearch = () => {
     const criteria = [
       {
@@ -1001,7 +1030,16 @@ const BookManagerPage = ({
   }
 
   const handleClear = () => {
-    window.location.reload()
+    setSearchOrFilterActive(false)
+    setAppliedSearchQueryParams(null)
+
+    setSearchQueryParams({
+      filters: [],
+      search: '',
+      sort: { field: ['updated'], direction: 'desc' },
+    })
+
+    clearFilters()
   }
 
   const handleChangeFilterValue = (filterName, value) => {
@@ -1017,6 +1055,8 @@ const BookManagerPage = ({
       ...searchQueryParams,
       filters: updatedFilters,
     })
+
+    setFilterValue(filterName, value)
   }
 
   const canDragItemsInDivision =
@@ -1184,9 +1224,9 @@ const BookManagerPage = ({
               />
 
               <SearchInput
-                triggerSearch={debounce(v => {
+                triggerSearch={v => {
                   setSearchQueryParams({ ...searchQueryParams, search: v })
-                }, 1000)}
+                }}
                 value={searchQueryParams.search}
               />
               <SearchButton
