@@ -7,7 +7,7 @@ const { UserInputError } = require('apollo-server-express')
 
 const { flatten, uniq, get, orderBy, isEmpty, remove } = require('lodash')
 
-const moment = require('moment')
+const moment = require('moment-timezone')
 const config = require('config')
 
 const {
@@ -109,12 +109,56 @@ const searchBookComponents = async (_, { input }, ctx) => {
     filter.push({ or: orCondition })
   }
 
+  const convertDateToServerTimezone = value => {
+    const sourceTimezoneMatch = value.match(/([-+]\d{1,2}):(\d{2})$/)
+
+    if (sourceTimezoneMatch) {
+      const sourceTimezoneOffset = `${sourceTimezoneMatch[1]}:${sourceTimezoneMatch[2]}`
+
+      // Extract the date and time part without the timezone offset
+      const dateAndTimePart = value.substring(
+        0,
+        value.lastIndexOf(sourceTimezoneOffset),
+      )
+
+      const sourceTimezone = moment.tz.zone(sourceTimezoneOffset)
+
+      if (sourceTimezone) {
+        // Parse the date and time part into a moment object
+        const inputMoment = moment.tz(
+          dateAndTimePart,
+          'YYYY-MM-DDTHH:mm:ss.SSS',
+          sourceTimezone.name,
+        )
+
+        // Apply the source timezone offset
+        inputMoment.utcOffset(sourceTimezoneOffset)
+
+        // Specify the target timezone (America/New_York)
+        const targetTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+        // Convert the moment to the target timezone
+        const convertedMoment = inputMoment.clone().tz(targetTimezone)
+
+        // Format the converted moment as a string (in the target timezone)
+        return convertedMoment.format()
+      }
+
+      return value
+    }
+
+    return value
+  }
+
   const searchedBookComponents = new SearchService(BookComponent, {
     // Default search/sort settings
     sort: { field: ['updated'], direction: 'desc' },
     // Override search/sort settings with request preferences
     ...(input || {}),
     filter,
+    converters: {
+      updated: convertDateToServerTimezone,
+      publishedDate: convertDateToServerTimezone,
+    },
   })
 
   const results = await searchedBookComponents.search()

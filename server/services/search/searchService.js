@@ -242,15 +242,17 @@ const searchOperators = {
 
 class SearchService {
   constructor(Model, options = {}) {
+    this.debug = options.debug || false
+    this.model = Model
     this.skip = options.skip || 0
     this.take = options.take || -1
+    this.converters = options.converters || {}
     this.filter = this.parseOptionsToFilter(options.filter || [])
     this.join = options.join || []
     this.groupBy = options.groupBy || null
     this.sort = options.sort || null
     this.having = options.having || {}
     this.textFullSearch = options.textFullSearch || null
-
     this.or = options.or
 
     if (Model.query === undefined) {
@@ -299,6 +301,15 @@ class SearchService {
     )
 
     if (isFunction(operatorFn)) {
+      if (this.converters[criterion.field]) {
+        const operator = Object.keys(criterion.operator)[0]
+
+        // eslint-disable-next-line no-param-reassign
+        criterion.operator[operator] = this.converters[criterion.field](
+          criterion.operator[operator],
+        )
+      }
+
       return operatorFn(criterion)
     }
 
@@ -403,7 +414,7 @@ class SearchService {
 
     this.select(select).groupby().rawHaving().offset().limit().order()
 
-    return this.query
+    return this.debug ? this.query.debug() : this.query
   }
 }
 

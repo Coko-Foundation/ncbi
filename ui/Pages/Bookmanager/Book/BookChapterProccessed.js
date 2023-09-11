@@ -10,7 +10,7 @@ import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
 import debounce from 'lodash/debounce'
 import { grid } from '@pubsweet/ui-toolkit'
-import moment from 'moment'
+import moment from 'moment-timezone'
 
 import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
@@ -896,6 +896,26 @@ const BookManagerPage = ({
     history.push(bookComponentUrl)
   }
 
+  const formatDateTime = (date, type = 'start') => {
+    if (!date || !(date instanceof Date)) {
+      throw new Error('Invalid date provided')
+    }
+
+    const momentDate = moment(date)
+
+    if (type === 'start') {
+      // Set the time to the start of the day (00:00:00.000)
+      momentDate.startOf('day')
+    } else {
+      // Set the time to the end of the day (23:59:59.999)
+      momentDate.endOf('day')
+    }
+
+    const customISOString = momentDate.format(`YYYY-MM-DDTHH:mm:ss.SSSZ`)
+
+    return customISOString
+  }
+
   const handleSearch = () => {
     const criteria = [
       {
@@ -927,7 +947,7 @@ const BookManagerPage = ({
           filter.name === 'lastUpdated' ? 'updated' : 'publishedDate'
 
         if (startDate !== null) {
-          const formattedStartDate = startDate.toISOString().split('T')[0]
+          const formattedStartDate = formatDateTime(startDate, 'start')
 
           criteria.push({
             field: fieldToQuery,
@@ -936,7 +956,7 @@ const BookManagerPage = ({
         }
 
         if (endDate !== null) {
-          const formattedEndDate = moment(endDate).format('YYYY-MM-DD')
+          const formattedEndDate = formatDateTime(endDate, 'end')
 
           criteria.push({
             field: fieldToQuery,
