@@ -8,11 +8,11 @@ import { aliasQuery } from '../utils/graphql-test-utils'
 
 describe('Testing word workflow', () => {
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-    cy.exec('node ./scripts/seeds/index.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/truncateDB.js')
+    cy.exec('docker exec ncbi_server_1 node ./scripts/seeds/index.js')
 
     cy.exec(
-      `node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
+      `docker exec ncbi_server_1 node ./scripts/createOrg.js ${organisation.name} ${chapterProcessedBook.title}`,
     )
   })
 
@@ -438,6 +438,9 @@ describe('Testing word workflow', () => {
     )
 
     cy.get('[data-test-id="-tab"]:nth(1)').should('have.text', 'body').click()
+
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
 
     cy.get(
       '[data-test-id="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file-wrapper"]',
