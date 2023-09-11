@@ -1395,6 +1395,30 @@ const REPEAT_BOOK_COMPONENT = gql`
   }
 `
 
+const MOVE_BOOK_COMPONENTS_ABOVE_PART = gql`
+  mutation moveAbove($input: MoveComponentInput!) {
+    moveAbove(input: $input) {
+      id
+    }
+  }
+`
+
+const MOVE_BOOK_COMPONENTS_BELOW_PART = gql`
+  mutation moveBelow($input: MoveComponentInput!) {
+    moveBelow(input: $input) {
+      id
+    }
+  }
+`
+
+const MOVE_BOOK_COMPONENTS_INSIDE_PART = gql`
+  mutation moveInsidePart($input: MoveComponentInput!) {
+    moveInsidePart(input: $input) {
+      id
+    }
+  }
+`
+
 const UPLOAD_FILE = gql`
   mutation($files: [FileUploadInput!], $id: ID!, $category: String) {
     uploadFile(files: $files, id: $id, category: $category) {
@@ -1998,6 +2022,9 @@ export default {
   UPDATE_BOOK_COMPONENTS,
   UPDATE_BOOK_COMPONENT_ORDER,
   REPEAT_BOOK_COMPONENT,
+  MOVE_BOOK_COMPONENTS_ABOVE_PART,
+  MOVE_BOOK_COMPONENTS_BELOW_PART,
+  MOVE_BOOK_COMPONENTS_INSIDE_PART,
   UPDATETAGFILE,
   UPDATE_COLLECTION,
   GET_BOOK_COMPONENT_ERRORS,

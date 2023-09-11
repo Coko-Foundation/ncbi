@@ -10,7 +10,12 @@ const StyledTextField = styled(TextField)`
   width: 400px;
 `
 
-const Search = ({ triggerSearch, className }) => {
+const Search = ({
+  triggerSearch,
+  className,
+  onCustomSearchChange,
+  customSearchValue,
+}) => {
   const [textSearch, setTextSearch] = useState('')
 
   const handleChange = e => {
@@ -23,9 +28,9 @@ const Search = ({ triggerSearch, className }) => {
   return (
     <StyledTextField
       className={className}
-      onChange={handleChange}
+      onChange={onCustomSearchChange || handleChange}
       placeholder="Search"
-      value={textSearch}
+      value={customSearchValue || textSearch}
     />
   )
 }
@@ -33,13 +38,14 @@ const Search = ({ triggerSearch, className }) => {
 Search.propTypes = {
   /** Expands accordion content */
   triggerSearch: PropTypes.func,
+  onCustomSearchChange: PropTypes.func,
+  customSearchValue: PropTypes.string,
 }
 
 Search.defaultProps = {
-  triggerSearch: e => {
-    // eslint-disable-next-line no-console
-    console.log(e)
-  },
+  triggerSearch: () => {},
+  onCustomSearchChange: null,
+  customSearchValue: null,
 }
 
 export default Search
