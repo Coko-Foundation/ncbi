@@ -439,6 +439,9 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="-tab"]:nth(1)').should('have.text', 'body').click()
 
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
+
     cy.get(
       '[data-test-id="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file-wrapper"]',
     ).should('exist')
