@@ -142,6 +142,7 @@ const BookManagerPage = ({
   currentPages,
   data,
   loadingSearchResults,
+  onAfterSearchAction,
   onPageChange,
   onSkipEntriesChange,
   onTabChange,
@@ -332,13 +333,17 @@ const BookManagerPage = ({
       variables: {
         bookComponents: selectedRows.map(selected => selected.id),
       },
-    }).catch(e => {
-      Notification({
-        title: 'Error happened while submitting',
-        message: e.message,
-        type: 'danger',
-      })
     })
+      .then(() => {
+        if (searchOrFilterActive) onAfterSearchAction()
+      })
+      .catch(e => {
+        Notification({
+          title: 'Error happened while submitting',
+          message: e.message,
+          type: 'danger',
+        })
+      })
   }
 
   const publishBookcompFn = selectedBookComponents => {
@@ -364,6 +369,7 @@ const BookManagerPage = ({
         setConfirmIsOpen(false)
         setReviewConfirmIsOpen(false)
         setSelectedRows([])
+        if (searchOrFilterActive) onAfterSearchAction()
       })
       .catch(e => {
         Notification({
@@ -453,6 +459,9 @@ const BookManagerPage = ({
           partId: idPart,
         },
       })
+        .then(() => {
+          if (searchOrFilterActive) onAfterSearchAction()
+        })
         .catch(res => {
           console.error(res)
 
@@ -509,6 +518,7 @@ const BookManagerPage = ({
     if (chapterProcessedSourceType) {
       submitComponents()
       setSelectedRows([])
+      setSelectAll({ ...selectAll, [activeTab]: false })
     } else {
       setBookSourceTypeModalIsOpen(true)
     }
@@ -1035,6 +1045,9 @@ const BookManagerPage = ({
       ],
       variables: finalPostObject,
     })
+      .then(() => {
+        if (searchOrFilterActive) onAfterSearchAction()
+      })
       .catch(res => {
         console.error(res)
 
@@ -1069,15 +1082,19 @@ const BookManagerPage = ({
         },
       ],
       variables: finalPostObject,
-    }).catch(res => {
-      console.error(res)
-
-      Notification({
-        message: 'Could not update',
-        type: 'danger',
-        title: 'Error',
-      })
     })
+      .then(() => {
+        if (searchOrFilterActive) onAfterSearchAction()
+      })
+      .catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not update',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
   }
 
   if (!treeList) return null
