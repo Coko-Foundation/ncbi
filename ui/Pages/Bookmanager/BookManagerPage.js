@@ -66,10 +66,6 @@ const BookManagerPage = ({
       input: searchQueryParams,
     },
     onCompleted: searchData => {
-      setTotalRecords(
-        parseInt(searchData.searchBookComponents.metadata.total, 10),
-      )
-
       setShowingSearch(true)
       setCurrentPages({ ...currentPages, search: 1 })
       setSearchBookComponentsData(searchData)
@@ -82,8 +78,15 @@ const BookManagerPage = ({
   }, [skip])
 
   useEffect(() => {
-    setTotalRecords(parseInt(data?.getBook.metadata.total, 10))
-  }, [data])
+    setTotalRecords(
+      parseInt(
+        showingSearch
+          ? searchBookComponentsData.searchBookComponents.metadata.total
+          : data?.getBook.metadata.total,
+        10,
+      ),
+    )
+  }, [data, searchBookComponentsData])
 
   if (loading) return <Spinner label="Loading data..." pageLoader />
 
@@ -150,6 +153,32 @@ const BookManagerPage = ({
     }
   }
 
+  const handleAfterSearchAction = async () => {
+    setChangingSearchPage(true)
+
+    const { data: searchMoreData } = await searchMore({
+      variables: {
+        input: {
+          skip: 0,
+          take: PAGE_SIZE,
+          search: {
+            criteria: searchCriteria,
+          },
+        },
+      },
+    })
+
+    setCurrentPages({ ...currentPages, search: 1 })
+
+    setAppliedSearchQueryParams({
+      ...appliedSearchQueryParams,
+      skip: 0,
+    })
+
+    setSearchBookComponentsData(searchMoreData)
+    setChangingSearchPage(false)
+  }
+
   const chapterIndependently =
     data?.getBook.results.settings.chapterIndependently
 
@@ -162,6 +191,7 @@ const BookManagerPage = ({
         data={data}
         fetchMore={fetchMore}
         loadingSearchResults={loadingSearchResults || changingSearchPage}
+        onAfterSearchAction={handleAfterSearchAction}
         onPageChange={handlePageChange}
         onSkipEntriesChange={setSkip}
         onTabChange={handleTabChange}
