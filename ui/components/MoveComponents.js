@@ -4,16 +4,18 @@ import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { xor } from 'lodash'
-import { Radio } from '@pubsweet/ui'
 import { grid, th } from '@pubsweet/ui-toolkit'
 import DisplayInlineEditor from './wax/DisplayInlneEditor'
 
 import { Modal, ModalBody, ModalFooter, ModalHeader } from './Modal'
-import Button from './common/Button'
-import FixedLoader from './common/FixedLoader'
-import Checkbox from './common/Checkbox'
+import {
+  Button,
+  ButtonGroup,
+  FixedLoader,
+  Search as UISearch,
+  Spinner,
+} from './common'
 
-import Icon from './common/Icon'
 import {
   MoveComponents as MoveIcon,
   RepeatComponents as RepeatIcon,
@@ -25,13 +27,13 @@ const Root = styled.div`
 `
 
 const Item = styled.div`
+  background-color: ${({ selected }) =>
+    selected ? th('colorTextPlaceholder') : th('colorBackground')};
   box-sizing: border-box;
-  display: flex;
-  width: 100%;
-`
-
-const CIcon = styled(Icon)`
   cursor: pointer;
+  display: flex;
+  padding: ${grid(0.5)} ${grid(1)};
+  width: 100%;
 `
 
 const BookComponents = styled.div`
@@ -40,43 +42,46 @@ const BookComponents = styled.div`
   font-family: ${th('fontInterface')};
 `
 
-const ItemNested = styled(Item)`
-  padding-left: 60px;
-`
-
 const Label = styled.span`
   align-items: center;
   display: flex;
   justify-content: center;
   margin-right: ${grid(1)};
-  text-transform: capitalize;
+  text-transform: ${({ searchLabel }) => (searchLabel ? 'none' : 'capitalize')};
 `
 
-const Space = styled.div`
-  min-width: 32px;
+const SearchWrapper = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${grid(0.5)};
+  width: 100%;
 `
 
-// const delay = 1000
+const Search = styled(UISearch)`
+  flex-grow: 1;
+`
+
+const ResultsWrapper = styled.div``
 
 const MoveComponents = ({
   repeatChapters,
   bodyId,
   selectedBookComponents, // in repeat case has only one element
   listOfParts: partsList, // tree list of parts inside body
+  loadingParts,
   idDisabled,
   isLoading,
   updatePlacement,
+  onMoveInsidePart,
+  onMoveAbove,
+  onMoveBelow,
+  onSearch,
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
-  const [collapsed, setCollapsed] = useState([])
-
   const [selectedOptions, setSelectedOptions] = useState([])
-
-  const handleCollapsePart = partId => {
-    const newVal = xor(collapsed, [partId])
-    setCollapsed(newVal)
-  }
+  const [searchTerm, setSearchTerm] = useState('')
+  const [showSearchResults, setShowSearchResults] = useState(false)
 
   useEffect(() => {
     selectedBookComponents.length === 1
@@ -88,7 +93,7 @@ const MoveComponents = ({
           }),
         )
       : setSelectedOptions([])
-  }, [modalIsOpen])
+  }, [partsList])
 
   const handleSelectPart = partId => {
     if (!repeatChapters) {
@@ -99,9 +104,21 @@ const MoveComponents = ({
     }
   }
 
-  const closeModal = () => {
+  const handleSearch = () => {
+    onSearch({ searchTerm, repeatChapters })
+    setShowSearchResults(true)
+  }
+
+  const handleClear = () => {
+    setSearchTerm('')
+    setShowSearchResults(false)
+  }
+
+  const handleCloseModal = () => {
     setSelectedOptions([])
     setIsOpen(false)
+    setShowSearchResults(false)
+    setSearchTerm('')
   }
 
   return (
@@ -122,8 +139,8 @@ const MoveComponents = ({
         {repeatChapters ? 'Repeat ' : 'Move '}
       </Button>
       <Root>
-        <Modal isOpen={modalIsOpen} onClose={() => setIsOpen(false)}>
-          <ModalHeader hideModal={closeModal}>
+        <Modal isOpen={modalIsOpen} onClose={handleCloseModal}>
+          <ModalHeader hideModal={handleCloseModal}>
             {repeatChapters ? (
               <>
                 Repeat{' '}
@@ -137,143 +154,171 @@ const MoveComponents = ({
                 />
               </>
             ) : (
-              'Move chapters'
+              'Move'
             )}
           </ModalHeader>
-          <ModalBody>
-            {/* <Search
-              triggerSearch={debounce(v => {
-                setSearchValue(v)
-              }, delay)}
-            /> */}
-
+          <ModalBody height="60vh">
             {/* show list of selected chapters in case of moving */}
             {!repeatChapters &&
               selectedBookComponents.length &&
               selectedBookComponents.map(item => (
                 <BookComponents key={item.title}>
-                  <Icon>minus</Icon>
+                  {/* <Icon>minus</Icon> */}
                   <DisplayInlineEditor content={item.title} />
                 </BookComponents>
               ))}
             <br />
-            {bodyId && (
-              <Item>
-                <Space />
-                <Label onClick={() => handleSelectPart(bodyId)}>
-                  <Radio
-                    checked={selectedOptions.includes(bodyId)}
-                    options={[{ value: bodyId, label: 'Body' }]}
-                  />
-                  BODY
-                </Label>
-              </Item>
-            )}
-            {partsList.map(part => {
-              return (
-                <>
-                  <Item>
-                    {part.parts.length > 0 ? (
-                      <CIcon
-                        color="colorText"
-                        onClick={() => handleCollapsePart(part.id)}
-                      >
-                        {collapsed.includes(part.id)
-                          ? 'chevron-right'
-                          : 'chevron-down'}
-                      </CIcon>
-                    ) : (
-                      <Space />
-                    )}
-                    {repeatChapters ? (
-                      <Checkbox
-                        checked={selectedOptions.includes(part.id)}
-                        label={
-                          <span
-                            dangerouslySetInnerHTML={{ __html: part.title }}
-                          />
-                        }
-                        name={part.id}
-                        onClick={() => {
-                          handleSelectPart(part.id)
-                        }}
-                      />
-                    ) : (
-                      <Label onClick={() => handleSelectPart(part.id)}>
-                        <Radio
-                          checked={selectedOptions.includes(part.id)}
-                          options={[{ value: part.id, label: part.title }]}
-                        />
+            <Item>
+              <Label searchLabel>Search for the position:</Label>
+            </Item>
+            <Item>
+              <SearchWrapper>
+                <Search
+                  customSearchValue={searchTerm}
+                  onCustomSearchChange={e => setSearchTerm(e.target.value)}
+                />
+                <ButtonGroup>
+                  <Button onClick={handleSearch} status="primary">
+                    Search
+                  </Button>
+                  <Button onClick={handleClear} outlined status="primary">
+                    Clear
+                  </Button>
+                </ButtonGroup>
+              </SearchWrapper>
+            </Item>
 
+            <br />
+            <ResultsWrapper>
+              {loadingParts && <Spinner label="Searching..." />}
+              {/* {!loadingParts && showSearchResults && bodyId && (
+                <Item
+                  key={bodyId}
+                  onClick={() => handleSelectPart(bodyId)}
+                  selected={selectedOptions.includes(bodyId)}
+                >
+                  <Label>BODY</Label>
+                </Item>
+              )} */}
+              {!loadingParts &&
+                showSearchResults &&
+                partsList &&
+                partsList.map(part => {
+                  return (
+                    <Item
+                      key={part.id}
+                      onClick={() => handleSelectPart(part.id)}
+                      selected={selectedOptions.includes(part.id)}
+                    >
+                      <Label>
                         <span
-                          dangerouslySetInnerHTML={{ __html: part.title }}
+                          dangerouslySetInnerHTML={{
+                            __html: part.title,
+                          }}
                         />
                       </Label>
-                    )}
-                  </Item>
-                  {part.parts.length > 0 &&
-                    !collapsed.includes(part.id) &&
-                    part.parts.map(partL2 => {
-                      return (
-                        <ItemNested key={partL2.id}>
-                          {repeatChapters ? (
-                            <Checkbox
-                              checked={selectedOptions.includes(partL2.id)}
-                              label={
-                                <span
-                                  dangerouslySetInnerHTML={{
-                                    __html: partL2.title,
-                                  }}
-                                />
-                              }
-                              name={partL2.id}
-                              onClick={() => {
-                                handleSelectPart(partL2.id)
-                              }}
-                            />
-                          ) : (
-                            <Label onClick={() => handleSelectPart(partL2.id)}>
-                              <Radio
-                                checked={selectedOptions.includes(partL2.id)}
-                              />
-
-                              <span
-                                dangerouslySetInnerHTML={{
-                                  __html: partL2.title,
-                                }}
-                              />
-                            </Label>
-                          )}
-                        </ItemNested>
-                      )
-                    })}
-                </>
-              )
-            })}
+                    </Item>
+                  )
+                })}
+            </ResultsWrapper>
           </ModalBody>
           <ModalFooter>
-            <Button
-              data-test-id="save-book-metadata"
-              disabled={isLoading || selectedOptions.length < 1}
-              onClick={async () => {
-                await updatePlacement({
-                  selectedBookComponents,
-                  selectedParts: selectedOptions,
-                  repeatChapters,
-                })
+            {repeatChapters && (
+              <Button
+                data-test-id="save-book-metadata"
+                disabled={isLoading || selectedOptions.length < 1}
+                onClick={async () => {
+                  await updatePlacement({
+                    selectedBookComponents,
+                    selectedParts: selectedOptions,
+                    repeatChapters,
+                  })
 
-                closeModal()
-              }}
-              status="primary"
-              title="Select one or more parts to save"
-            >
-              {isLoading ? 'Saving...' : 'Save'}
-            </Button>
+                  handleCloseModal()
+                }}
+                status="primary"
+                title="Select one or more parts to save"
+              >
+                {isLoading ? 'Saving...' : 'Save'}
+              </Button>
+            )}
+
+            {!repeatChapters && (
+              <>
+                <Button
+                  data-test-id="move-into-target-metadata"
+                  disabled={
+                    isLoading ||
+                    selectedOptions.length < 1 ||
+                    !selectedOptions[0] ||
+                    !partsList
+                      .filter(p => p.componentType === 'part')
+                      .find(pL => pL.id === selectedOptions[0])
+                  }
+                  onClick={async () => {
+                    await onMoveInsidePart({
+                      targetId: selectedOptions[0],
+                      componentIds: selectedBookComponents.map(bc => bc.id),
+                    })
+
+                    handleCloseModal()
+                  }}
+                  status="primary"
+                  title="Select one or more parts to save"
+                >
+                  {isLoading ? 'Moving...' : 'Move inside'}
+                </Button>
+
+                <Button
+                  data-test-id="move-below-target-metadata"
+                  disabled={
+                    isLoading ||
+                    selectedOptions.length < 1 ||
+                    !selectedOptions[0] ||
+                    selectedOptions[0] === bodyId
+                  }
+                  onClick={async () => {
+                    await onMoveBelow({
+                      targetId: selectedOptions[0],
+                      componentIds: selectedBookComponents.map(bc => bc.id),
+                    })
+
+                    handleCloseModal()
+                  }}
+                  status="primary"
+                  title="Select one or more parts to save"
+                >
+                  {isLoading ? 'Moving...' : 'Move below'}
+                </Button>
+
+                <Button
+                  data-test-id="move-above-target-metadata"
+                  disabled={
+                    isLoading ||
+                    selectedOptions.length < 1 ||
+                    !selectedOptions[0] ||
+                    selectedOptions[0] === bodyId
+                  }
+                  onClick={async () => {
+                    await onMoveAbove({
+                      targetId: selectedOptions[0],
+                      componentIds: selectedBookComponents.map(bc => bc.id),
+                    })
+
+                    handleCloseModal()
+                  }}
+                  status="primary"
+                  title="Select one or more parts to save"
+                >
+                  {isLoading ? 'Moving...' : 'Move above'}
+                </Button>
+              </>
+            )}
 
             <Button
               data-test-id="cancel-book-metadata"
               onClick={() => {
-                closeModal()
+                handleCloseModal()
               }}
               outlined
               status="primary"
@@ -317,7 +362,12 @@ MoveComponents.propTypes = {
   /** Boolean value defining if the form is saving or loading  */
   isLoading: PropTypes.bool,
   updatePlacement: PropTypes.func.isRequired,
+  onMoveAbove: PropTypes.func.isRequired,
+  onMoveBelow: PropTypes.func.isRequired,
+  onMoveInsidePart: PropTypes.func.isRequired,
+  onSearch: PropTypes.func.isRequired,
   bodyId: PropTypes.string,
+  loadingParts: PropTypes.bool,
 }
 
 MoveComponents.defaultProps = {
@@ -327,6 +377,7 @@ MoveComponents.defaultProps = {
   idDisabled: false,
   isLoading: false,
   bodyId: null,
+  loadingParts: false,
 }
 
 export default MoveComponents
