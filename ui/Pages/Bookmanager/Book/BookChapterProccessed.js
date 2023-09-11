@@ -50,7 +50,7 @@ import {
   dragComponentFn,
   bcListFlat,
   //   casheUpdate,
-  bodyPartsList,
+  //   bodyPartsList,
   selectedParentParts,
 } from '../bookManagerFunctions'
 
@@ -142,6 +142,12 @@ const BookManagerPage = ({
   currentPages,
   data,
   loadingSearchResults,
+  moveLoading,
+  onCloseMoveModal,
+  onMoveAbove,
+  onMoveBelow,
+  onMoveInsidePart,
+  onMoveSearch,
   onPageChange,
   onSkipEntriesChange,
   onTabChange,
@@ -153,6 +159,8 @@ const BookManagerPage = ({
   setAppliedSearchQueryParams,
   setSearchCriteria,
   setSearchQueryParams,
+  searchMoveComponentsData,
+  searchMoveComponentsLoading,
   skipEntries,
   subscribeToMore,
   totalRecords,
@@ -852,8 +860,8 @@ const BookManagerPage = ({
     })
   })
 
-  const partsList =
-    data?.getBook.results && bodyPartsList(data?.getBook.results)
+  //   const partsList =
+  //     data?.getBook.results && bodyPartsList(data?.getBook.results)
 
   const showHeaderRightComponent = section =>
     section.label === 'body' &&
@@ -1300,9 +1308,26 @@ const BookManagerPage = ({
                 <MoveComponents
                   bodyId={bodyDivisionId}
                   idDisabled={!isAllowedToMoveChapters}
-                  isLoading={updatingOrder}
+                  isLoading={updatingOrder || moveLoading}
                   key="move-book-component"
-                  listOfParts={partsList}
+                  listOfParts={searchMoveComponentsData}
+                  loadingParts={searchMoveComponentsLoading}
+                  onMoveAbove={params => {
+                    onMoveAbove(params)
+                    setIsMoved(isMoved + 1)
+                    setSelectedRows([])
+                  }}
+                  onMoveBelow={params => {
+                    onMoveBelow(params)
+                    setIsMoved(isMoved + 1)
+                    setSelectedRows([])
+                  }}
+                  onMoveInsidePart={params => {
+                    onMoveInsidePart(params)
+                    setIsMoved(isMoved + 1)
+                    setSelectedRows([])
+                  }}
+                  onSearch={onMoveSearch}
                   selectedBookComponents={selectedRows}
                   updatePlacement={params => {
                     updatePlacement(params)
@@ -1318,7 +1343,9 @@ const BookManagerPage = ({
                     idDisabled={!isAllowedToRepeatChapters}
                     isLoading={loadingRepeat}
                     key="repeat-book-component"
-                    listOfParts={partsList}
+                    listOfParts={searchMoveComponentsData}
+                    loadingParts={searchMoveComponentsLoading}
+                    onSearch={onMoveSearch}
                     repeatChapters
                     selectedBookComponents={selectedRows}
                     updatePlacement={params => {

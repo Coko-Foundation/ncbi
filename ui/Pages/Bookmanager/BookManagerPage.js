@@ -1,8 +1,8 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
-import { useLazyQuery, useQuery } from '@apollo/client'
+import { useLazyQuery, useMutation, useQuery } from '@apollo/client'
 import query from './graphql'
-import { Spinner } from '../../components'
+import { Notification, Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
 import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
 
@@ -74,6 +74,25 @@ const BookManagerPage = ({
       setCurrentPages({ ...currentPages, search: 1 })
       setSearchBookComponentsData(searchData)
     },
+    fetchPolicy: 'no-cache',
+  })
+
+  const [moveAboveMutation, { loading: moveAboveLoading }] = useMutation(
+    query.MOVE_BOOK_COMPONENTS_ABOVE_PART,
+  )
+
+  const [moveBelowMutation, { loading: moveBelowLoading }] = useMutation(
+    query.MOVE_BOOK_COMPONENTS_BELOW_PART,
+  )
+
+  const [moveInsideMutation, { loading: moveInsideLoading }] = useMutation(
+    query.MOVE_BOOK_COMPONENTS_INSIDE_PART,
+  )
+
+  const [
+    searchMoveComponents,
+    { data: searchMoveComponentsData, loading: searchMoveComponentsLoading },
+  ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
   })
 
@@ -150,6 +169,80 @@ const BookManagerPage = ({
     }
   }
 
+  const handleMoveItems = params => {
+    const { action, componentIds, targetId } = params
+
+    let actionFunc
+
+    if (action === 'above') actionFunc = moveAboveMutation
+    if (action === 'below') actionFunc = moveBelowMutation
+    if (action === 'inside') actionFunc = moveInsideMutation
+
+    return actionFunc({
+      variables: {
+        input: {
+          targetId,
+          componentIds,
+        },
+      },
+      refetchQueries: [
+        {
+          query: query.GET_BOOK,
+          variables: {
+            id: bookId,
+            divisionLabel: activeTab,
+            skip,
+            take: PAGE_SIZE,
+          },
+        },
+      ],
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not update',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+  }
+
+  const handleMoveSearch = ({ searchTerm, repeatChapters }) => {
+    const criteria = [
+      {
+        field: 'bookId',
+        operator: {
+          eq: bookId,
+        },
+      },
+      {
+        field: 'title',
+        operator: {
+          contains: searchTerm,
+        },
+      },
+    ]
+
+    if (repeatChapters) {
+      criteria.push({
+        field: 'componentType',
+        operator: {
+          eq: 'part',
+        },
+      })
+    }
+
+    searchMoveComponents({
+      variables: {
+        input: {
+          search: {
+            criteria,
+          },
+        },
+      },
+    })
+  }
+
   const chapterIndependently =
     data?.getBook.results.settings.chapterIndependently
 
@@ -162,6 +255,13 @@ const BookManagerPage = ({
         data={data}
         fetchMore={fetchMore}
         loadingSearchResults={loadingSearchResults || changingSearchPage}
+        moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
+        onMoveAbove={params => handleMoveItems({ ...params, action: 'above' })}
+        onMoveBelow={params => handleMoveItems({ ...params, action: 'below' })}
+        onMoveInsidePart={params =>
+          handleMoveItems({ ...params, action: 'inside' })
+        }
+        onMoveSearch={handleMoveSearch}
         onPageChange={handlePageChange}
         onSkipEntriesChange={setSkip}
         onTabChange={handleTabChange}
@@ -169,6 +269,10 @@ const BookManagerPage = ({
         refetch={refetch}
         searchBookComponents={searchBookComponents}
         searchBookComponentsData={searchBookComponentsData}
+        searchMoveComponentsData={
+          searchMoveComponentsData?.searchBookComponents?.results
+        }
+        searchMoveComponentsLoading={searchMoveComponentsLoading}
         searchQueryParams={searchQueryParams}
         setAppliedSearchQueryParams={setAppliedSearchQueryParams}
         setSearchCriteria={setSearchCriteria}
