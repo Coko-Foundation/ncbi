@@ -100,6 +100,7 @@
     "mini-css-extract-plugin": "^0.8.0",
     "minimist": "^1.2.5",
     "moment": "^2.27.0",
+    "moment-timezone": "^0.5.43",
     "node-7z": "^3.0.0",
     "node-fetch": "^2.6.1",
     "node-wait-for-it": "^0.2.0",
