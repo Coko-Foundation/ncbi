@@ -944,7 +944,7 @@ const BookManagerPage = ({
         criteria.push({
           field: 'status',
           operator: {
-            fullSearch: filter.value.map(obj => obj.value).join(' | '),
+            in: filter.value.map(obj => obj.value),
           },
         })
       } else if (
