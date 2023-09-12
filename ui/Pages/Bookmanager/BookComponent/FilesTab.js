@@ -5,6 +5,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 
+// eslint-disable-next-line import/no-cycle
 import {
   SourceFiles,
   ConvertedFiles,

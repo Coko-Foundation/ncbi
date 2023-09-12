@@ -28,6 +28,7 @@ class WordPackage extends Package {
     }.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
 
     const metadataFile = this.metafileJSON(name)
+
     const zippedFile = await this.zipFile({ transaction })
 
     return { metadataFile, name, zippedFile }

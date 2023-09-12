@@ -59,54 +59,57 @@ export const getDivisionFlatOrderedList = ({
 }) => {
   const flatObj = []
 
-  division.bookComponents.forEach((item, index1) => {
-    // root elements
-    const rootEl = fullBookComponents.find(x => x.id === item)
+  division.bookComponents
+    .filter(bc => fullBookComponents.map(f => f.id).includes(bc))
+    .forEach((item, index1) => {
+      // root elements
+      const rootEl = fullBookComponents.find(x => x.id === item)
 
-    flatObj.push({
-      level: 0,
-      index: index1,
-      ...{
-        parentId: division.id,
-        parentComponentType: 'division',
-        childrenLevel: getChildren(rootEl, fullBookComponents),
-        // collapsed: collapsed.includes(item),
-        ...rootEl,
-      },
-    })
-
-    if (rootEl.bookComponents.length > 0) {
-      rootEl.bookComponents.forEach((item1, indx) => {
-        const elementLevel1 = fullBookComponents.find(x => x.id === item1)
-
-        flatObj.push({
-          level: 1,
-          index: indx,
-          ...{
-            parentId: item,
-            parentComponentType: rootEl.componentType,
-            collapsed: collapsed.includes(item),
-            childrenLevel: getChildren(elementLevel1, fullBookComponents),
-            ...elementLevel1,
-          },
-        })
-
-        if (elementLevel1.bookComponents.length > 0) {
-          flatObj.push(
-            ...elementLevel1.bookComponents.map((bcL3, i) => ({
-              level: 2,
-              index: i,
-              parentComponentType: elementLevel1.componentType,
-              parentId: elementLevel1.id,
-              collapsed: collapsed.includes(item1) || collapsed.includes(item),
-              childrenLevel: [],
-              ...fullBookComponents.find(x => x.id === bcL3),
-            })),
-          )
-        }
+      flatObj.push({
+        level: 0,
+        index: index1,
+        ...{
+          parentId: division.id,
+          parentComponentType: 'division',
+          childrenLevel: getChildren(rootEl, fullBookComponents),
+          // collapsed: collapsed.includes(item),
+          ...rootEl,
+        },
       })
-    }
-  })
+
+      if (rootEl.bookComponents.length > 0) {
+        rootEl.bookComponents.forEach((item1, indx) => {
+          const elementLevel1 = fullBookComponents.find(x => x.id === item1)
+
+          flatObj.push({
+            level: 1,
+            index: indx,
+            ...{
+              parentId: item,
+              parentComponentType: rootEl.componentType,
+              collapsed: collapsed.includes(item),
+              childrenLevel: getChildren(elementLevel1, fullBookComponents),
+              ...elementLevel1,
+            },
+          })
+
+          if (elementLevel1.bookComponents.length > 0) {
+            flatObj.push(
+              ...elementLevel1.bookComponents.map((bcL3, i) => ({
+                level: 2,
+                index: i,
+                parentComponentType: elementLevel1.componentType,
+                parentId: elementLevel1.id,
+                collapsed:
+                  collapsed.includes(item1) || collapsed.includes(item),
+                childrenLevel: [],
+                ...fullBookComponents.find(x => x.id === bcL3),
+              })),
+            )
+          }
+        })
+      }
+    })
 
   return flatObj
 }
@@ -180,7 +183,7 @@ export const pushCardFn = (
     client.readQuery({
       query: query.GET_BOOK_USERS,
       variables: {
-        id: data.getBook.id,
+        id: data.getBook.results.id,
         input: {
           skip: 0,
           sort: { direction: 'asc', field: ['username'] },
@@ -195,7 +198,7 @@ export const pushCardFn = (
   const foundDivisionComponents = foundDivision.bookComponents || []
 
   // previous devision
-  const previousDivision = data.getBook.divisions.find(
+  const previousDivision = data.getBook.results.divisions.find(
     div => div.id === bookComponent.listId,
   )
 
@@ -229,29 +232,29 @@ export const pushCardFn = (
     id: `Division:${sectionId}`,
   })
 
-  dataUpdate.getBook.divisions = cloneDeep(dataUpdate.getBook.divisions).map(
-    div => {
-      if (div.id === previousDivision.id) {
-        return previousDivision
-      }
+  dataUpdate.getBook.results.divisions = cloneDeep(
+    dataUpdate.getBook.results.divisions,
+  ).map(div => {
+    if (div.id === previousDivision.id) {
+      return previousDivision
+    }
 
-      if (div.id === sectionId) {
-        return foundDivision
-      }
+    if (div.id === sectionId) {
+      return foundDivision
+    }
 
-      return div
-    },
-  )
+    return div
+  })
 
   const bcOrdered = []
 
-  _.forEach(dataUpdate.getBook.divisions, item => {
+  _.forEach(dataUpdate.getBook.results.divisions, item => {
     bcOrdered.push(...item.bookComponents)
   })
 
-  const result = data.getBook.bookComponents
+  const result = data.getBook.results.bookComponents
 
-  dataUpdate.getBook.bookComponents = _.set(result)
+  dataUpdate.getBook.results.bookComponents = _.set(result)
 
   return dataUpdate
 }
@@ -473,8 +476,8 @@ export const dragComponentFn = async ({
 }
 
 export const bcListFlat = data => {
-  const bcFullList = cloneDeep([...data?.getBook.bookComponents])
-  const bcFullList1 = cloneDeep([...data?.getBook.bookComponents])
+  const bcFullList = cloneDeep([...data?.getBook.results.bookComponents])
+  const bcFullList1 = cloneDeep([...data?.getBook.results.bookComponents])
   const returnArr = []
 
   _.forEach(bcFullList, item => {
@@ -615,8 +618,8 @@ export const StatusView = ({ bookComponent, book }) => {
     item => item.decision === 'approve',
   ).length
 
-  let bcStatus = bookComponent.status
-  if (bookComponent.status === 'error') bcStatus = 'errors'
+  let bcStatus = bookComponent?.status
+  if (bookComponent?.status === 'error') bcStatus = 'errors'
   return (
     <Status
       approved={approved}
@@ -648,7 +651,9 @@ export const bodyPartsList = book => {
     }
   }
 
-  return bodySection.bookComponents.map(p => structParts(p)).filter(el => el)
+  return bodySection.fullBookComponents
+    .map(p => structParts(p))
+    .filter(el => el)
 }
 
 export const selectedParentParts = ({ book, bookComponentId }) => {

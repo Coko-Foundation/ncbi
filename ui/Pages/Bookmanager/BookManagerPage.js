@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
-import React from 'react'
-import { useQuery } from '@apollo/client'
+import React, { useEffect, useState } from 'react'
+import { useLazyQuery, useQuery } from '@apollo/client'
 import query from './graphql'
 import { Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
@@ -12,24 +12,208 @@ const BookManagerPage = ({
     params: { bookId, organizationId },
   },
 }) => {
-  const { data, loading, subscribeToMore } = useQuery(query.GET_BOOK, {
-    variables: {
-      id: bookId,
-      input: {
-        skip: 0,
-        sort: { direction: 'asc', field: ['username'] },
-        take: 10,
-      },
-    },
+  const PAGE_SIZE = 100
+  const DEFAULT_TAB = 'body'
+
+  const [activeTab, setActiveTab] = useState(DEFAULT_TAB)
+  const [skip, setSkip] = useState(0)
+  const [totalRecords, setTotalRecords] = useState(0)
+
+  const [currentPages, setCurrentPages] = useState({
+    frontMatter: 1,
+    body: 1,
+    backMatter: 1,
+    search: 1,
   })
+
+  const [searchQueryParams, setSearchQueryParams] = useState({
+    filters: [],
+    search: '',
+    sort: { field: ['updated'], direction: 'desc' },
+  })
+
+  const [appliedSearchQueryParams, setAppliedSearchQueryParams] = useState()
+  const [searchCriteria, setSearchCriteria] = useState([])
+  const [showingSearch, setShowingSearch] = useState(false)
+  const [searchBookComponentsData, setSearchBookComponentsData] = useState(null)
+  const [changingSearchPage, setChangingSearchPage] = useState(false)
+
+  const { data, loading, subscribeToMore, fetchMore, refetch } = useQuery(
+    query.GET_BOOK,
+    {
+      variables: {
+        id: bookId,
+        divisionLabel: DEFAULT_TAB,
+        skip,
+        take: PAGE_SIZE,
+      },
+      //   fetchPolicy: 'network-only',
+      //   notifyOnNetworkStatusChange: true,
+      onCompleted: initData => {
+        setTotalRecords(parseInt(initData.getBook.metadata.total, 10))
+
+        return initData
+      },
+      // skip: data !== null,
+    },
+  )
+
+  const [
+    searchBookComponents,
+    { loading: loadingSearchResults, fetchMore: searchMore },
+  ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
+    variables: {
+      input: searchQueryParams,
+    },
+    onCompleted: searchData => {
+      setShowingSearch(true)
+      setCurrentPages({ ...currentPages, search: 1 })
+      setSearchBookComponentsData(searchData)
+    },
+    fetchPolicy: 'no-cache',
+  })
+
+  useEffect(() => {
+    setCurrentPages({ ...currentPages, [activeTab]: skip / PAGE_SIZE + 1 })
+  }, [skip])
+
+  useEffect(() => {
+    setTotalRecords(
+      parseInt(
+        showingSearch
+          ? searchBookComponentsData.searchBookComponents.metadata.total
+          : data?.getBook.metadata.total,
+        10,
+      ),
+    )
+  }, [data, searchBookComponentsData])
+
+  useEffect(() => {
+    if (!showingSearch) {
+      setSearchBookComponentsData(null)
+    }
+  }, [showingSearch])
 
   if (loading) return <Spinner label="Loading data..." pageLoader />
 
-  const chapterIndependently = data?.getBook.settings.chapterIndependently
+  const handleTabChange = async selectedTab => {
+    setActiveTab(selectedTab)
+
+    const skipComps = PAGE_SIZE * (currentPages[selectedTab] - 1)
+
+    const { data: fetchMoreData } = await fetchMore({
+      variables: {
+        id: bookId,
+        divisionLabel: selectedTab,
+        skip: skipComps,
+        take: PAGE_SIZE,
+      },
+    })
+
+    setSkip(skipComps)
+    setTotalRecords(parseInt(fetchMoreData.getBook.metadata.total, 10))
+  }
+
+  const handlePageChange = async page => {
+    const { currentPage } = page
+    const skipComps = PAGE_SIZE * (currentPage - 1)
+
+    if (showingSearch) {
+      setChangingSearchPage(true)
+
+      const { data: searchMoreData } = await searchMore({
+        variables: {
+          input: {
+            skip: skipComps,
+            take: PAGE_SIZE,
+            search: {
+              criteria: searchCriteria,
+            },
+          },
+        },
+      })
+
+      setCurrentPages({ ...currentPages, search: currentPage })
+
+      setAppliedSearchQueryParams({
+        ...appliedSearchQueryParams,
+        skip: skipComps,
+      })
+
+      setSearchBookComponentsData(searchMoreData)
+      setChangingSearchPage(false)
+    } else {
+      setCurrentPages({ ...currentPages, [activeTab]: currentPage })
+
+      const { data: fetchMoreData } = await fetchMore({
+        variables: {
+          id: bookId,
+          divisionLabel: activeTab,
+          skip: PAGE_SIZE * (currentPage - 1),
+          take: PAGE_SIZE,
+        },
+      })
+
+      setSkip(skipComps)
+      setTotalRecords(parseInt(fetchMoreData.getBook.metadata.total, 10))
+    }
+  }
+
+  const handleAfterSearchAction = async () => {
+    setChangingSearchPage(true)
+
+    const { data: searchMoreData } = await searchMore({
+      variables: {
+        input: {
+          skip: 0,
+          take: PAGE_SIZE,
+          search: {
+            criteria: searchCriteria,
+          },
+        },
+      },
+    })
+
+    setCurrentPages({ ...currentPages, search: 1 })
+
+    setAppliedSearchQueryParams({
+      ...appliedSearchQueryParams,
+      skip: 0,
+    })
+
+    setSearchBookComponentsData(searchMoreData)
+    setChangingSearchPage(false)
+  }
+
+  const chapterIndependently =
+    data?.getBook.results.settings.chapterIndependently
 
   if (chapterIndependently)
     return (
-      <BookChapterProccessed data={data} subscribeToMore={subscribeToMore} />
+      <BookChapterProccessed
+        activeTab={activeTab}
+        appliedSearchQueryParams={appliedSearchQueryParams}
+        currentPages={currentPages}
+        data={data}
+        fetchMore={fetchMore}
+        loadingSearchResults={loadingSearchResults || changingSearchPage}
+        onAfterSearchAction={handleAfterSearchAction}
+        onPageChange={handlePageChange}
+        onSkipEntriesChange={setSkip}
+        onTabChange={handleTabChange}
+        pageSize={PAGE_SIZE}
+        refetch={refetch}
+        searchBookComponents={searchBookComponents}
+        searchBookComponentsData={searchBookComponentsData}
+        searchQueryParams={searchQueryParams}
+        setAppliedSearchQueryParams={setAppliedSearchQueryParams}
+        setSearchCriteria={setSearchCriteria}
+        setSearchQueryParams={setSearchQueryParams}
+        setShowingSearch={setShowingSearch}
+        skipEntries={skip}
+        subscribeToMore={subscribeToMore}
+        totalRecords={totalRecords}
+      />
     )
 
   if (!chapterIndependently) {

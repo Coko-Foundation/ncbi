@@ -2,27 +2,34 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable react/prop-types */
+/* eslint-disable no-console */
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
 import { grid } from '@pubsweet/ui-toolkit'
+import moment from 'moment-timezone'
 
 import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
+import ConstantsContext from '../../../../app/constantsContext'
 import {
   ActionBar as uiActionBar,
   BookHeader,
   Button,
   ButtonGroup,
+  Checkbox,
   DragAndDrop,
   FixedLoader,
   Notification,
+  Select,
   Status,
   Tabs as UITabs,
+  Pagination,
 } from '../../../components'
+import Search from '../../../components/common/Search'
 
 import {
   disableReloadPreview,
@@ -30,7 +37,6 @@ import {
   disablePublish,
 } from '../../../common/statusActions'
 
-import { FilterButton } from '../../Filters'
 import { ConfirmPublishing, ConfirmReviewPublish } from '../BookComponent'
 import {
   BookMetadata,
@@ -42,7 +48,7 @@ import {
 import {
   dragComponentFn,
   bcListFlat,
-  casheUpdate,
+  //   casheUpdate,
   bodyPartsList,
   selectedParentParts,
 } from '../bookManagerFunctions'
@@ -52,6 +58,8 @@ import PermissionsGate from '../../../common/PermissionsGate'
 import useGetCollections from '../../../common/useGetCollectionsList'
 import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
+import SearchResultList from '../Search/SearchResultList'
+import DateRangePicker from '../../../components/common/DateRangePicker'
 
 const Root = styled.div`
   display: flex;
@@ -80,11 +88,76 @@ const ActionRow = styled.div`
   padding: ${grid(1)};
 `
 
+const SearchInput = styled(Search)`
+  width: 240px;
+`
+
+const ClearButton = styled(Button)`
+  margin: 0;
+`
+
+const SearchButton = styled(Button)``
+
+const StyledCheckbox = styled(Checkbox)`
+  margin: 0 ${grid(2)};
+`
+
+const BookManagerActions = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${grid(2)};
+  justify-content: space-between;
+  padding-right: ${grid(2)};
+`
+
+const FilterSearchGroup = styled.div`
+  display: flex;
+  gap: ${grid(0.5)};
+  height: 34px;
+  justify-content: flex-end;
+`
+
+const StyledSelect = styled(Select)`
+  width: 120px;
+
+  .select__value-container {
+    flex-wrap: nowrap;
+  }
+
+  .select__control {
+    background-color: ${({ selected }) =>
+      selected ? '#eaf3ff' : 'transparent'};
+    flex-wrap: no-wrap;
+  }
+`
+
 const PART = 'part'
 // eslint-disable-next-line no-unused-vars
 const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
-const BookManagerPage = ({ data, subscribeToMore }) => {
+const BookManagerPage = ({
+  activeTab,
+  appliedSearchQueryParams,
+  currentPages,
+  data,
+  loadingSearchResults,
+  onAfterSearchAction,
+  onPageChange,
+  onSkipEntriesChange,
+  onTabChange,
+  pageSize,
+  refetch,
+  searchBookComponents,
+  searchBookComponentsData,
+  searchQueryParams,
+  setAppliedSearchQueryParams,
+  setSearchCriteria,
+  setSearchQueryParams,
+  setShowingSearch,
+  skipEntries,
+  subscribeToMore,
+  totalRecords,
+}) => {
   const history = useHistory()
   const { bookId, organizationId } = useParams()
   const client = useApolloClient()
@@ -93,7 +166,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([])
-  const [collapseAll, setCollapseAll] = useState(false)
+  const [collapseAll, setCollapseAll] = useState(true)
 
   const [selectAll, setSelectAll] = useState({
     frontMatter: false,
@@ -109,7 +182,86 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const [modalValues, setModalValues] = useState({})
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
 
-  const [selectedTab, setSelectedTab] = useState('body')
+  const [searchOrFilterActive, setSearchOrFilterActive] = useState()
+
+  const [showFilters, setShowFilters] = useState(false)
+
+  const { s } = useContext(ConstantsContext)
+
+  const divisionFilterLabels = {
+    frontMatter: 'Front',
+    body: 'Body',
+    backMatter: 'Back',
+  }
+
+  const [filters, setFilters] = useState([
+    {
+      name: 'division',
+      component: StyledSelect,
+      'data-test-id': 'division-select',
+      isClearable: true,
+      options: data.getBook.results.divisions.map(division => ({
+        value: division.id,
+        label: divisionFilterLabels[division.label],
+      })),
+      placeholder: 'Division',
+      selected: !!searchQueryParams.filters.find(f => f.name === 'division')
+        ?.value,
+    },
+    {
+      name: 'status',
+      component: StyledSelect,
+      'data-test-id': 'status-select',
+      isClearable: true,
+      isMulti: true,
+      options: [
+        { value: 'new-upload', label: s('status.newUpload') },
+        {
+          value: 'converting',
+          label: s('status.converting'),
+        },
+        { value: 'tagging', label: s('status.tagging') },
+        { value: 'preview', label: s('status.preview') },
+        { value: 'published', label: s('status.published') },
+        { value: 'publishing', label: s('status.publishing') },
+        {
+          value: 'loading-preview',
+          label: s('bookComponent.status.loading-preview'),
+        },
+        {
+          value: 'conversion-errors',
+          label: s('status.conversionErrors'),
+        },
+        {
+          value: 'failed',
+          label: s('status.failed'),
+        },
+        {
+          value: 'loading-errors',
+          label: s('status.loadingErrors'),
+        },
+        {
+          value: 'tagging-errors',
+          label: s('status.taggingErrors'),
+        },
+      ],
+      placeholder: 'Status',
+      selected: !!searchQueryParams.filters.find(f => f.name === 'status')
+        ?.value,
+    },
+    {
+      name: 'lastUpdated',
+      component: DateRangePicker,
+      label: 'Last updated',
+      dateFormat: 'yyyy-MM-dd',
+    },
+    {
+      name: 'lastPublished',
+      component: DateRangePicker,
+      label: 'Last published',
+      dateFormat: 'yyyy-MM-dd',
+    },
+  ])
 
   const {
     GET_BOOK,
@@ -117,16 +269,18 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     SUBMIT_BOOK_COMPONENTS,
     BOOK_COMPONENT_PUBLISH,
     CONVERT_SUBSCRIPTION,
+    OBJECT_UPDATE_SUBSCRIPTION,
     RECONVERT_FILE,
     UPDATE_BOOK_COMPONENT_ORDER,
     REPEAT_BOOK_COMPONENT,
+    SEARCH_BOOK_COMPONENTS,
   } = query
 
-  const tocComponent = data?.getBook.toc
+  const tocComponent = data?.getBook.results.toc
 
-  const chapterProcessedSourceType = data?.getBook?.collection
-    ? !!data?.getBook?.collection?.metadata?.chapterProcessedSourceType
-    : !!data?.getBook?.metadata?.sourceType
+  const chapterProcessedSourceType = data?.getBook.results?.collection
+    ? !!data?.getBook.results?.collection?.metadata?.chapterProcessedSourceType
+    : !!data?.getBook.results?.metadata?.sourceType
 
   const { data: organizationData, loading: organizationLoading } = useQuery(
     GET_ORGANIZATION,
@@ -135,11 +289,13 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     },
   )
 
+  const searchResults = searchBookComponentsData?.searchBookComponents
+
   const differentOrganizations =
-    organizationId !== data?.getBook.organisation.id
+    organizationId !== data?.getBook.results.organisation.id
 
   const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
-    variables: { id: data?.getBook.organisation.id },
+    variables: { id: data?.getBook.results.organisation.id },
     skip: !differentOrganizations,
   })
 
@@ -151,8 +307,10 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     differentOrganizations,
   })
 
-  const workflow = data?.getBook.workflow
-  const chapterIndependently = data?.getBook.settings.chapterIndependently
+  const workflow = data?.getBook.results.workflow
+
+  const chapterIndependently =
+    data?.getBook.results.settings.chapterIndependently
 
   const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
     UPDATE_BOOK_COMPONENT_ORDER,
@@ -175,18 +333,32 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       variables: {
         bookComponents: selectedRows.map(selected => selected.id),
       },
-    }).catch(e => {
-      Notification({
-        title: 'Error happened while submitting',
-        message: e.message,
-        type: 'danger',
-      })
     })
+      .then(() => {
+        if (searchOrFilterActive) onAfterSearchAction()
+      })
+      .catch(e => {
+        Notification({
+          title: 'Error happened while submitting',
+          message: e.message,
+          type: 'danger',
+        })
+      })
   }
 
   const publishBookcompFn = selectedBookComponents => {
     return publishBookComponent({
-      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
+      refetchQueries: [
+        {
+          query: GET_BOOK,
+          variables: {
+            id: bookId,
+            divisionLabel: activeTab,
+            skip: skipEntries,
+            take: pageSize,
+          },
+        },
+      ],
       variables: {
         bookComponent: selectedBookComponents
           .filter(sel => sel.checked)
@@ -197,6 +369,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
         setConfirmIsOpen(false)
         setReviewConfirmIsOpen(false)
         setSelectedRows([])
+        if (searchOrFilterActive) onAfterSearchAction()
       })
       .catch(e => {
         Notification({
@@ -219,14 +392,15 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   }) => {
     const correctDivision =
       divisionId &&
-      data.getBook.divisions.findIndex(x => x.id === divisionId) > -1
+      data.getBook.results.divisions.findIndex(x => x.id === divisionId) > -1
 
     const correctPart = partId
-      ? data.getBook.parts.findIndex(x => x.id === partId) > -1
+      ? data.getBook.results.parts.findIndex(x => x.id === partId) > -1
       : true
 
     const div =
-      divisionId && data.getBook.divisions.find(x => x.id === divisionId)
+      divisionId &&
+      data.getBook.results.divisions.find(x => x.id === divisionId)
 
     let idPart = partId
 
@@ -235,50 +409,59 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     }
 
     if (correctDivision && correctPart) {
-      try {
-        const dataUpdate = cloneDeep(data)
+      //   try {
+      //     const dataUpdate = cloneDeep(data)
 
-        const updatedData = casheUpdate({
-          dataUpdate: dataUpdate.getBook,
-          divisionId,
-          id,
-          index: index < 0 ? 0 : index,
-          partId: partId || null,
-        })
+      //     const updatedData = casheUpdate({
+      //       dataUpdate: dataUpdate.getBook.results,
+      //       divisionId,
+      //       id,
+      //       index: index < 0 ? 0 : index,
+      //       partId: partId || null,
+      //     })
 
-        client.writeQuery({
-          data: cloneDeep({ getBook: updatedData }),
-          query: query.GET_BOOK_USERS,
-          variables: {
-            id: data.getBook.id,
-            input: {
-              skip: 0,
-              sort: { direction: 'asc', field: ['username'] },
-              take: 10,
-            },
-          },
-        })
-      } catch (error) {
-        console.error(error)
-        // expected output: ReferenceError: nonExistentFunction is not defined
-        // Note - error messages will vary depending on browser
-      }
+      //     client.writeQuery({
+      //       data: cloneDeep({ getBook: updatedData }),
+      //       query: query.GET_BOOK_USERS,
+      //       variables: {
+      //         id: data.getBook.id,
+      //         input: {
+      //           skip: 0,
+      //           sort: { direction: 'asc', field: ['username'] },
+      //           take: 10,
+      //         },
+      //       },
+      //     })
+      //   } catch (error) {
+      //     console.error(error)
+      //     // expected output: ReferenceError: nonExistentFunction is not defined
+      //     // Note - error messages will vary depending on browser
+      //   }
 
       updateBookComponentOrder({
         refetchQueries: [
           {
             query: GET_BOOK,
-            variables: { id: bookId },
+            variables: {
+              id: bookId,
+              divisionLabel: activeTab,
+              skip: skipEntries,
+              take: pageSize,
+            },
           },
+          //   'BookManagerPage_getBook',
         ],
         variables: {
           bookId,
           divisionId,
           ids: [id],
-          index,
+          index: index + skipEntries,
           partId: idPart,
         },
       })
+        .then(() => {
+          if (searchOrFilterActive) onAfterSearchAction()
+        })
         .catch(res => {
           console.error(res)
 
@@ -311,7 +494,17 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   const handleReloadPreview = () => {
     if (chapterProcessedSourceType) {
       reconvertBookComponent({
-        refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
+        refetchQueries: [
+          {
+            query: GET_BOOK,
+            variables: {
+              id: bookId,
+              divisionLabel: activeTab,
+              skip: skipEntries,
+              take: pageSize,
+            },
+          },
+        ],
         variables: {
           ids: selectedRows.map(selected => selected.id),
         },
@@ -325,6 +518,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     if (chapterProcessedSourceType) {
       submitComponents()
       setSelectedRows([])
+      setSelectAll({ ...selectAll, [activeTab]: false })
     } else {
       setBookSourceTypeModalIsOpen(true)
     }
@@ -332,7 +526,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const handlePublish = () => {
     if (chapterProcessedSourceType) {
-      data?.getBook.settings.approvalPreviewer
+      data?.getBook.results.settings.approvalPreviewer
         ? setReviewConfirmIsOpen(true)
         : setConfirmIsOpen(true)
     } else {
@@ -340,8 +534,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     }
   }
 
-  const handleTabChange = tab => {
-    setSelectedTab(tab)
+  const handleTabChange = async selectedTab => {
     setSelectedRows([])
 
     setSelectAll({
@@ -349,15 +542,29 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       body: false,
       backMatter: false,
     })
+
+    onTabChange(selectedTab)
   }
 
-  const body = data?.getBook.divisions.find(div => div.label === 'body')
+  const handlePageChange = async page => {
+    setSelectedRows([])
 
-  const frontMatter = data?.getBook.divisions.find(
+    setSelectAll({
+      frontMatter: false,
+      body: false,
+      backMatter: false,
+    })
+
+    onPageChange(page)
+  }
+
+  const body = data?.getBook.results.divisions.find(div => div.label === 'body')
+
+  const frontMatter = data?.getBook.results.divisions.find(
     div => div.label === 'frontMatter',
   )
 
-  const backMatter = data?.getBook.divisions.find(
+  const backMatter = data?.getBook.results.divisions.find(
     div => div.label === 'backMatter',
   )
 
@@ -416,7 +623,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     selectedRows.every(x => isAllowedToMoveOne(x, bodyDivisionId))
 
   const parentParts = selectedParentParts({
-    book: data?.getBook,
+    book: data?.getBook.results,
     bookComponentId: selectedRows.length === 1 && selectedRows[0].id,
   })
 
@@ -429,12 +636,12 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     canPublishMultiple({
       currentUser,
       organizationId,
-      bookId: data?.getBook.id,
+      bookId: data?.getBook.results.id,
       bookComponentId: selectedRows.map(x => x.id),
-    }) && data?.getBook.settings.approvalOrgAdminEditor
+    }) && data?.getBook.results.settings.approvalOrgAdminEditor
 
   const getReviewData = () => {
-    const userRoles = data?.getBook.teams.filter(
+    const userRoles = data?.getBook.results.teams.filter(
       item => item.role === 'previewer',
     )
 
@@ -542,7 +749,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     if (collapseAll) {
       setCollapsed(
         cloneDeep(
-          data?.getBook?.bookComponents.map(itm => {
+          data?.getBook?.results.bookComponents.map(itm => {
             if (itm.componentType === PART) {
               return itm.id
             }
@@ -554,18 +761,35 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     } else {
       setCollapsed([])
     }
-  }, [collapseAll])
+  }, [collapseAll, JSON.stringify(data?.getBook?.results.bookComponents)])
+
+  const flattenBookComponentIdsForPage = bookComponentId => {
+    const component = data?.getBook?.results.bookComponents.find(
+      bc => bc.id === bookComponentId,
+    )
+
+    return [
+      bookComponentId,
+      ...component.bookComponents.map(bc => {
+        return flattenBookComponentIdsForPage(bc)
+      }),
+    ].flat(1)
+  }
 
   const handleSelectAllForTab = tab => {
     if (selectAll[tab]) {
       setSelectedRows([
         ...selectedRows,
         ...cloneDeep(
-          data?.getBook?.bookComponents.filter(
+          data?.getBook?.results.bookComponents.filter(
             itm =>
               itm.componentType !== PART &&
               itm.status !== 'converting' &&
-              itm.divisionId === divisionsMap[tab]?.id,
+              itm.divisionId === divisionsMap[tab]?.id &&
+              divisionsMap[tab].bookComponents
+                .map(bcId => flattenBookComponentIdsForPage(bcId))
+                .flat(1)
+                .includes(itm.id),
           ),
         ),
       ])
@@ -589,11 +813,11 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   }, [selectAll.backMatter])
 
   useEffect(() => {
-    if (data && data.getBook) {
+    if (data && data.getBook.results) {
       const updatedSelection = selectedRows.map(item => {
         let selectedItem = item
 
-        data.getBook.divisions.forEach(div => {
+        data.getBook.results.divisions.forEach(div => {
           div.bookComponents.forEach(bc => {
             if (item.id === bc.id) {
               selectedItem = bc
@@ -620,13 +844,30 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       },
       variables: { bookId },
     })
+
+    subscribeToMore({
+      document: OBJECT_UPDATE_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+
+        refetch()
+
+        client.cache.evict({
+          fieldName: SEARCH_BOOK_COMPONENTS.definitions[0].name.value,
+        })
+
+        return null
+      },
+      variables: { id: bookId },
+    })
   })
 
-  const partsList = data?.getBook && bodyPartsList(data?.getBook)
+  const partsList =
+    data?.getBook.results && bodyPartsList(data?.getBook.results)
 
   const showHeaderRightComponent = section =>
     section.label === 'body' &&
-    data?.getBook?.settings.toc.group_chapters_in_parts
+    data?.getBook?.results.settings.toc.group_chapters_in_parts
 
   const addPartFn = e => {
     e.stopPropagation()
@@ -654,7 +895,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       moveIndex,
       client,
       data,
-      bookData: data?.getBook,
+      bookData: data?.getBook.results,
     })
 
     return returnObj
@@ -665,12 +906,167 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     history.push(bookComponentUrl)
   }
 
+  const formatDateTime = (date, type = 'start') => {
+    if (!date || !(date instanceof Date)) {
+      throw new Error('Invalid date provided')
+    }
+
+    const momentDate = moment(date)
+
+    if (type === 'start') {
+      // Set the time to the start of the day (00:00:00.000)
+      momentDate.startOf('day')
+    } else {
+      // Set the time to the end of the day (23:59:59.999)
+      momentDate.endOf('day')
+    }
+
+    const customISOString = momentDate.format(`YYYY-MM-DDTHH:mm:ss.SSSZ`)
+
+    return customISOString
+  }
+
+  const clearFilters = () => {
+    const currentFilters = cloneDeep(filters)
+
+    filters.forEach((filter, idx) => {
+      if (['lastUpdated', 'lastPublished'].includes(filter.name)) {
+        currentFilters[idx].value = []
+      } else {
+        currentFilters[idx].value = ''
+        currentFilters[idx].selected = false
+      }
+    })
+
+    setFilters(currentFilters)
+  }
+
+  const setFilterValue = (filterName, value) => {
+    const currentFilters = cloneDeep(filters)
+
+    const index = currentFilters.findIndex(f => f.name === filterName)
+
+    if (['lastUpdated', 'lastPublished'].includes(filterName)) {
+      currentFilters[index].value = value || []
+    } else {
+      currentFilters[index].value = value
+      currentFilters[index].selected = !!value
+    }
+
+    setFilters(currentFilters)
+  }
+
+  const handleSearch = () => {
+    const criteria = [
+      {
+        field: 'bookId',
+        operator: { eq: data.getBook.results.id },
+      },
+    ]
+
+    searchQueryParams.filters.forEach(filter => {
+      if (filter.name === 'division') {
+        criteria.push({
+          field: 'divisionId',
+          operator: { eq: filter.value.value },
+        })
+      } else if (filter.name === 'status') {
+        criteria.push({
+          field: 'status',
+          operator: {
+            in: filter.value.map(obj => obj.value),
+          },
+        })
+      } else if (
+        filter.value &&
+        (filter.name === 'lastUpdated' || filter.name === 'lastPublished')
+      ) {
+        const [startDate, endDate] = filter.value
+
+        const fieldToQuery =
+          filter.name === 'lastUpdated' ? 'updated' : 'publishedDate'
+
+        if (startDate !== null) {
+          const formattedStartDate = formatDateTime(startDate, 'start')
+
+          criteria.push({
+            field: fieldToQuery,
+            operator: { ge: formattedStartDate },
+          })
+        }
+
+        if (endDate !== null) {
+          const formattedEndDate = formatDateTime(endDate, 'end')
+
+          criteria.push({
+            field: fieldToQuery,
+            operator: { le: formattedEndDate },
+          })
+        }
+      }
+    })
+
+    if (searchQueryParams.search) {
+      criteria.push({
+        field: 'search',
+        operator: { containsAny: searchQueryParams.search },
+      })
+    }
+
+    searchBookComponents({
+      variables: {
+        input: {
+          skip: 0,
+          take: pageSize,
+          search: {
+            criteria,
+          },
+        },
+      },
+    })
+
+    setSearchOrFilterActive(true)
+    setAppliedSearchQueryParams(searchQueryParams)
+    setSearchCriteria(criteria)
+  }
+
+  const handleClear = () => {
+    setShowingSearch(false)
+    setSearchOrFilterActive(false)
+    setAppliedSearchQueryParams(null)
+
+    setSearchQueryParams({
+      filters: [],
+      search: '',
+      sort: { field: ['updated'], direction: 'desc' },
+    })
+
+    clearFilters()
+  }
+
+  const handleChangeFilterValue = (filterName, value) => {
+    const updatedFilters = searchQueryParams.filters.filter(
+      filter => filter.name !== filterName,
+    )
+
+    if (value !== null) {
+      updatedFilters.push({ name: filterName, value })
+    }
+
+    setSearchQueryParams({
+      ...searchQueryParams,
+      filters: updatedFilters,
+    })
+
+    setFilterValue(filterName, value)
+  }
+
   const canDragItemsInDivision =
-    data?.getBook?.settings?.toc?.order_chapters_by === 'manual'
+    data?.getBook?.results?.settings?.toc?.order_chapters_by === 'manual'
 
   const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
     const finalPostObject = {
-      bookId: data?.getBook.id,
+      bookId: data?.getBook.results.id,
       divisionId: bodyDivisionId,
       ids: selectedBookComponents.map(x => x.id),
       index: 0,
@@ -678,9 +1074,22 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
     }
 
     return updateBookComponentOrder({
-      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
+      refetchQueries: [
+        {
+          query: GET_BOOK,
+          variables: {
+            id: bookId,
+            divisionLabel: activeTab,
+            skip: skipEntries,
+            take: pageSize,
+          },
+        },
+      ],
       variables: finalPostObject,
     })
+      .then(() => {
+        if (searchOrFilterActive) onAfterSearchAction()
+      })
       .catch(res => {
         console.error(res)
 
@@ -697,23 +1106,37 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
 
   const repeatChapters = ({ selectedBookComponents, selectedParts }) => {
     const finalPostObject = {
-      bookId: data?.getBook.id,
+      bookId: data?.getBook.results.id,
       componentId: selectedBookComponents[0].id,
       partIds: selectedParts,
     }
 
     return repeatBookComponent({
-      refetchQueries: [{ query: GET_BOOK, variables: { id: bookId } }],
+      refetchQueries: [
+        {
+          query: GET_BOOK,
+          variables: {
+            id: bookId,
+            divisionLabel: activeTab,
+            skip: skipEntries,
+            take: pageSize,
+          },
+        },
+      ],
       variables: finalPostObject,
-    }).catch(res => {
-      console.error(res)
-
-      Notification({
-        message: 'Could not update',
-        type: 'danger',
-        title: 'Error',
-      })
     })
+      .then(() => {
+        if (searchOrFilterActive) onAfterSearchAction()
+      })
+      .catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not update',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
   }
 
   if (!treeList) return null
@@ -721,8 +1144,11 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
   return (
     <RootPage>
       <BookPartModal
-        book={data?.getBook}
+        book={data?.getBook.results}
         modalIsOpen={modalPartIsOpen}
+        onSkipEntriesChange={onSkipEntriesChange}
+        pageSize={pageSize}
+        section={activeTab}
         setIsOpen={setPartIsOpen}
         values={modalValues}
       />
@@ -730,19 +1156,19 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
         childrenRight={
           <ButtonGroup>
             <PermissionsGate scopes={['view-book-metadata']}>
-              <BookMetadata book={data && data.getBook} />
+              <BookMetadata book={data && data.getBook.results} />
             </PermissionsGate>
 
             <PermissionsGate scopes={['view-book-settings']}>
               <BookSettings
-                book={data && data.getBook}
+                book={data && data.getBook.results}
                 collectionOptions={collectionOptions}
                 loading={organizationLoading}
               />
             </PermissionsGate>
 
             <PermissionsGate scopes={['view-book-team']}>
-              <BookTeams book={data && data.getBook} />
+              <BookTeams book={data && data.getBook.results} />
             </PermissionsGate>
 
             <PermissionsGate scopes={['view-book-toc']}>
@@ -761,10 +1187,9 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 TOC
               </Button>
             </PermissionsGate>
-            <FilterButton />
           </ButtonGroup>
         }
-        title={data?.getBook.title}
+        title={data?.getBook.results.title}
         type={
           workflow === 'word' || chapterIndependently
             ? 'bookWithChapters'
@@ -774,53 +1199,123 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
       />
       <PermissionsGate scopes={['view-book']} showPermissionInfo>
         <Root>
-          <PermissionsGate scopes={['upload-bulk-chapters']}>
-            <ActionRow>
-              <BookUpload book={data && data.getBook} />
-            </ActionRow>
-          </PermissionsGate>
-          <Tabs
-            activeKey={selectedTab}
-            onChangeTab={handleTabChange}
-            outlined
-            tabItems={data.getBook.divisions.map((section, sectionIndex) => {
-              const { label } = section
-              return {
-                key: label,
-                label: (
-                  <TabHeaderLabel>
-                    {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-                  </TabHeaderLabel>
-                ),
-                content: (
-                  <DivisionWrapper
-                    addPartFn={addPartFn}
-                    allowedStatusesToMove={allowedStatusesToMove}
-                    book={data?.getBook}
-                    canDragItemsInDivision={canDragItemsInDivision}
-                    collapseAll={collapseAll}
-                    collapsed={collapsed}
-                    handleCollapseAll={handleCollapseAll}
-                    handleDragComponent={handleDragComponent}
-                    handleRowClick={handleRowClick}
-                    handleUpdateOrder={handleUpdateOrder}
-                    isMoved={isMoved}
-                    key={section.id}
-                    section={section}
-                    selectAll={selectAll}
-                    selectedRows={selectedRows}
-                    setCollapsedPart={setCollapsedPart}
-                    setModalValues={setModalValues}
-                    setPartIsOpen={setPartIsOpen}
-                    setSelectAll={setSelectAll}
-                    setSelectedRows={setSelectedRows}
-                    showHeaderRightComponent={showHeaderRightComponent}
-                    treeList={treeList}
-                  />
-                ),
+          <BookManagerActions>
+            <PermissionsGate scopes={['upload-bulk-chapters']}>
+              <ActionRow>
+                <BookUpload book={data && data.getBook.results} />
+              </ActionRow>
+            </PermissionsGate>
+
+            <FilterSearchGroup>
+              {showFilters &&
+                filters.map(
+                  ({ name, component: FilterComponent, ...filterProps }) => (
+                    <FilterComponent
+                      key={name}
+                      {...filterProps}
+                      onChange={val => handleChangeFilterValue(name, val)}
+                    />
+                  ),
+                )}
+
+              <StyledCheckbox
+                checked={showFilters}
+                data-test-id="show-filter-checkbox"
+                label="Show filters"
+                onClick={() => setShowFilters(!showFilters)}
+              />
+
+              <SearchInput
+                triggerSearch={v => {
+                  setSearchQueryParams({ ...searchQueryParams, search: v })
+                }}
+                value={searchQueryParams.search}
+              />
+              <SearchButton
+                // disabled={
+                //   searchQueryParams.search === '' || searchQueryParams.filters.length === 0
+                // }
+                onClick={handleSearch}
+                status="primary"
+              >
+                Search
+              </SearchButton>
+
+              <ClearButton onClick={handleClear} outlined status="primary">
+                Clear
+              </ClearButton>
+            </FilterSearchGroup>
+          </BookManagerActions>
+
+          {searchOrFilterActive && data?.getBook?.results.divisions ? (
+            <SearchResultList
+              divisions={data?.getBook?.results.divisions}
+              endIndex={
+                searchResults?.metadata.take === '-1'
+                  ? searchResults?.metadata.total
+                  : parseInt(searchResults?.metadata.skip, 10) +
+                    parseInt(searchResults?.results.length, 10)
               }
-            })}
-          />
+              loading={loadingSearchResults}
+              onClickResult={() => {}}
+              queryParams={appliedSearchQueryParams}
+              searchResults={searchResults?.results}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+              sortOrder="updatedAt"
+              startIndex={
+                searchResults?.metadata.total === '0'
+                  ? 0
+                  : parseInt(searchResults?.metadata.skip, 10) + 1
+              }
+              totalResults={searchResults?.metadata.total}
+            />
+          ) : (
+            <Tabs
+              activeKey={activeTab}
+              onChangeTab={handleTabChange}
+              outlined
+              tabItems={data.getBook.results.divisions.map(
+                (section, sectionIndex) => {
+                  const { label } = section
+                  return {
+                    key: label,
+                    label: (
+                      <TabHeaderLabel>
+                        {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+                      </TabHeaderLabel>
+                    ),
+                    content: (
+                      <DivisionWrapper
+                        addPartFn={addPartFn}
+                        allowedStatusesToMove={allowedStatusesToMove}
+                        book={data?.getBook.results}
+                        canDragItemsInDivision={canDragItemsInDivision}
+                        collapseAll={collapseAll}
+                        collapsed={collapsed}
+                        handleCollapseAll={handleCollapseAll}
+                        handleDragComponent={handleDragComponent}
+                        handleRowClick={handleRowClick}
+                        handleUpdateOrder={handleUpdateOrder}
+                        isMoved={isMoved}
+                        key={section.id}
+                        section={section}
+                        selectAll={selectAll}
+                        selectedRows={selectedRows}
+                        setCollapsedPart={setCollapsedPart}
+                        setModalValues={setModalValues}
+                        setPartIsOpen={setPartIsOpen}
+                        setSelectAll={setSelectAll}
+                        setSelectedRows={setSelectedRows}
+                        showHeaderRightComponent={showHeaderRightComponent}
+                        treeList={treeList}
+                      />
+                    ),
+                  }
+                },
+              )}
+            />
+          )}
         </Root>
       </PermissionsGate>{' '}
       {publishing && <FixedLoader title="Publishing in progress..." />}
@@ -879,7 +1374,7 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
               </Button>
             </PermissionsGate>
 
-            {data?.getBook?.settings.toc.group_chapters_in_parts && (
+            {data?.getBook.results?.settings.toc.group_chapters_in_parts && (
               <PermissionsGate scopes={['move-book-to']}>
                 <MoveComponents
                   bodyId={bodyDivisionId}
@@ -895,8 +1390,8 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 />
               </PermissionsGate>
             )}
-            {data?.getBook?.settings.toc.group_chapters_in_parts &&
-              selectedTab === 'body' && (
+            {data?.getBook.results?.settings.toc.group_chapters_in_parts &&
+              activeTab === 'body' && (
                 <PermissionsGate scopes={['repeat-book-to']}>
                   <MoveComponents
                     idDisabled={!isAllowedToRepeatChapters}
@@ -913,6 +1408,19 @@ const BookManagerPage = ({ data, subscribeToMore }) => {
                 </PermissionsGate>
               )}
           </ButtonGroup>
+        }
+        middleComponent={
+          <Pagination
+            currentPage={
+              currentPages[searchOrFilterActive ? 'search' : activeTab]
+            }
+            key="pagination"
+            onPageChanged={handlePageChange}
+            pageLimit={pageSize}
+            pageNeighbours={1}
+            showFirstPage
+            totalRecords={totalRecords}
+          />
         }
       />
       <ConfirmReviewPublish

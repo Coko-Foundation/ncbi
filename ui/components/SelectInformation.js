@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
+// eslint-disable-next-line import/no-cycle
 import Information from './Information'
 
 const SelectInformation = ({ setIsOpen, modalIsOpen }) => (

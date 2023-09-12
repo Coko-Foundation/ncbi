@@ -122,6 +122,7 @@ const Organization = props => {
   const metadataTab = {
     key: 'metadataContent',
     label: 'Metadata Content',
+    // eslint-disable-next-line react/no-unknown-property
     content: <div organization={organization}>Metadata content</div>,
   }
 

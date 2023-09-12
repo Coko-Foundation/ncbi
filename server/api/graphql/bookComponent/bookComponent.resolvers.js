@@ -4,8 +4,10 @@
 /* eslint-disable no-param-reassign */
 const cheerio = require('cheerio')
 const { UserInputError } = require('apollo-server-express')
-const { flatten, uniq, get, orderBy } = require('lodash')
-const moment = require('moment')
+
+const { flatten, uniq, get, orderBy, isEmpty, remove } = require('lodash')
+
+const moment = require('moment-timezone')
 const config = require('config')
 
 const {
@@ -57,6 +59,114 @@ const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 const getBookComponents = async (_, { bookId }, ctx) => {
   const bookComponent = await BookComponent.query().where({ bookId })
   return bookComponent
+}
+
+const searchBookComponents = async (_, { input }, ctx) => {
+  const filter = get(input, 'search.criteria', [])
+  let search = get(remove(filter, { field: 'search' }), '0.operator', {})
+  const searchOperator = get(Object.keys(search), '0', 'containsAny')
+
+  search = get(search, searchOperator, '').trim().toLowerCase()
+
+  if (!isEmpty(search)) {
+    if (searchOperator !== 'containsAny') {
+      throw new Error("'search' is required to use the 'containsAny' operator")
+    }
+
+    const orCondition = [
+      {
+        // Remove all xml tags from title
+        field: "regexp_replace(title, '<[a-zA-z/][^>]+>', ' ', 'g')",
+        operator: { containsAny: search },
+      },
+      {
+        field: "metadata->>'sub_title'",
+        operator: { containsAny: search },
+      },
+      {
+        // to_tsvector does not always split "filename" as expected so
+        // replace all non-alpha characters with spaces
+        field: "regexp_replace(metadata->>'filename', '[^a-zA-Z]', ' ', 'g')",
+        operator: { containsAny: search },
+      },
+    ]
+
+    // Identify bcms ids to be compaired to "BookComponent.alias"
+    Array.from(
+      search.matchAll(/(?<=^|[\s&|])bcms[0-9]+(\.[0-9]*)?(?=$|[\s&|])/g),
+    ).forEach(bcmsMatch => {
+      let token = bcmsMatch[0].slice(4, bcmsMatch[0].length)
+
+      if (bcmsMatch[1] === undefined) {
+        // For containsAny, bcms id requires the full code up to the "."; this
+        // bcms id does not include a "." so add it to the end
+        token = `${token}.`
+      }
+
+      orCondition.push({ field: 'alias', operator: { contains: token } })
+    })
+
+    filter.push({ or: orCondition })
+  }
+
+  const convertDateToServerTimezone = value => {
+    const sourceTimezoneMatch = value.match(/([-+]\d{1,2}):(\d{2})$/)
+
+    if (sourceTimezoneMatch) {
+      const sourceTimezoneOffset = `${sourceTimezoneMatch[1]}:${sourceTimezoneMatch[2]}`
+
+      // Extract the date and time part without the timezone offset
+      const dateAndTimePart = value.substring(
+        0,
+        value.lastIndexOf(sourceTimezoneOffset),
+      )
+
+      const sourceTimezone = moment.tz.zone(sourceTimezoneOffset)
+
+      if (sourceTimezone) {
+        // Parse the date and time part into a moment object
+        const inputMoment = moment.tz(
+          dateAndTimePart,
+          'YYYY-MM-DDTHH:mm:ss.SSS',
+          sourceTimezone.name,
+        )
+
+        // Apply the source timezone offset
+        inputMoment.utcOffset(sourceTimezoneOffset)
+
+        // Specify the target timezone (America/New_York)
+        const targetTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+        // Convert the moment to the target timezone
+        const convertedMoment = inputMoment.clone().tz(targetTimezone)
+
+        // Format the converted moment as a string (in the target timezone)
+        return convertedMoment.format()
+      }
+
+      return value
+    }
+
+    return value
+  }
+
+  const searchedBookComponents = new SearchService(BookComponent, {
+    // Default search/sort settings
+    sort: { field: ['updated'], direction: 'desc' },
+    // Override search/sort settings with request preferences
+    ...(input || {}),
+    filter,
+    converters: {
+      updated: convertDateToServerTimezone,
+      publishedDate: convertDateToServerTimezone,
+    },
+  })
+
+  const results = await searchedBookComponents.search()
+
+  return {
+    metadata: searchedBookComponents.metadata,
+    results,
+  }
 }
 
 const getBookComponent = async (_, { id }, ctx) =>
@@ -298,211 +408,172 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
   const user = await User.query().findById(context.user)
   const isSysAdmin = user.hasGlobalRole('sysAdmin')
 
-  return await useTransaction(async trx => {
-    const pubsub = await getPubsub()
+  const bcFileMapper = {}
 
-    const bcFileMapper = {}
+  const dbFileModels = await Promise.all(
+    bookComponents.map(async bc => {
+      const contentProccess = await ContentProccess.findBestContent(bc)
+      const book = await contentProccess.getBook()
+      const { model: Model, object } = contentProccess
 
-    const dbFileModels = await Promise.all(
-      bookComponents.map(async bc => {
-        const contentProccess = await ContentProccess.findBestContent(bc)
-        const book = await contentProccess.getBook(trx)
-        const { model: Model, object } = contentProccess
+      let bcf = await Model.latestComponentFiles(object, 'source')
 
-        let bcf = await Model.latestComponentFiles(object, 'source', trx)
+      if (
+        bcf &&
+        bcf.some(f => f.status !== 'new-upload' && f.status !== 'failed') &&
+        book.workflow !== 'pdf' &&
+        !isSysAdmin
+      ) {
+        return null
+      }
 
-        if (
-          bcf &&
-          bcf.some(f => f.status !== 'new-upload' && f.status !== 'failed') &&
-          book.workflow !== 'pdf' &&
-          !isSysAdmin
-        ) {
-          return null
-        }
+      if (book.workflow === 'pdf') {
+        bcf = bcf.concat(await Model.latestComponentFiles(object, 'support'))
 
-        if (book.workflow === 'pdf') {
-          bcf = bcf.concat(
-            await Model.latestComponentFiles(object, 'support', trx),
-          )
+        bcf = bcf.concat(await Model.latestComponentFiles(object, 'supplement'))
 
-          bcf = bcf.concat(
-            await Model.latestComponentFiles(object, 'supplement', trx),
-          )
+        bcf = bcf.concat(await Model.latestComponentFiles(object, 'image'))
 
-          bcf = bcf.concat(
-            await Model.latestComponentFiles(object, 'image', trx),
-          )
+        bcf = bcf.concat(await Model.latestComponentFiles(object, 'converted'))
 
-          bcf = bcf.concat(
-            await Model.latestComponentFiles(object, 'converted', trx),
-          )
+        const [metadataFile] = await Model.latestComponentFiles(
+          object,
+          'metadata',
+        )
 
-          const [metadataFile] = await Model.latestComponentFiles(
-            object,
-            'metadata',
-            trx,
-          )
-
-          const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
-
-          const bookMeta = new BookMeta(
-            {
-              ...bookWithAppliedValues,
-              abstractGraphic: await File.query().findOne({
-                id: bookWithAppliedValues.fileAbstract,
-              }),
-              collection: await Collection.query().findOne({
-                id: book.collectionId,
-              }),
-            },
-            {
-              isCollection: false,
-            },
-          )
-
-          const bookMetada = bookMeta.build()
-
-          const collectionMetadata = await createCollectionMeta(
-            bookWithAppliedValues,
-          )
-
-          const content = `${collectionMetadata}${bookMetada}`
-
-          if (metadataFile) {
-            await FileService.update(metadataFile.file.id, {
-              content,
-              filename: metadataFile.file.name,
-            })
-          } else {
-            const file = await FileService.write({
-              content,
-              filename: 'metadata.xml',
-              category: 'metadata',
-            })
-
-            file.bookComponentId =
-              contentProccess.type === 'wholeBook' ? object.id : null
-
-            file.bookId =
-              contentProccess.type === 'chapterProccessed' ? object.id : null
-
-            await object.addFile(file, 'metadata', 'new-upload')
-          }
-
-          bcf = bcf.concat(
-            await Model.latestComponentFiles(object, 'metadata', trx),
-          )
-        }
-
-        const fileIds = bcf.map(bcVer => {
-          bcFileMapper[bcVer.fileId] = object.id
-          return bcVer.fileId
-        })
-
-        const file = await File.query(trx).whereIn('id', fileIds)
-        return file
-      }),
-    )
-
-    if (flatten(dbFileModels).filter(f => !!f).length === 0) {
-      throw new UserInputError('There are no files to sent for Conversion')
-    }
-
-    const contentProccess = await ContentProccess.findBestContent(
-      bookComponents[0],
-    )
-
-    let book = await contentProccess.getBook()
-
-    let action = ''
-    let options = {}
-
-    if (book.workflow === 'word') {
-      action = 'wordConversion'
-    } else if (book.workflow === 'xml') {
-      action = !book.settings.chapterIndependently
-        ? 'wholeBookXmlConversion'
-        : 'xmlConversion'
-
-      if (!book.settings.chapterIndependently) {
         const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
-        const bookCollection = await book.getCollection()
 
-        options = {
-          collection_id: (bookCollection.collection || {}).domain || null,
-          collection_title: (bookCollection.collection || {}).title || null,
-          publisher_name: bookWithAppliedValues.metadata.pub_name,
-          publisher_loc: bookWithAppliedValues.metadata.pub_loc,
-          source_type: bookWithAppliedValues.metadata.sourceType,
+        const bookMeta = new BookMeta(
+          {
+            ...bookWithAppliedValues,
+            abstractGraphic: await File.query().findOne({
+              id: bookWithAppliedValues.fileAbstract,
+            }),
+            collection: await Collection.query().findOne({
+              id: book.collectionId,
+            }),
+          },
+          {
+            isCollection: false,
+          },
+        )
+
+        const bookMetada = bookMeta.build()
+
+        const collectionMetadata = await createCollectionMeta(
+          bookWithAppliedValues,
+        )
+
+        const content = `${collectionMetadata}${bookMetada}`
+
+        if (metadataFile) {
+          await FileService.update(metadataFile.file.id, {
+            content,
+            filename: metadataFile.file.name,
+          })
+        } else {
+          const file = await FileService.write({
+            content,
+            filename: 'metadata.xml',
+            category: 'metadata',
+          })
+
+          file.bookComponentId =
+            contentProccess.type === 'wholeBook' ? object.id : null
+
+          file.bookId =
+            contentProccess.type === 'chapterProccessed' ? object.id : null
+
+          await object.addFile(file, 'metadata', 'new-upload')
         }
-      }
-    } else if (book.workflow === 'pdf') {
-      action = !book.settings.chapterIndependently
-        ? 'wholeBookPdfConversion'
-        : 'pdfConversion'
-    }
 
-    if (['wholeBookPdfConversion', 'wholeBookXmlConversion'].includes(action)) {
+        bcf = bcf.concat(await Model.latestComponentFiles(object, 'metadata'))
+      }
+
+      const fileIds = bcf.map(bcVer => {
+        bcFileMapper[bcVer.fileId] = object.id
+        return bcVer.fileId
+      })
+
+      const file = await File.query().whereIn('id', fileIds)
+      return file
+    }),
+  )
+
+  if (flatten(dbFileModels).filter(f => !!f).length === 0) {
+    throw new UserInputError('There are no files to sent for Conversion')
+  }
+
+  const contentProccess = await ContentProccess.findBestContent(
+    bookComponents[0],
+  )
+
+  const book = await contentProccess.getBook()
+
+  let action = ''
+  let options = {}
+
+  if (book.workflow === 'word') {
+    action = 'wordConversion'
+  } else if (book.workflow === 'xml') {
+    action = !book.settings.chapterIndependently
+      ? 'wholeBookXmlConversion'
+      : 'xmlConversion'
+
+    if (!book.settings.chapterIndependently) {
+      const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+      const bookCollection = await book.getCollection()
+
       options = {
-        ...options,
-        version_name: book.fundedContentType,
-        version_number: book.version,
+        collection_id: (bookCollection.collection || {}).domain || null,
+        collection_title: (bookCollection.collection || {}).title || null,
+        publisher_name: bookWithAppliedValues.metadata.pub_name,
+        publisher_loc: bookWithAppliedValues.metadata.pub_loc,
+        source_type: bookWithAppliedValues.metadata.sourceType,
       }
     }
+  } else if (book.workflow === 'pdf') {
+    action = !book.settings.chapterIndependently
+      ? 'wholeBookPdfConversion'
+      : 'pdfConversion'
+  }
 
-    const citationTypeId = config.get('bookSettings.citationTypeIds')[
-      book.settings.citationType
-    ]
-
-    const iteration = await PackageCollection.sendForConversion(
-      action,
-      dbFileModels,
-      {
-        domain: book.domain,
-        citation_type: citationTypeId,
-        ...options,
-      },
-      trx,
-    )
-
-    let msg = await iteration.next()
-
-    while (!msg.done) {
-      const data = msg.value
-
-      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-        uploadConvertFileProgress: {
-          file: data.files[0].name,
-          percentage: 100,
-          status: 'uploaded',
-          total: bookComponents.length,
-        },
-      })
-
-      data.objectId = bcFileMapper[data.files[0].id]
-      const Command = contentProccess.command
-
-      const content = new Command({
-        id: bcFileMapper[data.files[0].id],
-        transaction: trx,
-        currentUser: context.user,
-      })
-
-      await content.executeCommand('submitComponent')
-
-      msg = await iteration.next()
+  if (['wholeBookPdfConversion', 'wholeBookXmlConversion'].includes(action)) {
+    options = {
+      ...options,
+      version_name: book.fundedContentType,
+      version_number: book.version,
     }
+  }
 
-    book = await book.getDivisions(trx)
+  const citationTypeId = config.get('bookSettings.citationTypeIds')[
+    book.settings.citationType
+  ]
 
-    let bookComponentsDiv = flatten(
-      book.divisions.map(division => division.bookComponents),
-    )
+  await Promise.all(
+    dbFileModels.map(fileModel =>
+      useTransaction(async trx => {
+        const objectId = bcFileMapper[fileModel[0].id]
+        return await PackageCollection.sendForConversion(
+          action,
+          fileModel,
+          {
+            domain: book.domain,
+            citation_type: citationTypeId,
+            ...options,
+          },
+          {
+            objectId,
+            pushToQueue: 'submit-queue',
+            userId: context.user,
+          },
+          trx,
+        )
+      }),
+    ),
+  )
 
-    bookComponentsDiv = bookComponentsDiv.slice(0, 50)
-
-    return { ...book, bookComponents: bookComponentsDiv }
-  })
+  return true
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
@@ -866,9 +937,230 @@ const getNextPrevious = async (_, { id, partId }, context) => {
   return [previousBookComponent, nextBookComponent]
 }
 
+const moveInsidePart = async (_, { input }, context) => {
+  const { componentIds, targetId } = input
+
+  const componentsToMove = []
+
+  await Promise.all(
+    componentIds.map(async id => {
+      const componentToMove = await BookComponent.query().findById(id)
+
+      componentsToMove.push(componentToMove)
+    }),
+  )
+
+  const { bookId } = componentsToMove[0]
+
+  const targetComponent = await BookComponent.query()
+    .findById(targetId)
+    .where('bookId', bookId)
+
+  if (targetComponent) {
+    const updatedComponents = targetComponent.bookComponents.concat(
+      componentIds,
+    )
+
+    await targetComponent.$query().patch({
+      bookComponents: updatedComponents,
+    })
+  }
+
+  const Divisions = await Division.query()
+    .findOne({ bookId })
+    .where('label', 'body')
+
+  await Promise.all(
+    componentIds.map(async id => {
+      const indexToRemove = Divisions.bookComponents.indexOf(id)
+
+      if (indexToRemove !== -1) {
+        Divisions.bookComponents.splice(indexToRemove, 1)
+
+        await Division.query().patch(Divisions).findById(Divisions.id)
+      }
+    }),
+  )
+
+  const bookComponents = await BookComponent.query().where({
+    bookId,
+    componentType: 'part',
+  })
+
+  await Promise.all(
+    componentIds.map(async id => {
+      const findAllComponentsWithcomponentIdExcludeTargetId = (
+        bookComponentsWithParts,
+        componentId,
+        // eslint-disable-next-line no-shadow
+        targetId,
+      ) => {
+        const matchingComponents = []
+
+        bookComponentsWithParts.map(async component => {
+          if (
+            component.id !== targetId &&
+            component.bookComponents &&
+            component.bookComponents.includes(componentId)
+          ) {
+            matchingComponents.push(component)
+          }
+        })
+
+        return matchingComponents
+      }
+
+      const foundComponents = findAllComponentsWithcomponentIdExcludeTargetId(
+        bookComponents,
+        id,
+        targetId,
+      )
+
+      foundComponents.map(async component => {
+        await Promise.all(
+          // eslint-disable-next-line no-shadow
+          componentIds.map(async id => {
+            const indexToRemove = component.bookComponents.indexOf(id)
+
+            if (indexToRemove !== -1) {
+              component.bookComponents.splice(indexToRemove, 1)
+
+              await BookComponent.query()
+                .patch(component)
+                .findById(component.id)
+            }
+          }),
+        )
+      })
+    }),
+  )
+
+  return componentsToMove
+}
+
+const moveComponent = async (componentIds, targetId, direction = 'above') => {
+  const componentsToMove = []
+
+  await Promise.all(
+    componentIds.map(async id => {
+      const componentToMove = await BookComponent.query().findById(id)
+
+      componentsToMove.push(componentToMove)
+    }),
+  )
+
+  const { bookId } = componentsToMove[0]
+
+  const parentDivision = await Division.query().findById(
+    componentsToMove[0].divisionId,
+  )
+
+  const bookComponentsWithParts = await BookComponent.query().where({
+    bookId,
+    componentType: 'part',
+  })
+
+  await Promise.all(
+    componentIds.map(async id => {
+      const componentIdExistsInDivision = parentDivision.bookComponents.includes(
+        id,
+      )
+
+      if (componentIdExistsInDivision) {
+        const indexOfComponentId = parentDivision.bookComponents.indexOf(id)
+
+        parentDivision.bookComponents.splice(indexOfComponentId, 1)
+
+        await parentDivision.$query().patch({
+          bookComponents: parentDivision.bookComponents,
+        })
+      } else {
+        bookComponentsWithParts.map(async component => {
+          const componentIdExistsInBookComponent = component.bookComponents.includes(
+            id,
+          )
+
+          if (componentIdExistsInBookComponent) {
+            const indexOfComponentId = component.bookComponents.indexOf(id)
+
+            component.bookComponents.splice(indexOfComponentId, 1)
+
+            await component.$query().patch({
+              bookComponents: component.bookComponents,
+            })
+          }
+        })
+      }
+    }),
+  )
+
+  const targetIdExistsInDivision = parentDivision.bookComponents.includes(
+    targetId,
+  )
+
+  if (targetIdExistsInDivision) {
+    const indexOfTargetId = parentDivision.bookComponents.indexOf(targetId)
+
+    if (direction === 'above') {
+      componentIds.map(id =>
+        parentDivision.bookComponents.splice(indexOfTargetId, 0, id),
+      )
+    } else {
+      componentIds.map(id =>
+        parentDivision.bookComponents.splice(indexOfTargetId + 1, 0, id),
+      )
+    }
+
+    await parentDivision.$query().patch({
+      bookComponents: parentDivision.bookComponents,
+    })
+  } else {
+    bookComponentsWithParts.map(async component => {
+      const targetIdExistsInBookComponent = component.bookComponents.includes(
+        targetId,
+      )
+
+      if (targetIdExistsInBookComponent) {
+        const indexOfTargetId = component.bookComponents.indexOf(targetId)
+
+        if (direction === 'above') {
+          componentIds.map(id =>
+            component.bookComponents.splice(indexOfTargetId, 0, id),
+          )
+        } else {
+          componentIds.map(id =>
+            component.bookComponents.splice(indexOfTargetId + 1, 0, id),
+          )
+        }
+
+        await component.$query().patch({
+          bookComponents: component.bookComponents,
+        })
+      }
+    })
+  }
+
+  return componentsToMove
+}
+
+const moveBelow = async (_, { input }, context) => {
+  const { componentIds, targetId } = input
+  const componentsToMove = await moveComponent(componentIds, targetId, 'below')
+
+  return componentsToMove
+}
+
+const moveAbove = async (_, { input }, context) => {
+  const { componentIds, targetId } = input
+  const componentsToMove = await moveComponent(componentIds, targetId, 'above')
+
+  return componentsToMove
+}
+
 module.exports = {
   BookComponent: {
     async alias(bookComponent) {
+      if (isEmpty(bookComponent.alias)) return ''
       return `bcms${bookComponent.alias}`
     },
     async isDuplicate(bookComponent) {
@@ -991,6 +1283,9 @@ module.exports = {
     addBookComponent,
     createNewPublishedVersion,
     deleteFile,
+    moveAbove,
+    moveBelow,
+    moveInsidePart,
     publishBookComponents,
     updateBookComponent,
     updateBookComponentOrder,
@@ -1004,6 +1299,7 @@ module.exports = {
   Query: {
     getBookComponent,
     getBookComponents,
+    searchBookComponents,
     getChaptersOverview,
     getNextPrevious,
   },

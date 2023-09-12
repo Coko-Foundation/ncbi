@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react'
 import { FileSection, FlexSpace, Button } from '..'
 import { validateSupportFile } from '../../common/utils'
 import useUploadFile from '../../common/useUploadFile'
+// eslint-disable-next-line import/no-cycle
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 import { getDataTableFiles } from './common'
 import {

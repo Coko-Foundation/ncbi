@@ -9,11 +9,18 @@ const GET_BOOK_COMPONENT = gql`
 `
 
 const GET_BOOK = gql`
-  query getBook($id: ID!, $limit: Int, $before: ID) {
-    getBook(id: $id, limit: $limit, before: $before) {
-      id
-      bookComponents {
+  query getBook($id: ID!, $divisionLabel: String, $skip: Int, $take: Int) {
+    getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
+      metadata {
+        total
+        skip
+        take
+      }
+      results {
         id
+        bookComponents {
+          id
+        }
       }
     }
   }

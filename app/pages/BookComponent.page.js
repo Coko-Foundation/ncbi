@@ -9,10 +9,12 @@ import { Spinner, Notification } from '../../ui/components'
 import {
   GET_BOOK_COMPONENT,
   NEW_BOOK_COMPONENT_VERSION,
-  GET_BOOK_USERS,
+  // GET_BOOK_USERS,
   CONVERT_SUBSCRIPTION,
   UPDATE_BOOK_COMPONENT,
   GET_NEXT_PREVIOUS_BOOK_COMPONENT,
+  OBJECT_UPDATE_SUBSCRIPTION,
+  GET_BOOK_USERS_OPTIMIZED,
 } from '../graphql/bookComponent'
 
 import { GET_ORGANIZATION } from '../graphql/createBook'
@@ -47,23 +49,25 @@ const BookComponentManager = () => {
     variables: { id: bookComponentId, partId: partId.substring(1) },
   })
 
-  const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
-    GET_BOOK_USERS,
-    {
-      variables: {
-        id: bookId,
-        input: {
-          skip: 0,
-          sort: { direction: 'asc', field: ['username'] },
-          take: 10,
-        },
+  const {
+    loading: loadingBook,
+    data: bookData,
+    subscribeToMore,
+    refetch,
+  } = useQuery(GET_BOOK_USERS_OPTIMIZED, {
+    variables: {
+      id: bookId,
+      input: {
+        skip: 0,
+        sort: { direction: 'asc', field: ['username'] },
+        take: 10,
       },
     },
-  )
+  })
 
   const differentOrganizations =
-    !!bookData?.getBook.organisation.id &&
-    organizationId !== bookData?.getBook.organisation.id
+    !!bookData?.getBook.results.organisation.id &&
+    organizationId !== bookData?.getBook.results.organisation.id
 
   const { data: organizationData, loading: loadingOrg1 } = useQuery(
     GET_ORGANIZATION,
@@ -75,7 +79,7 @@ const BookComponentManager = () => {
   const { data: bookOrganization, loading: loadingOrg2 } = useQuery(
     GET_ORGANIZATION,
     {
-      variables: { id: bookData?.getBook.organisation.id },
+      variables: { id: bookData?.getBook.results.organisation.id },
       skip: !differentOrganizations,
     },
   )
@@ -139,10 +143,21 @@ const BookComponentManager = () => {
       },
       variables: { bookId },
     })
+
+    subscribeToMore({
+      document: OBJECT_UPDATE_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+
+        refetch()
+        return null
+      },
+      variables: { id: bookComponentData?.getBookComponent?.id },
+    })
   })
 
   /* DATA WRANGLING */
-  const book = bookData?.getBook
+  const book = bookData?.getBook.results
 
   // const body = book?.divisions.find(div => div.label === 'body')
   // const bodyDivisionId = body?.id

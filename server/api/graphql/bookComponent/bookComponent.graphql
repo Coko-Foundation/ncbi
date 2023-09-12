@@ -62,6 +62,11 @@ type BookComponentOverviewOutput {
   results: [BookComponentOverview!]
 }
 
+type BookComponentOutput {
+  metadata: MetadataOutput!
+  results: [BookComponent!]
+}
+
 type ReviewResponse {
   id: ID!
   messageId: ID!
@@ -138,6 +143,11 @@ input MetadataBookComponentInput {
   sub_title: String
 }
 
+input MoveComponentInput {
+  componentIds: [ID!]!
+  targetId: ID!
+}
+
 type ResultProgress {
   percentage: Int!
   file: String
@@ -163,6 +173,7 @@ enum PublishType {
 extend type Query {
   getChaptersOverview(input: SearchModelInput): BookComponentOverviewOutput!
   getBookComponents(bookId: ID!): [BookComponent!]
+  searchBookComponents(input: SearchModelInput): BookComponentOutput!
   getBookComponent(id: ID!): BookComponent!
   getNextPrevious(id: ID!, partId: ID!): [OrderBookComponent]
 }
@@ -174,7 +185,7 @@ extend type Mutation {
     versionName: Int
     category: String!
   ): Book!
-  submitBookComponents(bookComponents: [ID]): Book!
+  submitBookComponents(bookComponents: [ID]): String!
   deleteFile(versionName: String, parentId: ID!): String
   uploadFile(
     category: String
@@ -197,6 +208,9 @@ extend type Mutation {
   retry(id: [ID!]): [BookComponent]
   createNewPublishedVersion(id: ID!): BookComponent!
   addBookComponent(id: ID!, input: BookPart): BookComponent!
+  moveInsidePart(input: MoveComponentInput!): [BookComponent!]!
+  moveAbove(input: MoveComponentInput!): [BookComponent!]!
+  moveBelow(input: MoveComponentInput!): [BookComponent!]!
 }
 
 extend type Subscription {

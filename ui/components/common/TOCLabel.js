@@ -57,12 +57,12 @@ const StyledIcon = styled(Icon)`
 `
 
 const TOCLabel = props => {
-  const { className, excluded, dublicate, missing } = props
+  const { className, excluded, duplicate, missing } = props
   const id = uuid()
 
   const handleClick = e => e.stopPropagation()
 
-  if (!excluded && !dublicate && !missing) return null
+  if (!excluded && !duplicate && !missing) return null
   return (
     <Label
       className={className}
@@ -78,7 +78,7 @@ const TOCLabel = props => {
           <StopLine />
         </Excluded>
       )}
-      {dublicate && (
+      {duplicate && (
         <StyledIcon color="colorTextReverse" size={2}>
           refresh-cw
         </StyledIcon>
@@ -87,7 +87,7 @@ const TOCLabel = props => {
       <Tooltip id={id} place="left">
         {excluded && 'Excluded from table of contents'}
 
-        {dublicate && 'Appears in more than one part'}
+        {duplicate && 'Appears in more than one part'}
 
         {missing &&
           'Can not place in TOC becuase the ordering value specified in Settings is missing from the source file'}
@@ -98,7 +98,7 @@ const TOCLabel = props => {
 
 TOCLabel.propTypes = {
   excluded: PropTypes.bool.isRequired,
-  dublicate: PropTypes.bool.isRequired,
+  duplicate: PropTypes.bool.isRequired,
   missing: PropTypes.bool.isRequired,
 }
 

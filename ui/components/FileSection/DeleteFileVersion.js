@@ -5,6 +5,7 @@
 import React, { useState, useEffect } from 'react'
 import { SelectDropdown } from '@pubsweet/ui'
 import styled from 'styled-components'
+// eslint-disable-next-line import/no-cycle
 import { Button, Modal, ModalFooter } from '..'
 
 const ModalBody = styled.div`

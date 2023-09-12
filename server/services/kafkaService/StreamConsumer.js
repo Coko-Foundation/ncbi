@@ -4,7 +4,7 @@
 
 const {
   logger: { getRawLogger },
-  useTransaction,
+  // useTransaction,
 } = require('@coko/server')
 
 const { ActivityLog } = require('@pubsweet/models')
@@ -165,11 +165,13 @@ class StreamConsumer {
             // let eventData = {}
             try {
               // eslint-disable-next-line no-loop-func
-              await useTransaction(async trx => {
-                await entity.handleMessage(trx)
+              // await useTransaction(async trx => {
+              //   await entity.handleMessage(trx)
 
-                await handleMessage.messageProcessed(trx)
-              })
+              //   await handleMessage.messageProcessed(trx)
+              // })
+              await entity.handleMessage()
+              await handleMessage.messageProcessed()
             } catch (e) {
               logger.error(` HandleMessage Error ${e}`)
               return false

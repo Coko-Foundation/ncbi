@@ -47,6 +47,7 @@ const Root = styled.div`
 const RightComponent = styled.div`
   align-items: center;
   display: flex;
+  margin-left: auto;
 `
 
 const Separator = styled.div`

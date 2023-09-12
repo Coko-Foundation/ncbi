@@ -33,17 +33,22 @@ input SearchModelInput {
 
 input OperatorInput {
   fullSearch: String
-  ne: String
   eq: String
   noteq: String
   is: Boolean
+  in: [String]
+  notin: [String]
   le: String
   lt: String
   ge: String
   gt: String
   contains: String
   notContains: String
+  containsAll: String
+  containsAny: String
+  containsNone: String
   beginsWith: String
+  endsWith: String
 }
 
 type Grant {
@@ -79,4 +84,11 @@ enum UserStatus {
   unverified
   disabled
   rejected
+}
+
+type ObjectOutput {
+  id: ID!
+}
+extend type Subscription {
+  objectUpdated(id: ID): ObjectOutput!
 }

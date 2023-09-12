@@ -88,6 +88,7 @@ services:
       - KAFKA_URL=${KAFKA_URL}
       - DISABLE_FTP=${DISABLE_FTP}
     volumes:
+      - /tmp:/tmp
       - ./config:/home/node/app/config
       - ./server:/home/node/app/server
 
@@ -99,6 +100,8 @@ services:
       - POSTGRES_USER=${POSTGRES_USER:-dev}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
       - POSTGRES_DB=${POSTGRES_DB:-ncbi_dev}
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
 
   ftpd_server:
     image: stilliard/pure-ftpd
@@ -121,3 +124,15 @@ services:
     # also for ssl/tls:
     #      ADDED_FLAGS: "--tls=2"
     restart: always
+
+  promtail:
+    image: grafana/promtail:2.8.3
+    volumes:
+      - ./promtail-local-config.yaml:/etc/promtail/config.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: [-config.file=/etc/promtail/config.yaml, -config.expand-env=true]
+    environment:
+      LOKI_URL: ${LOKI_URL:-http://localhost::3100/loki/api/v1/push}
+      LOKI_USER_NAME: ${LOKI_USER_NAME:-loki_user}
+      LOKI_USER_PASS: ${LOKI_USER_PASS:-loki_password}
+      LOKI_TENANT_NAME: ${LOKI_TENANT_NAME:-application_name}

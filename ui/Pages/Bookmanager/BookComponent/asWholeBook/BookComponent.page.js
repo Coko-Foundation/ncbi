@@ -44,15 +44,15 @@ const BookComponentManager = () => {
   )
 
   const differentOrganizations =
-    !!bookData?.getBook.organisation.id &&
-    organizationId !== bookData?.getBook.organisation.id
+    !!bookData?.getBook.results.organisation.id &&
+    organizationId !== bookData?.getBook.results.organisation.id
 
   const { data: organizationData } = useQuery(GET_ORGANIZATION, {
     variables: { id: organizationId },
   })
 
   const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
-    variables: { id: bookData?.getBook.organisation.id },
+    variables: { id: bookData?.getBook.results.organisation.id },
     skip: !differentOrganizations,
   })
 
@@ -76,7 +76,7 @@ const BookComponentManager = () => {
   })
 
   /* DATA WRANGLING */
-  const book = bookData?.getBook
+  const book = bookData?.getBook.results
 
   const workflow = book?.workflow
   // const isWord = workflow === 'word'

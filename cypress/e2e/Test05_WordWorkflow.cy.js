@@ -203,11 +203,10 @@ describe('Testing word workflow', () => {
     cy.contains('div', 'Part32')
   })
 
-  // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('checking if values are retained part data', () => {
+  it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.contains('div', 'Part32').click()
+    cy.get('[data-test-id="chapter-title-Part32"]').click({ force: true })
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -219,12 +218,12 @@ describe('Testing word workflow', () => {
     // No contributors added yet
   })
 
-  // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('updating parts', () => {
+  it('updating parts', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.contains('div', 'Part32').click()
+    // cy.contains('div', 'Part32').click()
+    cy.get('[data-test-id="chapter-title-Part32"]').click({ force: true })
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
       `{backspace}{backspace}45`,
@@ -238,11 +237,11 @@ describe('Testing word workflow', () => {
     cy.wait('@gqlGetOrganisationQuery')
   })
 
-  // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('checking updated file and deleting contributors', () => {
+  it('checking updated file and deleting contributors', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.contains('div', 'Part45').click({ force: true })
+    // cy.contains('div', 'Part45').click({ force: true })
+    cy.get('[data-test-id="chapter-title-Part45"]').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
       'have.value',
@@ -264,12 +263,11 @@ describe('Testing word workflow', () => {
     cy.wait('@gqlGetOrganisationQuery')
   })
 
-  // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('uploading converted file and checking metadata', () => {
+  it('uploading converted file and checking metadata', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.get('[class*=Status__Root]').click()
+    cy.get('[class*=Status__Root]').click({ force: true })
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
@@ -385,8 +383,7 @@ describe('Testing word workflow', () => {
       .should('be.disabled')
   })
 
-  // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('checking if files are uploaded into their sections properly', () => {
+  it('checking if files are uploaded into their sections properly', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
@@ -421,7 +418,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.contains('glossary.docx').click()
+    cy.get('[data-test-id="chapter-title-Untitled"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
@@ -442,6 +439,9 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="-tab"]:nth(1)').should('have.text', 'body').click()
 
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
+
     cy.get(
       '[data-test-id="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file-wrapper"]',
     ).should('exist')
@@ -454,8 +454,7 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="chapter-title-Glossary Test"]').should('exist')
   })
 
-  // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('checking versions in supplementary files', () => {
+  it('checking versions in supplementary files', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
@@ -472,8 +471,7 @@ describe('Testing word workflow', () => {
   })
 })
 
-// eslint-disable-next-line jest/no-disabled-tests
-describe.skip('User tests', () => {
+describe('User tests', () => {
   let componentUrl = ''
 
   beforeEach(() => {
@@ -502,8 +500,7 @@ describe.skip('User tests', () => {
     cy.contains('div', 'Request Submitted')
   })
 
-  // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('accepting the user', () => {
+  it('accepting the user', () => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
     cy.wait('@gqlgetOrganisationsQuery')
@@ -538,8 +535,7 @@ describe.skip('User tests', () => {
     })
   })
 
-  // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('checking book component as an editor of the component', () => {
+  it('checking book component as an editor of the component', () => {
     cy.visit(componentUrl)
     cy.get('input[name="username"]').type(generalUser.username)
     cy.get('input[name="password"]').type(generalUser.password)
@@ -547,7 +543,7 @@ describe.skip('User tests', () => {
     // cy.get('[data-test-id="preview-tab"]').should('exist')
     cy.get('[data-test-id="team-tab"]').should('exist')
     cy.get('[data-test-id="files-tab"]').should('exist')
-    cy.get('[data-test-id="files-tab"]').click()
+    cy.get('[data-test-id="files-tab"]').click({ force: true })
     cy.contains('a', 'bgd-biotin.docx')
     cy.get('[data-test-id="metadata-tab"]').should('exist')
     cy.get('[data-test-id="errors-tab"]').should('exist')
@@ -580,8 +576,7 @@ describe.skip('User tests', () => {
     cy.get('[data-test-id="book-toc"]').should('exist')
   })
 
-  // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Errors tab and help pannel', () => {
+  it('Errors tab and help pannel', () => {
     cy.login(admin)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()

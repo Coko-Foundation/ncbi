@@ -22,16 +22,18 @@ const CREATE_BOOK = gql`
 const GET_BOOK = gql`
   query($id: ID!) {
     getBook(id: $id) {
-      id
-      title
-      bookComponents {
+      results {
         id
-      }
-      publishedDate
-      settings {
-        toc {
-          add_body_to_parts
-          group_chapters_in_parts
+        title
+        bookComponents {
+          id
+        }
+        publishedDate
+        settings {
+          toc {
+            add_body_to_parts
+            group_chapters_in_parts
+          }
         }
       }
     }

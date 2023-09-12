@@ -6,7 +6,14 @@ const connectKafka = require('./services/kafkaService/kafka')
 
 const ScheduledTaskService = require('./services/scheduledTaskService')
 
+const PgBossService = require('./services/pgBossService/pgBossService')
+
 connectKafka()
+
+// eslint-disable-next-line padding-line-between-statements
+;(async () => {
+  await PgBossService.getInstance()
+})()
 
 // ScheduledTaskService.sendTocXML('0 2 * * *', { scheduled: true })
 

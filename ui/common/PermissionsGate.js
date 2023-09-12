@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-no-useless-fragment */
 /* eslint-disable react/prop-types */
 import React, { cloneElement } from 'react'
 import { useParams } from 'react-router-dom'

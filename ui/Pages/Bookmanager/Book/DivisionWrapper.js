@@ -5,10 +5,8 @@
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { th, grid } from '@pubsweet/ui-toolkit'
-import debounce from 'lodash/debounce'
 
 import DivisionContainer from './DivisionContainer'
-import Search from '../../../components/common/Search'
 import { Button, ButtonGroup, Checkbox } from '../../../components'
 
 import { getDivisionFlatOrderedList } from '../bookManagerFunctions'
@@ -94,6 +92,7 @@ const DivisionWrapper = ({
 
   const handlesSearchCallback = React.useCallback(
     e => {
+      setSelectedValue(e)
       const indx = []
 
       rootComponentsList.forEach((el, i) => {
@@ -114,16 +113,6 @@ const DivisionWrapper = ({
     },
     [selectedValue, rootComponentsList],
   )
-
-  const handleSearchDivision = e => {
-    setSelectedValue(e)
-
-    if (e === '') {
-      setIndexes([])
-    } else {
-      handlesSearchCallback(e)
-    }
-  }
 
   useEffect(() => {
     if (indexes && indexes.length > 0) {
@@ -180,63 +169,6 @@ const DivisionWrapper = ({
             </ButtonGroup>
           </Container>
         )}
-
-        <Container onClick={e => e.stopPropagation()}>
-          <Search
-            id="header-search"
-            name=""
-            placeholder="Search"
-            //   onChange={debounce(v => handleSearchDivision(v, section), 1000)}
-            triggerSearch={debounce(v => {
-              handleSearchDivision(v, section)
-            }, 700)}
-            type="text"
-            value={selectedValue}
-          />
-
-          {selectedValue !== '' && (
-            <Button
-              disabled={indexes.length > 0 ? currentIndex === indexes[0] : true}
-              onClick={e => {
-                e.stopPropagation()
-                const inx = indexes.findIndex(i => i === currentIndex)
-                setCurrentIndex(indexes[inx - 1])
-              }}
-              outline
-              status="primary"
-            >
-              Previous
-            </Button>
-          )}
-          {selectedValue !== '' && (
-            <Button
-              disabled={
-                indexes.length > 0
-                  ? currentIndex === indexes[indexes.length - 1]
-                  : true
-              }
-              onClick={e => {
-                e.stopPropagation()
-                const inx = indexes.findIndex(i => i === currentIndex)
-                setCurrentIndex(indexes[inx + 1])
-              }}
-              outline
-              status="primary"
-            >
-              Next
-            </Button>
-          )}
-          {selectedValue !== '' && indexes.length === 0 && (
-            <small>
-              <i>No results found</i>
-            </small>
-          )}
-          {selectedValue !== '' && indexes.length > 0 && (
-            <small>
-              <i>{indexes.length} results</i>
-            </small>
-          )}
-        </Container>
       </DivisionHeader>
 
       <DivisionContainer
