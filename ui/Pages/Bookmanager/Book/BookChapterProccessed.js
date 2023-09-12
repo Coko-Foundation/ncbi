@@ -153,6 +153,7 @@ const BookManagerPage = ({
   setAppliedSearchQueryParams,
   setSearchCriteria,
   setSearchQueryParams,
+  setShowingSearch,
   skipEntries,
   subscribeToMore,
   totalRecords,
@@ -1030,6 +1031,7 @@ const BookManagerPage = ({
   }
 
   const handleClear = () => {
+    setShowingSearch(false)
     setSearchOrFilterActive(false)
     setAppliedSearchQueryParams(null)
 
