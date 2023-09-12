@@ -88,6 +88,12 @@ const BookManagerPage = ({
     )
   }, [data, searchBookComponentsData])
 
+  useEffect(() => {
+    if (!showingSearch) {
+      setSearchBookComponentsData(null)
+    }
+  }, [showingSearch])
+
   if (loading) return <Spinner label="Loading data..." pageLoader />
 
   const handleTabChange = async selectedTab => {
@@ -203,6 +209,7 @@ const BookManagerPage = ({
         setAppliedSearchQueryParams={setAppliedSearchQueryParams}
         setSearchCriteria={setSearchCriteria}
         setSearchQueryParams={setSearchQueryParams}
+        setShowingSearch={setShowingSearch}
         skipEntries={skip}
         subscribeToMore={subscribeToMore}
         totalRecords={totalRecords}
