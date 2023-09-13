@@ -4,6 +4,7 @@ const {
   FileVersion,
   SourceConvertedFile,
   Book,
+  PublishedFileVersion,
 } = require('@pubsweet/models')
 
 const {
@@ -90,6 +91,18 @@ class UpdateStatus {
     })
 
     await book.updateStatus(this.transaction)
+
+    if (this.status === 'published' && convertedFile) {
+      await PublishedFileVersion.query(this.transaction).insert({
+        bookId: book.id,
+        bookComponentId: this.object.id,
+        fileVersionId: convertedFile.id,
+        bookComponentVersionName: this.object.versionName,
+        versionName: convertedFile.versionName,
+        bookMetadata: book.metadata,
+        bookComponentMetadata: this.object.metadata,
+      })
+    }
 
     logger.info(
       `BookComponent ${this.object.id} has been updated successfully with status: ${this.status}`,
