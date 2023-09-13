@@ -1992,6 +1992,30 @@ const CREATE_NEW_BOOK_VERSION = gql`
   }
 `
 
+const MOVE_ABOVE = gql`
+  mutation MoveAbove($input: MoveComponentInput!) {
+    moveAbove(input: $input) {
+      id
+    }
+  }
+`
+
+const MOVE_BELOW = gql`
+  mutation MoveBelow($input: MoveComponentInput!) {
+    moveBelow(input: $input) {
+      id
+    }
+  }
+`
+
+const MOVE_INSIDE = gql`
+  mutation MoveInside($input: MoveComponentInput!) {
+    moveInsidePart(input: $input) {
+      id
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -2038,4 +2062,7 @@ export default {
   GET_GLOBAL_TEAMS,
   GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS,
   CREATE_NEW_BOOK_VERSION,
+  MOVE_ABOVE,
+  MOVE_BELOW,
+  MOVE_INSIDE,
 }

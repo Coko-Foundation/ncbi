@@ -1,10 +1,19 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
-import { useLazyQuery, useQuery } from '@apollo/client'
+import { useLazyQuery, useQuery, useMutation } from '@apollo/client'
+
 import query from './graphql'
 import { Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
 import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
+
+const {
+  GET_BOOK,
+  SEARCH_BOOK_COMPONENTS,
+  MOVE_ABOVE,
+  MOVE_BELOW,
+  MOVE_INSIDE,
+} = query
 
 const BookManagerPage = ({
   history,
@@ -39,7 +48,7 @@ const BookManagerPage = ({
   const [changingSearchPage, setChangingSearchPage] = useState(false)
 
   const { data, loading, subscribeToMore, fetchMore, refetch } = useQuery(
-    query.GET_BOOK,
+    GET_BOOK,
     {
       variables: {
         id: bookId,
@@ -61,7 +70,7 @@ const BookManagerPage = ({
   const [
     searchBookComponents,
     { loading: loadingSearchResults, fetchMore: searchMore },
-  ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
+  ] = useLazyQuery(SEARCH_BOOK_COMPONENTS, {
     variables: {
       input: searchQueryParams,
     },
@@ -72,6 +81,24 @@ const BookManagerPage = ({
     },
     fetchPolicy: 'no-cache',
   })
+
+  const moveMutationOptions = {
+    refetchQueries: [
+      {
+        query: GET_BOOK,
+        variables: {
+          id: bookId,
+          divisionLabel: activeTab,
+          skip,
+          take: PAGE_SIZE,
+        },
+      },
+    ],
+  }
+
+  const [moveAbove] = useMutation(MOVE_ABOVE, moveMutationOptions)
+  const [moveBelow] = useMutation(MOVE_BELOW, moveMutationOptions)
+  const [moveInside] = useMutation(MOVE_INSIDE, moveMutationOptions)
 
   useEffect(() => {
     setCurrentPages({ ...currentPages, [activeTab]: skip / PAGE_SIZE + 1 })
@@ -185,20 +212,54 @@ const BookManagerPage = ({
     setChangingSearchPage(false)
   }
 
+  const handleReorder = (dragId, dropId, actionType) => {
+    // console.log(`Move ${dragId} ${actionType} ${dropId}`)
+
+    const actionTypeValues = ['above', 'below', 'inside']
+
+    if (!actionType || !actionTypeValues.includes(actionType)) {
+      console.error(`Hanlde reorder: Invalid action type "${actionType}"`)
+      return
+    }
+
+    const variables = {
+      variables: {
+        input: {
+          componentIds: [dragId],
+          targetId: dropId,
+        },
+      },
+    }
+
+    let mutationToRun
+
+    if (actionType === 'above') mutationToRun = moveAbove
+    if (actionType === 'inside') mutationToRun = moveInside
+    if (actionType === 'below') mutationToRun = moveBelow
+
+    mutationToRun(variables)
+  }
+
   const chapterIndependently =
     data?.getBook.results.settings.chapterIndependently
+
+  const canDragAndDrop =
+    activeTab === ('frontMatter' || 'backMatter') ||
+    data?.getBook?.results?.settings?.toc?.order_chapters_by === 'manual'
 
   if (chapterIndependently)
     return (
       <BookChapterProccessed
         activeTab={activeTab}
         appliedSearchQueryParams={appliedSearchQueryParams}
+        canDragAndDrop={canDragAndDrop}
         currentPages={currentPages}
         data={data}
         fetchMore={fetchMore}
         loadingSearchResults={loadingSearchResults || changingSearchPage}
         onAfterSearchAction={handleAfterSearchAction}
         onPageChange={handlePageChange}
+        onReorder={handleReorder}
         onSkipEntriesChange={setSkip}
         onTabChange={handleTabChange}
         pageSize={PAGE_SIZE}

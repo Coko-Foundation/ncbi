@@ -10,6 +10,8 @@ export const DublicateChapter = () => <TOCLabel duplicate />
 
 export const MissingTOC = () => <TOCLabel missing />
 
+export const MissingAndExcludedTOC = () => <TOCLabel excluded missing />
+
 export default {
   component: TOCLabel,
   title: 'Common/Toc Label ',
