@@ -206,7 +206,7 @@ describe('Testing word workflow', () => {
   it('checking if values are retained part data', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
-    cy.get('[data-test-id="chapter-title-Part32"]').click({ force: true })
+    cy.get('[title="Part32"] span a').click({ force: true })
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -223,7 +223,9 @@ describe('Testing word workflow', () => {
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
     // cy.contains('div', 'Part32').click()
-    cy.get('[data-test-id="chapter-title-Part32"]').click({ force: true })
+    cy.get('[title="Part32"] span a').click({ force: true })
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(1000)
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type(
       `{backspace}{backspace}45`,
@@ -241,7 +243,7 @@ describe('Testing word workflow', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     // cy.contains('div', 'Part45').click({ force: true })
-    cy.get('[data-test-id="chapter-title-Part45"]').click({ force: true })
+    cy.get('[title="Part45"] span a').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
       'have.value',
@@ -418,7 +420,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.get('[data-test-id="chapter-title-Untitled"]').click()
+    cy.get('[title="Untitled"]').click()
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
@@ -433,9 +435,7 @@ describe('Testing word workflow', () => {
       .should('have.text', 'front Matter')
       .click()
 
-    cy.get('[data-test-id="chapter-title-Frontmatter Part Test"]').should(
-      'exist',
-    )
+    cy.get('[title="Frontmatter Part Test"]').should('exist')
 
     cy.get('[data-test-id="-tab"]:nth(1)').should('have.text', 'body').click()
 
@@ -443,7 +443,7 @@ describe('Testing word workflow', () => {
     cy.wait(2000)
 
     cy.get(
-      '[data-test-id="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file-wrapper"]',
+      '[title="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file"]',
     ).should('exist')
 
     cy.get('[data-test-id="-tab"]')
@@ -451,7 +451,7 @@ describe('Testing word workflow', () => {
       .should('have.text', 'back Matter')
       .click()
 
-    cy.get('[data-test-id="chapter-title-Glossary Test"]').should('exist')
+    cy.get('[title="Glossary Test"]').should('exist')
   })
 
   it('checking versions in supplementary files', () => {

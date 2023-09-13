@@ -97,11 +97,17 @@ describe('Ordering chapters', () => {
   })
 
   it('Validate Order by Title', () => {
-    cy.get('[data-type="chapter"]:nth(0)').contains('B sample chapter')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(1)').contains(
+      'B sample chapter',
+    )
 
-    cy.get('[data-type="chapter"]:nth(1)').contains('C sample chapter')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(2)').contains(
+      'C sample chapter',
+    )
 
-    cy.get('[data-type="chapter"]:nth(2)').contains('New title for chapter 1')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(3)').contains(
+      'New title for chapter 1',
+    )
   })
 
   it('Ordering by label ascending', () => {
@@ -117,11 +123,17 @@ describe('Ordering chapters', () => {
   })
 
   it('Validate Order by label ascending', () => {
-    cy.get('[data-type="chapter"]:nth(0)').contains('New title for chapter 1')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(1)').contains(
+      'New title for chapter 1',
+    )
 
-    cy.get('[data-type="chapter"]:nth(1)').contains('B sample chapter')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(2)').contains(
+      'B sample chapter',
+    )
 
-    cy.get('[data-type="chapter"]:nth(2)').contains('C sample chapter')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(3)').contains(
+      'C sample chapter',
+    )
   })
 
   it('Ordering by document label descending', () => {
@@ -138,11 +150,17 @@ describe('Ordering chapters', () => {
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(2000)
 
-    cy.get('[data-type="chapter"]:nth(0)').contains('C sample chapter')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(1)').contains(
+      'C sample chapter',
+    )
 
-    cy.get('[data-type="chapter"]:nth(1)').contains('B sample chapter')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(2)').contains(
+      'B sample chapter',
+    )
 
-    cy.get('[data-type="chapter"]:nth(2)').contains('New title for chapter 1')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(3)').contains(
+      'New title for chapter 1',
+    )
   })
 
   it('Ordering by date', () => {
@@ -159,10 +177,16 @@ describe('Ordering chapters', () => {
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(2000)
 
-    cy.get('[data-type="chapter"]:nth(0)').contains('New title for chapter 1')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(1)').contains(
+      'New title for chapter 1',
+    )
 
-    cy.get('[data-type="chapter"]:nth(1)').contains('C sample chapter')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(2)').contains(
+      'C sample chapter',
+    )
 
-    cy.get('[data-type="chapter"]:nth(2)').contains('B sample chapter')
+    cy.get('.ant-tree-list-holder-inner > :nth-child(3)').contains(
+      'B sample chapter',
+    )
   })
 })

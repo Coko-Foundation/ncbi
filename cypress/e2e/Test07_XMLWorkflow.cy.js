@@ -155,11 +155,11 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
     cy.get('[data-test-id="save-book-metadata"]').click({ force: true })
     cy.wait('@gqlGetOrganisationQuery')
-    cy.get('[data-test-id="chapter-title-Part32"]').should('exist')
+    cy.get('[title="Part32"] span a').should('exist')
   })
 
   it('checking if values are retained part data', () => {
-    cy.get('[data-test-id="chapter-title-Part32"]').click({ force: true })
+    cy.get('[title="Part32"] span a').click({ force: true })
     cy.contains('[data-test-id="title-editor"] .ProseMirror', 'Part32')
 
     cy.get('[name="metadata.editor[0].surname"]').should('have.value', 'doe')
@@ -173,7 +173,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('updating parts', () => {
-    cy.get('[data-test-id="chapter-title-Part32"]').click({ force: true })
+    cy.get('[title="Part32"] span a').click({ force: true })
 
     cy.get('[data-test-id="title-editor"] div.ProseMirror')
       .type('{selectall}{del}')
@@ -188,7 +188,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('checking updated file and deleting contributors', () => {
-    cy.get('[data-test-id="chapter-title-Part45"]').click({ force: true })
+    cy.get('[title="Part45"] span a').click({ force: true })
 
     cy.get('[name="metadata.editor[0].surname"]').should(
       'have.value',
@@ -210,7 +210,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
   })
 
   it('Checking parts styling', () => {
-    cy.get('[data-test-id="chapter-title-Part45"]').click({ force: true })
+    cy.get('[title="Part45"] span a').click({ force: true })
 
     cy.get('button[title="Toggle strong"]').click()
     cy.get('[data-test-id="title-editor"] div.ProseMirror').type('Bold')
