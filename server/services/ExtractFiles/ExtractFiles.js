@@ -77,12 +77,15 @@ class ExtractFiles {
       ) {
         fetchedJob = await boss.fetchCompleted('ftp-queue', 1)
 
+        logger.info(`fetched job : ${JSON.stringify(fetchedJob)}`)
+
         if (fetchedJob && fetchedJob[0].data) {
           fetchedJob =
             fetchedJob[0].data.request.id === publishedJobId ? fetchedJob : null
         }
 
         await new Promise(resolve => setTimeout(resolve, 1000)) // Wait before fetching again
+        logger.info('check again')
       }
 
       boss.complete(publishedJobId)
