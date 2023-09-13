@@ -59,6 +59,7 @@ class PackageCollection {
       },
       {
         onComplete: true,
+        expireInHours: 4,
       },
     )
   }

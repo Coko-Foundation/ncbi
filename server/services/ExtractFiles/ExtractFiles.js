@@ -65,6 +65,7 @@ class ExtractFiles {
         },
         {
           onComplete: true,
+          expireInHours: 4,
         },
       )
 
