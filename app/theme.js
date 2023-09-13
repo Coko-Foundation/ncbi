@@ -34,6 +34,7 @@ const edits = {
 
   navColor: '#eeeeee',
 
+  colorBackgroundHue: '#F7F7F7',
   colorApprove: '#578000',
   colorBorder: '#aeb0b5',
   colorBlue: '#0071BC',

@@ -3,13 +3,17 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable react/prop-types */
 /* eslint-disable no-console */
+
+// #region imports
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
-import cloneDeep from 'lodash/cloneDeep'
-import { grid } from '@pubsweet/ui-toolkit'
 import moment from 'moment-timezone'
+import cloneDeep from 'lodash/cloneDeep'
+import isEmpty from 'lodash/isEmpty'
+
+import { grid } from '@pubsweet/ui-toolkit'
 
 import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
@@ -21,7 +25,7 @@ import {
   Button,
   ButtonGroup,
   Checkbox,
-  DragAndDrop,
+  // DragAndDrop,
   FixedLoader,
   Notification,
   Select,
@@ -31,13 +35,16 @@ import {
 } from '../../../components'
 import Search from '../../../components/common/Search'
 
-import {
-  disableReloadPreview,
-  disabledSubmit,
-  disablePublish,
-} from '../../../common/statusActions'
+// import {
+//   disableReloadPreview,
+//   disabledSubmit,
+//   disablePublish,
+// } from '../../../common/statusActions'
 
-import { ConfirmPublishing, ConfirmReviewPublish } from '../BookComponent'
+import {
+  ConfirmPublishing,
+  // ConfirmReviewPublish
+} from '../BookComponent'
 import {
   BookMetadata,
   BookSettings,
@@ -60,7 +67,9 @@ import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
 import SearchResultList from '../Search/SearchResultList'
 import DateRangePicker from '../../../components/common/DateRangePicker'
+// #endregion imports
 
+// #region styled
 const Root = styled.div`
   display: flex;
   flex-direction: column;
@@ -130,19 +139,116 @@ const StyledSelect = styled(Select)`
     flex-wrap: no-wrap;
   }
 `
+// #endregion styled
 
 const PART = 'part'
-// eslint-disable-next-line no-unused-vars
-const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
+
+// #region status actions
+export const disableReloadPreview = ({
+  status,
+  hasConvertedFile,
+  convertedFileStatus,
+  hasSourceFile,
+  sourceFileStatus,
+  // sourceFiles = [],
+  // convertedFile = [],
+}) => {
+  if (['preview', 'approved'].includes(status)) {
+    return false
+  }
+
+  if (status === 'converting' || (status === 'failed' && !hasConvertedFile))
+    return true
+
+  if (!hasConvertedFile) {
+    return true
+  }
+
+  if (
+    hasConvertedFile &&
+    ['new-upload', 'failed', 'loading-errors'].includes(convertedFileStatus)
+  ) {
+    return false
+  }
+
+  if (hasSourceFile && sourceFileStatus === 'new-upload') {
+    return true
+  }
+
+  // if (inReviewConverting({ status, sourceFiles, convertedFile })) return true
+
+  return [
+    'submision-errors',
+    'conversion-errors',
+    'error',
+    'converting',
+    'loading-preview',
+    'failed',
+    'tagging',
+    'publishing',
+    'published',
+    'new-book',
+    'publish-failed',
+  ].includes(status)
+}
+
+export const disabledSubmit = ({
+  status,
+  hasSourceFile,
+  sourceFileStatus,
+  // sourceFiles = []
+}) => {
+  if (!hasSourceFile) {
+    return true
+  }
+
+  if (
+    status === 'tagging' ||
+    (status === 'new-upload' && sourceFileStatus === 'new-upload') ||
+    status === 'failed'
+  ) {
+    return false
+  }
+
+  if (status === 'in-review') {
+    return sourceFileStatus !== 'new-upload'
+  }
+
+  return true
+}
+
+export const disablePublish = ({
+  url,
+  status,
+  // sourceFiles = [],
+  // convertedFile = [],
+}) => {
+  // if we have preview link
+  if (!isEmpty(url)) {
+    return ![
+      'published',
+      'in-review',
+      'preview',
+      'approved',
+      'publish-failed',
+    ].includes(status)
+    // || inReviewConverting({ status, sourceFiles, convertedFile })
+  }
+
+  return true
+}
+// #endregion status actions
 
 const BookManagerPage = ({
   activeTab,
   appliedSearchQueryParams,
+  canDragAndDrop,
   currentPages,
   data,
   loadingSearchResults,
   onAfterSearchAction,
   onPageChange,
+  onReorder,
   onSkipEntriesChange,
   onTabChange,
   pageSize,
@@ -163,7 +269,7 @@ const BookManagerPage = ({
   const client = useApolloClient()
 
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
-  const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
+  // const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([])
   const [collapseAll, setCollapseAll] = useState(true)
@@ -367,7 +473,7 @@ const BookManagerPage = ({
     })
       .then(() => {
         setConfirmIsOpen(false)
-        setReviewConfirmIsOpen(false)
+        // setReviewConfirmIsOpen(false)
         setSelectedRows([])
         if (searchOrFilterActive) onAfterSearchAction()
       })
@@ -383,113 +489,6 @@ const BookManagerPage = ({
   const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
     RECONVERT_FILE,
   )
-
-  // eslint-disable-next-line no-unused-vars
-  const handleUpdateOrder = ({
-    // listId: divisionId,
-    index,
-    row: { id, partId, divisionId },
-  }) => {
-    const correctDivision =
-      divisionId &&
-      data.getBook.results.divisions.findIndex(x => x.id === divisionId) > -1
-
-    const correctPart = partId
-      ? data.getBook.results.parts.findIndex(x => x.id === partId) > -1
-      : true
-
-    const div =
-      divisionId &&
-      data.getBook.results.divisions.find(x => x.id === divisionId)
-
-    let idPart = partId
-
-    if (div.label !== 'body') {
-      idPart = null
-    }
-
-    if (correctDivision && correctPart) {
-      //   try {
-      //     const dataUpdate = cloneDeep(data)
-
-      //     const updatedData = casheUpdate({
-      //       dataUpdate: dataUpdate.getBook.results,
-      //       divisionId,
-      //       id,
-      //       index: index < 0 ? 0 : index,
-      //       partId: partId || null,
-      //     })
-
-      //     client.writeQuery({
-      //       data: cloneDeep({ getBook: updatedData }),
-      //       query: query.GET_BOOK_USERS,
-      //       variables: {
-      //         id: data.getBook.id,
-      //         input: {
-      //           skip: 0,
-      //           sort: { direction: 'asc', field: ['username'] },
-      //           take: 10,
-      //         },
-      //       },
-      //     })
-      //   } catch (error) {
-      //     console.error(error)
-      //     // expected output: ReferenceError: nonExistentFunction is not defined
-      //     // Note - error messages will vary depending on browser
-      //   }
-
-      updateBookComponentOrder({
-        refetchQueries: [
-          {
-            query: GET_BOOK,
-            variables: {
-              id: bookId,
-              divisionLabel: activeTab,
-              skip: skipEntries,
-              take: pageSize,
-            },
-          },
-          //   'BookManagerPage_getBook',
-        ],
-        variables: {
-          bookId,
-          divisionId,
-          ids: [id],
-          index: index + skipEntries,
-          partId: idPart,
-        },
-      })
-        .then(() => {
-          if (searchOrFilterActive) onAfterSearchAction()
-        })
-        .catch(res => {
-          console.error(res)
-
-          Notification({
-            message: 'Could not update order',
-            type: 'danger',
-            title: 'Error',
-          })
-        })
-        .finally(() => {
-          setIsMoved(isMoved + 1)
-        })
-    } else {
-      if (!correctDivision) {
-        Notification({
-          type: 'warning',
-          message: 'Cant drop outside divisions',
-        })
-      }
-
-      if (!correctPart) {
-        Notification({
-          type: 'warning',
-          message: 'Cant drop in a chapter',
-        })
-      }
-    }
-  }
 
   const handleReloadPreview = () => {
     if (chapterProcessedSourceType) {
@@ -526,9 +525,10 @@ const BookManagerPage = ({
 
   const handlePublish = () => {
     if (chapterProcessedSourceType) {
-      data?.getBook.results.settings.approvalPreviewer
-        ? setReviewConfirmIsOpen(true)
-        : setConfirmIsOpen(true)
+      // data?.getBook.results.settings.approvalPreviewer
+      //   ? setReviewConfirmIsOpen(true)
+      //   : setConfirmIsOpen(true)
+      setConfirmIsOpen(true)
     } else {
       setBookSourceTypeModalIsOpen(true)
     }
@@ -590,7 +590,7 @@ const BookManagerPage = ({
     selectedRows.length > 0 &&
     selectedRows.filter(x =>
       disablePublish({
-        url: x.metadata.url,
+        url: x.previewLink,
         status: x.status,
         sourceFiles: x.sourceFiles,
         convertedFile: x.convertedFile,
@@ -640,96 +640,96 @@ const BookManagerPage = ({
       bookComponentId: selectedRows.map(x => x.id),
     }) && data?.getBook.results.settings.approvalOrgAdminEditor
 
-  const getReviewData = () => {
-    const userRoles = data?.getBook.results.teams.filter(
-      item => item.role === 'previewer',
-    )
+  // const getReviewData = () => {
+  //   const userRoles = data?.getBook.results.teams.filter(
+  //     item => item.role === 'previewer',
+  //   )
 
-    const users = userRoles[0]?.members.filter(
-      user => user.status === 'enabled',
-    )
+  //   const users = userRoles[0]?.members.filter(
+  //     user => user.status === 'enabled',
+  //   )
 
-    const bookPreviewers = users?.map(function getUser(item) {
-      return {
-        id: item.user.id,
-        name: `${item.user.givenName} ${item.user.surname}`,
-      }
-    })
+  //   const bookPreviewers = users?.map(function getUser(item) {
+  //     return {
+  //       id: item.user.id,
+  //       name: `${item.user.givenName} ${item.user.surname}`,
+  //     }
+  //   })
 
-    const reviewData = selectedRows.map(component => {
-      const userRolesComp = component.teams.filter(
-        item => item.role === 'previewer',
-      )
+  //   const reviewData = selectedRows.map(component => {
+  //     const userRolesComp = component.teams.filter(
+  //       item => item.role === 'previewer',
+  //     )
 
-      const usersComp = userRolesComp[0]?.members.filter(
-        user => user.status === 'enabled',
-      )
+  //     const usersComp = userRolesComp[0]?.members.filter(
+  //       user => user.status === 'enabled',
+  //     )
 
-      const bookCompPreviewers = usersComp?.map(function getUser(item) {
-        return {
-          id: item.user.id,
-          name: `${item.user.givenName} ${item.user.surname}`,
-        }
-      })
+  //     const bookCompPreviewers = usersComp?.map(function getUser(item) {
+  //       return {
+  //         id: item.user.id,
+  //         name: `${item.user.givenName} ${item.user.surname}`,
+  //       }
+  //     })
 
-      if (component.status === 'preview') {
-        return {
-          id: component.id,
-          title: component.title,
-          approved: 'No review requested',
-          revise: '',
-          pending: '',
-        }
-      }
+  //     if (component.status === 'preview') {
+  //       return {
+  //         id: component.id,
+  //         title: component.title,
+  //         approved: 'No review requested',
+  //         revise: '',
+  //         pending: '',
+  //       }
+  //     }
 
-      const approved = component.reviewsResponse.filter(
-        item => item.decision === 'approve',
-      )
+  //     const approved = component.reviewsResponse.filter(
+  //       item => item.decision === 'approve',
+  //     )
 
-      const revised = component.reviewsResponse.filter(
-        item => item.decision === 'requestChanges',
-      )
+  //     const revised = component.reviewsResponse.filter(
+  //       item => item.decision === 'requestChanges',
+  //     )
 
-      const pending = component.reviewsResponse.filter(
-        item => item.decision === null,
-      )
+  //     const pending = component.reviewsResponse.filter(
+  //       item => item.decision === null,
+  //     )
 
-      const allPreviewers = [
-        ...(bookCompPreviewers || []),
-        ...(bookPreviewers || []),
-      ]
+  //     const allPreviewers = [
+  //       ...(bookCompPreviewers || []),
+  //       ...(bookPreviewers || []),
+  //     ]
 
-      const approvedUsers = getUserList(approved, allPreviewers)
-      const pendingUsers = getUserList(pending, allPreviewers)
-      const revisedUsers = getUserList(revised, allPreviewers)
+  //     const approvedUsers = getUserList(approved, allPreviewers)
+  //     const pendingUsers = getUserList(pending, allPreviewers)
+  //     const revisedUsers = getUserList(revised, allPreviewers)
 
-      return {
-        id: component.id,
-        title: component.title,
-        approved: approvedUsers,
-        revise: revisedUsers,
-        pending: pendingUsers,
-      }
-    })
+  //     return {
+  //       id: component.id,
+  //       title: component.title,
+  //       approved: approvedUsers,
+  //       revise: revisedUsers,
+  //       pending: pendingUsers,
+  //     }
+  //   })
 
-    return reviewData
-  }
+  //   return reviewData
+  // }
 
-  const getUserList = (users, previewers) => {
-    let userList = ''
+  // const getUserList = (users, previewers) => {
+  //   let userList = ''
 
-    for (let i = 0; i < users.length; i += 1) {
-      const name = previewers.find(x => x.id === users[i].userId)?.name || ''
+  //   for (let i = 0; i < users.length; i += 1) {
+  //     const name = previewers.find(x => x.id === users[i].userId)?.name || ''
 
-      if (users.length > 1 && i < users.length - 1) {
-        userList += `${name}, `
-      } else {
-        userList += `${name} `
-      }
-    }
+  //     if (users.length > 1 && i < users.length - 1) {
+  //       userList += `${name}, `
+  //     } else {
+  //       userList += `${name} `
+  //     }
+  //   }
 
-    return userList
-  }
+  //   return userList
+  // }
 
   const setCollapsedPart = partId => {
     const indx = collapsed.findIndex(x => x === partId)
@@ -1061,9 +1061,6 @@ const BookManagerPage = ({
     setFilterValue(filterName, value)
   }
 
-  const canDragItemsInDivision =
-    data?.getBook?.results?.settings?.toc?.order_chapters_by === 'manual'
-
   const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
     const finalPostObject = {
       bookId: data?.getBook.results.id,
@@ -1290,15 +1287,16 @@ const BookManagerPage = ({
                         addPartFn={addPartFn}
                         allowedStatusesToMove={allowedStatusesToMove}
                         book={data?.getBook.results}
-                        canDragItemsInDivision={canDragItemsInDivision}
+                        canDragAndDrop={canDragAndDrop}
                         collapseAll={collapseAll}
                         collapsed={collapsed}
                         handleCollapseAll={handleCollapseAll}
                         handleDragComponent={handleDragComponent}
                         handleRowClick={handleRowClick}
-                        handleUpdateOrder={handleUpdateOrder}
                         isMoved={isMoved}
                         key={section.id}
+                        onReorder={onReorder}
+                        organizationId={organizationId}
                         section={section}
                         selectAll={selectAll}
                         selectedRows={selectedRows}
@@ -1423,14 +1421,14 @@ const BookManagerPage = ({
           />
         }
       />
-      <ConfirmReviewPublish
+      {/* <ConfirmReviewPublish
         data={getReviewData() || []}
         hasTitle
         modalIsOpen={reviewConfirmIsOpen}
         publishBookComponent={publishBookcompFn}
         publishing={publishing}
         setIsOpen={setReviewConfirmIsOpen}
-      />
+      /> */}
       <ConfirmPublishing
         bookComponents={selectedRows}
         modalIsOpen={confirmIsOpen}
@@ -1442,8 +1440,10 @@ const BookManagerPage = ({
   )
 }
 
-export default props => (
-  <DragAndDrop>
-    <BookManagerPage {...props} />
-  </DragAndDrop>
-)
+// export default props => (
+//   <DragAndDrop>
+//     <BookManagerPage {...props} />
+//   </DragAndDrop>
+// )
+
+export default BookManagerPage

@@ -3,11 +3,15 @@ import React, { useContext } from 'react'
 import { th } from '@pubsweet/ui-toolkit'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
+import {
+  ExclamationCircleOutlined,
+  QuestionCircleFilled,
+} from '@ant-design/icons'
 
 import {
   WarningIcon,
-  QueryIcon,
-  ErrorIcon,
+  // QueryIcon,
+  // ErrorIcon,
   ApproveIcon,
   ReviewIcon,
   ReviseIcon,
@@ -23,10 +27,18 @@ import {
   UnLockIcon,
   ConvertingIcon,
   UnPublishedIcon,
-  VendorIcon,
+  // VendorIcon,
   OpenIssuesIcon,
 } from './Icons'
 import ConstantsContext from '../../app/constantsContext'
+
+const ErrorIcon = styled(ExclamationCircleOutlined)`
+  color: ${th('colorError')};
+`
+
+const VendorIcon = styled(QuestionCircleFilled)`
+  color: ${th('colorWarning')};
+`
 
 const Root = styled.div`
   align-items: center;
@@ -62,7 +74,7 @@ const EmptyIconWrapper = styled.div`
 /**
  * A component that can shows  Status of book and book components
  */
-const Status = ({ status, hideText, ...props }) => {
+const Status = ({ className, status, hideText, ...props }) => {
   let icon, text
   const { locked, type } = props
 
@@ -163,7 +175,8 @@ const Status = ({ status, hideText, ...props }) => {
       break
 
     case Query[0]:
-      icon = !icon ? <QueryIcon /> : icon
+      // icon = !icon ? <QueryIcon /> : icon
+      icon = !icon ? <VendorIcon /> : icon
       text = s(Query[1])
       break
     case Warning[0]:
@@ -330,7 +343,7 @@ const Status = ({ status, hideText, ...props }) => {
   }
 
   return !hideText ? (
-    <Root {...props}>
+    <Root {...props} className={className}>
       <IconWrapper>{icon}</IconWrapper>
       {text}
     </Root>
