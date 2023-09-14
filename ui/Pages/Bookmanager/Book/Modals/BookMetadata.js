@@ -15,6 +15,7 @@ import {
 } from '../../../../components'
 import MetadataForm from '../../../../components/MetadataForm'
 import DisplayInlineEditor from '../../../../components/wax/DisplayInlneEditor'
+import DragAndDrop from '../../../../components/DragAndDrop'
 import {
   bookAPIToBookMetadata,
   bookMetadataToBookAPI,
@@ -99,7 +100,7 @@ export default ({ book }) => {
   const searchGranthubFn = searchValue => Granthub.search(searchValue, PAGE)
 
   return (
-    <>
+    <DragAndDrop>
       <Button
         data-test-id="bookMetadata"
         onClick={toggleModal}
@@ -159,6 +160,6 @@ export default ({ book }) => {
         </ModalFooter>
       </Modal>
       {!modalIsOpen && loading && <FixedLoader title="Saving metadata..." />}
-    </>
+    </DragAndDrop>
   )
 }
