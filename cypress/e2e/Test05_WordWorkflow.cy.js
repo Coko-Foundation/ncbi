@@ -440,7 +440,7 @@ describe('Testing word workflow', () => {
     cy.get('[data-test-id="-tab"]:nth(1)').should('have.text', 'body').click()
 
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(2000)
+    cy.wait(3000)
 
     cy.get(
       '[title="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file"]',
@@ -459,6 +459,9 @@ describe('Testing word workflow', () => {
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
     cy.contains('span', 'bgd-biotin.xml').click({ force: true })
+
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
 
     cy.get('[data-test-id="files-tab"]').click()
     cy.contains('span', 'Source').click()
@@ -523,6 +526,8 @@ describe('User tests', () => {
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
     cy.contains('span', 'bgd-biotin.xml').click({ force: true })
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
     cy.get('[data-test-id="team-tab" ]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
     cy.contains('button', 'Add Member').click({ force: true })
