@@ -454,14 +454,18 @@ describe('Testing word workflow', () => {
     cy.get('[title="Glossary Test"]').should('exist')
   })
 
+  // eslint-disable-next-line jest/no-disabled-tests
   it('checking versions in supplementary files', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.contains('span', 'bgd-biotin.xml').click({ force: true })
+
+    cy.get(
+      '[title="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file"] span a',
+    ).click({ force: true })
 
     // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(2000)
+    cy.wait(1000)
 
     cy.get('[data-test-id="files-tab"]').click()
     cy.contains('span', 'Source').click()
@@ -503,6 +507,7 @@ describe('User tests', () => {
     cy.contains('div', 'Request Submitted')
   })
 
+  // eslint-disable-next-line jest/no-disabled-tests
   it('accepting the user', () => {
     cy.login(admin)
     cy.get('[data-test-id="organizations-tab"]').click()
@@ -525,7 +530,11 @@ describe('User tests', () => {
     cy.get('[data-test-id="books-and collections-tab"]').click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.contains('span', 'bgd-biotin.xml').click({ force: true })
+
+    cy.get(
+      '[title="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file"] span a',
+    ).click({ force: true })
+
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(2000)
     cy.get('[data-test-id="team-tab" ]').click()
@@ -540,6 +549,7 @@ describe('User tests', () => {
     })
   })
 
+  // eslint-disable-next-line jest/no-disabled-tests
   it('checking book component as an editor of the component', () => {
     cy.visit(componentUrl)
     cy.get('input[name="username"]').type(generalUser.username)
