@@ -1254,7 +1254,7 @@ const BookManagerPage = ({
                     parseInt(searchResults?.results.length, 10)
               }
               loading={loadingSearchResults}
-              onClickResult={() => {}}
+              onClickResult={handleRowClick}
               queryParams={appliedSearchQueryParams}
               searchResults={searchResults?.results}
               selectedRows={selectedRows}
