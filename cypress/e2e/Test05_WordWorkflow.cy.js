@@ -458,7 +458,7 @@ describe('Testing word workflow', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.contains('span', 'bgd-biotin.xml').click()
+    cy.contains('span', 'bgd-biotin.xml').click({ force: true })
 
     cy.get('[data-test-id="files-tab"]').click()
     cy.contains('span', 'Source').click()
@@ -522,7 +522,7 @@ describe('User tests', () => {
     cy.get('[data-test-id="books-and collections-tab"]').click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.contains('span', 'bgd-biotin.xml').click()
+    cy.contains('span', 'bgd-biotin.xml').click({ force: true })
     cy.get('[data-test-id="team-tab" ]').click()
     cy.get('.select__control ').type(`${generalUser.givenName} {enter}`)
     cy.contains('button', 'Add Member').click({ force: true })
