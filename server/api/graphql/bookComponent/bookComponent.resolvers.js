@@ -937,32 +937,33 @@ const getNextPrevious = async (_, { id, partId }, context) => {
   return [previousBookComponent, nextBookComponent]
 }
 
-const moveInsidePart = async (_, { input }, context) => {
+const moveInsidePart = async (_, { input }) => {
   const { componentIds, targetId } = input
 
-  const componentsToMove = []
-
-  await Promise.all(
-    componentIds.map(async id => {
-      const componentToMove = await BookComponent.query().findById(id)
-
-      componentsToMove.push(componentToMove)
-    }),
+  const componentsToMove = await Promise.all(
+    componentIds.map(async id => BookComponent.query().findById(id)),
   )
 
   const { bookId } = componentsToMove[0]
 
-  const targetComponent = await BookComponent.query()
-    .findById(targetId)
-    .where('bookId', bookId)
+  const targetComponent = await BookComponent.query().findById(targetId)
 
   if (targetComponent) {
-    const updatedComponents = targetComponent.bookComponents.concat(
-      componentIds,
-    )
+    const updatedComponents = [
+      ...componentIds,
+      ...targetComponent.bookComponents,
+    ]
+
+    const uniqueComponents = updatedComponents.filter((value, index, array) => {
+      if (componentIds.includes(value)) {
+        return array.indexOf(value) === index
+      }
+
+      return true
+    })
 
     await targetComponent.$query().patch({
-      bookComponents: updatedComponents,
+      bookComponents: uniqueComponents,
     })
   }
 
@@ -1039,14 +1040,8 @@ const moveInsidePart = async (_, { input }, context) => {
 }
 
 const moveComponent = async (componentIds, targetId, direction = 'above') => {
-  const componentsToMove = []
-
-  await Promise.all(
-    componentIds.map(async id => {
-      const componentToMove = await BookComponent.query().findById(id)
-
-      componentsToMove.push(componentToMove)
-    }),
+  const componentsToMove = await Promise.all(
+    componentIds.map(async id => BookComponent.query().findById(id)),
   )
 
   const { bookId } = componentsToMove[0]
