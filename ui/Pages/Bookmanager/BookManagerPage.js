@@ -243,9 +243,12 @@ const BookManagerPage = ({
   const chapterIndependently =
     data?.getBook.results.settings.chapterIndependently
 
+  // having parts means that dnd needs to be on, since parts are always draggable
   const canDragAndDrop =
-    activeTab === ('frontMatter' || 'backMatter') ||
-    data?.getBook?.results?.settings?.toc?.order_chapters_by === 'manual'
+    activeTab === 'frontMatter' ||
+    activeTab === 'backMatter' ||
+    data?.getBook?.results?.settings?.toc?.order_chapters_by === 'manual' ||
+    data?.getBook?.results?.settings?.toc?.group_chapters_in_parts
 
   if (chapterIndependently)
     return (
