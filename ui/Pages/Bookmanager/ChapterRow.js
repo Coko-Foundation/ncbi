@@ -198,8 +198,8 @@ const ChapterRow = props => {
           {isPart && <Tag isPart>P</Tag>}
 
           <Title isPart={isPart}>
-            {/* <span>{`${props.level} -- `}</span>
-            <span>{`${props.id} ~~ `}</span> */}
+            {/* <span>{`${props.level} -- `}</span> */}
+            {/* <span>{`${props.id} ~~ `}</span> */}
             {chapterNumber && `${chapterNumber}. `}
             {/* eslint-disable-next-line react/no-danger */}
             <span dangerouslySetInnerHTML={{ __html: title }} />
