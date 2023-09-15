@@ -2,6 +2,12 @@ const pick = require('lodash/pick')
 
 const { Book, FileVersion, File } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 class OverwriteCommand {
   constructor({
     object,
@@ -87,6 +93,18 @@ class OverwriteCommand {
     await File.query(this.transaction)
       .delete()
       .findOne({ id: this.latestBookFile[0].fileId })
+
+    const { id, ownerId, metadata, domain, alias } = updatedBook
+
+    const user = ownerId || '"comes from FTP Submission"'
+
+    logger.info(
+      `User Id: ${user}  overwrited successfully the file ${metadata.filename} for chapter id : ${id}, bcms${alias}, ${domain} `,
+    )
+
+    logger.info(
+      `New file id: ${metadata.fileId}, Old file id: ${this.latestBookFile[0].fileId}`,
+    )
 
     return updatedBook
   }

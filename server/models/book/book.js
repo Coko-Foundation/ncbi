@@ -9,6 +9,12 @@ const cloneDeep = require('lodash/cloneDeep')
 const BaseModel = require('@pubsweet/base-model')
 
 const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
+const {
   models: [{ model: Team }],
 } = require('@pubsweet/model-team')
 
@@ -781,6 +787,10 @@ class Book extends BaseModel {
     if (status) {
       await Book.query(transaction).patch({ status }).findOne({ id: this.id })
       const book = await Book.query(transaction).findOne({ id: this.id })
+
+      logger.info(
+        `Status of Book id: ${book.id}, bcms${book.alias}, ${book.domain} is updated to ${status}`,
+      )
 
       if (book.collectionId) {
         const { collection } = await this.$query(transaction).joinEager(

@@ -456,7 +456,7 @@ class Collection extends BaseModel {
   }
 
   async updateCollectionStatus(transaction) {
-    const { books } = await this.getBooks(transaction).debug()
+    const { books } = await this.getBooks(transaction)
 
     let collectionStatus = null
 
@@ -470,6 +470,10 @@ class Collection extends BaseModel {
       await this.$query(transaction).patch({
         status: collectionStatus,
       })
+
+      logger.info(
+        `Status of Collection id: ${this.id}, ${this.alias}, ${this.domain} is updated to ${collectionStatus}`,
+      )
     }
   }
 

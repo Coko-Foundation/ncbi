@@ -36,7 +36,7 @@ class IngestToPMC {
 
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return 'Book Ingest To PMC Command'
+    return `Book Ingest To PMC Command. Book id : ${this.object.id}, bcms${this.object.alias}, ${this.object.domain} from User: ${this.currentUser}`
   }
 
   async run() {
