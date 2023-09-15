@@ -56,7 +56,7 @@ import {
   dragComponentFn,
   bcListFlat,
   //   casheUpdate,
-  bodyPartsList,
+  //   bodyPartsList,
   selectedParentParts,
 } from '../bookManagerFunctions'
 
@@ -246,7 +246,10 @@ const BookManagerPage = ({
   currentPages,
   data,
   loadingSearchResults,
+  moveLoading,
   onAfterSearchAction,
+  onCloseMoveModal,
+  onMoveSearch,
   onPageChange,
   onReorder,
   onSkipEntriesChange,
@@ -255,6 +258,8 @@ const BookManagerPage = ({
   refetch,
   searchBookComponents,
   searchBookComponentsData,
+  searchMoveComponentsData,
+  searchMoveComponentsLoading,
   searchQueryParams,
   setAppliedSearchQueryParams,
   setSearchCriteria,
@@ -615,12 +620,15 @@ const BookManagerPage = ({
         selectedRowsCounter
       : true)
 
-  const isAllowedToMoveOne = (item, bodyDivId) =>
-    item.divisionId === bodyDivId && allowedStatusesToMove.includes(item.status)
+  const isAllowedToMoveOne = (item, targetDivId) =>
+    item.divisionId === targetDivId &&
+    (allowedStatusesToMove.includes(item.status) ||
+      item.parentId ||
+      item.isPart)
 
   const isAllowedToMoveChapters =
     selectedRows.length > 0 &&
-    selectedRows.every(x => isAllowedToMoveOne(x, bodyDivisionId))
+    selectedRows.every(x => isAllowedToMoveOne(x, divisionsMap[activeTab].id))
 
   const parentParts = selectedParentParts({
     book: data?.getBook.results,
@@ -630,7 +638,8 @@ const BookManagerPage = ({
   const isAllowedToRepeatChapters =
     selectedRows.length === 1 &&
     isAllowedToMoveChapters &&
-    parentParts.length > 0
+    parentParts.length > 0 &&
+    !selectedRows[0].isPart
 
   const canPublishBc =
     canPublishMultiple({
@@ -862,8 +871,8 @@ const BookManagerPage = ({
     })
   })
 
-  const partsList =
-    data?.getBook.results && bodyPartsList(data?.getBook.results)
+  //   const partsList =
+  //     data?.getBook.results && bodyPartsList(data?.getBook.results)
 
   const showHeaderRightComponent = section =>
     section.label === 'body' &&
@@ -1372,14 +1381,31 @@ const BookManagerPage = ({
               </Button>
             </PermissionsGate>
 
-            {data?.getBook.results?.settings.toc.group_chapters_in_parts && (
+            {(data?.getBook.results?.settings.toc.order_chapters_by ===
+              'manual' ||
+              data?.getBook.results?.settings.toc.group_chapters_in_parts) && (
               <PermissionsGate scopes={['move-book-to']}>
                 <MoveComponents
+                  autoSorted={
+                    data?.getBook.results?.settings.toc.order_chapters_by !==
+                    'manual'
+                  }
                   bodyId={bodyDivisionId}
-                  idDisabled={!isAllowedToMoveChapters}
-                  isLoading={updatingOrder}
+                  divisionId={divisionsMap[activeTab].id}
+                  groupInParts={
+                    data?.getBook.results?.settings.toc.group_chapters_in_parts
+                  }
+                  isDisabled={!isAllowedToMoveChapters}
+                  isLoading={updatingOrder || moveLoading}
                   key="move-book-component"
-                  listOfParts={partsList}
+                  listOfParts={searchMoveComponentsData}
+                  loadingParts={searchMoveComponentsLoading}
+                  onReorder={({ componentIds, targetId, action }) => {
+                    onReorder(componentIds, targetId, action)
+                    setIsMoved(isMoved + 1)
+                    setSelectedRows([])
+                  }}
+                  onSearch={onMoveSearch}
                   selectedBookComponents={selectedRows}
                   updatePlacement={params => {
                     updatePlacement(params)
@@ -1392,10 +1418,13 @@ const BookManagerPage = ({
               activeTab === 'body' && (
                 <PermissionsGate scopes={['repeat-book-to']}>
                   <MoveComponents
-                    idDisabled={!isAllowedToRepeatChapters}
+                    bodyId={bodyDivisionId}
+                    isDisabled={!isAllowedToRepeatChapters}
                     isLoading={loadingRepeat}
                     key="repeat-book-component"
-                    listOfParts={partsList}
+                    listOfParts={searchMoveComponentsData}
+                    loadingParts={searchMoveComponentsLoading}
+                    onSearch={onMoveSearch}
                     repeatChapters
                     selectedBookComponents={selectedRows}
                     updatePlacement={params => {

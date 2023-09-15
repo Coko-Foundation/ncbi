@@ -160,7 +160,7 @@ const DivisionWrapper = props => {
     book.bookComponents,
   )
 
-  const transformData = (data, level) => {
+  const transformData = (data, level, parentId = null) => {
     return data.map(c => {
       const {
         assigneeErrors,
@@ -177,6 +177,7 @@ const DivisionWrapper = props => {
         children,
         convertedFile,
         sourceFiles,
+        divisionId,
         // parent,
       } = c
 
@@ -251,7 +252,7 @@ const DivisionWrapper = props => {
         ].includes(c.status) && (c.assigneeErrors || []).length > 0
 
       let transformedChildren = []
-      if (children) transformedChildren = transformData(children, level + 1)
+      if (children) transformedChildren = transformData(children, level + 1, id)
 
       const href = `/organizations/${organizationId}/bookmanager/${book.id}/${c.bookComponentVersionId}#${c.parentId}`
 
@@ -261,6 +262,7 @@ const DivisionWrapper = props => {
         children: transformedChildren,
         convertedFileStatus:
           convertedFile.length > 0 && convertedFile[0].status,
+        divisionId,
         sourceFileStatus: sourceFiles.length > 0 && sourceFiles[0].status,
         filename,
         hasSourceFile: sourceFiles.length > 0,
@@ -276,10 +278,11 @@ const DivisionWrapper = props => {
         isMissingFromTOC: showTOCLabel,
         isPart: componentType === 'part',
         isUnderRevision: reviewData.revise,
-        key: id,
+        key: `${parentId ? `${parentId}.` : ''}${id}`,
         lastPublished: publishedDate,
         lastUpdated: updated,
         level,
+        parentId,
         previewLink: url,
         showAssigneeErrors,
         status,
