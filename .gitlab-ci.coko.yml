@@ -84,7 +84,6 @@ test-chrome:
     - develop
     - staging
     - master
-    - test-fixes-13
 
 build_develop_image:
   stage: build_deploy_image
