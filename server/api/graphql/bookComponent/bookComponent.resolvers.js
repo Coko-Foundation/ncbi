@@ -163,9 +163,11 @@ const searchBookComponents = async (_, { input }, ctx) => {
 
   const results = await searchedBookComponents.search()
 
+  const updatedResults = await updatePartsInfo(results)
+
   return {
     metadata: searchedBookComponents.metadata,
-    results,
+    results: updatedResults,
   }
 }
 
@@ -1150,6 +1152,39 @@ const moveAbove = async (_, { input }, context) => {
   const componentsToMove = await moveComponent(componentIds, targetId, 'above')
 
   return componentsToMove
+}
+
+const updatePartsInfo = async results => {
+  const { bookId } = results[0]
+
+  const allParts = await BookComponent.query().where({
+    bookId,
+    componentType: 'part',
+  })
+
+  const componentPartsInfo = results.reduce((acc, component) => {
+    acc[component.id] = allParts
+      .filter(part => part.bookComponents?.includes(component.id))
+      .map(part => ({ title: part.title, id: part.id }))
+
+    return acc
+  }, {})
+
+  const result = {}
+
+  Object.keys(componentPartsInfo).forEach(key => {
+    if (componentPartsInfo[key].length > 1) {
+      result[key] = componentPartsInfo[key]
+    }
+  })
+
+  results.forEach(res => {
+    if (result[res.id]) {
+      res.parts = result[res.id]
+    }
+  })
+
+  return results
 }
 
 module.exports = {

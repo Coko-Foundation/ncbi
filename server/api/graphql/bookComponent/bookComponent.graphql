@@ -31,6 +31,7 @@ type BookComponent {
   hasWarnings: Boolean
   errors: [Error]
   issues: [Issue]
+  parts: [partsOutput]
 }
 
 type BookComponentOverview {
@@ -163,6 +164,11 @@ type PublishModel {
 type OrderBookComponent {
   id: ID
   partId: ID
+}
+
+type partsOutput {
+  id: ID!
+  title: String!
 }
 
 enum PublishType {
