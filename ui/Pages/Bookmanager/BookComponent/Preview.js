@@ -389,7 +389,7 @@ const Preview = ({
               <PermissionsGate scopes={['order-by-drag-drop', 'move-book-to']}>
                 <MoveComponents
                   bodyId={bodyDivisionId}
-                  idDisabled={!isAllowedToMove}
+                  isDisabled={!isAllowedToMove}
                   isLoading={updatingOrder}
                   key="move-book-component"
                   listOfParts={listOfPartsOfBook}
@@ -400,7 +400,7 @@ const Preview = ({
                 />
 
                 <MoveComponents
-                  idDisabled={!isAllowedToRepeatChapters}
+                  isDisabled={!isAllowedToRepeatChapters}
                   isLoading={loadingRepeat}
                   key="repeat-book-component"
                   listOfParts={listOfPartsOfBook}

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { useLazyQuery, useQuery, useMutation } from '@apollo/client'
 
 import query from './graphql'
-import { Spinner } from '../../components'
+import { Notification, Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
 import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
 
@@ -82,6 +82,13 @@ const BookManagerPage = ({
     fetchPolicy: 'no-cache',
   })
 
+  const [
+    searchMoveComponents,
+    { data: searchMoveComponentsData, loading: searchMoveComponentsLoading },
+  ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
+    fetchPolicy: 'no-cache',
+  })
+
   const moveMutationOptions = {
     refetchQueries: [
       {
@@ -96,9 +103,20 @@ const BookManagerPage = ({
     ],
   }
 
-  const [moveAbove] = useMutation(MOVE_ABOVE, moveMutationOptions)
-  const [moveBelow] = useMutation(MOVE_BELOW, moveMutationOptions)
-  const [moveInside] = useMutation(MOVE_INSIDE, moveMutationOptions)
+  const [moveAbove, { loading: moveAboveLoading }] = useMutation(
+    MOVE_ABOVE,
+    moveMutationOptions,
+  )
+
+  const [moveBelow, { loading: moveBelowLoading }] = useMutation(
+    MOVE_BELOW,
+    moveMutationOptions,
+  )
+
+  const [moveInside, { loading: moveInsideLoading }] = useMutation(
+    MOVE_INSIDE,
+    moveMutationOptions,
+  )
 
   useEffect(() => {
     setCurrentPages({ ...currentPages, [activeTab]: skip / PAGE_SIZE + 1 })
@@ -219,13 +237,13 @@ const BookManagerPage = ({
 
     if (!actionType || !actionTypeValues.includes(actionType)) {
       console.error(`Hanlde reorder: Invalid action type "${actionType}"`)
-      return
+      return null
     }
 
     const variables = {
       variables: {
         input: {
-          componentIds: [dragId],
+          componentIds: Array.isArray(dragId) ? dragId : [dragId],
           targetId: dropId,
         },
       },
@@ -237,7 +255,69 @@ const BookManagerPage = ({
     if (actionType === 'inside') mutationToRun = moveInside
     if (actionType === 'below') mutationToRun = moveBelow
 
-    mutationToRun(variables)
+    return mutationToRun(variables).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not update',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+  }
+
+  const handleMoveSearch = ({
+    searchTerm,
+    divisionId,
+    repeatChapters,
+    autoSorted,
+    selectedRows,
+  }) => {
+    const criteria = [
+      {
+        field: 'bookId',
+        operator: {
+          eq: bookId,
+        },
+      },
+      {
+        field: 'divisionId',
+        operator: {
+          eq: divisionId,
+        },
+      },
+      {
+        field: 'title',
+        operator: {
+          contains: searchTerm,
+        },
+      },
+      {
+        field: 'id',
+        operator: {
+          notin: selectedRows,
+        },
+      },
+    ]
+
+    if (repeatChapters || autoSorted) {
+      criteria.push({
+        field: 'componentType',
+        operator: {
+          eq: 'part',
+        },
+      })
+    }
+
+    searchMoveComponents({
+      variables: {
+        input: {
+          search: {
+            criteria,
+          },
+        },
+      },
+    })
   }
 
   const chapterIndependently =
@@ -260,7 +340,9 @@ const BookManagerPage = ({
         data={data}
         fetchMore={fetchMore}
         loadingSearchResults={loadingSearchResults || changingSearchPage}
+        moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
         onAfterSearchAction={handleAfterSearchAction}
+        onMoveSearch={handleMoveSearch}
         onPageChange={handlePageChange}
         onReorder={handleReorder}
         onSkipEntriesChange={setSkip}
@@ -269,6 +351,10 @@ const BookManagerPage = ({
         refetch={refetch}
         searchBookComponents={searchBookComponents}
         searchBookComponentsData={searchBookComponentsData}
+        searchMoveComponentsData={
+          searchMoveComponentsData?.searchBookComponents?.results
+        }
+        searchMoveComponentsLoading={searchMoveComponentsLoading}
         searchQueryParams={searchQueryParams}
         setAppliedSearchQueryParams={setAppliedSearchQueryParams}
         setSearchCriteria={setSearchCriteria}
