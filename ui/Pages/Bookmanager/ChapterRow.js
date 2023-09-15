@@ -243,7 +243,7 @@ const ChapterRow = props => {
               </TagsWrapper>
             </Left>
 
-            <Right>
+            <Right onClick={e => e.preventDefault()}>
               {rightItemData.map(i => (
                 <Tooltip
                   key={i.key}
