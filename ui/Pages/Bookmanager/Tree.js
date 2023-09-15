@@ -179,7 +179,10 @@ const Tree = props => {
   const allowDrop = ({ dragNode, dropNode, dropPosition }) => {
     const willNest = dropPosition === 0
 
-    if (!statusesThatAllowRowMove.includes(dragNode.status)) {
+    if (
+      !dragNode.isPart &&
+      !statusesThatAllowRowMove.includes(dragNode.status)
+    ) {
       return false
     }
 
