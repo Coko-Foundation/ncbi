@@ -1158,11 +1158,8 @@ module.exports = {
       if (isEmpty(bookComponent.alias)) return ''
       return `bcms${bookComponent.alias}`
     },
-    async isDuplicate(bookComponent) {
-      const parts = await BookComponent.query().where({
-        componentType: 'part',
-        bookId: bookComponent.bookId,
-      })
+    async isDuplicate(bookComponent, _, ctx) {
+      const parts = await ctx.loaders.Book.getParts.load(bookComponent.bookId)
 
       let bookComponentsFlat = []
 
@@ -1273,32 +1270,14 @@ module.exports = {
 
       return issuesList
     },
-    async parts(bookComponent) {
+    async parts(bookComponent, _, ctx) {
       const { bookId, id: bookComponentId } = bookComponent
 
-      const allParts = await BookComponent.query().where({
-        bookId,
-        componentType: 'part',
-      })
-
-      const componentPartsInfo = {
-        [bookComponentId]: allParts.filter(
-          part =>
-            part.bookComponents &&
-            part.bookComponents.includes(bookComponentId),
-        ),
-      }
-
-      const result = Object.keys(componentPartsInfo)
-        .filter(key => componentPartsInfo[key].length > 1)
-        .reduce((acc, key) => {
-          acc[key] = componentPartsInfo[key]
-          return acc
-        }, {})
-
-      bookComponent.parts = result[bookComponentId]
-
-      return bookComponent.parts
+      const allParts = await ctx.loaders.Book.getParts.load(bookId)
+      return allParts.filter(
+        part =>
+          part.bookComponents && part.bookComponents.includes(bookComponentId),
+      )
     },
   },
   Mutation: {
