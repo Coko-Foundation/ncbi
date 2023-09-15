@@ -27,8 +27,8 @@ const searchOperators = {
 
     return {
       whereRaw: [
-        `to_tsvector(${criterion.field}) @@ to_tsquery(?)`,
-        [`${criterion.operator.fullSearch}`],
+        'to_tsvector(??) @@ to_tsquery(?)',
+        [criterion.field, `${criterion.operator.fullSearch}`],
       ],
     }
   },
@@ -40,7 +40,7 @@ const searchOperators = {
       return null
     }
 
-    if (criterion.field.includes('.')) {
+    if (criterion.field instanceof String && criterion.field.includes('.')) {
       return parseJsonField(criterion, 'eq')
     }
 
@@ -116,11 +116,7 @@ const searchOperators = {
     }
 
     return {
-      where: [
-        `${criterion.field}`,
-        `ilike`,
-        `%${criterion.operator.contains}%`,
-      ],
+      where: [criterion.field, `ilike`, `%${criterion.operator.contains}%`],
     }
   },
   /** notContains
@@ -134,7 +130,7 @@ const searchOperators = {
 
     return {
       whereNot: [
-        `${criterion.field}`,
+        criterion.field,
         `ilike`,
         `%${criterion.operator.notContains}%`,
       ],
@@ -149,9 +145,10 @@ const searchOperators = {
   containsAll: criterion => {
     return {
       whereRaw: [
-        `to_tsvector(${criterion.field}) @@ to_tsquery(?)`,
+        'to_tsvector(??) @@ to_tsquery(?)',
         // Replace full search syntax with "&"; ie: "and" tokens together
         [
+          criterion.field,
           `${replace(
             criterion.operator.containsAll.trim(),
             /([\s&|]|:\*)+/g,
@@ -175,9 +172,10 @@ const searchOperators = {
 
     return {
       whereRaw: [
-        `to_tsvector(${criterion.field}) @@ to_tsquery(?)`,
+        'to_tsvector(??) @@ to_tsquery(?)',
         // Replace full search syntax with "|"; ie: "or" tokens together
         [
+          criterion.field,
           `${replace(
             criterion.operator.containsAny.trim(),
             /([\s&|]|:\*)+/g,
@@ -196,9 +194,10 @@ const searchOperators = {
   containsNone: criterion => {
     return {
       whereRaw: [
-        `to_tsvector(${criterion.field}) @@ to_tsquery(?) IS NOT TRUE`,
+        'to_tsvector(??) @@ to_tsquery(?) IS NOT TRUE',
         // Replace full search syntax with "|"; ie: "or" tokens together
         [
+          criterion.field,
           `${replace(
             criterion.operator.containsNone.trim(),
             /([\s&|]|:\*)+/g,
@@ -218,11 +217,7 @@ const searchOperators = {
     }
 
     return {
-      where: [
-        `${criterion.field}`,
-        `ilike`,
-        `${criterion.operator.beginsWith}%`,
-      ],
+      where: [criterion.field, `ilike`, `${criterion.operator.beginsWith}%`],
     }
   },
   /** endsWith
@@ -235,7 +230,7 @@ const searchOperators = {
     }
 
     return {
-      where: [`${criterion.field}`, `ilike`, `%${criterion.operator.endsWith}`],
+      where: [criterion.field, `ilike`, `%${criterion.operator.endsWith}`],
     }
   },
 }
@@ -301,7 +296,10 @@ class SearchService {
     )
 
     if (isFunction(operatorFn)) {
-      if (this.converters[criterion.field]) {
+      if (
+        criterion.field instanceof String &&
+        this.converters[criterion.field]
+      ) {
         const operator = Object.keys(criterion.operator)[0]
 
         // eslint-disable-next-line no-param-reassign
@@ -314,7 +312,7 @@ class SearchService {
     }
 
     if ('is' in criterion.operator) {
-      if (criterion.field.includes('.')) {
+      if (criterion.field instanceof String && criterion.field.includes('.')) {
         return parseJsonField(criterion, 'is')
       }
 
