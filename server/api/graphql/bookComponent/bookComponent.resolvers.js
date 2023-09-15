@@ -163,11 +163,9 @@ const searchBookComponents = async (_, { input }, ctx) => {
 
   const results = await searchedBookComponents.search()
 
-  const updatedResults = await updatePartsInfo(results)
-
   return {
     metadata: searchedBookComponents.metadata,
-    results: updatedResults,
+    results,
   }
 }
 
@@ -1154,39 +1152,6 @@ const moveAbove = async (_, { input }, context) => {
   return componentsToMove
 }
 
-const updatePartsInfo = async results => {
-  const { bookId } = results[0]
-
-  const allParts = await BookComponent.query().where({
-    bookId,
-    componentType: 'part',
-  })
-
-  const componentPartsInfo = results.reduce((acc, component) => {
-    acc[component.id] = allParts
-      .filter(part => part.bookComponents?.includes(component.id))
-      .map(part => ({ title: part.title, id: part.id }))
-
-    return acc
-  }, {})
-
-  const result = {}
-
-  Object.keys(componentPartsInfo).forEach(key => {
-    if (componentPartsInfo[key].length > 1) {
-      result[key] = componentPartsInfo[key]
-    }
-  })
-
-  results.forEach(res => {
-    if (result[res.id]) {
-      res.parts = result[res.id]
-    }
-  })
-
-  return results
-}
-
 module.exports = {
   BookComponent: {
     async alias(bookComponent) {
@@ -1307,6 +1272,33 @@ module.exports = {
         .orderBy('created')
 
       return issuesList
+    },
+    async parts(bookComponent) {
+      const { bookId, id: bookComponentId } = bookComponent
+
+      const allParts = await BookComponent.query().where({
+        bookId,
+        componentType: 'part',
+      })
+
+      const componentPartsInfo = {
+        [bookComponentId]: allParts.filter(
+          part =>
+            part.bookComponents &&
+            part.bookComponents.includes(bookComponentId),
+        ),
+      }
+
+      const result = Object.keys(componentPartsInfo)
+        .filter(key => componentPartsInfo[key].length > 1)
+        .reduce((acc, key) => {
+          acc[key] = componentPartsInfo[key]
+          return acc
+        }, {})
+
+      bookComponent.parts = result[bookComponentId]
+
+      return bookComponent.parts
     },
   },
   Mutation: {
