@@ -61,13 +61,13 @@ class UpdateStatus {
       .findOne({ id: this.object.id })
       .returning('*')
 
+    logger.info(
+      `Toc Status ${this.object.id}, with title: ${this.object.title} has been updated successfully with status: ${this.status} by user id: ${this.currentUser}`,
+    )
+
     await FileVersion.query(this.transaction)
       .patch({ status: this.status })
       .whereIn('id', filesUpdate)
-
-    logger.info(
-      `Toc ${this.object.id} has been updated successfully with status: ${this.status}`,
-    )
 
     return toc
   }

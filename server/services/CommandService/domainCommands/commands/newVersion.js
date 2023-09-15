@@ -1,7 +1,13 @@
-const { logger } = require('@coko/server')
 const { Book, Collection, TeamMember } = require('@pubsweet/models')
 const pick = require('lodash/pick')
 const cloneDeep = require('lodash/cloneDeep')
+
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const { getNewAlias } = require('../../../../_helpers')
 const notify = require('../../../notify')
 
@@ -65,6 +71,10 @@ class NewVersion {
       transaction: this.transaction,
       alias: await getNewAlias({ from: latestBookVersion.alias }),
     })
+
+    logger.info(
+      `New Version of Book with id: ${bookNewVer.id}, ${bookNewVer.alias}, ${bookNewVer.domain} is Created. with Version: ${bookNewVer.versionName}`,
+    )
 
     await this.addNewVersionToCollection(bookNewVer, bookCurrVer)
     // await this.removeOldVersionFromCollection(bookCurrVer) // keeping it here in case we need it in future

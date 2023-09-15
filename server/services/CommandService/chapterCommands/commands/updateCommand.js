@@ -10,6 +10,12 @@ const {
   Division,
 } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const DivisionService = require('../../../division/divisionService')
 
 class UpdateCommand {
@@ -36,6 +42,18 @@ class UpdateCommand {
       .findOne({ id: this.data.id })
       .returning('*')
 
+    logger.info(
+      `Chapter id: ${bookComponent.id}, ${
+        bookComponent.alias
+      } has been updated. with data: ${JSON.stringify({
+        abstract: this.data.abstract,
+        componentType: this.data.componentType,
+        metadata: this.data.metadata,
+        status: this.data.status,
+        title: this.data.title,
+      })}`,
+    )
+
     // UPDATE the division of the chapter only if is the latest bookComponent
     if (!bookComponent.parent_id) {
       await this.updateDivision(bookComponent)
@@ -46,6 +64,10 @@ class UpdateCommand {
     if (this.files.length > 0) {
       // eslint-disable-next-line no-plusplus
       for (let i = 0, len = this.files.length; i < len; i++) {
+        logger.info(
+          `File is added: ${this.files[i].name} on category ${this.files[i].category} on Model ${bookComponent.id}, bcms${bookComponent.alias}`,
+        )
+
         const bookComponentFile = await bookComponent.addFile(
           this.files[i],
           this.files[i].category,
