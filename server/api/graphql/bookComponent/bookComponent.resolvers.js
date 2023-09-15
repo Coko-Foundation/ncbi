@@ -4,6 +4,7 @@
 /* eslint-disable no-param-reassign */
 const cheerio = require('cheerio')
 const { UserInputError } = require('apollo-server-express')
+const { raw } = require('objection')
 
 const { flatten, uniq, get, orderBy, isEmpty, remove } = require('lodash')
 
@@ -76,18 +77,24 @@ const searchBookComponents = async (_, { input }, ctx) => {
     const orCondition = [
       {
         // Remove all xml tags from title
-        field: "regexp_replace(title, '<[a-zA-z/][^>]+>', ' ', 'g')",
+        field: raw("regexp_replace(title, '<[a-zA-z/][^>]+>', ' ', 'g')"),
         operator: { containsAny: search },
       },
       {
-        field: "metadata->>'sub_title'",
+        field: raw("metadata->>'sub_title'"),
         operator: { containsAny: search },
       },
       {
-        // to_tsvector does not always split "filename" as expected so
-        // replace all non-alpha characters with spaces
-        field: "regexp_replace(metadata->>'filename', '[^a-zA-Z]', ' ', 'g')",
+        // Match any search words found in tokenised filename
+        field: raw(
+          "regexp_replace(metadata->>'filename', '[^a-zA-Z]', ' ', 'g')",
+        ),
         operator: { containsAny: search },
+      },
+      {
+        // Match the full or partial (untokenised) filename
+        field: raw("metadata->>'filename'"),
+        operator: { contains: search },
       },
     ]
 
