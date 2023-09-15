@@ -6,6 +6,12 @@ const omit = require('lodash/omit')
 
 const { Organisation, Team } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const { publisherRequest } = require('../../../axiosService')
 const NCBIError = require('../../../NCBIError')
 
@@ -16,7 +22,8 @@ class UpdateCommand {
   }
 
   constructor(data) {
-    this.data = data
+    this.data = data.input
+    this.userId = data.userId
   }
 
   async run() {
@@ -42,6 +49,10 @@ class UpdateCommand {
             .patch(patchData)
             .where('id', '=', organisation.id)
             .returning('*')
+
+          logger.info(
+            `Organization with id ${organization.id} is created by user ${this.userId}. `,
+          )
 
           if (organisation.teams) {
             await Promise.all(
@@ -73,11 +84,14 @@ class UpdateCommand {
         }
 
         if (status === 400) {
-          throw new UserInputError('Book invalid User Input', data.body)
+          throw new UserInputError('Organisation invalid User Input', data.body)
         }
 
         if (status === 500) {
-          throw new NCBIError('Creating ncbi Book Request failed ', data.body)
+          throw new NCBIError(
+            'Organisation ncbi Book Request failed ',
+            data.body,
+          )
         }
       }),
     )

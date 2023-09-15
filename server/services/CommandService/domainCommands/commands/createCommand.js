@@ -57,6 +57,10 @@ class CreateCommand {
       alias: await getNewAlias({ from: this.data.alias }),
     })
 
+    logger.info(
+      `Book id: ${id}, bcms${alias} is created. From user id: ${this.userId}`,
+    )
+
     // CREATE DOMAIN FOR BOOK
     const organisation = await Organisation.query(this.transaction).findOne({
       id: this.data.organisationId,
@@ -132,6 +136,12 @@ class CreateCommand {
         logger.error(detailsData.body)
         throw new NCBIError('Get domain details request failed')
       }
+
+      logger.info(
+        `Remote Ncbi Domain with domain : ${domainId} was updated successfully with data : ${JSON.stringify(
+          detailsData.body,
+        )} from user id: ${this.userId}`,
+      )
 
       const domainData = detailsData.body
 
@@ -230,6 +240,7 @@ class CreateCommand {
         domainId,
         input: patchData,
         transaction: this.transaction,
+        user: this.userId,
       })
 
       await domainUpdate.executeCommand('update')

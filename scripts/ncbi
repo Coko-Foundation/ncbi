@@ -46,7 +46,7 @@ pushBookNotification () {
 }
 
 loadJobMessage () {
-  node ./server/services/kafkaService/messageProducer.js --message fc43ca41-0b01-4c00-9eec-a0e8df24f178
+  node ./server/services/kafkaService/messageProducer.js --message 55effb0c-92af-4c12-b1f2-0eaec77d8841
 }
 
 createPreview () {

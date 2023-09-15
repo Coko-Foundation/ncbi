@@ -82,6 +82,10 @@ class CreateTocXml {
       })
 
       if (tocComponent) {
+        logger.info(
+          `File is added: ${file.name} on category converted on Toc ${tocComponent.id}, bcms${tocComponent.alias} by user: ${tocComponent.ownerId}`,
+        )
+
         await tocComponent.addFile(
           { ...file, ownerId: tocComponent.ownerId },
           'converted',
@@ -109,6 +113,10 @@ class CreateTocXml {
     })
 
     if (tocComponent) {
+      logger.info(
+        `File is added: ${file.name} on category converted on Toc ${tocComponent.id}, bcms${tocComponent.alias} by user: ${tocComponent.ownerId}`,
+      )
+
       await tocComponent.addFile(
         { ...file, ownerId: tocComponent.ownerId },
         'converted',

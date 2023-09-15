@@ -40,7 +40,7 @@ const publisherOptions = async organization => {
 }
 
 const createOrganisation = async (_, { input }, ctx) => {
-  const publisher = new Publisher(input)
+  const publisher = new Publisher({ input, userId: ctx.user })
   return publisher.executeCommand('create')
 }
 
@@ -111,7 +111,7 @@ const searchOrganisationUsers = async (_, args, ctx) => {
 }
 
 const updateOrganisation = async (_, { input }, ctx) => {
-  const publisher = new Publisher(input)
+  const publisher = new Publisher({ input, userId: ctx.user })
 
   return publisher.executeCommand('update')
 }

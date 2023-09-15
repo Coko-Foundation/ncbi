@@ -12,6 +12,12 @@ const {
   Issue,
 } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const { getNewAlias } = require('../../../../_helpers')
 
 class NewVersionCommand {
@@ -139,6 +145,10 @@ class NewVersionCommand {
 
     const book = await Book.query(trx).findOne({ id: this.data.bookId })
     await book.updateStatus(trx)
+
+    logger.info(
+      `New Version of Chapter with id: ${newVersion.id}, ${newVersion.alias}, ${newVersion.domain} is Created. with Version: ${newVersion.versionName}`,
+    )
 
     await trx.commit()
     return newVersion

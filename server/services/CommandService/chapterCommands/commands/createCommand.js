@@ -9,6 +9,12 @@ const {
   Book,
 } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const FileService = require('../../../file/fileService')
 
 const VendorMeta = require('../../../xmlBaseModel/builder/vendorMeta')
@@ -58,6 +64,12 @@ class CreateCommand {
       alias: await getNewAlias({ from: this.data.alias }),
     })
 
+    const { id, alias, ownerId } = createdBookComponent
+
+    logger.info(
+      `Chapter id: ${id}, bcms${alias} is created by user : ${ownerId} `,
+    )
+
     await this.updateDivision(createdBookComponent)
 
     const book = await Book.query(this.transaction).findOne({
@@ -68,6 +80,14 @@ class CreateCommand {
       await this.createVendorMetaFile(createdBookComponent.alias)
 
     if (this.files.length > 0) {
+      logger.info(
+        `Files were uploaded: [${this.files.map(f => f.name)}] by user ${
+          this.data.ownerId
+        } on category ${this.files[0].category} on Model ${
+          createdBookComponent.id
+        }, bcms${createdBookComponent.alias}`,
+      )
+
       this.files.forEach(async f => {
         await createdBookComponent.addFile(
           { ...f, bookComponentId: createdBookComponent.id },

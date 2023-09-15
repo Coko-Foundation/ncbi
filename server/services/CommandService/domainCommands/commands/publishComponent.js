@@ -128,6 +128,7 @@ class PublishComponent {
       id: book.id,
       input: book,
       transaction: this.transaction,
+      user: this.userId,
     })
 
     try {

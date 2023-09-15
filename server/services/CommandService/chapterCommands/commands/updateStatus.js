@@ -81,19 +81,25 @@ class UpdateStatus {
       force: true,
     })
 
+    logger.info(
+      `BookComponent ${this.object.id}, ${this.object.alias} has been updated successfully with status: ${this.status} by user id: ${this.currentUser}`,
+    )
+
     await FileVersion.query(this.transaction)
       .patch({ status: this.status })
       .whereIn('id', filesUpdate)
+
+    logger.info(
+      `File status for ids: ${filesUpdate.join(',')} is updated to ${
+        this.status
+      } from user id ${this.currentUser}`,
+    )
 
     const book = await Book.query(this.transaction).findOne({
       id: this.object.bookId,
     })
 
     await book.updateStatus(this.transaction)
-
-    logger.info(
-      `BookComponent ${this.object.id} has been updated successfully with status: ${this.status}`,
-    )
 
     return bookComponent
   }

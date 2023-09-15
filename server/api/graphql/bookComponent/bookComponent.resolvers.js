@@ -15,7 +15,7 @@ const {
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
 
-const { useTransaction } = require('@coko/server')
+const { useTransaction, logger } = require('@coko/server')
 
 const {
   Book,
@@ -273,6 +273,14 @@ const uploadFile = async (_, { files, id, category }, context) => {
     console.log(e)
     throw new UserInputError(e)
   }
+
+  logger.info(
+    `Files were uploaded: [${dbModels.map(f => f.name)}] by user ${
+      context.user
+    } on category ${category} on Model ${contentProccess.object.id}, bcms${
+      contentProccess.object.alias
+    }`,
+  )
 
   const uploaded = await Promise.all(
     dbModels.map(

@@ -3,6 +3,12 @@ const { Organisation, Team } = require('@pubsweet/models')
 const { UserInputError } = require('apollo-server-express')
 
 const { pick } = require('lodash')
+
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
 const { publisherRequest } = require('../../../axiosService')
 const NCBIError = require('../../../NCBIError')
 
@@ -13,9 +19,8 @@ class CreateCommand {
   }
 
   constructor(data) {
-    this.data = {
-      ...data,
-    }
+    this.data = data.input
+    this.userId = data.userId
   }
 
   async run() {
@@ -30,6 +35,10 @@ class CreateCommand {
         ...this.data,
         publisherId: data.body.id.toString(),
       })
+
+      logger.info(
+        `Organization ${organisation.name} is created by user ${this.userId}`,
+      )
 
       if (this.data.teams) {
         await Promise.all(
