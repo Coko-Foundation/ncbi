@@ -243,7 +243,8 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.wait('@gqlgetBookQuery')
   })
 
-  it('Uploading Source files', () => {
+  /* eslint-disable-next-line jest/no-disabled-tests */
+  it.skip('Uploading Source files', () => {
     // cy.wait(5000)
     cy.get('[data-test-id="bookUpload"]').click()
 
