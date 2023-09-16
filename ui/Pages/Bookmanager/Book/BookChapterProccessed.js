@@ -18,14 +18,10 @@ import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import ConstantsContext from '../../../../app/constantsContext'
 import {
-  ActionBar as uiActionBar,
-  Button,
-  ButtonGroup,
   FixedLoader,
   Notification,
   Select,
   Tabs as UITabs,
-  Pagination,
 } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
@@ -38,16 +34,15 @@ import {
   selectedParentParts,
 } from '../bookManagerFunctions'
 
-import MoveComponents from '../../../components/MoveComponents'
 import PermissionsGate from '../../../common/PermissionsGate'
 import useGetCollections from '../../../common/useGetCollectionsList'
 import DivisionWrapper from './DivisionWrapper'
-import Information from '../../../components/Information'
 import SearchResultList from '../Search/SearchResultList'
 import DateRangePicker from '../../../components/common/DateRangePicker'
 
 import Header from './Header'
 import Actions from './Actions'
+import Footer from './Footer'
 // #endregion imports
 
 // #region styled
@@ -71,8 +66,6 @@ const Tabs = styled(UITabs)`
 const TabHeaderLabel = styled.span`
   text-transform: capitalize;
 `
-
-const ActionBar = styled(uiActionBar)``
 
 const StyledSelect = styled(Select)`
   width: 120px;
@@ -1094,126 +1087,48 @@ const BookManagerPage = ({
       {isSubmitting && <FixedLoader title="Submitting Files..." />}
       {updatingOrder && <FixedLoader title="Updating order" />}
       {reconvertingBc && <FixedLoader title="Reloading preview..." />}
-      <ActionBar
-        leftComponent={
-          <ButtonGroup>
-            {canPublishBc && (
-              <PermissionsGate scopes={['publish-book-component']}>
-                <Button
-                  data-test-id="book-comp-publish"
-                  disabled={
-                    selectedRows.length === 0 || publishing || disablePublishBtn
-                  }
-                  loading={publishing}
-                  onClick={handlePublish}
-                  status="primary"
-                >
-                  {publishing ? 'Publishing...' : 'Publish'}
-                </Button>
-              </PermissionsGate>
-            )}
-
-            <Information
-              hideModal={() => setBookSourceTypeModalIsOpen(false)}
-              isOpen={bookSourceTypeModal}
-              title="Complete the required 'Book Source type' field in the Book Metadata, and then come back to this action."
-              type="warning"
-            />
-
-            <PermissionsGate scopes={['book-reload-preview']}>
-              <Button
-                data-test-id="reload-preview-book-components"
-                disabled={disableReloadPreviewBtn || publishing}
-                key="reload-preview-book-components"
-                loading={reconvertingBc}
-                onClick={handleReloadPreview}
-                primary
-              >
-                Reload preview
-              </Button>
-            </PermissionsGate>
-
-            <PermissionsGate scopes={['view-book-component-submit']}>
-              <Button
-                data-test-id="submit-book-component"
-                disabled={isDisabledSubmit}
-                key="submit-book-component"
-                loading={isSubmitting}
-                onClick={() => handleSubmit()}
-                primary
-              >
-                Submit
-              </Button>
-            </PermissionsGate>
-
-            {(data?.getBook.results?.settings.toc.order_chapters_by ===
-              'manual' ||
-              data?.getBook.results?.settings.toc.group_chapters_in_parts) && (
-              <PermissionsGate scopes={['move-book-to']}>
-                <MoveComponents
-                  autoSorted={
-                    data?.getBook.results?.settings.toc.order_chapters_by !==
-                    'manual'
-                  }
-                  bodyId={bodyDivisionId}
-                  divisionId={divisionsMap[activeTab].id}
-                  groupInParts={
-                    data?.getBook.results?.settings.toc.group_chapters_in_parts
-                  }
-                  isDisabled={!isAllowedToMoveChapters}
-                  isLoading={updatingOrder || moveLoading}
-                  key="move-book-component"
-                  listOfParts={searchMoveComponentsData}
-                  loadingParts={searchMoveComponentsLoading}
-                  onReorder={({ componentIds, targetId, action }) => {
-                    onReorder(componentIds, targetId, action)
-                    setIsMoved(isMoved + 1)
-                    setSelectedRows([])
-                  }}
-                  onSearch={onMoveSearch}
-                  selectedBookComponents={selectedRows}
-                  updatePlacement={params => {
-                    updatePlacement(params)
-                    setIsMoved(isMoved + 1)
-                  }}
-                />
-              </PermissionsGate>
-            )}
-            {data?.getBook.results?.settings.toc.group_chapters_in_parts &&
-              activeTab === 'body' && (
-                <PermissionsGate scopes={['repeat-book-to']}>
-                  <MoveComponents
-                    bodyId={bodyDivisionId}
-                    isDisabled={!isAllowedToRepeatChapters}
-                    isLoading={loadingRepeat}
-                    key="repeat-book-component"
-                    listOfParts={searchMoveComponentsData}
-                    loadingParts={searchMoveComponentsLoading}
-                    onSearch={onMoveSearch}
-                    repeatChapters
-                    selectedBookComponents={selectedRows}
-                    updatePlacement={params => {
-                      repeatChapters(params)
-                      setIsMoved(isMoved + 1)
-                    }}
-                  />
-                </PermissionsGate>
-              )}
-          </ButtonGroup>
+      <Footer
+        activeTab={activeTab}
+        bodyDivisionId={bodyDivisionId}
+        bookSourceTypeModal={bookSourceTypeModal}
+        canPublishBc={canPublishBc}
+        currentPages={currentPages}
+        disablePublishBtn={disablePublishBtn}
+        disableReloadPreviewBtn={disableReloadPreviewBtn}
+        divisionsMap={divisionsMap}
+        groupChaptersInParts={
+          data?.getBook.results?.settings.toc.group_chapters_in_parts
         }
-        middleComponent={
-          <Pagination
-            currentPage={
-              currentPages[searchOrFilterActive ? 'search' : activeTab]
-            }
-            key="pagination"
-            onPageChanged={handlePageChange}
-            pageLimit={pageSize}
-            pageNeighbours={1}
-            showFirstPage
-            totalRecords={totalRecords}
-          />
+        handlePageChange={handlePageChange}
+        handlePublish={handlePublish}
+        handleReloadPreview={handleReloadPreview}
+        handleSubmit={handleSubmit}
+        isAllowedToMoveChapters={isAllowedToMoveChapters}
+        isAllowedToRepeatChapters={isAllowedToRepeatChapters}
+        isDisabledSubmit={isDisabledSubmit}
+        isMoved={isMoved}
+        isOrderedManually={
+          data?.getBook.results?.settings.toc.order_chapters_by === 'manual'
         }
+        isSubmitting={isSubmitting}
+        loadingRepeat={loadingRepeat}
+        moveLoading={moveLoading}
+        onMoveSearch={onMoveSearch}
+        onReorder={onReorder}
+        pageSize={pageSize}
+        publishing={publishing}
+        reconvertingBc={reconvertingBc}
+        repeatChapters={repeatChapters}
+        searchMoveComponentsData={searchMoveComponentsData}
+        searchMoveComponentsLoading={searchMoveComponentsLoading}
+        searchOrFilterActive={searchOrFilterActive}
+        selectedRows={selectedRows}
+        setBookSourceTypeModalIsOpen={setBookSourceTypeModalIsOpen}
+        setIsMoved={setIsMoved}
+        setSelectedRows={setSelectedRows}
+        totalRecords={totalRecords}
+        updatePlacement={updatePlacement}
+        updatingOrder={updatingOrder}
       />
       <ConfirmPublishing
         bookComponents={selectedRows}
