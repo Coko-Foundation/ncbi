@@ -279,8 +279,14 @@ ChapterRow.propTypes = {
   isMissingFromTOC: PropTypes.bool.isRequired,
   isPart: PropTypes.bool.isRequired,
   isUnderRevision: PropTypes.bool.isRequired,
-  lastPublished: PropTypes.instanceOf(Date).isRequired,
-  lastUpdated: PropTypes.instanceOf(Date).isRequired,
+  lastPublished: PropTypes.oneOfType([
+    PropTypes.instanceOf(Date),
+    PropTypes.string,
+  ]),
+  lastUpdated: PropTypes.oneOfType([
+    PropTypes.instanceOf(Date),
+    PropTypes.string,
+  ]).isRequired,
   showAssigneeErrors: PropTypes.bool.isRequired,
   status: PropTypes.string.isRequired,
   title: PropTypes.string.isRequired,
@@ -291,6 +297,7 @@ ChapterRow.defaultProps = {
   assigneeErrors: [],
   chapterNumber: null,
   filename: null,
+  lastPublished: null,
 }
 
 export default ChapterRow

@@ -13,44 +13,50 @@ import PermissionsGate from '../../../common/PermissionsGate'
 
 const Footer = props => {
   const {
-    canPublishBc,
-    selectedRows,
-    publishing,
-    pageSize,
-    disablePublishBtn,
-    isMoved,
-    isSubmitting,
-    handlePublish,
-    bodyDivisionId,
-    handleSubmit,
-    divisionsMap,
-    updatingOrder,
-    setIsMoved,
-    bookSourceTypeModal,
-    isOrderedManually,
-    isAllowedToMoveChapters,
-    handlePageChange,
-    searchOrFilterActive,
-    isDisabledSubmit,
-    setBookSourceTypeModalIsOpen,
-    disableReloadPreviewBtn,
-    currentPages,
-    totalRecords,
-    handleReloadPreview,
-    searchMoveComponentsData,
-    loadingRepeat,
-    repeatChapters,
-    searchMoveComponentsLoading,
-    reconvertingBc,
-    updatePlacement,
-    isAllowedToRepeatChapters,
-    moveLoading,
-    onReorder,
-    setSelectedRows,
-    onMoveSearch,
-    groupChaptersInParts,
     activeTab,
+    bodyDivisionId,
+    bookSourceTypeModal,
+    canPublishBc,
+    currentPages,
+    disablePublishBtn,
+    disableReloadPreviewBtn,
+    divisionsMap,
+    groupChaptersInParts,
+    handlePageChange,
+    handlePublish,
+    handleReloadPreview,
+    handleSubmit,
+    isAllowedToMoveChapters,
+    isAllowedToRepeatChapters,
+    isDisabledSubmit,
+    isMoved,
+    isOrderedManually,
+    isSubmitting,
+    loadingRepeat,
+    moveLoading,
+    onMoveSearch,
+    onReorder,
+    pageSize,
+    publishing,
+    reconvertingBc,
+    repeatChapters,
+    searchMoveComponentsData,
+    searchMoveComponentsLoading,
+    searchOrFilterActive,
+    selectedRows,
+    setBookSourceTypeModalIsOpen,
+    setIsMoved,
+    setSelectedRows,
+    totalRecords,
+    updatePlacement,
+    updatingOrder,
   } = props
+
+  const handleReorder = ({ componentIds, targetId, action }) => {
+    onReorder(componentIds, targetId, action)
+    setIsMoved(isMoved + 1)
+    setSelectedRows([])
+  }
 
   return (
     <ActionBar
@@ -117,11 +123,7 @@ const Footer = props => {
                 key="move-book-component"
                 listOfParts={searchMoveComponentsData}
                 loadingParts={searchMoveComponentsLoading}
-                onReorder={({ componentIds, targetId, action }) => {
-                  onReorder(componentIds, targetId, action)
-                  setIsMoved(isMoved + 1)
-                  setSelectedRows([])
-                }}
+                onReorder={handleReorder}
                 onSearch={onMoveSearch}
                 selectedBookComponents={selectedRows}
                 updatePlacement={params => {

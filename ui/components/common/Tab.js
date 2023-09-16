@@ -48,7 +48,7 @@ Tab.propTypes = {
   /** Boolean, defines if the tab is Active */
   isActive: PropTypes.bool,
   /** Tab label */
-  label: PropTypes.string.isRequired,
+  label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]).isRequired,
   /** Defines if the tab is Outlined */
   outlined: PropTypes.bool,
 }
