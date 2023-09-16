@@ -1,10 +1,5 @@
-/* eslint-disable jsx-a11y/no-static-element-interactions */
-/* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-console */
 
-// #region imports
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
@@ -17,33 +12,20 @@ import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import ConstantsContext from '../../../../app/constantsContext'
-import {
-  FixedLoader,
-  Notification,
-  Select,
-  Tabs as UITabs,
-} from '../../../components'
+import { FixedLoader, Notification, Select } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
 import { BookPartModal } from './Modals'
-import {
-  dragComponentFn,
-  bcListFlat,
-  //   casheUpdate,
-  //   bodyPartsList,
-  selectedParentParts,
-} from '../bookManagerFunctions'
+import { bcListFlat, selectedParentParts } from '../bookManagerFunctions'
 
 import PermissionsGate from '../../../common/PermissionsGate'
 import useGetCollections from '../../../common/useGetCollectionsList'
-import DivisionWrapper from './DivisionWrapper'
-import SearchResultList from '../Search/SearchResultList'
 import DateRangePicker from '../../../components/common/DateRangePicker'
 
 import Header from './Header'
 import Actions from './Actions'
 import Footer from './Footer'
-// #endregion imports
+import Components from './Components'
 
 // #region styled
 const Root = styled.div`
@@ -57,14 +39,6 @@ const RootPage = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
-`
-
-const Tabs = styled(UITabs)`
-  overflow-y: auto;
-`
-
-const TabHeaderLabel = styled.span`
-  text-transform: capitalize;
 `
 
 const StyledSelect = styled(Select)`
@@ -202,7 +176,7 @@ const BookManagerPage = ({
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([])
-  const [collapseAll, setCollapseAll] = useState(true)
+  const [collapseAll] = useState(true)
 
   const [selectAll, setSelectAll] = useState({
     frontMatter: false,
@@ -570,20 +544,6 @@ const BookManagerPage = ({
       bookComponentId: selectedRows.map(x => x.id),
     }) && data?.getBook.results.settings.approvalOrgAdminEditor
 
-  const setCollapsedPart = partId => {
-    const indx = collapsed.findIndex(x => x === partId)
-
-    if (indx < 0) {
-      const arr = cloneDeep(collapsed)
-      arr.push(partId)
-      setCollapsed(arr)
-    } else {
-      const arr = cloneDeep(collapsed)
-      arr.splice(indx, 1)
-      setCollapsed(arr)
-    }
-  }
-
   useEffect(() => {
     if (collapseAll) {
       setCollapsed(
@@ -712,37 +672,6 @@ const BookManagerPage = ({
     e.stopPropagation()
     setPartIsOpen(true)
     setModalValues({})
-  }
-
-  const handleCollapseAll = e => {
-    e.stopPropagation()
-    setCollapseAll(!collapseAll)
-  }
-
-  const handleDragComponent = async ({
-    operation,
-    monitor,
-    targetRow,
-    source,
-    moveIndex,
-  }) => {
-    const { returnObj } = await dragComponentFn({
-      operation,
-      monitor,
-      targetRow,
-      sourceRow: source,
-      moveIndex,
-      client,
-      data,
-      bookData: data?.getBook.results,
-    })
-
-    return returnObj
-  }
-
-  const handleRowClick = item => {
-    const bookComponentUrl = `/organizations/${organizationId}/bookmanager/${bookId}/${item.bookComponentVersionId}#${item.parentId}`
-    history.push(bookComponentUrl)
   }
 
   const formatDateTime = (date, type = 'start') => {
@@ -988,6 +917,7 @@ const BookManagerPage = ({
         setIsOpen={setPartIsOpen}
         values={modalValues}
       />
+
       <Header
         book={data && data.getBook.results}
         chapterIndependently={chapterIndependently}
@@ -998,6 +928,7 @@ const BookManagerPage = ({
         tocComponent={tocComponent}
         workflow={workflow}
       />
+
       <PermissionsGate scopes={['view-book']} showPermissionInfo>
         <Root>
           <Actions
@@ -1012,81 +943,36 @@ const BookManagerPage = ({
             showFilters={showFilters}
           />
 
-          {searchOrFilterActive && data?.getBook?.results.divisions ? (
-            <SearchResultList
-              book={data?.getBook.results}
-              endIndex={
-                searchResults?.metadata.take === '-1'
-                  ? searchResults?.metadata.total
-                  : parseInt(searchResults?.metadata.skip, 10) +
-                    parseInt(searchResults?.results.length, 10)
-              }
-              loading={loadingSearchResults}
-              organizationId={organizationId}
-              queryParams={appliedSearchQueryParams}
-              searchResults={searchResults?.results}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              startIndex={
-                searchResults?.metadata.total === '0'
-                  ? 0
-                  : parseInt(searchResults?.metadata.skip, 10) + 1
-              }
-              totalResults={searchResults?.metadata.total}
-            />
-          ) : (
-            <Tabs
-              activeKey={activeTab}
-              onChangeTab={handleTabChange}
-              outlined
-              tabItems={data.getBook.results.divisions.map(
-                (section, sectionIndex) => {
-                  const { label } = section
-                  return {
-                    key: label,
-                    label: (
-                      <TabHeaderLabel>
-                        {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-                      </TabHeaderLabel>
-                    ),
-                    content: (
-                      <DivisionWrapper
-                        addPartFn={addPartFn}
-                        allowedStatusesToMove={allowedStatusesToMove}
-                        book={data?.getBook.results}
-                        canDragAndDrop={canDragAndDrop}
-                        collapseAll={collapseAll}
-                        collapsed={collapsed}
-                        handleCollapseAll={handleCollapseAll}
-                        handleDragComponent={handleDragComponent}
-                        handleRowClick={handleRowClick}
-                        isMoved={isMoved}
-                        key={section.id}
-                        onReorder={onReorder}
-                        organizationId={organizationId}
-                        section={section}
-                        selectAll={selectAll}
-                        selectedRows={selectedRows}
-                        setCollapsedPart={setCollapsedPart}
-                        setModalValues={setModalValues}
-                        setPartIsOpen={setPartIsOpen}
-                        setSelectAll={setSelectAll}
-                        setSelectedRows={setSelectedRows}
-                        showHeaderRightComponent={showHeaderRightComponent}
-                        treeList={treeList}
-                      />
-                    ),
-                  }
-                },
-              )}
-            />
-          )}
+          <Components
+            activeTab={activeTab}
+            addPartFn={addPartFn}
+            allowedStatusesToMove={allowedStatusesToMove}
+            appliedSearchQueryParams={appliedSearchQueryParams}
+            book={data?.getBook.results}
+            canDragAndDrop={canDragAndDrop}
+            collapsed={collapsed}
+            handleTabChange={handleTabChange}
+            isSearchOn={
+              searchOrFilterActive && data?.getBook?.results.divisions
+            }
+            loadingSearchResults={loadingSearchResults}
+            onReorder={onReorder}
+            organizationId={organizationId}
+            searchResults={searchResults}
+            selectAll={selectAll}
+            selectedRows={selectedRows}
+            setSelectAll={setSelectAll}
+            setSelectedRows={setSelectedRows}
+            showHeaderRightComponent={showHeaderRightComponent}
+          />
         </Root>
-      </PermissionsGate>{' '}
+      </PermissionsGate>
+
       {publishing && <FixedLoader title="Publishing in progress..." />}
       {isSubmitting && <FixedLoader title="Submitting Files..." />}
       {updatingOrder && <FixedLoader title="Updating order" />}
       {reconvertingBc && <FixedLoader title="Reloading preview..." />}
+
       <Footer
         activeTab={activeTab}
         bodyDivisionId={bodyDivisionId}
@@ -1130,6 +1016,7 @@ const BookManagerPage = ({
         updatePlacement={updatePlacement}
         updatingOrder={updatingOrder}
       />
+
       <ConfirmPublishing
         bookComponents={selectedRows}
         modalIsOpen={confirmIsOpen}
