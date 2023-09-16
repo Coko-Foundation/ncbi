@@ -2,14 +2,12 @@
 
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
-import { useApolloClient } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 import moment from 'moment-timezone'
 import cloneDeep from 'lodash/cloneDeep'
 import isEmpty from 'lodash/isEmpty'
 
 import { canPublishMultiple } from '../../../common/userRights'
-import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import ConstantsContext from '../../../../app/constantsContext'
 import { FixedLoader, Select } from '../../../components'
@@ -172,7 +170,6 @@ const BookManagerPage = props => {
     pageSize,
     publishing,
     reconvertingBc,
-    refetch,
     searchBookComponents,
     searchBookComponentsData,
     searchMoveComponentsData,
@@ -182,14 +179,12 @@ const BookManagerPage = props => {
     setSearchCriteria,
     setSearchQueryParams,
     setShowingSearch,
-    subscribeToMore,
     totalRecords,
     updatingOrder,
   } = props
 
   const history = useHistory()
-  const { bookId, organizationId } = useParams()
-  const client = useApolloClient()
+  const { organizationId } = useParams()
   const { s } = useContext(ConstantsContext)
 
   // #region state
@@ -285,12 +280,6 @@ const BookManagerPage = props => {
     },
   ])
   // #endregion state
-
-  const {
-    CONVERT_SUBSCRIPTION,
-    OBJECT_UPDATE_SUBSCRIPTION,
-    SEARCH_BOOK_COMPONENTS,
-  } = query
 
   const tocComponent = data?.getBook.results.toc
 
@@ -479,37 +468,6 @@ const BookManagerPage = props => {
       setTreeList(bcFullList)
     }
   }, [JSON.stringify(data), organizationData])
-  // #endregion
-
-  useEffect(() => {
-    subscribeToMore({
-      document: CONVERT_SUBSCRIPTION,
-      updateQuery: (prev, { subscriptionData }) => {
-        if (!subscriptionData.data) return prev
-        return null
-      },
-      variables: { bookId },
-    })
-
-    subscribeToMore({
-      document: OBJECT_UPDATE_SUBSCRIPTION,
-      updateQuery: (prev, { subscriptionData }) => {
-        if (!subscriptionData.data) return prev
-
-        refetch()
-
-        client.cache.evict({
-          fieldName: SEARCH_BOOK_COMPONENTS.definitions[0].name.value,
-        })
-
-        return null
-      },
-      variables: { id: bookId },
-    })
-  })
-
-  //   const partsList =
-  //     data?.getBook.results && bodyPartsList(data?.getBook.results)
 
   const showHeaderRightComponent = section =>
     section.label === 'body' &&

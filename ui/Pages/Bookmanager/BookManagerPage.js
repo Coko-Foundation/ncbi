@@ -1,6 +1,11 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
-import { useLazyQuery, useQuery, useMutation } from '@apollo/client'
+import {
+  useQuery,
+  useLazyQuery,
+  useMutation,
+  useApolloClient,
+} from '@apollo/client'
 
 import query from './graphql'
 import { Notification, Spinner } from '../../components'
@@ -20,6 +25,8 @@ const {
   UPDATE_BOOK_COMPONENT_ORDER,
   RECONVERT_FILE,
   REPEAT_BOOK_COMPONENT,
+  CONVERT_SUBSCRIPTION,
+  OBJECT_UPDATE_SUBSCRIPTION,
 } = query
 
 const PAGE_SIZE = 100
@@ -31,6 +38,8 @@ const BookManagerPage = ({
     params: { bookId, organizationId },
   },
 }) => {
+  const client = useApolloClient()
+
   const [activeTab, setActiveTab] = useState(DEFAULT_TAB)
   const [skip, setSkip] = useState(0)
   const [totalRecords, setTotalRecords] = useState(0)
@@ -175,6 +184,33 @@ const BookManagerPage = ({
     mutationOptions,
   )
   // #endregion mutations
+
+  useEffect(() => {
+    subscribeToMore({
+      document: CONVERT_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+        return null
+      },
+      variables: { bookId },
+    })
+
+    subscribeToMore({
+      document: OBJECT_UPDATE_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+
+        refetch()
+
+        client.cache.evict({
+          fieldName: SEARCH_BOOK_COMPONENTS.definitions[0].name.value,
+        })
+
+        return null
+      },
+      variables: { id: bookId },
+    })
+  })
 
   useEffect(() => {
     setCurrentPages({ ...currentPages, [activeTab]: skip / PAGE_SIZE + 1 })
@@ -496,7 +532,6 @@ const BookManagerPage = ({
         pageSize={PAGE_SIZE}
         publishing={publishing}
         reconvertingBc={reconvertingBc}
-        refetch={refetch}
         searchBookComponents={searchBookComponents}
         searchBookComponentsData={searchBookComponentsData}
         searchMoveComponentsData={
@@ -508,7 +543,6 @@ const BookManagerPage = ({
         setSearchCriteria={setSearchCriteria}
         setSearchQueryParams={setSearchQueryParams}
         setShowingSearch={setShowingSearch}
-        subscribeToMore={subscribeToMore}
         totalRecords={totalRecords}
         updatingOrder={updatingOrder}
       />
