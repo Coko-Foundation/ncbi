@@ -1255,7 +1255,7 @@ const BookManagerPage = ({
 
           {searchOrFilterActive && data?.getBook?.results.divisions ? (
             <SearchResultList
-              divisions={data?.getBook?.results.divisions}
+              book={data?.getBook.results}
               endIndex={
                 searchResults?.metadata.take === '-1'
                   ? searchResults?.metadata.total
@@ -1263,12 +1263,11 @@ const BookManagerPage = ({
                     parseInt(searchResults?.results.length, 10)
               }
               loading={loadingSearchResults}
-              onClickResult={handleRowClick}
+              organizationId={organizationId}
               queryParams={appliedSearchQueryParams}
               searchResults={searchResults?.results}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
-              sortOrder="updatedAt"
               startIndex={
                 searchResults?.metadata.total === '0'
                   ? 0

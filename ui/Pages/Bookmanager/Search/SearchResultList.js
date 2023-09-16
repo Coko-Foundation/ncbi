@@ -1,12 +1,15 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
+
 import { grid, th } from '@pubsweet/ui-toolkit'
-import SearchResultRow from './SearchResultRow'
+
 import UINote from '../../../components/common/Note'
 import UISpinner from '../../../components/common/Spinner'
 import FilterSummary from './FilterSummary'
 import { Checkbox } from '../../../components'
+import Tree from '../Tree'
+import transformData from '../transformData'
 
 // #region styled
 const Wrapper = styled.div`
@@ -17,11 +20,6 @@ const Wrapper = styled.div`
 
 const HeaderWrapper = styled.div`
   border-bottom: 1px solid ${th('colorBorder')};
-`
-
-const List = styled.div`
-  flex-grow: 1;
-  overflow-y: auto;
 `
 
 const Header = styled.div`
@@ -65,7 +63,6 @@ const Empty = styled.div`
   margin: 0 auto;
   padding: ${grid(4)};
 `
-// #endregion styled
 
 const StyledFilterSummary = styled(FilterSummary)`
   font-size: ${th('fontSizeBaseSmall')};
@@ -74,30 +71,35 @@ const StyledFilterSummary = styled(FilterSummary)`
 const StyledCheckbox = styled(Checkbox)`
   padding-left: 16px;
 `
+// #endregion styled
+
+const gatherKeys = data => {
+  return data.reduce((accumulated, current) => {
+    let newKeys = [current.key]
+
+    if (current.children && current.children.length > 0) {
+      newKeys = [...newKeys, ...gatherKeys(current.children)]
+    }
+
+    return [...accumulated, ...newKeys]
+  }, [])
+}
 
 const SearchResultList = props => {
   const {
+    book,
+    endIndex,
+    loading,
+    organizationId,
+    queryParams,
+    searchResults,
     selectedRows,
     setSelectedRows,
-    loading,
-    searchResults,
     startIndex,
-    endIndex,
     totalResults,
-    onClickResult,
-    divisions,
-    queryParams,
   } = props
 
   const [selectAllChecked, setSelectAllChecked] = useState(false)
-
-  const getDivisionLabel = divisionId => {
-    const division = divisions.find(div => div.id === divisionId)
-
-    const divNameParts = division.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-
-    return divNameParts[0].toUpperCase() + divNameParts.slice(1)
-  }
 
   const {
     field: [sortField],
@@ -107,13 +109,29 @@ const SearchResultList = props => {
   if (loading) return <Spinner label="Searching..." pageLoader />
 
   const onClickSelectAll = () => {
-    setSelectAllChecked(!selectAllChecked)
+    // Toggle the selectAllChecked state and update selectedRows accordingly.
+    const newSelectAllChecked = !selectAllChecked
+    setSelectAllChecked(newSelectAllChecked)
 
-    if (!selectAllChecked) {
+    if (newSelectAllChecked) {
       setSelectedRows(searchResults)
     } else {
       setSelectedRows([])
     }
+  }
+
+  const handleCheck = nodes => {
+    setSelectedRows(nodes)
+  }
+
+  const data = transformData(searchResults, 0, null, book, organizationId)
+
+  let checkedKeys = []
+
+  if (selectAllChecked) {
+    checkedKeys = gatherKeys(data)
+  } else {
+    checkedKeys = selectedRows.map(row => row.key)
   }
 
   return (
@@ -143,25 +161,26 @@ const SearchResultList = props => {
         <Empty>There were no results for your query</Empty>
       )}
 
-      {totalResults > 0 && (
-        <List>
-          {searchResults.map(result => (
-            <SearchResultRow
-              divisionName={getDivisionLabel(result.divisionId)}
-              key={result.id}
-              onRowClick={onClickResult}
-              row={result}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-            />
-          ))}
-        </List>
-      )}
+      <Tree
+        canDrag={false}
+        checkedKeys={checkedKeys}
+        data={data}
+        maxNestingLevel={1}
+        onCheck={handleCheck}
+      />
     </Wrapper>
   )
 }
 
 SearchResultList.propTypes = {
+  book: PropTypes.shape({
+    id: PropTypes.string.isRequired, // You might need to adjust this based on the actual structure of 'book'
+    settings: PropTypes.shape({
+      toc: PropTypes.shape({
+        order_chapters_by: PropTypes.string,
+      }),
+    }),
+  }).isRequired,
   selectedRows: PropTypes.arrayOf(
     PropTypes.shape({
       id: PropTypes.string.isRequired,
@@ -177,13 +196,6 @@ SearchResultList.propTypes = {
   startIndex: PropTypes.number.isRequired,
   endIndex: PropTypes.number.isRequired,
   totalResults: PropTypes.number.isRequired,
-  onClickResult: PropTypes.func.isRequired,
-  divisions: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired,
-    }),
-  ).isRequired,
   queryParams: PropTypes.shape({
     filters: PropTypes.arrayOf(
       PropTypes.shape({
@@ -207,6 +219,7 @@ SearchResultList.propTypes = {
       direction: PropTypes.string,
     }),
   }),
+  organizationId: PropTypes.string.isRequired,
 }
 
 SearchResultList.defaultProps = {
