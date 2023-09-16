@@ -440,7 +440,7 @@ MoveComponents.propTypes = {
   /** Boolean value defining if the form is saving or loading  */
   isLoading: PropTypes.bool,
   updatePlacement: PropTypes.func.isRequired,
-  onReorder: PropTypes.func.isRequired,
+  onReorder: PropTypes.func,
   onSearch: PropTypes.func.isRequired,
   bodyId: PropTypes.string,
   loadingParts: PropTypes.bool,
@@ -460,6 +460,7 @@ MoveComponents.defaultProps = {
   groupInParts: false,
   divisionId: null,
   autoSorted: false,
+  onReorder: null,
 }
 
 export default MoveComponents

@@ -1,10 +1,5 @@
-/* eslint-disable jsx-a11y/no-static-element-interactions */
-/* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-console */
 
-// #region imports
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
@@ -13,61 +8,24 @@ import moment from 'moment-timezone'
 import cloneDeep from 'lodash/cloneDeep'
 import isEmpty from 'lodash/isEmpty'
 
-import { grid } from '@pubsweet/ui-toolkit'
-
 import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import ConstantsContext from '../../../../app/constantsContext'
-import {
-  ActionBar as uiActionBar,
-  BookHeader,
-  Button,
-  ButtonGroup,
-  Checkbox,
-  // DragAndDrop,
-  FixedLoader,
-  Notification,
-  Select,
-  Status,
-  Tabs as UITabs,
-  Pagination,
-} from '../../../components'
-import Search from '../../../components/common/Search'
+import { FixedLoader, Notification, Select } from '../../../components'
 
-// import {
-//   disableReloadPreview,
-//   disabledSubmit,
-//   disablePublish,
-// } from '../../../common/statusActions'
+import { ConfirmPublishing } from '../BookComponent'
+import { BookPartModal } from './Modals'
+import { bcListFlat, selectedParentParts } from '../bookManagerFunctions'
 
-import {
-  ConfirmPublishing,
-  // ConfirmReviewPublish
-} from '../BookComponent'
-import {
-  BookMetadata,
-  BookSettings,
-  BookTeams,
-  BookUpload,
-  BookPartModal,
-} from './Modals'
-import {
-  dragComponentFn,
-  bcListFlat,
-  //   casheUpdate,
-  //   bodyPartsList,
-  selectedParentParts,
-} from '../bookManagerFunctions'
-
-import MoveComponents from '../../../components/MoveComponents'
 import PermissionsGate from '../../../common/PermissionsGate'
 import useGetCollections from '../../../common/useGetCollectionsList'
-import DivisionWrapper from './DivisionWrapper'
-import Information from '../../../components/Information'
-import SearchResultList from '../Search/SearchResultList'
 import DateRangePicker from '../../../components/common/DateRangePicker'
-// #endregion imports
+
+import Header from './Header'
+import Actions from './Actions'
+import Footer from './Footer'
+import Components from './Components'
 
 // #region styled
 const Root = styled.div`
@@ -81,49 +39,6 @@ const RootPage = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
-`
-
-const Tabs = styled(UITabs)`
-  overflow-y: auto;
-`
-
-const TabHeaderLabel = styled.span`
-  text-transform: capitalize;
-`
-
-const ActionBar = styled(uiActionBar)``
-
-const ActionRow = styled.div`
-  padding: ${grid(1)};
-`
-
-const SearchInput = styled(Search)`
-  width: 240px;
-`
-
-const ClearButton = styled(Button)`
-  margin: 0;
-`
-
-const SearchButton = styled(Button)``
-
-const StyledCheckbox = styled(Checkbox)`
-  margin: 0 ${grid(2)};
-`
-
-const BookManagerActions = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${grid(2)};
-  justify-content: space-between;
-  padding-right: ${grid(2)};
-`
-
-const FilterSearchGroup = styled.div`
-  display: flex;
-  gap: ${grid(0.5)};
-  height: 34px;
-  justify-content: flex-end;
 `
 
 const StyledSelect = styled(Select)`
@@ -150,8 +65,6 @@ export const disableReloadPreview = ({
   convertedFileStatus,
   hasSourceFile,
   sourceFileStatus,
-  // sourceFiles = [],
-  // convertedFile = [],
 }) => {
   if (['preview', 'approved'].includes(status)) {
     return false
@@ -175,8 +88,6 @@ export const disableReloadPreview = ({
     return true
   }
 
-  // if (inReviewConverting({ status, sourceFiles, convertedFile })) return true
-
   return [
     'submision-errors',
     'conversion-errors',
@@ -192,12 +103,7 @@ export const disableReloadPreview = ({
   ].includes(status)
 }
 
-export const disabledSubmit = ({
-  status,
-  hasSourceFile,
-  sourceFileStatus,
-  // sourceFiles = []
-}) => {
+export const disabledSubmit = ({ status, hasSourceFile, sourceFileStatus }) => {
   if (!hasSourceFile) {
     return true
   }
@@ -217,12 +123,7 @@ export const disabledSubmit = ({
   return true
 }
 
-export const disablePublish = ({
-  url,
-  status,
-  // sourceFiles = [],
-  // convertedFile = [],
-}) => {
+export const disablePublish = ({ url, status }) => {
   // if we have preview link
   if (!isEmpty(url)) {
     return ![
@@ -232,7 +133,6 @@ export const disablePublish = ({
       'approved',
       'publish-failed',
     ].includes(status)
-    // || inReviewConverting({ status, sourceFiles, convertedFile })
   }
 
   return true
@@ -274,10 +174,9 @@ const BookManagerPage = ({
   const client = useApolloClient()
 
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
-  // const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([])
-  const [collapseAll, setCollapseAll] = useState(true)
+  const [collapseAll] = useState(true)
 
   const [selectAll, setSelectAll] = useState({
     frontMatter: false,
@@ -478,7 +377,6 @@ const BookManagerPage = ({
     })
       .then(() => {
         setConfirmIsOpen(false)
-        // setReviewConfirmIsOpen(false)
         setSelectedRows([])
         if (searchOrFilterActive) onAfterSearchAction()
       })
@@ -530,9 +428,6 @@ const BookManagerPage = ({
 
   const handlePublish = () => {
     if (chapterProcessedSourceType) {
-      // data?.getBook.results.settings.approvalPreviewer
-      //   ? setReviewConfirmIsOpen(true)
-      //   : setConfirmIsOpen(true)
       setConfirmIsOpen(true)
     } else {
       setBookSourceTypeModalIsOpen(true)
@@ -648,111 +543,6 @@ const BookManagerPage = ({
       bookId: data?.getBook.results.id,
       bookComponentId: selectedRows.map(x => x.id),
     }) && data?.getBook.results.settings.approvalOrgAdminEditor
-
-  // const getReviewData = () => {
-  //   const userRoles = data?.getBook.results.teams.filter(
-  //     item => item.role === 'previewer',
-  //   )
-
-  //   const users = userRoles[0]?.members.filter(
-  //     user => user.status === 'enabled',
-  //   )
-
-  //   const bookPreviewers = users?.map(function getUser(item) {
-  //     return {
-  //       id: item.user.id,
-  //       name: `${item.user.givenName} ${item.user.surname}`,
-  //     }
-  //   })
-
-  //   const reviewData = selectedRows.map(component => {
-  //     const userRolesComp = component.teams.filter(
-  //       item => item.role === 'previewer',
-  //     )
-
-  //     const usersComp = userRolesComp[0]?.members.filter(
-  //       user => user.status === 'enabled',
-  //     )
-
-  //     const bookCompPreviewers = usersComp?.map(function getUser(item) {
-  //       return {
-  //         id: item.user.id,
-  //         name: `${item.user.givenName} ${item.user.surname}`,
-  //       }
-  //     })
-
-  //     if (component.status === 'preview') {
-  //       return {
-  //         id: component.id,
-  //         title: component.title,
-  //         approved: 'No review requested',
-  //         revise: '',
-  //         pending: '',
-  //       }
-  //     }
-
-  //     const approved = component.reviewsResponse.filter(
-  //       item => item.decision === 'approve',
-  //     )
-
-  //     const revised = component.reviewsResponse.filter(
-  //       item => item.decision === 'requestChanges',
-  //     )
-
-  //     const pending = component.reviewsResponse.filter(
-  //       item => item.decision === null,
-  //     )
-
-  //     const allPreviewers = [
-  //       ...(bookCompPreviewers || []),
-  //       ...(bookPreviewers || []),
-  //     ]
-
-  //     const approvedUsers = getUserList(approved, allPreviewers)
-  //     const pendingUsers = getUserList(pending, allPreviewers)
-  //     const revisedUsers = getUserList(revised, allPreviewers)
-
-  //     return {
-  //       id: component.id,
-  //       title: component.title,
-  //       approved: approvedUsers,
-  //       revise: revisedUsers,
-  //       pending: pendingUsers,
-  //     }
-  //   })
-
-  //   return reviewData
-  // }
-
-  // const getUserList = (users, previewers) => {
-  //   let userList = ''
-
-  //   for (let i = 0; i < users.length; i += 1) {
-  //     const name = previewers.find(x => x.id === users[i].userId)?.name || ''
-
-  //     if (users.length > 1 && i < users.length - 1) {
-  //       userList += `${name}, `
-  //     } else {
-  //       userList += `${name} `
-  //     }
-  //   }
-
-  //   return userList
-  // }
-
-  const setCollapsedPart = partId => {
-    const indx = collapsed.findIndex(x => x === partId)
-
-    if (indx < 0) {
-      const arr = cloneDeep(collapsed)
-      arr.push(partId)
-      setCollapsed(arr)
-    } else {
-      const arr = cloneDeep(collapsed)
-      arr.splice(indx, 1)
-      setCollapsed(arr)
-    }
-  }
 
   useEffect(() => {
     if (collapseAll) {
@@ -882,37 +672,6 @@ const BookManagerPage = ({
     e.stopPropagation()
     setPartIsOpen(true)
     setModalValues({})
-  }
-
-  const handleCollapseAll = e => {
-    e.stopPropagation()
-    setCollapseAll(!collapseAll)
-  }
-
-  const handleDragComponent = async ({
-    operation,
-    monitor,
-    targetRow,
-    source,
-    moveIndex,
-  }) => {
-    const { returnObj } = await dragComponentFn({
-      operation,
-      monitor,
-      targetRow,
-      sourceRow: source,
-      moveIndex,
-      client,
-      data,
-      bookData: data?.getBook.results,
-    })
-
-    return returnObj
-  }
-
-  const handleRowClick = item => {
-    const bookComponentUrl = `/organizations/${organizationId}/bookmanager/${bookId}/${item.bookComponentVersionId}#${item.parentId}`
-    history.push(bookComponentUrl)
   }
 
   const formatDateTime = (date, type = 'start') => {
@@ -1158,305 +917,106 @@ const BookManagerPage = ({
         setIsOpen={setPartIsOpen}
         values={modalValues}
       />
-      <BookHeader
-        childrenRight={
-          <ButtonGroup>
-            <PermissionsGate scopes={['view-book-metadata']}>
-              <BookMetadata book={data && data.getBook.results} />
-            </PermissionsGate>
 
-            <PermissionsGate scopes={['view-book-settings']}>
-              <BookSettings
-                book={data && data.getBook.results}
-                collectionOptions={collectionOptions}
-                loading={organizationLoading}
-              />
-            </PermissionsGate>
-
-            <PermissionsGate scopes={['view-book-team']}>
-              <BookTeams book={data && data.getBook.results} />
-            </PermissionsGate>
-
-            <PermissionsGate scopes={['view-book-toc']}>
-              <Button
-                data-test-id="book-toc"
-                icon={<Status hideText status={tocComponent?.status} />}
-                iconPosition="end"
-                onClick={() => {
-                  const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}/toc/${tocComponent?.id}`
-                  history.push(bookUrl)
-                }}
-                outlined
-                separator
-                status="primary"
-              >
-                TOC
-              </Button>
-            </PermissionsGate>
-          </ButtonGroup>
-        }
-        title={data?.getBook.results.title}
-        type={
-          workflow === 'word' || chapterIndependently
-            ? 'bookWithChapters'
-            : 'book'
-        }
+      <Header
+        book={data && data.getBook.results}
+        chapterIndependently={chapterIndependently}
+        collectionOptions={collectionOptions}
+        history={history}
+        organizationId={organizationId}
+        organizationLoading={organizationLoading}
+        tocComponent={tocComponent}
         workflow={workflow}
       />
+
       <PermissionsGate scopes={['view-book']} showPermissionInfo>
         <Root>
-          <BookManagerActions>
-            <PermissionsGate scopes={['upload-bulk-chapters']}>
-              <ActionRow>
-                <BookUpload book={data && data.getBook.results} />
-              </ActionRow>
-            </PermissionsGate>
+          <Actions
+            book={data && data.getBook.results}
+            filters={filters}
+            handleChangeFilterValue={handleChangeFilterValue}
+            handleClear={handleClear}
+            handleSearch={handleSearch}
+            searchQueryParams={searchQueryParams}
+            setSearchQueryParams={setSearchQueryParams}
+            setShowFilters={setShowFilters}
+            showFilters={showFilters}
+          />
 
-            <FilterSearchGroup>
-              {showFilters &&
-                filters.map(
-                  ({ name, component: FilterComponent, ...filterProps }) => (
-                    <FilterComponent
-                      key={name}
-                      {...filterProps}
-                      onChange={val => handleChangeFilterValue(name, val)}
-                    />
-                  ),
-                )}
-
-              <StyledCheckbox
-                checked={showFilters}
-                data-test-id="show-filter-checkbox"
-                label="Show filters"
-                onClick={() => setShowFilters(!showFilters)}
-              />
-
-              <SearchInput
-                triggerSearch={v => {
-                  setSearchQueryParams({ ...searchQueryParams, search: v })
-                }}
-                value={searchQueryParams.search}
-              />
-              <SearchButton
-                // disabled={
-                //   searchQueryParams.search === '' || searchQueryParams.filters.length === 0
-                // }
-                onClick={handleSearch}
-                status="primary"
-              >
-                Search
-              </SearchButton>
-
-              <ClearButton onClick={handleClear} outlined status="primary">
-                Clear
-              </ClearButton>
-            </FilterSearchGroup>
-          </BookManagerActions>
-
-          {searchOrFilterActive && data?.getBook?.results.divisions ? (
-            <SearchResultList
-              book={data?.getBook.results}
-              endIndex={
-                searchResults?.metadata.take === '-1'
-                  ? searchResults?.metadata.total
-                  : parseInt(searchResults?.metadata.skip, 10) +
-                    parseInt(searchResults?.results.length, 10)
-              }
-              loading={loadingSearchResults}
-              organizationId={organizationId}
-              queryParams={appliedSearchQueryParams}
-              searchResults={searchResults?.results}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              startIndex={
-                searchResults?.metadata.total === '0'
-                  ? 0
-                  : parseInt(searchResults?.metadata.skip, 10) + 1
-              }
-              totalResults={searchResults?.metadata.total}
-            />
-          ) : (
-            <Tabs
-              activeKey={activeTab}
-              onChangeTab={handleTabChange}
-              outlined
-              tabItems={data.getBook.results.divisions.map(
-                (section, sectionIndex) => {
-                  const { label } = section
-                  return {
-                    key: label,
-                    label: (
-                      <TabHeaderLabel>
-                        {label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-                      </TabHeaderLabel>
-                    ),
-                    content: (
-                      <DivisionWrapper
-                        addPartFn={addPartFn}
-                        allowedStatusesToMove={allowedStatusesToMove}
-                        book={data?.getBook.results}
-                        canDragAndDrop={canDragAndDrop}
-                        collapseAll={collapseAll}
-                        collapsed={collapsed}
-                        handleCollapseAll={handleCollapseAll}
-                        handleDragComponent={handleDragComponent}
-                        handleRowClick={handleRowClick}
-                        isMoved={isMoved}
-                        key={section.id}
-                        onReorder={onReorder}
-                        organizationId={organizationId}
-                        section={section}
-                        selectAll={selectAll}
-                        selectedRows={selectedRows}
-                        setCollapsedPart={setCollapsedPart}
-                        setModalValues={setModalValues}
-                        setPartIsOpen={setPartIsOpen}
-                        setSelectAll={setSelectAll}
-                        setSelectedRows={setSelectedRows}
-                        showHeaderRightComponent={showHeaderRightComponent}
-                        treeList={treeList}
-                      />
-                    ),
-                  }
-                },
-              )}
-            />
-          )}
+          <Components
+            activeTab={activeTab}
+            addPartFn={addPartFn}
+            allowedStatusesToMove={allowedStatusesToMove}
+            appliedSearchQueryParams={appliedSearchQueryParams}
+            book={data?.getBook.results}
+            canDragAndDrop={canDragAndDrop}
+            collapsed={collapsed}
+            handleTabChange={handleTabChange}
+            isSearchOn={
+              searchOrFilterActive && data?.getBook?.results.divisions
+            }
+            loadingSearchResults={loadingSearchResults}
+            onReorder={onReorder}
+            organizationId={organizationId}
+            searchResults={searchResults}
+            selectAll={selectAll}
+            selectedRows={selectedRows}
+            setSelectAll={setSelectAll}
+            setSelectedRows={setSelectedRows}
+            showHeaderRightComponent={showHeaderRightComponent}
+          />
         </Root>
-      </PermissionsGate>{' '}
+      </PermissionsGate>
+
       {publishing && <FixedLoader title="Publishing in progress..." />}
       {isSubmitting && <FixedLoader title="Submitting Files..." />}
       {updatingOrder && <FixedLoader title="Updating order" />}
       {reconvertingBc && <FixedLoader title="Reloading preview..." />}
-      <ActionBar
-        leftComponent={
-          <ButtonGroup>
-            {canPublishBc && (
-              <PermissionsGate scopes={['publish-book-component']}>
-                <Button
-                  data-test-id="book-comp-publish"
-                  disabled={
-                    selectedRows.length === 0 || publishing || disablePublishBtn
-                  }
-                  loading={publishing}
-                  onClick={handlePublish}
-                  status="primary"
-                >
-                  {publishing ? 'Publishing...' : 'Publish'}
-                </Button>
-              </PermissionsGate>
-            )}
 
-            <Information
-              hideModal={() => setBookSourceTypeModalIsOpen(false)}
-              isOpen={bookSourceTypeModal}
-              title="Complete the required 'Book Source type' field in the Book Metadata, and then come back to this action."
-              type="warning"
-            />
-
-            <PermissionsGate scopes={['book-reload-preview']}>
-              <Button
-                data-test-id="reload-preview-book-components"
-                disabled={disableReloadPreviewBtn || publishing}
-                key="reload-preview-book-components"
-                loading={reconvertingBc}
-                onClick={handleReloadPreview}
-                primary
-              >
-                Reload preview
-              </Button>
-            </PermissionsGate>
-
-            <PermissionsGate scopes={['view-book-component-submit']}>
-              <Button
-                data-test-id="submit-book-component"
-                disabled={isDisabledSubmit}
-                key="submit-book-component"
-                loading={isSubmitting}
-                onClick={() => handleSubmit()}
-                primary
-              >
-                Submit
-              </Button>
-            </PermissionsGate>
-
-            {(data?.getBook.results?.settings.toc.order_chapters_by ===
-              'manual' ||
-              data?.getBook.results?.settings.toc.group_chapters_in_parts) && (
-              <PermissionsGate scopes={['move-book-to']}>
-                <MoveComponents
-                  autoSorted={
-                    data?.getBook.results?.settings.toc.order_chapters_by !==
-                    'manual'
-                  }
-                  bodyId={bodyDivisionId}
-                  divisionId={divisionsMap[activeTab].id}
-                  groupInParts={
-                    data?.getBook.results?.settings.toc.group_chapters_in_parts
-                  }
-                  isDisabled={!isAllowedToMoveChapters}
-                  isLoading={updatingOrder || moveLoading}
-                  key="move-book-component"
-                  listOfParts={searchMoveComponentsData}
-                  loadingParts={searchMoveComponentsLoading}
-                  onReorder={({ componentIds, targetId, action }) => {
-                    onReorder(componentIds, targetId, action)
-                    setIsMoved(isMoved + 1)
-                    setSelectedRows([])
-                  }}
-                  onSearch={onMoveSearch}
-                  selectedBookComponents={selectedRows}
-                  updatePlacement={params => {
-                    updatePlacement(params)
-                    setIsMoved(isMoved + 1)
-                  }}
-                />
-              </PermissionsGate>
-            )}
-            {data?.getBook.results?.settings.toc.group_chapters_in_parts &&
-              activeTab === 'body' && (
-                <PermissionsGate scopes={['repeat-book-to']}>
-                  <MoveComponents
-                    bodyId={bodyDivisionId}
-                    isDisabled={!isAllowedToRepeatChapters}
-                    isLoading={loadingRepeat}
-                    key="repeat-book-component"
-                    listOfParts={searchMoveComponentsData}
-                    loadingParts={searchMoveComponentsLoading}
-                    onSearch={onMoveSearch}
-                    repeatChapters
-                    selectedBookComponents={selectedRows}
-                    updatePlacement={params => {
-                      repeatChapters(params)
-                      setIsMoved(isMoved + 1)
-                    }}
-                  />
-                </PermissionsGate>
-              )}
-          </ButtonGroup>
+      <Footer
+        activeTab={activeTab}
+        bodyDivisionId={bodyDivisionId}
+        bookSourceTypeModal={bookSourceTypeModal}
+        canPublishBc={canPublishBc}
+        currentPages={currentPages}
+        disablePublishBtn={disablePublishBtn}
+        disableReloadPreviewBtn={disableReloadPreviewBtn}
+        divisionsMap={divisionsMap}
+        groupChaptersInParts={
+          data?.getBook.results?.settings.toc.group_chapters_in_parts
         }
-        middleComponent={
-          <Pagination
-            currentPage={
-              currentPages[searchOrFilterActive ? 'search' : activeTab]
-            }
-            key="pagination"
-            onPageChanged={handlePageChange}
-            pageLimit={pageSize}
-            pageNeighbours={1}
-            showFirstPage
-            totalRecords={totalRecords}
-          />
+        handlePageChange={handlePageChange}
+        handlePublish={handlePublish}
+        handleReloadPreview={handleReloadPreview}
+        handleSubmit={handleSubmit}
+        isAllowedToMoveChapters={isAllowedToMoveChapters}
+        isAllowedToRepeatChapters={isAllowedToRepeatChapters}
+        isDisabledSubmit={isDisabledSubmit}
+        isMoved={isMoved}
+        isOrderedManually={
+          data?.getBook.results?.settings.toc.order_chapters_by === 'manual'
         }
-      />
-      {/* <ConfirmReviewPublish
-        data={getReviewData() || []}
-        hasTitle
-        modalIsOpen={reviewConfirmIsOpen}
-        publishBookComponent={publishBookcompFn}
+        isSubmitting={isSubmitting}
+        loadingRepeat={loadingRepeat}
+        moveLoading={moveLoading}
+        onMoveSearch={onMoveSearch}
+        onReorder={onReorder}
+        pageSize={pageSize}
         publishing={publishing}
-        setIsOpen={setReviewConfirmIsOpen}
-      /> */}
+        reconvertingBc={reconvertingBc}
+        repeatChapters={repeatChapters}
+        searchMoveComponentsData={searchMoveComponentsData}
+        searchMoveComponentsLoading={searchMoveComponentsLoading}
+        searchOrFilterActive={searchOrFilterActive}
+        selectedRows={selectedRows}
+        setBookSourceTypeModalIsOpen={setBookSourceTypeModalIsOpen}
+        setIsMoved={setIsMoved}
+        setSelectedRows={setSelectedRows}
+        totalRecords={totalRecords}
+        updatePlacement={updatePlacement}
+        updatingOrder={updatingOrder}
+      />
+
       <ConfirmPublishing
         bookComponents={selectedRows}
         modalIsOpen={confirmIsOpen}
@@ -1467,11 +1027,5 @@ const BookManagerPage = ({
     </RootPage>
   )
 }
-
-// export default props => (
-//   <DragAndDrop>
-//     <BookManagerPage {...props} />
-//   </DragAndDrop>
-// )
 
 export default BookManagerPage

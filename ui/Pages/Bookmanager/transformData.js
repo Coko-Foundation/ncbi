@@ -18,21 +18,20 @@ const transformData = (
   return data.map(c => {
     const {
       assigneeErrors,
-      metadata,
-      issues,
+      children,
+      componentType,
+      convertedFile,
+      divisionId,
       hasWarnings,
       id,
-      componentType,
-      status,
-      updated,
+      issues,
+      metadata,
       publishedDate,
-      title,
-      versionName,
-      children,
-      convertedFile,
       sourceFiles,
-      divisionId,
-      // parent,
+      status,
+      title,
+      updated,
+      versionName,
     } = c
 
     const { filename, hideInTOC, chapter_number, url } = metadata
@@ -130,13 +129,13 @@ const transformData = (
       hasWarnings,
       href,
       id,
-      isApproved: reviewData.approved,
+      isApproved: !!reviewData.approved,
       // isDropTarget,
       isDuplicate,
       isHiddenInTOC: hideInTOC,
       isMissingFromTOC: showTOCLabel,
       isPart: componentType === 'part',
-      isUnderRevision: reviewData.revise,
+      isUnderRevision: !!reviewData.revise,
       key: `${parentId ? `${parentId}.` : ''}${id}`,
       lastPublished: publishedDate,
       lastUpdated: updated,
@@ -146,7 +145,7 @@ const transformData = (
       showAssigneeErrors,
       status,
       title,
-      version: versionName,
+      version: Number(versionName),
     }
   })
 }

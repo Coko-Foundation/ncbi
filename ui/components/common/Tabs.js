@@ -101,7 +101,7 @@ Tabs.propTypes = {
   tabItems: PropTypes.arrayOf(
     PropTypes.shape({
       key: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired,
+      label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]).isRequired,
       content: PropTypes.node,
     }),
   ),
