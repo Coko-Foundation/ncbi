@@ -13,8 +13,6 @@ import moment from 'moment-timezone'
 import cloneDeep from 'lodash/cloneDeep'
 import isEmpty from 'lodash/isEmpty'
 
-import { grid } from '@pubsweet/ui-toolkit'
-
 import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
@@ -23,14 +21,12 @@ import {
   ActionBar as uiActionBar,
   Button,
   ButtonGroup,
-  Checkbox,
   FixedLoader,
   Notification,
   Select,
   Tabs as UITabs,
   Pagination,
 } from '../../../components'
-import Search from '../../../components/common/Search'
 
 // import {
 //   disableReloadPreview,
@@ -42,7 +38,7 @@ import {
   ConfirmPublishing,
   // ConfirmReviewPublish
 } from '../BookComponent'
-import { BookUpload, BookPartModal } from './Modals'
+import { BookPartModal } from './Modals'
 import {
   dragComponentFn,
   bcListFlat,
@@ -58,7 +54,9 @@ import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
 import SearchResultList from '../Search/SearchResultList'
 import DateRangePicker from '../../../components/common/DateRangePicker'
+
 import Header from './Header'
+import Actions from './Actions'
 // #endregion imports
 
 // #region styled
@@ -84,39 +82,6 @@ const TabHeaderLabel = styled.span`
 `
 
 const ActionBar = styled(uiActionBar)``
-
-const ActionRow = styled.div`
-  padding: ${grid(1)};
-`
-
-const SearchInput = styled(Search)`
-  width: 240px;
-`
-
-const ClearButton = styled(Button)`
-  margin: 0;
-`
-
-const SearchButton = styled(Button)``
-
-const StyledCheckbox = styled(Checkbox)`
-  margin: 0 ${grid(2)};
-`
-
-const BookManagerActions = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${grid(2)};
-  justify-content: space-between;
-  padding-right: ${grid(2)};
-`
-
-const FilterSearchGroup = styled.div`
-  display: flex;
-  gap: ${grid(0.5)};
-  height: 34px;
-  justify-content: flex-end;
-`
 
 const StyledSelect = styled(Select)`
   width: 120px;
@@ -1162,53 +1127,17 @@ const BookManagerPage = ({
       />
       <PermissionsGate scopes={['view-book']} showPermissionInfo>
         <Root>
-          <BookManagerActions>
-            <PermissionsGate scopes={['upload-bulk-chapters']}>
-              <ActionRow>
-                <BookUpload book={data && data.getBook.results} />
-              </ActionRow>
-            </PermissionsGate>
-
-            <FilterSearchGroup>
-              {showFilters &&
-                filters.map(
-                  ({ name, component: FilterComponent, ...filterProps }) => (
-                    <FilterComponent
-                      key={name}
-                      {...filterProps}
-                      onChange={val => handleChangeFilterValue(name, val)}
-                    />
-                  ),
-                )}
-
-              <StyledCheckbox
-                checked={showFilters}
-                data-test-id="show-filter-checkbox"
-                label="Show filters"
-                onClick={() => setShowFilters(!showFilters)}
-              />
-
-              <SearchInput
-                triggerSearch={v => {
-                  setSearchQueryParams({ ...searchQueryParams, search: v })
-                }}
-                value={searchQueryParams.search}
-              />
-              <SearchButton
-                // disabled={
-                //   searchQueryParams.search === '' || searchQueryParams.filters.length === 0
-                // }
-                onClick={handleSearch}
-                status="primary"
-              >
-                Search
-              </SearchButton>
-
-              <ClearButton onClick={handleClear} outlined status="primary">
-                Clear
-              </ClearButton>
-            </FilterSearchGroup>
-          </BookManagerActions>
+          <Actions
+            book={data && data.getBook.results}
+            filters={filters}
+            handleChangeFilterValue={handleChangeFilterValue}
+            handleClear={handleClear}
+            handleSearch={handleSearch}
+            searchQueryParams={searchQueryParams}
+            setSearchQueryParams={setSearchQueryParams}
+            setShowFilters={setShowFilters}
+            showFilters={showFilters}
+          />
 
           {searchOrFilterActive && data?.getBook?.results.divisions ? (
             <SearchResultList
