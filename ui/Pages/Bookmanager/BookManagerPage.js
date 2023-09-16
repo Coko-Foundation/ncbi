@@ -6,14 +6,19 @@ import query from './graphql'
 import { Notification, Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
 import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
+import useGetCollections from '../../common/useGetCollectionsList'
 
 const {
   GET_BOOK,
+  GET_ORGANIZATION,
   SEARCH_BOOK_COMPONENTS,
   MOVE_ABOVE,
   MOVE_BELOW,
   MOVE_INSIDE,
 } = query
+
+const PAGE_SIZE = 100
+const DEFAULT_TAB = 'body'
 
 const BookManagerPage = ({
   history,
@@ -21,9 +26,6 @@ const BookManagerPage = ({
     params: { bookId, organizationId },
   },
 }) => {
-  const PAGE_SIZE = 100
-  const DEFAULT_TAB = 'body'
-
   const [activeTab, setActiveTab] = useState(DEFAULT_TAB)
   const [skip, setSkip] = useState(0)
   const [totalRecords, setTotalRecords] = useState(0)
@@ -47,6 +49,7 @@ const BookManagerPage = ({
   const [searchBookComponentsData, setSearchBookComponentsData] = useState(null)
   const [changingSearchPage, setChangingSearchPage] = useState(false)
 
+  // #region queries
   const { data, loading, subscribeToMore, fetchMore, refetch } = useQuery(
     GET_BOOK,
     {
@@ -66,6 +69,29 @@ const BookManagerPage = ({
       // skip: data !== null,
     },
   )
+
+  const { data: organizationData, loading: organizationLoading } = useQuery(
+    GET_ORGANIZATION,
+    {
+      variables: { id: organizationId },
+    },
+  )
+
+  const differentOrganizations =
+    organizationId !== data?.getBook.results.organisation.id
+
+  const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
+    variables: { id: data?.getBook.results.organisation.id },
+    skip: !differentOrganizations,
+  })
+
+  const organization = organizationData?.getOrganisation
+
+  const collectionOptions = useGetCollections({
+    organization,
+    bookOrganization: bookOrganization?.getOrganisation,
+    differentOrganizations,
+  })
 
   const [
     searchBookComponents,
@@ -88,7 +114,9 @@ const BookManagerPage = ({
   ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
   })
+  // #endregion queries
 
+  // #region mutations
   const moveMutationOptions = {
     refetchQueries: [
       {
@@ -117,6 +145,7 @@ const BookManagerPage = ({
     MOVE_INSIDE,
     moveMutationOptions,
   )
+  // #endregion mutations
 
   useEffect(() => {
     setCurrentPages({ ...currentPages, [activeTab]: skip / PAGE_SIZE + 1 })
@@ -139,8 +168,7 @@ const BookManagerPage = ({
     }
   }, [showingSearch])
 
-  if (loading) return <Spinner label="Loading data..." pageLoader />
-
+  // #region handlers
   const handleTabChange = async selectedTab => {
     setActiveTab(selectedTab)
 
@@ -319,7 +347,9 @@ const BookManagerPage = ({
       },
     })
   }
+  // #endregion handlers
 
+  // #region data wrangling
   const chapterIndependently =
     data?.getBook.results.settings.chapterIndependently
 
@@ -329,6 +359,9 @@ const BookManagerPage = ({
     activeTab === 'backMatter' ||
     data?.getBook?.results?.settings?.toc?.order_chapters_by === 'manual' ||
     data?.getBook?.results?.settings?.toc?.group_chapters_in_parts
+  // #endregion data wrangling
+
+  if (loading) return <Spinner label="Loading data..." pageLoader />
 
   if (chapterIndependently)
     return (
@@ -336,6 +369,7 @@ const BookManagerPage = ({
         activeTab={activeTab}
         appliedSearchQueryParams={appliedSearchQueryParams}
         canDragAndDrop={canDragAndDrop}
+        collectionOptions={collectionOptions}
         currentPages={currentPages}
         data={data}
         fetchMore={fetchMore}
@@ -347,6 +381,8 @@ const BookManagerPage = ({
         onReorder={handleReorder}
         onSkipEntriesChange={setSkip}
         onTabChange={handleTabChange}
+        organizationData={organizationData}
+        organizationLoading={organizationLoading}
         pageSize={PAGE_SIZE}
         refetch={refetch}
         searchBookComponents={searchBookComponents}

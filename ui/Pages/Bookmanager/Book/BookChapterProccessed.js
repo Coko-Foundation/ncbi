@@ -2,7 +2,7 @@
 
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
-import { useQuery, useMutation, useApolloClient } from '@apollo/client'
+import { useMutation, useApolloClient } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 import moment from 'moment-timezone'
 import cloneDeep from 'lodash/cloneDeep'
@@ -19,7 +19,6 @@ import { BookPartModal } from './Modals'
 import { bcListFlat, selectedParentParts } from '../bookManagerFunctions'
 
 import PermissionsGate from '../../../common/PermissionsGate'
-import useGetCollections from '../../../common/useGetCollectionsList'
 import DateRangePicker from '../../../components/common/DateRangePicker'
 
 import Header from './Header'
@@ -57,6 +56,12 @@ const StyledSelect = styled(Select)`
 // #endregion styled
 
 const PART = 'part'
+
+const divisionFilterLabels = {
+  frontMatter: 'Front',
+  body: 'Body',
+  backMatter: 'Back',
+}
 
 // #region status actions
 export const disableReloadPreview = ({
@@ -139,40 +144,46 @@ export const disablePublish = ({ url, status }) => {
 }
 // #endregion status actions
 
-const BookManagerPage = ({
-  activeTab,
-  appliedSearchQueryParams,
-  canDragAndDrop,
-  currentPages,
-  data,
-  loadingSearchResults,
-  moveLoading,
-  onAfterSearchAction,
-  onCloseMoveModal,
-  onMoveSearch,
-  onPageChange,
-  onReorder,
-  onSkipEntriesChange,
-  onTabChange,
-  pageSize,
-  refetch,
-  searchBookComponents,
-  searchBookComponentsData,
-  searchMoveComponentsData,
-  searchMoveComponentsLoading,
-  searchQueryParams,
-  setAppliedSearchQueryParams,
-  setSearchCriteria,
-  setSearchQueryParams,
-  setShowingSearch,
-  skipEntries,
-  subscribeToMore,
-  totalRecords,
-}) => {
+const BookManagerPage = props => {
+  const {
+    activeTab,
+    appliedSearchQueryParams,
+    canDragAndDrop,
+    collectionOptions,
+    currentPages,
+    data,
+    loadingSearchResults,
+    moveLoading,
+    onAfterSearchAction,
+    onMoveSearch,
+    onPageChange,
+    onReorder,
+    onSkipEntriesChange,
+    onTabChange,
+    organizationData,
+    organizationLoading,
+    pageSize,
+    refetch,
+    searchBookComponents,
+    searchBookComponentsData,
+    searchMoveComponentsData,
+    searchMoveComponentsLoading,
+    searchQueryParams,
+    setAppliedSearchQueryParams,
+    setSearchCriteria,
+    setSearchQueryParams,
+    setShowingSearch,
+    skipEntries,
+    subscribeToMore,
+    totalRecords,
+  } = props
+
   const history = useHistory()
   const { bookId, organizationId } = useParams()
   const client = useApolloClient()
+  const { s } = useContext(ConstantsContext)
 
+  // #region state
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([])
@@ -195,14 +206,6 @@ const BookManagerPage = ({
   const [searchOrFilterActive, setSearchOrFilterActive] = useState()
 
   const [showFilters, setShowFilters] = useState(false)
-
-  const { s } = useContext(ConstantsContext)
-
-  const divisionFilterLabels = {
-    frontMatter: 'Front',
-    body: 'Body',
-    backMatter: 'Back',
-  }
 
   const [filters, setFilters] = useState([
     {
@@ -272,10 +275,10 @@ const BookManagerPage = ({
       dateFormat: 'yyyy-MM-dd',
     },
   ])
+  // #endregion state
 
   const {
     GET_BOOK,
-    GET_ORGANIZATION,
     SUBMIT_BOOK_COMPONENTS,
     BOOK_COMPONENT_PUBLISH,
     CONVERT_SUBSCRIPTION,
@@ -292,30 +295,7 @@ const BookManagerPage = ({
     ? !!data?.getBook.results?.collection?.metadata?.chapterProcessedSourceType
     : !!data?.getBook.results?.metadata?.sourceType
 
-  const { data: organizationData, loading: organizationLoading } = useQuery(
-    GET_ORGANIZATION,
-    {
-      variables: { id: organizationId },
-    },
-  )
-
   const searchResults = searchBookComponentsData?.searchBookComponents
-
-  const differentOrganizations =
-    organizationId !== data?.getBook.results.organisation.id
-
-  const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
-    variables: { id: data?.getBook.results.organisation.id },
-    skip: !differentOrganizations,
-  })
-
-  const organization = organizationData?.getOrganisation
-
-  const collectionOptions = useGetCollections({
-    organization,
-    bookOrganization: bookOrganization?.getOrganisation,
-    differentOrganizations,
-  })
 
   const workflow = data?.getBook.results.workflow
 
