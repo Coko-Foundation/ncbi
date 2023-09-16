@@ -2,24 +2,20 @@
 
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
-import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
-import moment from 'moment-timezone'
 import cloneDeep from 'lodash/cloneDeep'
 import isEmpty from 'lodash/isEmpty'
 
 import { canPublishMultiple } from '../../../common/userRights'
-import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import ConstantsContext from '../../../../app/constantsContext'
-import { FixedLoader, Notification, Select } from '../../../components'
+import { FixedLoader, Select } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
 import { BookPartModal } from './Modals'
 import { bcListFlat, selectedParentParts } from '../bookManagerFunctions'
 
 import PermissionsGate from '../../../common/PermissionsGate'
-import useGetCollections from '../../../common/useGetCollectionsList'
 import DateRangePicker from '../../../components/common/DateRangePicker'
 
 import Header from './Header'
@@ -57,6 +53,12 @@ const StyledSelect = styled(Select)`
 // #endregion styled
 
 const PART = 'part'
+
+const divisionFilterLabels = {
+  frontMatter: 'Front',
+  body: 'Body',
+  backMatter: 'Back',
+}
 
 // #region status actions
 export const disableReloadPreview = ({
@@ -139,43 +141,66 @@ export const disablePublish = ({ url, status }) => {
 }
 // #endregion status actions
 
-const BookManagerPage = ({
-  activeTab,
-  appliedSearchQueryParams,
-  canDragAndDrop,
-  currentPages,
-  data,
-  loadingSearchResults,
-  moveLoading,
-  onAfterSearchAction,
-  onCloseMoveModal,
-  onMoveSearch,
-  onPageChange,
-  onReorder,
-  onSkipEntriesChange,
-  onTabChange,
-  pageSize,
-  refetch,
-  searchBookComponents,
-  searchBookComponentsData,
-  searchMoveComponentsData,
-  searchMoveComponentsLoading,
-  searchQueryParams,
-  setAppliedSearchQueryParams,
-  setSearchCriteria,
-  setSearchQueryParams,
-  setShowingSearch,
-  skipEntries,
-  subscribeToMore,
-  totalRecords,
-}) => {
-  const history = useHistory()
-  const { bookId, organizationId } = useParams()
-  const client = useApolloClient()
+const BookManagerPage = props => {
+  const {
+    activeTab,
+    allowedStatusesToMove,
+    appliedSearchQueryParams,
+    bodyDivisionId,
+    canAddPart,
+    canDragAndDrop,
+    chapterIndependently,
+    chapterProcessedSourceType,
+    collectionOptions,
+    currentPages,
+    data,
+    divisionsMap,
+    // groupChaptersInParts,
+    isSubmitting,
+    loadingRepeat,
+    loadingSearchResults,
+    moveLoading,
+    onAfterSearchAction,
+    onMoveSearch,
+    onPageChange,
+    onPublish,
+    onReconvert,
+    onReorder,
+    onRepeat,
+    onSearch,
+    onSkipEntriesChange,
+    onSubmit,
+    onTabChange,
+    onUpdateOrder,
+    organizationData,
+    organizationLoading,
+    pageSize,
+    publishing,
+    reconvertingBc,
+    searchMoveComponentsData,
+    searchMoveComponentsLoading,
+    searchQueryParams,
+    searchResults,
+    setAppliedSearchQueryParams,
+    setSearchQueryParams,
+    setShowingSearch,
+    tocComponent,
+    totalRecords,
+    updatingOrder,
+    workflow,
+  } = props
 
+  const history = useHistory()
+  const { organizationId } = useParams()
+  const { s } = useContext(ConstantsContext)
+  const { currentUser } = useContext(CurrentUserContext)
+
+  // #region state
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([])
+  const selectedRowsCounter = selectedRows.length
+
   const [collapseAll] = useState(true)
 
   const [selectAll, setSelectAll] = useState({
@@ -195,14 +220,6 @@ const BookManagerPage = ({
   const [searchOrFilterActive, setSearchOrFilterActive] = useState()
 
   const [showFilters, setShowFilters] = useState(false)
-
-  const { s } = useContext(ConstantsContext)
-
-  const divisionFilterLabels = {
-    frontMatter: 'Front',
-    body: 'Body',
-    backMatter: 'Back',
-  }
 
   const [filters, setFilters] = useState([
     {
@@ -272,220 +289,9 @@ const BookManagerPage = ({
       dateFormat: 'yyyy-MM-dd',
     },
   ])
+  // #endregion state
 
-  const {
-    GET_BOOK,
-    GET_ORGANIZATION,
-    SUBMIT_BOOK_COMPONENTS,
-    BOOK_COMPONENT_PUBLISH,
-    CONVERT_SUBSCRIPTION,
-    OBJECT_UPDATE_SUBSCRIPTION,
-    RECONVERT_FILE,
-    UPDATE_BOOK_COMPONENT_ORDER,
-    REPEAT_BOOK_COMPONENT,
-    SEARCH_BOOK_COMPONENTS,
-  } = query
-
-  const tocComponent = data?.getBook.results.toc
-
-  const chapterProcessedSourceType = data?.getBook.results?.collection
-    ? !!data?.getBook.results?.collection?.metadata?.chapterProcessedSourceType
-    : !!data?.getBook.results?.metadata?.sourceType
-
-  const { data: organizationData, loading: organizationLoading } = useQuery(
-    GET_ORGANIZATION,
-    {
-      variables: { id: organizationId },
-    },
-  )
-
-  const searchResults = searchBookComponentsData?.searchBookComponents
-
-  const differentOrganizations =
-    organizationId !== data?.getBook.results.organisation.id
-
-  const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
-    variables: { id: data?.getBook.results.organisation.id },
-    skip: !differentOrganizations,
-  })
-
-  const organization = organizationData?.getOrganisation
-
-  const collectionOptions = useGetCollections({
-    organization,
-    bookOrganization: bookOrganization?.getOrganisation,
-    differentOrganizations,
-  })
-
-  const workflow = data?.getBook.results.workflow
-
-  const chapterIndependently =
-    data?.getBook.results.settings.chapterIndependently
-
-  const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
-    UPDATE_BOOK_COMPONENT_ORDER,
-  )
-
-  const [repeatBookComponent, { loading: loadingRepeat }] = useMutation(
-    REPEAT_BOOK_COMPONENT,
-  )
-
-  const [submitComponentsFn, { loading: isSubmitting }] = useMutation(
-    SUBMIT_BOOK_COMPONENTS,
-  )
-
-  const [publishBookComponent, { loading: publishing }] = useMutation(
-    BOOK_COMPONENT_PUBLISH,
-  )
-
-  const submitComponents = () => {
-    submitComponentsFn({
-      variables: {
-        bookComponents: selectedRows.map(selected => selected.id),
-      },
-    })
-      .then(() => {
-        if (searchOrFilterActive) onAfterSearchAction()
-      })
-      .catch(e => {
-        Notification({
-          title: 'Error happened while submitting',
-          message: e.message,
-          type: 'danger',
-        })
-      })
-  }
-
-  const publishBookcompFn = selectedBookComponents => {
-    return publishBookComponent({
-      refetchQueries: [
-        {
-          query: GET_BOOK,
-          variables: {
-            id: bookId,
-            divisionLabel: activeTab,
-            skip: skipEntries,
-            take: pageSize,
-          },
-        },
-      ],
-      variables: {
-        bookComponent: selectedBookComponents
-          .filter(sel => sel.checked)
-          .map(item => item.id),
-      },
-    })
-      .then(() => {
-        setConfirmIsOpen(false)
-        setSelectedRows([])
-        if (searchOrFilterActive) onAfterSearchAction()
-      })
-      .catch(e => {
-        Notification({
-          type: 'danger',
-          message: e.message || "Can't publish",
-          title: 'Error',
-        })
-      })
-  }
-
-  const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
-    RECONVERT_FILE,
-  )
-
-  const handleReloadPreview = () => {
-    if (chapterProcessedSourceType) {
-      reconvertBookComponent({
-        refetchQueries: [
-          {
-            query: GET_BOOK,
-            variables: {
-              id: bookId,
-              divisionLabel: activeTab,
-              skip: skipEntries,
-              take: pageSize,
-            },
-          },
-        ],
-        variables: {
-          ids: selectedRows.map(selected => selected.id),
-        },
-      })
-    } else {
-      setBookSourceTypeModalIsOpen(true)
-    }
-  }
-
-  const handleSubmit = () => {
-    if (chapterProcessedSourceType) {
-      submitComponents()
-      setSelectedRows([])
-      setSelectAll({ ...selectAll, [activeTab]: false })
-    } else {
-      setBookSourceTypeModalIsOpen(true)
-    }
-  }
-
-  const handlePublish = () => {
-    if (chapterProcessedSourceType) {
-      setConfirmIsOpen(true)
-    } else {
-      setBookSourceTypeModalIsOpen(true)
-    }
-  }
-
-  const handleTabChange = async selectedTab => {
-    setSelectedRows([])
-
-    setSelectAll({
-      frontMatter: false,
-      body: false,
-      backMatter: false,
-    })
-
-    onTabChange(selectedTab)
-  }
-
-  const handlePageChange = async page => {
-    setSelectedRows([])
-
-    setSelectAll({
-      frontMatter: false,
-      body: false,
-      backMatter: false,
-    })
-
-    onPageChange(page)
-  }
-
-  const body = data?.getBook.results.divisions.find(div => div.label === 'body')
-
-  const frontMatter = data?.getBook.results.divisions.find(
-    div => div.label === 'frontMatter',
-  )
-
-  const backMatter = data?.getBook.results.divisions.find(
-    div => div.label === 'backMatter',
-  )
-
-  const divisionsMap = {
-    body,
-    frontMatter,
-    backMatter,
-  }
-
-  const bodyDivisionId = body?.id
-  const { currentUser } = useContext(CurrentUserContext)
-
-  const allowedStatusesToMove = [
-    'loading-preview',
-    'loading-errors',
-    'preview',
-    'conversion-errors',
-    'publish-failed',
-    'published',
-  ]
-
+  // #region rules
   const disablePublishBtn =
     selectedRows.length > 0 &&
     selectedRows.filter(x =>
@@ -496,8 +302,6 @@ const BookManagerPage = ({
         convertedFile: x.convertedFile,
       }),
     ).length > 0
-
-  const selectedRowsCounter = selectedRows.length
 
   const disableReloadPreviewBtn =
     reconvertingBc ||
@@ -543,6 +347,7 @@ const BookManagerPage = ({
       bookId: data?.getBook.results.id,
       bookComponentId: selectedRows.map(x => x.id),
     }) && data?.getBook.results.settings.approvalOrgAdminEditor
+  // #endregion rules
 
   useEffect(() => {
     if (collapseAll) {
@@ -632,66 +437,105 @@ const BookManagerPage = ({
       setTreeList(bcFullList)
     }
   }, [JSON.stringify(data), organizationData])
-  // #endregion
 
-  useEffect(() => {
-    subscribeToMore({
-      document: CONVERT_SUBSCRIPTION,
-      updateQuery: (prev, { subscriptionData }) => {
-        if (!subscriptionData.data) return prev
-        return null
-      },
-      variables: { bookId },
+  // #region handlers
+  const submitComponents = () => {
+    const ids = selectedRows.map(selected => selected.id)
+
+    onSubmit(ids).then(() => {
+      if (searchOrFilterActive) onAfterSearchAction()
+    })
+  }
+
+  const handleSubmit = () => {
+    if (chapterProcessedSourceType) {
+      submitComponents()
+      setSelectedRows([])
+      setSelectAll({ ...selectAll, [activeTab]: false })
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
+  }
+
+  const publishBookcompFn = selectedBookComponents => {
+    const ids = selectedBookComponents
+      .filter(sel => sel.checked)
+      .map(item => item.id)
+
+    return onPublish(ids).then(() => {
+      setConfirmIsOpen(false)
+      setSelectedRows([])
+      if (searchOrFilterActive) onAfterSearchAction()
+    })
+  }
+
+  const handlePublish = () => {
+    if (chapterProcessedSourceType) {
+      setConfirmIsOpen(true)
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
+  }
+
+  const handleReloadPreview = () => {
+    if (chapterProcessedSourceType) {
+      const ids = selectedRows.map(selected => selected.id)
+      onReconvert(ids)
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
+  }
+
+  const handleTabChange = async selectedTab => {
+    setSelectedRows([])
+
+    setSelectAll({
+      frontMatter: false,
+      body: false,
+      backMatter: false,
     })
 
-    subscribeToMore({
-      document: OBJECT_UPDATE_SUBSCRIPTION,
-      updateQuery: (prev, { subscriptionData }) => {
-        if (!subscriptionData.data) return prev
+    onTabChange(selectedTab)
+  }
 
-        refetch()
+  const handlePageChange = async page => {
+    setSelectedRows([])
 
-        client.cache.evict({
-          fieldName: SEARCH_BOOK_COMPONENTS.definitions[0].name.value,
-        })
-
-        return null
-      },
-      variables: { id: bookId },
+    setSelectAll({
+      frontMatter: false,
+      body: false,
+      backMatter: false,
     })
-  })
 
-  //   const partsList =
-  //     data?.getBook.results && bodyPartsList(data?.getBook.results)
+    onPageChange(page)
+  }
 
-  const showHeaderRightComponent = section =>
-    section.label === 'body' &&
-    data?.getBook?.results.settings.toc.group_chapters_in_parts
+  const repeatChapters = ({ selectedBookComponents, selectedParts }) => {
+    const componentId = selectedBookComponents[0].id
+    const partIds = selectedParts
+
+    return onRepeat(componentId, partIds).then(() => {
+      if (searchOrFilterActive) onAfterSearchAction()
+    })
+  }
+
+  const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
+    const ids = selectedBookComponents.map(x => x.id)
+
+    const partId = selectedParts.includes(bodyDivisionId)
+      ? null
+      : selectedParts[0]
+
+    return onUpdateOrder(ids, partId, bodyDivisionId).then(() => {
+      setSelectedRows([])
+      if (searchOrFilterActive) onAfterSearchAction()
+    })
+  }
 
   const addPartFn = e => {
     e.stopPropagation()
     setPartIsOpen(true)
     setModalValues({})
-  }
-
-  const formatDateTime = (date, type = 'start') => {
-    if (!date || !(date instanceof Date)) {
-      throw new Error('Invalid date provided')
-    }
-
-    const momentDate = moment(date)
-
-    if (type === 'start') {
-      // Set the time to the start of the day (00:00:00.000)
-      momentDate.startOf('day')
-    } else {
-      // Set the time to the end of the day (23:59:59.999)
-      momentDate.endOf('day')
-    }
-
-    const customISOString = momentDate.format(`YYYY-MM-DDTHH:mm:ss.SSSZ`)
-
-    return customISOString
   }
 
   const clearFilters = () => {
@@ -709,6 +553,20 @@ const BookManagerPage = ({
     setFilters(currentFilters)
   }
 
+  const handleClear = () => {
+    setShowingSearch(false)
+    setSearchOrFilterActive(false)
+    setAppliedSearchQueryParams(null)
+
+    setSearchQueryParams({
+      filters: [],
+      search: '',
+      sort: { field: ['updated'], direction: 'desc' },
+    })
+
+    clearFilters()
+  }
+
   const setFilterValue = (filterName, value) => {
     const currentFilters = cloneDeep(filters)
 
@@ -722,94 +580,6 @@ const BookManagerPage = ({
     }
 
     setFilters(currentFilters)
-  }
-
-  const handleSearch = () => {
-    const criteria = [
-      {
-        field: 'bookId',
-        operator: { eq: data.getBook.results.id },
-      },
-    ]
-
-    searchQueryParams.filters.forEach(filter => {
-      if (filter.name === 'division') {
-        criteria.push({
-          field: 'divisionId',
-          operator: { eq: filter.value.value },
-        })
-      } else if (filter.name === 'status') {
-        criteria.push({
-          field: 'status',
-          operator: {
-            in: filter.value.map(obj => obj.value),
-          },
-        })
-      } else if (
-        filter.value &&
-        (filter.name === 'lastUpdated' || filter.name === 'lastPublished')
-      ) {
-        const [startDate, endDate] = filter.value
-
-        const fieldToQuery =
-          filter.name === 'lastUpdated' ? 'updated' : 'publishedDate'
-
-        if (startDate !== null) {
-          const formattedStartDate = formatDateTime(startDate, 'start')
-
-          criteria.push({
-            field: fieldToQuery,
-            operator: { ge: formattedStartDate },
-          })
-        }
-
-        if (endDate !== null) {
-          const formattedEndDate = formatDateTime(endDate, 'end')
-
-          criteria.push({
-            field: fieldToQuery,
-            operator: { le: formattedEndDate },
-          })
-        }
-      }
-    })
-
-    if (searchQueryParams.search) {
-      criteria.push({
-        field: 'search',
-        operator: { containsAny: searchQueryParams.search },
-      })
-    }
-
-    searchBookComponents({
-      variables: {
-        input: {
-          skip: 0,
-          take: pageSize,
-          search: {
-            criteria,
-          },
-        },
-      },
-    })
-
-    setSearchOrFilterActive(true)
-    setAppliedSearchQueryParams(searchQueryParams)
-    setSearchCriteria(criteria)
-  }
-
-  const handleClear = () => {
-    setShowingSearch(false)
-    setSearchOrFilterActive(false)
-    setAppliedSearchQueryParams(null)
-
-    setSearchQueryParams({
-      filters: [],
-      search: '',
-      sort: { field: ['updated'], direction: 'desc' },
-    })
-
-    clearFilters()
   }
 
   const handleChangeFilterValue = (filterName, value) => {
@@ -829,80 +599,11 @@ const BookManagerPage = ({
     setFilterValue(filterName, value)
   }
 
-  const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
-    const finalPostObject = {
-      bookId: data?.getBook.results.id,
-      divisionId: bodyDivisionId,
-      ids: selectedBookComponents.map(x => x.id),
-      index: 0,
-      partId: selectedParts.includes(bodyDivisionId) ? null : selectedParts[0],
-    }
-
-    return updateBookComponentOrder({
-      refetchQueries: [
-        {
-          query: GET_BOOK,
-          variables: {
-            id: bookId,
-            divisionLabel: activeTab,
-            skip: skipEntries,
-            take: pageSize,
-          },
-        },
-      ],
-      variables: finalPostObject,
-    })
-      .then(() => {
-        if (searchOrFilterActive) onAfterSearchAction()
-      })
-      .catch(res => {
-        console.error(res)
-
-        Notification({
-          message: 'Could not update',
-          type: 'danger',
-          title: 'Error',
-        })
-      })
-      .then(() => {
-        setSelectedRows([])
-      })
+  const handleSearch = () => {
+    onSearch()
+    setSearchOrFilterActive(true)
   }
-
-  const repeatChapters = ({ selectedBookComponents, selectedParts }) => {
-    const finalPostObject = {
-      bookId: data?.getBook.results.id,
-      componentId: selectedBookComponents[0].id,
-      partIds: selectedParts,
-    }
-
-    return repeatBookComponent({
-      refetchQueries: [
-        {
-          query: GET_BOOK,
-          variables: {
-            id: bookId,
-            divisionLabel: activeTab,
-            skip: skipEntries,
-            take: pageSize,
-          },
-        },
-      ],
-      variables: finalPostObject,
-    })
-      .then(() => {
-        if (searchOrFilterActive) onAfterSearchAction()
-      })
-      .catch(res => {
-        console.error(res)
-
-        Notification({
-          message: 'Could not update',
-          type: 'danger',
-          title: 'Error',
-        })
-      })
-  }
+  // #endregion handlers
 
   if (!treeList) return null
 
@@ -949,6 +650,7 @@ const BookManagerPage = ({
             allowedStatusesToMove={allowedStatusesToMove}
             appliedSearchQueryParams={appliedSearchQueryParams}
             book={data?.getBook.results}
+            canAddPart={canAddPart}
             canDragAndDrop={canDragAndDrop}
             collapsed={collapsed}
             handleTabChange={handleTabChange}
@@ -963,7 +665,6 @@ const BookManagerPage = ({
             selectedRows={selectedRows}
             setSelectAll={setSelectAll}
             setSelectedRows={setSelectedRows}
-            showHeaderRightComponent={showHeaderRightComponent}
           />
         </Root>
       </PermissionsGate>

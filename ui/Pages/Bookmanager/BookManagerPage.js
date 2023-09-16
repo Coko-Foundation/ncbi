@@ -1,19 +1,66 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
-import { useLazyQuery, useQuery, useMutation } from '@apollo/client'
+import moment from 'moment-timezone'
+import {
+  useQuery,
+  useLazyQuery,
+  useMutation,
+  useApolloClient,
+} from '@apollo/client'
 
 import query from './graphql'
 import { Notification, Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
 import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
+import useGetCollections from '../../common/useGetCollectionsList'
 
 const {
   GET_BOOK,
+  GET_ORGANIZATION,
   SEARCH_BOOK_COMPONENTS,
   MOVE_ABOVE,
   MOVE_BELOW,
   MOVE_INSIDE,
+  SUBMIT_BOOK_COMPONENTS,
+  BOOK_COMPONENT_PUBLISH,
+  UPDATE_BOOK_COMPONENT_ORDER,
+  RECONVERT_FILE,
+  REPEAT_BOOK_COMPONENT,
+  CONVERT_SUBSCRIPTION,
+  OBJECT_UPDATE_SUBSCRIPTION,
 } = query
+
+const PAGE_SIZE = 100
+const DEFAULT_TAB = 'body'
+
+const allowedStatusesToMove = [
+  'loading-preview',
+  'loading-errors',
+  'preview',
+  'conversion-errors',
+  'publish-failed',
+  'published',
+]
+
+const formatDateTime = (date, type = 'start') => {
+  if (!date || !(date instanceof Date)) {
+    throw new Error('Invalid date provided')
+  }
+
+  const momentDate = moment(date)
+
+  if (type === 'start') {
+    // Set the time to the start of the day (00:00:00.000)
+    momentDate.startOf('day')
+  } else {
+    // Set the time to the end of the day (23:59:59.999)
+    momentDate.endOf('day')
+  }
+
+  const customISOString = momentDate.format(`YYYY-MM-DDTHH:mm:ss.SSSZ`)
+
+  return customISOString
+}
 
 const BookManagerPage = ({
   history,
@@ -21,8 +68,7 @@ const BookManagerPage = ({
     params: { bookId, organizationId },
   },
 }) => {
-  const PAGE_SIZE = 100
-  const DEFAULT_TAB = 'body'
+  const client = useApolloClient()
 
   const [activeTab, setActiveTab] = useState(DEFAULT_TAB)
   const [skip, setSkip] = useState(0)
@@ -47,6 +93,7 @@ const BookManagerPage = ({
   const [searchBookComponentsData, setSearchBookComponentsData] = useState(null)
   const [changingSearchPage, setChangingSearchPage] = useState(false)
 
+  // #region queries
   const { data, loading, subscribeToMore, fetchMore, refetch } = useQuery(
     GET_BOOK,
     {
@@ -66,6 +113,32 @@ const BookManagerPage = ({
       // skip: data !== null,
     },
   )
+
+  const book = data?.getBook.results
+
+  const { data: organizationData, loading: organizationLoading } = useQuery(
+    GET_ORGANIZATION,
+    {
+      variables: { id: organizationId },
+    },
+  )
+
+  const bookOrganizationId = book?.organisation.id
+  const differentOrganizations = organizationId !== bookOrganizationId
+
+  // If the book org is not the org you're in, fetch the book org
+  const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
+    variables: { id: bookOrganizationId },
+    skip: !book || !differentOrganizations,
+  })
+
+  const organization = organizationData?.getOrganisation
+
+  const collectionOptions = useGetCollections({
+    organization,
+    bookOrganization: bookOrganization?.getOrganisation,
+    differentOrganizations,
+  })
 
   const [
     searchBookComponents,
@@ -88,8 +161,10 @@ const BookManagerPage = ({
   ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
   })
+  // #endregion queries
 
-  const moveMutationOptions = {
+  // #region mutations
+  const mutationOptions = {
     refetchQueries: [
       {
         query: GET_BOOK,
@@ -105,18 +180,70 @@ const BookManagerPage = ({
 
   const [moveAbove, { loading: moveAboveLoading }] = useMutation(
     MOVE_ABOVE,
-    moveMutationOptions,
+    mutationOptions,
   )
 
   const [moveBelow, { loading: moveBelowLoading }] = useMutation(
     MOVE_BELOW,
-    moveMutationOptions,
+    mutationOptions,
   )
 
   const [moveInside, { loading: moveInsideLoading }] = useMutation(
     MOVE_INSIDE,
-    moveMutationOptions,
+    mutationOptions,
   )
+
+  const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
+    UPDATE_BOOK_COMPONENT_ORDER,
+    mutationOptions,
+  )
+
+  const [repeatBookComponent, { loading: loadingRepeat }] = useMutation(
+    REPEAT_BOOK_COMPONENT,
+    mutationOptions,
+  )
+
+  const [submitComponentsFn, { loading: isSubmitting }] = useMutation(
+    SUBMIT_BOOK_COMPONENTS,
+  )
+
+  const [publishBookComponent, { loading: publishing }] = useMutation(
+    BOOK_COMPONENT_PUBLISH,
+    mutationOptions,
+  )
+
+  const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
+    RECONVERT_FILE,
+    mutationOptions,
+  )
+  // #endregion mutations
+
+  useEffect(() => {
+    subscribeToMore({
+      document: CONVERT_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+        return null
+      },
+      variables: { bookId },
+    })
+
+    subscribeToMore({
+      document: OBJECT_UPDATE_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+
+        refetch()
+
+        client.cache.evict({
+          fieldName: SEARCH_BOOK_COMPONENTS.definitions[0].name.value,
+        })
+
+        return null
+      },
+      variables: { id: bookId },
+    })
+  })
 
   useEffect(() => {
     setCurrentPages({ ...currentPages, [activeTab]: skip / PAGE_SIZE + 1 })
@@ -139,8 +266,7 @@ const BookManagerPage = ({
     }
   }, [showingSearch])
 
-  if (loading) return <Spinner label="Loading data..." pageLoader />
-
+  // #region handlers
   const handleTabChange = async selectedTab => {
     setActiveTab(selectedTab)
 
@@ -309,7 +435,7 @@ const BookManagerPage = ({
       })
     }
 
-    searchMoveComponents({
+    return searchMoveComponents({
       variables: {
         input: {
           search: {
@@ -320,49 +446,243 @@ const BookManagerPage = ({
     })
   }
 
-  const chapterIndependently =
-    data?.getBook.results.settings.chapterIndependently
+  const handleSubmit = ids => {
+    return submitComponentsFn({
+      variables: {
+        bookComponents: ids,
+      },
+    }).catch(e => {
+      Notification({
+        title: 'Error happened while submitting',
+        message: e.message,
+        type: 'danger',
+      })
+    })
+  }
 
-  // having parts means that dnd needs to be on, since parts are always draggable
+  const handlePublish = ids => {
+    return publishBookComponent({
+      variables: {
+        bookComponent: ids,
+      },
+    }).catch(e => {
+      Notification({
+        type: 'danger',
+        message: e.message || "Can't publish",
+        title: 'Error',
+      })
+    })
+  }
+
+  const handleReconvert = ids => {
+    return reconvertBookComponent({
+      variables: {
+        ids,
+      },
+    })
+  }
+
+  const handleRepeat = (id, partIds) => {
+    return repeatBookComponent({
+      variables: {
+        bookId: data?.getBook.results.id,
+        componentId: id,
+        partIds,
+      },
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not update',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+  }
+
+  const handleUpdateOrder = (ids, partId, divisionId) => {
+    return updateBookComponentOrder({
+      variables: {
+        bookId,
+        divisionId,
+        ids,
+        partId,
+        index: 0,
+      },
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not update',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+  }
+
+  const handleSearch = () => {
+    const criteria = [
+      {
+        field: 'bookId',
+        operator: { eq: bookId },
+      },
+    ]
+
+    searchQueryParams.filters.forEach(filter => {
+      if (filter.name === 'division') {
+        criteria.push({
+          field: 'divisionId',
+          operator: { eq: filter.value.value },
+        })
+      } else if (filter.name === 'status') {
+        criteria.push({
+          field: 'status',
+          operator: {
+            in: filter.value.map(obj => obj.value),
+          },
+        })
+      } else if (
+        filter.value &&
+        (filter.name === 'lastUpdated' || filter.name === 'lastPublished')
+      ) {
+        const [startDate, endDate] = filter.value
+
+        const fieldToQuery =
+          filter.name === 'lastUpdated' ? 'updated' : 'publishedDate'
+
+        if (startDate !== null) {
+          const formattedStartDate = formatDateTime(startDate, 'start')
+
+          criteria.push({
+            field: fieldToQuery,
+            operator: { ge: formattedStartDate },
+          })
+        }
+
+        if (endDate !== null) {
+          const formattedEndDate = formatDateTime(endDate, 'end')
+
+          criteria.push({
+            field: fieldToQuery,
+            operator: { le: formattedEndDate },
+          })
+        }
+      }
+    })
+
+    if (searchQueryParams.search) {
+      criteria.push({
+        field: 'search',
+        operator: { containsAny: searchQueryParams.search },
+      })
+    }
+
+    setSearchCriteria(criteria)
+    setAppliedSearchQueryParams(searchQueryParams)
+
+    return searchBookComponents({
+      variables: {
+        input: {
+          skip: 0,
+          take: PAGE_SIZE,
+          search: {
+            criteria,
+          },
+        },
+      },
+    })
+  }
+  // #endregion handlers
+
+  if (loading) return <Spinner label="Loading data..." pageLoader />
+
+  // #region data wrangling
+  const settings = book?.settings
+  const metadata = book?.metadata
+  const collection = book?.collection
+  const workflow = book?.workflow
+  const chapterIndependently = settings?.chapterIndependently
+  const isOrderedManually = settings?.toc?.order_chapters_by === 'manual'
+  const groupChaptersInParts = settings?.toc?.group_chapters_in_parts
+  const tocComponent = book?.toc
+
+  const body = book?.divisions.find(d => d.label === 'body')
+  const frontMatter = book?.divisions.find(d => d.label === 'frontMatter')
+  const backMatter = book?.divisions.find(d => d.label === 'backMatter')
+
+  const divisions = {
+    body,
+    frontMatter,
+    backMatter,
+  }
+
+  const bodyDivisionId = body.id
+
+  const chapterProcessedSourceType = collection
+    ? !!collection?.metadata?.chapterProcessedSourceType
+    : !!metadata?.sourceType
+
   const canDragAndDrop =
     activeTab === 'frontMatter' ||
     activeTab === 'backMatter' ||
-    data?.getBook?.results?.settings?.toc?.order_chapters_by === 'manual' ||
-    data?.getBook?.results?.settings?.toc?.group_chapters_in_parts
+    isOrderedManually ||
+    groupChaptersInParts // having parts means that dnd needs to be on, since parts are always draggable
+
+  const canAddPart = activeTab === 'body' && groupChaptersInParts
+
+  const searchResults = searchBookComponentsData?.searchBookComponents
+  // #endregion data wrangling
 
   if (chapterIndependently)
     return (
       <BookChapterProccessed
         activeTab={activeTab}
+        allowedStatusesToMove={allowedStatusesToMove}
         appliedSearchQueryParams={appliedSearchQueryParams}
+        bodyDivisionId={bodyDivisionId}
+        canAddPart={canAddPart}
         canDragAndDrop={canDragAndDrop}
+        chapterIndependently={chapterIndependently}
+        chapterProcessedSourceType={chapterProcessedSourceType}
+        collectionOptions={collectionOptions}
         currentPages={currentPages}
         data={data}
-        fetchMore={fetchMore}
+        divisionsMap={divisions}
+        // groupChaptersInParts={groupChaptersInParts}
+        isSubmitting={isSubmitting}
+        loadingRepeat={loadingRepeat}
         loadingSearchResults={loadingSearchResults || changingSearchPage}
         moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
         onAfterSearchAction={handleAfterSearchAction}
         onMoveSearch={handleMoveSearch}
         onPageChange={handlePageChange}
+        onPublish={handlePublish}
+        onReconvert={handleReconvert}
         onReorder={handleReorder}
+        onRepeat={handleRepeat}
+        onSearch={handleSearch}
         onSkipEntriesChange={setSkip}
+        onSubmit={handleSubmit}
         onTabChange={handleTabChange}
+        onUpdateOrder={handleUpdateOrder}
+        organizationData={organizationData}
+        organizationLoading={organizationLoading}
         pageSize={PAGE_SIZE}
-        refetch={refetch}
-        searchBookComponents={searchBookComponents}
-        searchBookComponentsData={searchBookComponentsData}
+        publishing={publishing}
+        reconvertingBc={reconvertingBc}
         searchMoveComponentsData={
           searchMoveComponentsData?.searchBookComponents?.results
         }
         searchMoveComponentsLoading={searchMoveComponentsLoading}
         searchQueryParams={searchQueryParams}
+        searchResults={searchResults}
         setAppliedSearchQueryParams={setAppliedSearchQueryParams}
-        setSearchCriteria={setSearchCriteria}
         setSearchQueryParams={setSearchQueryParams}
         setShowingSearch={setShowingSearch}
-        skipEntries={skip}
-        subscribeToMore={subscribeToMore}
+        tocComponent={tocComponent}
         totalRecords={totalRecords}
+        updatingOrder={updatingOrder}
+        workflow={workflow}
       />
     )
 
