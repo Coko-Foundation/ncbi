@@ -114,6 +114,8 @@ const BookManagerPage = ({
     },
   )
 
+  const book = data?.getBook.results
+
   const { data: organizationData, loading: organizationLoading } = useQuery(
     GET_ORGANIZATION,
     {
@@ -121,12 +123,13 @@ const BookManagerPage = ({
     },
   )
 
-  const differentOrganizations =
-    organizationId !== data?.getBook.results.organisation.id
+  const bookOrganizationId = book?.organisation.id
+  const differentOrganizations = organizationId !== bookOrganizationId
 
+  // If the book org is not the org you're in, fetch the book org
   const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
-    variables: { id: data?.getBook.results.organisation.id },
-    skip: !differentOrganizations,
+    variables: { id: bookOrganizationId },
+    skip: !book || !differentOrganizations,
   })
 
   const organization = organizationData?.getOrganisation
@@ -591,8 +594,9 @@ const BookManagerPage = ({
   }
   // #endregion handlers
 
+  if (loading) return <Spinner label="Loading data..." pageLoader />
+
   // #region data wrangling
-  const book = data?.getBook.results
   const settings = book?.settings
   const metadata = book?.metadata
   const collection = book?.collection
@@ -628,8 +632,6 @@ const BookManagerPage = ({
 
   const searchResults = searchBookComponentsData?.searchBookComponents
   // #endregion data wrangling
-
-  if (loading) return <Spinner label="Loading data..." pageLoader />
 
   if (chapterIndependently)
     return (
