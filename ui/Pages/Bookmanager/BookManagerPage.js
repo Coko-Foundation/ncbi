@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
+import moment from 'moment-timezone'
 import {
   useQuery,
   useLazyQuery,
@@ -40,6 +41,26 @@ const allowedStatusesToMove = [
   'publish-failed',
   'published',
 ]
+
+const formatDateTime = (date, type = 'start') => {
+  if (!date || !(date instanceof Date)) {
+    throw new Error('Invalid date provided')
+  }
+
+  const momentDate = moment(date)
+
+  if (type === 'start') {
+    // Set the time to the start of the day (00:00:00.000)
+    momentDate.startOf('day')
+  } else {
+    // Set the time to the end of the day (23:59:59.999)
+    momentDate.endOf('day')
+  }
+
+  const customISOString = momentDate.format(`YYYY-MM-DDTHH:mm:ss.SSSZ`)
+
+  return customISOString
+}
 
 const BookManagerPage = ({
   history,
@@ -495,6 +516,79 @@ const BookManagerPage = ({
       })
     })
   }
+
+  const handleSearch = () => {
+    const criteria = [
+      {
+        field: 'bookId',
+        operator: { eq: bookId },
+      },
+    ]
+
+    searchQueryParams.filters.forEach(filter => {
+      if (filter.name === 'division') {
+        criteria.push({
+          field: 'divisionId',
+          operator: { eq: filter.value.value },
+        })
+      } else if (filter.name === 'status') {
+        criteria.push({
+          field: 'status',
+          operator: {
+            in: filter.value.map(obj => obj.value),
+          },
+        })
+      } else if (
+        filter.value &&
+        (filter.name === 'lastUpdated' || filter.name === 'lastPublished')
+      ) {
+        const [startDate, endDate] = filter.value
+
+        const fieldToQuery =
+          filter.name === 'lastUpdated' ? 'updated' : 'publishedDate'
+
+        if (startDate !== null) {
+          const formattedStartDate = formatDateTime(startDate, 'start')
+
+          criteria.push({
+            field: fieldToQuery,
+            operator: { ge: formattedStartDate },
+          })
+        }
+
+        if (endDate !== null) {
+          const formattedEndDate = formatDateTime(endDate, 'end')
+
+          criteria.push({
+            field: fieldToQuery,
+            operator: { le: formattedEndDate },
+          })
+        }
+      }
+    })
+
+    if (searchQueryParams.search) {
+      criteria.push({
+        field: 'search',
+        operator: { containsAny: searchQueryParams.search },
+      })
+    }
+
+    setSearchCriteria(criteria)
+    setAppliedSearchQueryParams(searchQueryParams)
+
+    return searchBookComponents({
+      variables: {
+        input: {
+          skip: 0,
+          take: PAGE_SIZE,
+          search: {
+            criteria,
+          },
+        },
+      },
+    })
+  }
   // #endregion handlers
 
   // #region data wrangling
@@ -564,6 +658,7 @@ const BookManagerPage = ({
         onReconvert={handleReconvert}
         onReorder={handleReorder}
         onRepeat={handleRepeat}
+        onSearch={handleSearch}
         onSkipEntriesChange={setSkip}
         onSubmit={handleSubmit}
         onTabChange={handleTabChange}
@@ -573,7 +668,6 @@ const BookManagerPage = ({
         pageSize={PAGE_SIZE}
         publishing={publishing}
         reconvertingBc={reconvertingBc}
-        searchBookComponents={searchBookComponents}
         searchMoveComponentsData={
           searchMoveComponentsData?.searchBookComponents?.results
         }
@@ -581,7 +675,6 @@ const BookManagerPage = ({
         searchQueryParams={searchQueryParams}
         searchResults={searchResults}
         setAppliedSearchQueryParams={setAppliedSearchQueryParams}
-        setSearchCriteria={setSearchCriteria}
         setSearchQueryParams={setSearchQueryParams}
         setShowingSearch={setShowingSearch}
         tocComponent={tocComponent}

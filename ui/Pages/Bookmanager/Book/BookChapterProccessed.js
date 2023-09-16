@@ -3,7 +3,6 @@
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useHistory, useParams } from 'react-router-dom'
-import moment from 'moment-timezone'
 import cloneDeep from 'lodash/cloneDeep'
 import isEmpty from 'lodash/isEmpty'
 
@@ -168,6 +167,7 @@ const BookManagerPage = props => {
     onReconvert,
     onReorder,
     onRepeat,
+    onSearch,
     onSkipEntriesChange,
     onSubmit,
     onTabChange,
@@ -177,13 +177,11 @@ const BookManagerPage = props => {
     pageSize,
     publishing,
     reconvertingBc,
-    searchBookComponents,
     searchMoveComponentsData,
     searchMoveComponentsLoading,
     searchQueryParams,
     searchResults,
     setAppliedSearchQueryParams,
-    setSearchCriteria,
     setSearchQueryParams,
     setShowingSearch,
     tocComponent,
@@ -201,6 +199,8 @@ const BookManagerPage = props => {
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([])
+  const selectedRowsCounter = selectedRows.length
+
   const [collapseAll] = useState(true)
 
   const [selectAll, setSelectAll] = useState({
@@ -291,6 +291,7 @@ const BookManagerPage = props => {
   ])
   // #endregion state
 
+  // #region rules
   const disablePublishBtn =
     selectedRows.length > 0 &&
     selectedRows.filter(x =>
@@ -301,8 +302,6 @@ const BookManagerPage = props => {
         convertedFile: x.convertedFile,
       }),
     ).length > 0
-
-  const selectedRowsCounter = selectedRows.length
 
   const disableReloadPreviewBtn =
     reconvertingBc ||
@@ -348,6 +347,7 @@ const BookManagerPage = props => {
       bookId: data?.getBook.results.id,
       bookComponentId: selectedRows.map(x => x.id),
     }) && data?.getBook.results.settings.approvalOrgAdminEditor
+  // #endregion rules
 
   useEffect(() => {
     if (collapseAll) {
@@ -437,161 +437,6 @@ const BookManagerPage = props => {
       setTreeList(bcFullList)
     }
   }, [JSON.stringify(data), organizationData])
-
-  const formatDateTime = (date, type = 'start') => {
-    if (!date || !(date instanceof Date)) {
-      throw new Error('Invalid date provided')
-    }
-
-    const momentDate = moment(date)
-
-    if (type === 'start') {
-      // Set the time to the start of the day (00:00:00.000)
-      momentDate.startOf('day')
-    } else {
-      // Set the time to the end of the day (23:59:59.999)
-      momentDate.endOf('day')
-    }
-
-    const customISOString = momentDate.format(`YYYY-MM-DDTHH:mm:ss.SSSZ`)
-
-    return customISOString
-  }
-
-  const clearFilters = () => {
-    const currentFilters = cloneDeep(filters)
-
-    filters.forEach((filter, idx) => {
-      if (['lastUpdated', 'lastPublished'].includes(filter.name)) {
-        currentFilters[idx].value = []
-      } else {
-        currentFilters[idx].value = ''
-        currentFilters[idx].selected = false
-      }
-    })
-
-    setFilters(currentFilters)
-  }
-
-  const setFilterValue = (filterName, value) => {
-    const currentFilters = cloneDeep(filters)
-
-    const index = currentFilters.findIndex(f => f.name === filterName)
-
-    if (['lastUpdated', 'lastPublished'].includes(filterName)) {
-      currentFilters[index].value = value || []
-    } else {
-      currentFilters[index].value = value
-      currentFilters[index].selected = !!value
-    }
-
-    setFilters(currentFilters)
-  }
-
-  const handleSearch = () => {
-    const criteria = [
-      {
-        field: 'bookId',
-        operator: { eq: data.getBook.results.id },
-      },
-    ]
-
-    searchQueryParams.filters.forEach(filter => {
-      if (filter.name === 'division') {
-        criteria.push({
-          field: 'divisionId',
-          operator: { eq: filter.value.value },
-        })
-      } else if (filter.name === 'status') {
-        criteria.push({
-          field: 'status',
-          operator: {
-            in: filter.value.map(obj => obj.value),
-          },
-        })
-      } else if (
-        filter.value &&
-        (filter.name === 'lastUpdated' || filter.name === 'lastPublished')
-      ) {
-        const [startDate, endDate] = filter.value
-
-        const fieldToQuery =
-          filter.name === 'lastUpdated' ? 'updated' : 'publishedDate'
-
-        if (startDate !== null) {
-          const formattedStartDate = formatDateTime(startDate, 'start')
-
-          criteria.push({
-            field: fieldToQuery,
-            operator: { ge: formattedStartDate },
-          })
-        }
-
-        if (endDate !== null) {
-          const formattedEndDate = formatDateTime(endDate, 'end')
-
-          criteria.push({
-            field: fieldToQuery,
-            operator: { le: formattedEndDate },
-          })
-        }
-      }
-    })
-
-    if (searchQueryParams.search) {
-      criteria.push({
-        field: 'search',
-        operator: { containsAny: searchQueryParams.search },
-      })
-    }
-
-    searchBookComponents({
-      variables: {
-        input: {
-          skip: 0,
-          take: pageSize,
-          search: {
-            criteria,
-          },
-        },
-      },
-    })
-
-    setSearchOrFilterActive(true)
-    setAppliedSearchQueryParams(searchQueryParams)
-    setSearchCriteria(criteria)
-  }
-
-  const handleClear = () => {
-    setShowingSearch(false)
-    setSearchOrFilterActive(false)
-    setAppliedSearchQueryParams(null)
-
-    setSearchQueryParams({
-      filters: [],
-      search: '',
-      sort: { field: ['updated'], direction: 'desc' },
-    })
-
-    clearFilters()
-  }
-
-  const handleChangeFilterValue = (filterName, value) => {
-    const updatedFilters = searchQueryParams.filters.filter(
-      filter => filter.name !== filterName,
-    )
-
-    if (value !== null) {
-      updatedFilters.push({ name: filterName, value })
-    }
-
-    setSearchQueryParams({
-      ...searchQueryParams,
-      filters: updatedFilters,
-    })
-
-    setFilterValue(filterName, value)
-  }
 
   // #region handlers
   const submitComponents = () => {
@@ -691,6 +536,72 @@ const BookManagerPage = props => {
     e.stopPropagation()
     setPartIsOpen(true)
     setModalValues({})
+  }
+
+  const clearFilters = () => {
+    const currentFilters = cloneDeep(filters)
+
+    filters.forEach((filter, idx) => {
+      if (['lastUpdated', 'lastPublished'].includes(filter.name)) {
+        currentFilters[idx].value = []
+      } else {
+        currentFilters[idx].value = ''
+        currentFilters[idx].selected = false
+      }
+    })
+
+    setFilters(currentFilters)
+  }
+
+  const handleClear = () => {
+    setShowingSearch(false)
+    setSearchOrFilterActive(false)
+    setAppliedSearchQueryParams(null)
+
+    setSearchQueryParams({
+      filters: [],
+      search: '',
+      sort: { field: ['updated'], direction: 'desc' },
+    })
+
+    clearFilters()
+  }
+
+  const setFilterValue = (filterName, value) => {
+    const currentFilters = cloneDeep(filters)
+
+    const index = currentFilters.findIndex(f => f.name === filterName)
+
+    if (['lastUpdated', 'lastPublished'].includes(filterName)) {
+      currentFilters[index].value = value || []
+    } else {
+      currentFilters[index].value = value
+      currentFilters[index].selected = !!value
+    }
+
+    setFilters(currentFilters)
+  }
+
+  const handleChangeFilterValue = (filterName, value) => {
+    const updatedFilters = searchQueryParams.filters.filter(
+      filter => filter.name !== filterName,
+    )
+
+    if (value !== null) {
+      updatedFilters.push({ name: filterName, value })
+    }
+
+    setSearchQueryParams({
+      ...searchQueryParams,
+      filters: updatedFilters,
+    })
+
+    setFilterValue(filterName, value)
+  }
+
+  const handleSearch = () => {
+    onSearch()
+    setSearchOrFilterActive(true)
   }
   // #endregion handlers
 
