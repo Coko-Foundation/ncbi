@@ -2,7 +2,7 @@
 
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
-import { useMutation, useApolloClient } from '@apollo/client'
+import { useApolloClient } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 import moment from 'moment-timezone'
 import cloneDeep from 'lodash/cloneDeep'
@@ -12,7 +12,7 @@ import { canPublishMultiple } from '../../../common/userRights'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import ConstantsContext from '../../../../app/constantsContext'
-import { FixedLoader, Notification, Select } from '../../../components'
+import { FixedLoader, Select } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
 import { BookPartModal } from './Modals'
@@ -152,17 +152,26 @@ const BookManagerPage = props => {
     collectionOptions,
     currentPages,
     data,
+    isSubmitting,
+    loadingRepeat,
     loadingSearchResults,
     moveLoading,
     onAfterSearchAction,
     onMoveSearch,
     onPageChange,
+    onPublish,
+    onReconvert,
     onReorder,
+    onRepeat,
     onSkipEntriesChange,
+    onSubmit,
     onTabChange,
+    onUpdateOrder,
     organizationData,
     organizationLoading,
     pageSize,
+    publishing,
+    reconvertingBc,
     refetch,
     searchBookComponents,
     searchBookComponentsData,
@@ -173,9 +182,9 @@ const BookManagerPage = props => {
     setSearchCriteria,
     setSearchQueryParams,
     setShowingSearch,
-    skipEntries,
     subscribeToMore,
     totalRecords,
+    updatingOrder,
   } = props
 
   const history = useHistory()
@@ -278,14 +287,8 @@ const BookManagerPage = props => {
   // #endregion state
 
   const {
-    GET_BOOK,
-    SUBMIT_BOOK_COMPONENTS,
-    BOOK_COMPONENT_PUBLISH,
     CONVERT_SUBSCRIPTION,
     OBJECT_UPDATE_SUBSCRIPTION,
-    RECONVERT_FILE,
-    UPDATE_BOOK_COMPONENT_ORDER,
-    REPEAT_BOOK_COMPONENT,
     SEARCH_BOOK_COMPONENTS,
   } = query
 
@@ -301,142 +304,6 @@ const BookManagerPage = props => {
 
   const chapterIndependently =
     data?.getBook.results.settings.chapterIndependently
-
-  const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
-    UPDATE_BOOK_COMPONENT_ORDER,
-  )
-
-  const [repeatBookComponent, { loading: loadingRepeat }] = useMutation(
-    REPEAT_BOOK_COMPONENT,
-  )
-
-  const [submitComponentsFn, { loading: isSubmitting }] = useMutation(
-    SUBMIT_BOOK_COMPONENTS,
-  )
-
-  const [publishBookComponent, { loading: publishing }] = useMutation(
-    BOOK_COMPONENT_PUBLISH,
-  )
-
-  const submitComponents = () => {
-    submitComponentsFn({
-      variables: {
-        bookComponents: selectedRows.map(selected => selected.id),
-      },
-    })
-      .then(() => {
-        if (searchOrFilterActive) onAfterSearchAction()
-      })
-      .catch(e => {
-        Notification({
-          title: 'Error happened while submitting',
-          message: e.message,
-          type: 'danger',
-        })
-      })
-  }
-
-  const publishBookcompFn = selectedBookComponents => {
-    return publishBookComponent({
-      refetchQueries: [
-        {
-          query: GET_BOOK,
-          variables: {
-            id: bookId,
-            divisionLabel: activeTab,
-            skip: skipEntries,
-            take: pageSize,
-          },
-        },
-      ],
-      variables: {
-        bookComponent: selectedBookComponents
-          .filter(sel => sel.checked)
-          .map(item => item.id),
-      },
-    })
-      .then(() => {
-        setConfirmIsOpen(false)
-        setSelectedRows([])
-        if (searchOrFilterActive) onAfterSearchAction()
-      })
-      .catch(e => {
-        Notification({
-          type: 'danger',
-          message: e.message || "Can't publish",
-          title: 'Error',
-        })
-      })
-  }
-
-  const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
-    RECONVERT_FILE,
-  )
-
-  const handleReloadPreview = () => {
-    if (chapterProcessedSourceType) {
-      reconvertBookComponent({
-        refetchQueries: [
-          {
-            query: GET_BOOK,
-            variables: {
-              id: bookId,
-              divisionLabel: activeTab,
-              skip: skipEntries,
-              take: pageSize,
-            },
-          },
-        ],
-        variables: {
-          ids: selectedRows.map(selected => selected.id),
-        },
-      })
-    } else {
-      setBookSourceTypeModalIsOpen(true)
-    }
-  }
-
-  const handleSubmit = () => {
-    if (chapterProcessedSourceType) {
-      submitComponents()
-      setSelectedRows([])
-      setSelectAll({ ...selectAll, [activeTab]: false })
-    } else {
-      setBookSourceTypeModalIsOpen(true)
-    }
-  }
-
-  const handlePublish = () => {
-    if (chapterProcessedSourceType) {
-      setConfirmIsOpen(true)
-    } else {
-      setBookSourceTypeModalIsOpen(true)
-    }
-  }
-
-  const handleTabChange = async selectedTab => {
-    setSelectedRows([])
-
-    setSelectAll({
-      frontMatter: false,
-      body: false,
-      backMatter: false,
-    })
-
-    onTabChange(selectedTab)
-  }
-
-  const handlePageChange = async page => {
-    setSelectedRows([])
-
-    setSelectAll({
-      frontMatter: false,
-      body: false,
-      backMatter: false,
-    })
-
-    onPageChange(page)
-  }
 
   const body = data?.getBook.results.divisions.find(div => div.label === 'body')
 
@@ -809,80 +676,100 @@ const BookManagerPage = props => {
     setFilterValue(filterName, value)
   }
 
-  const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
-    const finalPostObject = {
-      bookId: data?.getBook.results.id,
-      divisionId: bodyDivisionId,
-      ids: selectedBookComponents.map(x => x.id),
-      index: 0,
-      partId: selectedParts.includes(bodyDivisionId) ? null : selectedParts[0],
-    }
+  // #region handlers
+  const submitComponents = () => {
+    const ids = selectedRows.map(selected => selected.id)
 
-    return updateBookComponentOrder({
-      refetchQueries: [
-        {
-          query: GET_BOOK,
-          variables: {
-            id: bookId,
-            divisionLabel: activeTab,
-            skip: skipEntries,
-            take: pageSize,
-          },
-        },
-      ],
-      variables: finalPostObject,
+    onSubmit(ids).then(() => {
+      if (searchOrFilterActive) onAfterSearchAction()
     })
-      .then(() => {
-        if (searchOrFilterActive) onAfterSearchAction()
-      })
-      .catch(res => {
-        console.error(res)
+  }
 
-        Notification({
-          message: 'Could not update',
-          type: 'danger',
-          title: 'Error',
-        })
-      })
-      .then(() => {
-        setSelectedRows([])
-      })
+  const handleSubmit = () => {
+    if (chapterProcessedSourceType) {
+      submitComponents()
+      setSelectedRows([])
+      setSelectAll({ ...selectAll, [activeTab]: false })
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
+  }
+
+  const publishBookcompFn = selectedBookComponents => {
+    const ids = selectedBookComponents
+      .filter(sel => sel.checked)
+      .map(item => item.id)
+
+    return onPublish(ids).then(() => {
+      setConfirmIsOpen(false)
+      setSelectedRows([])
+      if (searchOrFilterActive) onAfterSearchAction()
+    })
+  }
+
+  const handlePublish = () => {
+    if (chapterProcessedSourceType) {
+      setConfirmIsOpen(true)
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
+  }
+
+  const handleReloadPreview = () => {
+    if (chapterProcessedSourceType) {
+      const ids = selectedRows.map(selected => selected.id)
+      onReconvert(ids)
+    } else {
+      setBookSourceTypeModalIsOpen(true)
+    }
+  }
+
+  const handleTabChange = async selectedTab => {
+    setSelectedRows([])
+
+    setSelectAll({
+      frontMatter: false,
+      body: false,
+      backMatter: false,
+    })
+
+    onTabChange(selectedTab)
+  }
+
+  const handlePageChange = async page => {
+    setSelectedRows([])
+
+    setSelectAll({
+      frontMatter: false,
+      body: false,
+      backMatter: false,
+    })
+
+    onPageChange(page)
   }
 
   const repeatChapters = ({ selectedBookComponents, selectedParts }) => {
-    const finalPostObject = {
-      bookId: data?.getBook.results.id,
-      componentId: selectedBookComponents[0].id,
-      partIds: selectedParts,
-    }
+    const componentId = selectedBookComponents[0].id
+    const partIds = selectedParts
 
-    return repeatBookComponent({
-      refetchQueries: [
-        {
-          query: GET_BOOK,
-          variables: {
-            id: bookId,
-            divisionLabel: activeTab,
-            skip: skipEntries,
-            take: pageSize,
-          },
-        },
-      ],
-      variables: finalPostObject,
+    return onRepeat(componentId, partIds).then(() => {
+      if (searchOrFilterActive) onAfterSearchAction()
     })
-      .then(() => {
-        if (searchOrFilterActive) onAfterSearchAction()
-      })
-      .catch(res => {
-        console.error(res)
-
-        Notification({
-          message: 'Could not update',
-          type: 'danger',
-          title: 'Error',
-        })
-      })
   }
+
+  const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
+    const ids = selectedBookComponents.map(x => x.id)
+
+    const partId = selectedParts.includes(bodyDivisionId)
+      ? null
+      : selectedParts[0]
+
+    return onUpdateOrder(ids, partId, bodyDivisionId).then(() => {
+      setSelectedRows([])
+      if (searchOrFilterActive) onAfterSearchAction()
+    })
+  }
+  // #endregion handlers
 
   if (!treeList) return null
 

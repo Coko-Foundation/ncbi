@@ -15,6 +15,11 @@ const {
   MOVE_ABOVE,
   MOVE_BELOW,
   MOVE_INSIDE,
+  SUBMIT_BOOK_COMPONENTS,
+  BOOK_COMPONENT_PUBLISH,
+  UPDATE_BOOK_COMPONENT_ORDER,
+  RECONVERT_FILE,
+  REPEAT_BOOK_COMPONENT,
 } = query
 
 const PAGE_SIZE = 100
@@ -117,7 +122,7 @@ const BookManagerPage = ({
   // #endregion queries
 
   // #region mutations
-  const moveMutationOptions = {
+  const mutationOptions = {
     refetchQueries: [
       {
         query: GET_BOOK,
@@ -133,17 +138,41 @@ const BookManagerPage = ({
 
   const [moveAbove, { loading: moveAboveLoading }] = useMutation(
     MOVE_ABOVE,
-    moveMutationOptions,
+    mutationOptions,
   )
 
   const [moveBelow, { loading: moveBelowLoading }] = useMutation(
     MOVE_BELOW,
-    moveMutationOptions,
+    mutationOptions,
   )
 
   const [moveInside, { loading: moveInsideLoading }] = useMutation(
     MOVE_INSIDE,
-    moveMutationOptions,
+    mutationOptions,
+  )
+
+  const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
+    UPDATE_BOOK_COMPONENT_ORDER,
+    mutationOptions,
+  )
+
+  const [repeatBookComponent, { loading: loadingRepeat }] = useMutation(
+    REPEAT_BOOK_COMPONENT,
+    mutationOptions,
+  )
+
+  const [submitComponentsFn, { loading: isSubmitting }] = useMutation(
+    SUBMIT_BOOK_COMPONENTS,
+  )
+
+  const [publishBookComponent, { loading: publishing }] = useMutation(
+    BOOK_COMPONENT_PUBLISH,
+    mutationOptions,
+  )
+
+  const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
+    RECONVERT_FILE,
+    mutationOptions,
   )
   // #endregion mutations
 
@@ -337,7 +366,7 @@ const BookManagerPage = ({
       })
     }
 
-    searchMoveComponents({
+    return searchMoveComponents({
       variables: {
         input: {
           search: {
@@ -345,6 +374,80 @@ const BookManagerPage = ({
           },
         },
       },
+    })
+  }
+
+  const handleSubmit = ids => {
+    return submitComponentsFn({
+      variables: {
+        bookComponents: ids,
+      },
+    }).catch(e => {
+      Notification({
+        title: 'Error happened while submitting',
+        message: e.message,
+        type: 'danger',
+      })
+    })
+  }
+
+  const handlePublish = ids => {
+    return publishBookComponent({
+      variables: {
+        bookComponent: ids,
+      },
+    }).catch(e => {
+      Notification({
+        type: 'danger',
+        message: e.message || "Can't publish",
+        title: 'Error',
+      })
+    })
+  }
+
+  const handleReconvert = ids => {
+    return reconvertBookComponent({
+      variables: {
+        ids,
+      },
+    })
+  }
+
+  const handleRepeat = (id, partIds) => {
+    return repeatBookComponent({
+      variables: {
+        bookId: data?.getBook.results.id,
+        componentId: id,
+        partIds,
+      },
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not update',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+  }
+
+  const handleUpdateOrder = (ids, partId, divisionId) => {
+    return updateBookComponentOrder({
+      variables: {
+        bookId,
+        divisionId,
+        ids,
+        partId,
+        index: 0,
+      },
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not update',
+        type: 'danger',
+        title: 'Error',
+      })
     })
   }
   // #endregion handlers
@@ -373,17 +476,26 @@ const BookManagerPage = ({
         currentPages={currentPages}
         data={data}
         fetchMore={fetchMore}
+        isSubmitting={isSubmitting}
+        loadingRepeat={loadingRepeat}
         loadingSearchResults={loadingSearchResults || changingSearchPage}
         moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
         onAfterSearchAction={handleAfterSearchAction}
         onMoveSearch={handleMoveSearch}
         onPageChange={handlePageChange}
+        onPublish={handlePublish}
+        onReconvert={handleReconvert}
         onReorder={handleReorder}
+        onRepeat={handleRepeat}
         onSkipEntriesChange={setSkip}
+        onSubmit={handleSubmit}
         onTabChange={handleTabChange}
+        onUpdateOrder={handleUpdateOrder}
         organizationData={organizationData}
         organizationLoading={organizationLoading}
         pageSize={PAGE_SIZE}
+        publishing={publishing}
+        reconvertingBc={reconvertingBc}
         refetch={refetch}
         searchBookComponents={searchBookComponents}
         searchBookComponentsData={searchBookComponentsData}
@@ -396,9 +508,9 @@ const BookManagerPage = ({
         setSearchCriteria={setSearchCriteria}
         setSearchQueryParams={setSearchQueryParams}
         setShowingSearch={setShowingSearch}
-        skipEntries={skip}
         subscribeToMore={subscribeToMore}
         totalRecords={totalRecords}
+        updatingOrder={updatingOrder}
       />
     )
 
