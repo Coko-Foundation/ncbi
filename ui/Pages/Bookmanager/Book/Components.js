@@ -23,24 +23,24 @@ const TabHeaderLabel = styled.span`
 
 const Components = props => {
   const {
-    isSearchOn,
-    collapsed,
-    book,
-    searchResults,
-    loadingSearchResults,
-    organizationId,
-    allowedStatusesToMove,
-    showHeaderRightComponent,
-    selectAll,
-    onReorder,
-    handleTabChange,
-    appliedSearchQueryParams,
-    setSelectedRows,
     activeTab,
+    addPartFn,
+    allowedStatusesToMove,
+    appliedSearchQueryParams,
+    book,
+    canAddPart,
+    canDragAndDrop,
+    collapsed,
+    handleTabChange,
+    isSearchOn,
+    loadingSearchResults,
+    onReorder,
+    organizationId,
+    searchResults,
+    selectAll,
     selectedRows,
     setSelectAll,
-    canDragAndDrop,
-    addPartFn,
+    setSelectedRows,
   } = props
 
   if (isSearchOn)
@@ -87,6 +87,7 @@ const Components = props => {
               addPartFn={addPartFn}
               allowedStatusesToMove={allowedStatusesToMove}
               book={book}
+              canAddPart={canAddPart}
               canDragAndDrop={canDragAndDrop}
               collapsed={collapsed}
               onReorder={onReorder}
@@ -96,7 +97,6 @@ const Components = props => {
               selectedRows={selectedRows}
               setSelectAll={setSelectAll}
               setSelectedRows={setSelectedRows}
-              showHeaderRightComponent={showHeaderRightComponent}
             />
           ),
         }

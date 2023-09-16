@@ -74,6 +74,7 @@ const DivisionWrapper = props => {
     addPartFn,
     allowedStatusesToMove,
     book,
+    canAddPart,
     canDragAndDrop,
     collapsed,
     onReorder,
@@ -83,7 +84,6 @@ const DivisionWrapper = props => {
     selectedRows,
     setSelectAll,
     setSelectedRows,
-    showHeaderRightComponent,
   } = props
 
   const allSelected = selectAll[section.label] === true
@@ -146,7 +146,7 @@ const DivisionWrapper = props => {
           />
         </SelectAll>
 
-        {showHeaderRightComponent(section) && (
+        {canAddPart && (
           <Container>
             <ButtonGroup>
               <PermissionsGate scopes={['add-part']}>

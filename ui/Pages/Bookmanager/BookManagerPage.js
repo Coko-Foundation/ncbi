@@ -32,6 +32,15 @@ const {
 const PAGE_SIZE = 100
 const DEFAULT_TAB = 'body'
 
+const allowedStatusesToMove = [
+  'loading-preview',
+  'loading-errors',
+  'preview',
+  'conversion-errors',
+  'publish-failed',
+  'published',
+]
+
 const BookManagerPage = ({
   history,
   match: {
@@ -489,15 +498,41 @@ const BookManagerPage = ({
   // #endregion handlers
 
   // #region data wrangling
-  const chapterIndependently =
-    data?.getBook.results.settings.chapterIndependently
+  const book = data?.getBook.results
+  const settings = book?.settings
+  const metadata = book?.metadata
+  const collection = book?.collection
+  const workflow = book?.workflow
+  const chapterIndependently = settings?.chapterIndependently
+  const isOrderedManually = settings?.toc?.order_chapters_by === 'manual'
+  const groupChaptersInParts = settings?.toc?.group_chapters_in_parts
+  const tocComponent = book?.toc
 
-  // having parts means that dnd needs to be on, since parts are always draggable
+  const body = book?.divisions.find(d => d.label === 'body')
+  const frontMatter = book?.divisions.find(d => d.label === 'frontMatter')
+  const backMatter = book?.divisions.find(d => d.label === 'backMatter')
+
+  const divisions = {
+    body,
+    frontMatter,
+    backMatter,
+  }
+
+  const bodyDivisionId = body.id
+
+  const chapterProcessedSourceType = collection
+    ? !!collection?.metadata?.chapterProcessedSourceType
+    : !!metadata?.sourceType
+
   const canDragAndDrop =
     activeTab === 'frontMatter' ||
     activeTab === 'backMatter' ||
-    data?.getBook?.results?.settings?.toc?.order_chapters_by === 'manual' ||
-    data?.getBook?.results?.settings?.toc?.group_chapters_in_parts
+    isOrderedManually ||
+    groupChaptersInParts // having parts means that dnd needs to be on, since parts are always draggable
+
+  const canAddPart = activeTab === 'body' && groupChaptersInParts
+
+  const searchResults = searchBookComponentsData?.searchBookComponents
   // #endregion data wrangling
 
   if (loading) return <Spinner label="Loading data..." pageLoader />
@@ -506,12 +541,18 @@ const BookManagerPage = ({
     return (
       <BookChapterProccessed
         activeTab={activeTab}
+        allowedStatusesToMove={allowedStatusesToMove}
         appliedSearchQueryParams={appliedSearchQueryParams}
+        bodyDivisionId={bodyDivisionId}
+        canAddPart={canAddPart}
         canDragAndDrop={canDragAndDrop}
+        chapterIndependently={chapterIndependently}
+        chapterProcessedSourceType={chapterProcessedSourceType}
         collectionOptions={collectionOptions}
         currentPages={currentPages}
         data={data}
-        fetchMore={fetchMore}
+        divisionsMap={divisions}
+        // groupChaptersInParts={groupChaptersInParts}
         isSubmitting={isSubmitting}
         loadingRepeat={loadingRepeat}
         loadingSearchResults={loadingSearchResults || changingSearchPage}
@@ -533,18 +574,20 @@ const BookManagerPage = ({
         publishing={publishing}
         reconvertingBc={reconvertingBc}
         searchBookComponents={searchBookComponents}
-        searchBookComponentsData={searchBookComponentsData}
         searchMoveComponentsData={
           searchMoveComponentsData?.searchBookComponents?.results
         }
         searchMoveComponentsLoading={searchMoveComponentsLoading}
         searchQueryParams={searchQueryParams}
+        searchResults={searchResults}
         setAppliedSearchQueryParams={setAppliedSearchQueryParams}
         setSearchCriteria={setSearchCriteria}
         setSearchQueryParams={setSearchQueryParams}
         setShowingSearch={setShowingSearch}
+        tocComponent={tocComponent}
         totalRecords={totalRecords}
         updatingOrder={updatingOrder}
+        workflow={workflow}
       />
     )
 

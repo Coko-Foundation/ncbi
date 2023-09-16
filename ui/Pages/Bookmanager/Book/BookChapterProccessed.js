@@ -145,11 +145,18 @@ export const disablePublish = ({ url, status }) => {
 const BookManagerPage = props => {
   const {
     activeTab,
+    allowedStatusesToMove,
     appliedSearchQueryParams,
+    bodyDivisionId,
+    canAddPart,
     canDragAndDrop,
+    chapterIndependently,
+    chapterProcessedSourceType,
     collectionOptions,
     currentPages,
     data,
+    divisionsMap,
+    // groupChaptersInParts,
     isSubmitting,
     loadingRepeat,
     loadingSearchResults,
@@ -171,21 +178,24 @@ const BookManagerPage = props => {
     publishing,
     reconvertingBc,
     searchBookComponents,
-    searchBookComponentsData,
     searchMoveComponentsData,
     searchMoveComponentsLoading,
     searchQueryParams,
+    searchResults,
     setAppliedSearchQueryParams,
     setSearchCriteria,
     setSearchQueryParams,
     setShowingSearch,
+    tocComponent,
     totalRecords,
     updatingOrder,
+    workflow,
   } = props
 
   const history = useHistory()
   const { organizationId } = useParams()
   const { s } = useContext(ConstantsContext)
+  const { currentUser } = useContext(CurrentUserContext)
 
   // #region state
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
@@ -280,47 +290,6 @@ const BookManagerPage = props => {
     },
   ])
   // #endregion state
-
-  const tocComponent = data?.getBook.results.toc
-
-  const chapterProcessedSourceType = data?.getBook.results?.collection
-    ? !!data?.getBook.results?.collection?.metadata?.chapterProcessedSourceType
-    : !!data?.getBook.results?.metadata?.sourceType
-
-  const searchResults = searchBookComponentsData?.searchBookComponents
-
-  const workflow = data?.getBook.results.workflow
-
-  const chapterIndependently =
-    data?.getBook.results.settings.chapterIndependently
-
-  const body = data?.getBook.results.divisions.find(div => div.label === 'body')
-
-  const frontMatter = data?.getBook.results.divisions.find(
-    div => div.label === 'frontMatter',
-  )
-
-  const backMatter = data?.getBook.results.divisions.find(
-    div => div.label === 'backMatter',
-  )
-
-  const divisionsMap = {
-    body,
-    frontMatter,
-    backMatter,
-  }
-
-  const bodyDivisionId = body?.id
-  const { currentUser } = useContext(CurrentUserContext)
-
-  const allowedStatusesToMove = [
-    'loading-preview',
-    'loading-errors',
-    'preview',
-    'conversion-errors',
-    'publish-failed',
-    'published',
-  ]
 
   const disablePublishBtn =
     selectedRows.length > 0 &&
@@ -468,16 +437,6 @@ const BookManagerPage = props => {
       setTreeList(bcFullList)
     }
   }, [JSON.stringify(data), organizationData])
-
-  const showHeaderRightComponent = section =>
-    section.label === 'body' &&
-    data?.getBook?.results.settings.toc.group_chapters_in_parts
-
-  const addPartFn = e => {
-    e.stopPropagation()
-    setPartIsOpen(true)
-    setModalValues({})
-  }
 
   const formatDateTime = (date, type = 'start') => {
     if (!date || !(date instanceof Date)) {
@@ -727,6 +686,12 @@ const BookManagerPage = props => {
       if (searchOrFilterActive) onAfterSearchAction()
     })
   }
+
+  const addPartFn = e => {
+    e.stopPropagation()
+    setPartIsOpen(true)
+    setModalValues({})
+  }
   // #endregion handlers
 
   if (!treeList) return null
@@ -774,6 +739,7 @@ const BookManagerPage = props => {
             allowedStatusesToMove={allowedStatusesToMove}
             appliedSearchQueryParams={appliedSearchQueryParams}
             book={data?.getBook.results}
+            canAddPart={canAddPart}
             canDragAndDrop={canDragAndDrop}
             collapsed={collapsed}
             handleTabChange={handleTabChange}
@@ -788,7 +754,6 @@ const BookManagerPage = props => {
             selectedRows={selectedRows}
             setSelectAll={setSelectAll}
             setSelectedRows={setSelectedRows}
-            showHeaderRightComponent={showHeaderRightComponent}
           />
         </Root>
       </PermissionsGate>
