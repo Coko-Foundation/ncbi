@@ -21,15 +21,12 @@ import CurrentUserContext from '../../../../app/userContext'
 import ConstantsContext from '../../../../app/constantsContext'
 import {
   ActionBar as uiActionBar,
-  BookHeader,
   Button,
   ButtonGroup,
   Checkbox,
-  // DragAndDrop,
   FixedLoader,
   Notification,
   Select,
-  Status,
   Tabs as UITabs,
   Pagination,
 } from '../../../components'
@@ -45,13 +42,7 @@ import {
   ConfirmPublishing,
   // ConfirmReviewPublish
 } from '../BookComponent'
-import {
-  BookMetadata,
-  BookSettings,
-  BookTeams,
-  BookUpload,
-  BookPartModal,
-} from './Modals'
+import { BookUpload, BookPartModal } from './Modals'
 import {
   dragComponentFn,
   bcListFlat,
@@ -67,6 +58,7 @@ import DivisionWrapper from './DivisionWrapper'
 import Information from '../../../components/Information'
 import SearchResultList from '../Search/SearchResultList'
 import DateRangePicker from '../../../components/common/DateRangePicker'
+import Header from './Header'
 // #endregion imports
 
 // #region styled
@@ -1158,49 +1150,14 @@ const BookManagerPage = ({
         setIsOpen={setPartIsOpen}
         values={modalValues}
       />
-      <BookHeader
-        childrenRight={
-          <ButtonGroup>
-            <PermissionsGate scopes={['view-book-metadata']}>
-              <BookMetadata book={data && data.getBook.results} />
-            </PermissionsGate>
-
-            <PermissionsGate scopes={['view-book-settings']}>
-              <BookSettings
-                book={data && data.getBook.results}
-                collectionOptions={collectionOptions}
-                loading={organizationLoading}
-              />
-            </PermissionsGate>
-
-            <PermissionsGate scopes={['view-book-team']}>
-              <BookTeams book={data && data.getBook.results} />
-            </PermissionsGate>
-
-            <PermissionsGate scopes={['view-book-toc']}>
-              <Button
-                data-test-id="book-toc"
-                icon={<Status hideText status={tocComponent?.status} />}
-                iconPosition="end"
-                onClick={() => {
-                  const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}/toc/${tocComponent?.id}`
-                  history.push(bookUrl)
-                }}
-                outlined
-                separator
-                status="primary"
-              >
-                TOC
-              </Button>
-            </PermissionsGate>
-          </ButtonGroup>
-        }
-        title={data?.getBook.results.title}
-        type={
-          workflow === 'word' || chapterIndependently
-            ? 'bookWithChapters'
-            : 'book'
-        }
+      <Header
+        book={data && data.getBook.results}
+        chapterIndependently={chapterIndependently}
+        collectionOptions={collectionOptions}
+        history={history}
+        organizationId={organizationId}
+        organizationLoading={organizationLoading}
+        tocComponent={tocComponent}
         workflow={workflow}
       />
       <PermissionsGate scopes={['view-book']} showPermissionInfo>
