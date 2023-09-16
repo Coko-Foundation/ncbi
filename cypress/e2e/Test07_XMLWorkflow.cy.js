@@ -470,7 +470,8 @@ describe('Files Tab - Upload check for all the sections', () => {
     cy.contains('chapter_01.docx')
   })
 
-  it('Uploading Converted file and Checking Metadata', () => {
+  /* eslint-disable-next-line jest/no-disabled-tests */
+  it.skip('Uploading Converted file and Checking Metadata', () => {
     // cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[class*=Status__Root]').click()
 

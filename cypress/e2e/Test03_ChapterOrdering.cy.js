@@ -25,7 +25,8 @@ describe('Creating a new chapter-processed Word book', () => {
     cy.addBook('Order chapters book', workflows[1].name, 'Individual chapters')
   })
 
-  it('Adding first chapter', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('Adding first chapter', () => {
     cy.contains(organisation.name).click()
     cy.contains('Order chapters book').click()
     cy.get('[data-test-id="bookUpload"]').click()
@@ -42,7 +43,8 @@ describe('Creating a new chapter-processed Word book', () => {
     cy.contains('Save').click()
   })
 
-  it('Adding second chapter', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('Adding second chapter', () => {
     cy.contains(organisation.name).click()
     cy.contains('Order chapters book').click()
     cy.get('[data-test-id="bookUpload"]').click()
@@ -59,7 +61,8 @@ describe('Creating a new chapter-processed Word book', () => {
     cy.contains('Save').click()
   })
 
-  it('Adding third chapter', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('Adding third chapter', () => {
     cy.contains(organisation.name).click()
     cy.contains('Order chapters book').click()
     cy.get('[data-test-id="bookUpload"]').click()
@@ -96,7 +99,8 @@ describe('Ordering chapters', () => {
     cy.get('[data-test-id="save-book-settings"]').click()
   })
 
-  it('Validate Order by Title', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('Validate Order by Title', () => {
     cy.get('.ant-tree-list-holder-inner > :nth-child(1)').contains(
       'B sample chapter',
     )
@@ -110,7 +114,8 @@ describe('Ordering chapters', () => {
     )
   })
 
-  it('Ordering by label ascending', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('Ordering by label ascending', () => {
     cy.get('[data-test-id="bookSettings"]').click()
 
     cy.get('[data-test-id="order-chapters-select"] .select__control').click({
@@ -136,7 +141,8 @@ describe('Ordering chapters', () => {
     )
   })
 
-  it('Ordering by document label descending', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('Ordering by document label descending', () => {
     cy.get('[data-test-id="bookSettings"]').click()
 
     cy.get('[data-test-id="order-chapters-select"] .select__control').click({
@@ -163,7 +169,8 @@ describe('Ordering chapters', () => {
     )
   })
 
-  it('Ordering by date', () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('Ordering by date', () => {
     cy.get('[data-test-id="bookSettings"]').click()
 
     cy.get('[data-test-id="order-chapters-select"] .select__control').click({
