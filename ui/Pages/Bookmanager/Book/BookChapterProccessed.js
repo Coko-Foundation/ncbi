@@ -28,16 +28,7 @@ import {
   Pagination,
 } from '../../../components'
 
-// import {
-//   disableReloadPreview,
-//   disabledSubmit,
-//   disablePublish,
-// } from '../../../common/statusActions'
-
-import {
-  ConfirmPublishing,
-  // ConfirmReviewPublish
-} from '../BookComponent'
+import { ConfirmPublishing } from '../BookComponent'
 import { BookPartModal } from './Modals'
 import {
   dragComponentFn,
@@ -107,8 +98,6 @@ export const disableReloadPreview = ({
   convertedFileStatus,
   hasSourceFile,
   sourceFileStatus,
-  // sourceFiles = [],
-  // convertedFile = [],
 }) => {
   if (['preview', 'approved'].includes(status)) {
     return false
@@ -132,8 +121,6 @@ export const disableReloadPreview = ({
     return true
   }
 
-  // if (inReviewConverting({ status, sourceFiles, convertedFile })) return true
-
   return [
     'submision-errors',
     'conversion-errors',
@@ -149,12 +136,7 @@ export const disableReloadPreview = ({
   ].includes(status)
 }
 
-export const disabledSubmit = ({
-  status,
-  hasSourceFile,
-  sourceFileStatus,
-  // sourceFiles = []
-}) => {
+export const disabledSubmit = ({ status, hasSourceFile, sourceFileStatus }) => {
   if (!hasSourceFile) {
     return true
   }
@@ -174,12 +156,7 @@ export const disabledSubmit = ({
   return true
 }
 
-export const disablePublish = ({
-  url,
-  status,
-  // sourceFiles = [],
-  // convertedFile = [],
-}) => {
+export const disablePublish = ({ url, status }) => {
   // if we have preview link
   if (!isEmpty(url)) {
     return ![
@@ -189,7 +166,6 @@ export const disablePublish = ({
       'approved',
       'publish-failed',
     ].includes(status)
-    // || inReviewConverting({ status, sourceFiles, convertedFile })
   }
 
   return true
@@ -231,7 +207,6 @@ const BookManagerPage = ({
   const client = useApolloClient()
 
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
-  // const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([])
   const [collapseAll, setCollapseAll] = useState(true)
@@ -435,7 +410,6 @@ const BookManagerPage = ({
     })
       .then(() => {
         setConfirmIsOpen(false)
-        // setReviewConfirmIsOpen(false)
         setSelectedRows([])
         if (searchOrFilterActive) onAfterSearchAction()
       })
@@ -487,9 +461,6 @@ const BookManagerPage = ({
 
   const handlePublish = () => {
     if (chapterProcessedSourceType) {
-      // data?.getBook.results.settings.approvalPreviewer
-      //   ? setReviewConfirmIsOpen(true)
-      //   : setConfirmIsOpen(true)
       setConfirmIsOpen(true)
     } else {
       setBookSourceTypeModalIsOpen(true)
@@ -605,97 +576,6 @@ const BookManagerPage = ({
       bookId: data?.getBook.results.id,
       bookComponentId: selectedRows.map(x => x.id),
     }) && data?.getBook.results.settings.approvalOrgAdminEditor
-
-  // const getReviewData = () => {
-  //   const userRoles = data?.getBook.results.teams.filter(
-  //     item => item.role === 'previewer',
-  //   )
-
-  //   const users = userRoles[0]?.members.filter(
-  //     user => user.status === 'enabled',
-  //   )
-
-  //   const bookPreviewers = users?.map(function getUser(item) {
-  //     return {
-  //       id: item.user.id,
-  //       name: `${item.user.givenName} ${item.user.surname}`,
-  //     }
-  //   })
-
-  //   const reviewData = selectedRows.map(component => {
-  //     const userRolesComp = component.teams.filter(
-  //       item => item.role === 'previewer',
-  //     )
-
-  //     const usersComp = userRolesComp[0]?.members.filter(
-  //       user => user.status === 'enabled',
-  //     )
-
-  //     const bookCompPreviewers = usersComp?.map(function getUser(item) {
-  //       return {
-  //         id: item.user.id,
-  //         name: `${item.user.givenName} ${item.user.surname}`,
-  //       }
-  //     })
-
-  //     if (component.status === 'preview') {
-  //       return {
-  //         id: component.id,
-  //         title: component.title,
-  //         approved: 'No review requested',
-  //         revise: '',
-  //         pending: '',
-  //       }
-  //     }
-
-  //     const approved = component.reviewsResponse.filter(
-  //       item => item.decision === 'approve',
-  //     )
-
-  //     const revised = component.reviewsResponse.filter(
-  //       item => item.decision === 'requestChanges',
-  //     )
-
-  //     const pending = component.reviewsResponse.filter(
-  //       item => item.decision === null,
-  //     )
-
-  //     const allPreviewers = [
-  //       ...(bookCompPreviewers || []),
-  //       ...(bookPreviewers || []),
-  //     ]
-
-  //     const approvedUsers = getUserList(approved, allPreviewers)
-  //     const pendingUsers = getUserList(pending, allPreviewers)
-  //     const revisedUsers = getUserList(revised, allPreviewers)
-
-  //     return {
-  //       id: component.id,
-  //       title: component.title,
-  //       approved: approvedUsers,
-  //       revise: revisedUsers,
-  //       pending: pendingUsers,
-  //     }
-  //   })
-
-  //   return reviewData
-  // }
-
-  // const getUserList = (users, previewers) => {
-  //   let userList = ''
-
-  //   for (let i = 0; i < users.length; i += 1) {
-  //     const name = previewers.find(x => x.id === users[i].userId)?.name || ''
-
-  //     if (users.length > 1 && i < users.length - 1) {
-  //       userList += `${name}, `
-  //     } else {
-  //       userList += `${name} `
-  //     }
-  //   }
-
-  //   return userList
-  // }
 
   const setCollapsedPart = partId => {
     const indx = collapsed.findIndex(x => x === partId)
@@ -1335,14 +1215,6 @@ const BookManagerPage = ({
           />
         }
       />
-      {/* <ConfirmReviewPublish
-        data={getReviewData() || []}
-        hasTitle
-        modalIsOpen={reviewConfirmIsOpen}
-        publishBookComponent={publishBookcompFn}
-        publishing={publishing}
-        setIsOpen={setReviewConfirmIsOpen}
-      /> */}
       <ConfirmPublishing
         bookComponents={selectedRows}
         modalIsOpen={confirmIsOpen}
@@ -1353,11 +1225,5 @@ const BookManagerPage = ({
     </RootPage>
   )
 }
-
-// export default props => (
-//   <DragAndDrop>
-//     <BookManagerPage {...props} />
-//   </DragAndDrop>
-// )
 
 export default BookManagerPage
