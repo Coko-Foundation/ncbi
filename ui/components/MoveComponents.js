@@ -14,6 +14,7 @@ import {
   FixedLoader,
   Search as UISearch,
   Spinner,
+  Tag,
 } from './common'
 
 import {
@@ -63,6 +64,7 @@ const Result = styled.div`
   border: 1px solid transparent;
   cursor: pointer;
   display: flex;
+  gap: ${grid(1)};
   padding: ${grid(1)};
   transition: all 0.1s ease-in;
 
@@ -106,6 +108,7 @@ const MoveComponents = props => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [selectedOptions, setSelectedOptions] = useState([])
+  const [selectedParentId, setSelectedParentId] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [showSearchResults, setShowSearchResults] = useState(false)
 
@@ -121,9 +124,10 @@ const MoveComponents = props => {
       : setSelectedOptions([])
   }, [partsList])
 
-  const handleSelectPart = partId => {
+  const handleSelectPart = (partId, parentId = null) => {
     if (!repeatChapters) {
       setSelectedOptions([partId])
+      setSelectedParentId(parentId)
     } else {
       const newVal = xor(selectedOptions, [partId])
       setSelectedOptions(newVal)
@@ -275,20 +279,37 @@ const MoveComponents = props => {
             {!loadingParts &&
               showSearchResults &&
               partsList &&
-              partsList.map(part => {
+              partsList.map(item => {
                 return (
                   <Result
-                    key={part.id}
-                    onClick={() => handleSelectPart(part.id)}
-                    selected={selectedOptions.includes(part.id)}
+                    key={item.id}
+                    onClick={() => handleSelectPart(item.id, item.parentId)}
+                    selected={
+                      selectedOptions.includes(item.id) &&
+                      selectedParentId === item.parentId
+                    }
                   >
+                    {item.componentType === 'part' && (
+                      <Tag blueTag label="Part" size="small" />
+                    )}
                     <Label>
                       <span
                         dangerouslySetInnerHTML={{
-                          __html: part.title,
+                          __html: item.title,
                         }}
                       />
                     </Label>
+                    {item.parentTitle && (
+                      <Tag
+                        blueTag
+                        label={
+                          <>
+                            Within Part: <em>{item.parentTitle}</em>
+                          </>
+                        }
+                        size="small"
+                      />
+                    )}
                   </Result>
                 )
               })}

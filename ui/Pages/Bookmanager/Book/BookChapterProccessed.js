@@ -1304,7 +1304,14 @@ const BookManagerPage = ({
                         handleRowClick={handleRowClick}
                         isMoved={isMoved}
                         key={section.id}
-                        onReorder={onReorder}
+                        onReorder={(dragId, dropId, actionType) => {
+                          onReorder(
+                            dragId,
+                            dropId,
+                            actionType,
+                            divisionsMap[activeTab].id,
+                          )
+                        }}
                         organizationId={organizationId}
                         section={section}
                         selectAll={selectAll}
@@ -1401,7 +1408,13 @@ const BookManagerPage = ({
                   listOfParts={searchMoveComponentsData}
                   loadingParts={searchMoveComponentsLoading}
                   onReorder={({ componentIds, targetId, action }) => {
-                    onReorder(componentIds, targetId, action)
+                    onReorder(
+                      componentIds,
+                      targetId,
+                      action,
+                      divisionsMap[activeTab].id,
+                    )
+
                     setIsMoved(isMoved + 1)
                     setSelectedRows([])
                   }}

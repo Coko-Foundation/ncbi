@@ -38,6 +38,8 @@ const edits = {
   colorApprove: '#578000',
   colorBorder: '#aeb0b5',
   colorBlue: '#0071BC',
+  colorBlueLight: '#EAF3FF',
+  colorBlueDark: '##205493',
   colorDisabled: '#BDBDBD',
   colorErrorLight: '#B40422',
   colorInnerBorder: '#D9D9DA',

@@ -45,6 +45,7 @@ const BookManagerPage = ({
   const [searchCriteria, setSearchCriteria] = useState([])
   const [showingSearch, setShowingSearch] = useState(false)
   const [searchBookComponentsData, setSearchBookComponentsData] = useState(null)
+  const [searchMoveComponentsData, setSearchMoveComponentsData] = useState(null)
   const [changingSearchPage, setChangingSearchPage] = useState(false)
 
   const { data, loading, subscribeToMore, fetchMore, refetch } = useQuery(
@@ -84,9 +85,24 @@ const BookManagerPage = ({
 
   const [
     searchMoveComponents,
-    { data: searchMoveComponentsData, loading: searchMoveComponentsLoading },
+    { loading: searchMoveComponentsLoading },
   ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
+    onCompleted: rawData => {
+      const parsedData = []
+
+      rawData.searchBookComponents.results.forEach(bc => {
+        if (bc.parts.length) {
+          bc.parts.map(p =>
+            parsedData.push({ ...bc, parentId: p.id, parentTitle: p.title }),
+          )
+        } else {
+          parsedData.push({ ...bc, parentId: null, parentTitle: null })
+        }
+      })
+
+      setSearchMoveComponentsData(parsedData)
+    },
   })
 
   const moveMutationOptions = {
@@ -230,7 +246,13 @@ const BookManagerPage = ({
     setChangingSearchPage(false)
   }
 
-  const handleReorder = (dragId, dropId, actionType) => {
+  const handleReorder = (
+    dragId,
+    dropId,
+    actionType,
+    divisionId,
+    partId = null,
+  ) => {
     // console.log(`Move ${dragId} ${actionType} ${dropId}`)
 
     const actionTypeValues = ['above', 'below', 'inside']
@@ -245,6 +267,8 @@ const BookManagerPage = ({
         input: {
           componentIds: Array.isArray(dragId) ? dragId : [dragId],
           targetId: dropId,
+          //   partId,
+          //   divisionId,
         },
       },
     }
@@ -351,9 +375,7 @@ const BookManagerPage = ({
         refetch={refetch}
         searchBookComponents={searchBookComponents}
         searchBookComponentsData={searchBookComponentsData}
-        searchMoveComponentsData={
-          searchMoveComponentsData?.searchBookComponents?.results
-        }
+        searchMoveComponentsData={searchMoveComponentsData}
         searchMoveComponentsLoading={searchMoveComponentsLoading}
         searchQueryParams={searchQueryParams}
         setAppliedSearchQueryParams={setAppliedSearchQueryParams}

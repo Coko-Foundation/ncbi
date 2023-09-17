@@ -6,9 +6,10 @@ import Icon from './Icon'
 
 const StyledTag = styled.span`
   align-items: center;
-  background-color: ${props => props.color || 'grey'};
+  background-color: ${({ color, blueTag }) =>
+    blueTag ? th('colorBlueLight') : color || 'grey'};
   border-radius: 6px;
-  color: ${th('colorTextReverse')};
+  color: ${({ blueTag }) => th(blueTag ? 'colorBlueDark' : 'colorTextReverse')};
   display: inline-flex;
 
   ${props =>
@@ -27,9 +28,9 @@ const StyledTag = styled.span`
 `
 
 const Tag = props => {
-  const { color, label, onClickRemove, size } = props
+  const { blueTag, color, label, onClickRemove, size } = props
   return (
-    <StyledTag color={color} size={size}>
+    <StyledTag blueTag={blueTag} color={color} size={size}>
       <span>{label}</span>
       {onClickRemove && (
         <Icon color="white" onClick={onClickRemove} size={2}>
@@ -41,6 +42,7 @@ const Tag = props => {
 }
 
 Tag.propTypes = {
+  blueTag: PropTypes.bool,
   color: PropTypes.string,
   label: PropTypes.string.isRequired,
   onClickRemove: PropTypes.func,
@@ -48,6 +50,7 @@ Tag.propTypes = {
 }
 
 Tag.defaultProps = {
+  blueTag: false,
   color: 'grey',
   onClickRemove: null,
   size: 'middle',

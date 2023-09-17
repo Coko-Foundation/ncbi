@@ -1301,6 +1301,10 @@ const SEARCH_BOOK_COMPONENTS = gql`
           id
           status
         }
+		parts {
+			id
+			title
+		}
       }
     }
   }
