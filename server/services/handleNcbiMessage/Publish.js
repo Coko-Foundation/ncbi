@@ -32,6 +32,11 @@ class Publish {
     this.data = data
     this.notification = notification
     this.appError = appError
+    this.files = {}
+  }
+
+  setFiles() {
+    this.files = {}
   }
 
   async handleMessage(transaction) {

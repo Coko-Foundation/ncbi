@@ -12,118 +12,60 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
-const NcbiService = require('../ncbiConnectionManager/ncbiService')
 const FileService = require('../file/fileService')
-
-const PgBossService = require('../pgBossService/pgBossService')
 
 const logger = getRawLogger()
 
 class ExtractFiles {
-  constructor(entity, trx) {
-    this.entity = entity
-
-    // start ftp for download
-    this.service = NcbiService.loadFtpAdapter()
-
+  constructor(notification, extractFile) {
     this.files = {}
     this.filesCategory = {}
 
-    this.notification =
-      this.entity.contentProcessing.notification.data ||
-      this.entity.notification.notification.data
+    this.notification = notification
 
-    this.transaction = trx
+    this.transaction = null
+    this.extractFile = extractFile
   }
 
   async start() {
     logger.info(`kafka Start extract files`)
-    await this.downLoadFile()
-    logger.info('download of files was successful')
-    return this
-  }
+    const filename = this.extractFile
 
-  async downLoadFile() {
-    const boss = await PgBossService.getInstance()
+    return new Promise((resolve, reject) => {
+      this.files[this.notification.id] = {}
+      const outputZipFolder = filename.replace(/\.[^/.]+$/, '')
 
-    if (this.notification.remoteFiles) {
-      const filename = `/tmp/${new Date().getTime().toString()}-${path.basename(
-        `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
-      )}`
+      const myStream = Seven.extractFull(filename, outputZipFolder, {
+        $progress: true,
+      })
 
-      const publishedJobId = await boss.send(
-        'ftp-queue',
-        {
-          isApex: false,
-          action: 'download',
-          files: [
-            {
-              local: filename,
-              remote: `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
-            },
-          ],
-        },
-        {
-          onComplete: true,
-          expireInHours: 4,
-        },
-      )
+      myStream.on('error', err => reject(err))
 
-      let fetchedJob = null
+      myStream.on('end', async () => {
+        const filenames = this.readDir(outputZipFolder)
 
-      while (
-        !fetchedJob ||
-        (fetchedJob[0].data.state !== 'completed' &&
-          fetchedJob[0].data.state !== 'failed')
-      ) {
-        fetchedJob = await boss.fetchCompleted('ftp-queue', 1)
+        filenames.forEach(file => {
+          const fileKey = file.substring(
+            `${outputZipFolder}/`.length,
+            file.length,
+          )
 
-        logger.info(`fetched job : ${JSON.stringify(fetchedJob)}`)
-
-        if (fetchedJob && fetchedJob[0].data) {
-          fetchedJob =
-            fetchedJob[0].data.request.id === publishedJobId ? fetchedJob : null
-        }
-
-        await new Promise(resolve => setTimeout(resolve, 1000)) // Wait before fetching again
-        logger.info('check again')
-      }
-
-      boss.complete(publishedJobId)
-
-      return new Promise(resolve => {
-        this.files[this.notification.id] = {}
-        const outputZipFolder = filename.replace(/\.[^/.]+$/, '')
-
-        const myStream = Seven.extractFull(filename, outputZipFolder, {
-          $progress: true,
+          this.files[this.notification.id][fileKey] = FileService.write({
+            filename: path.basename(file),
+            stream: fs.createReadStream(file),
+            transaction: this.transaction,
+          })
         })
 
-        myStream.on('end', async () => {
-          const filenames = this.readDir(outputZipFolder)
-
-          filenames.forEach(file => {
-            const fileKey = file.substring(
-              `${outputZipFolder}/`.length,
-              file.length,
-            )
-
-            this.files[this.notification.id][fileKey] = FileService.write({
-              filename: path.basename(file),
-              stream: fs.createReadStream(file),
-              transaction: this.transaction,
-            })
-          })
-
+        try {
           await this.categorizeFiles(this.notification.id)
-          await this.service.close()
           await this.cleanExtractedFiles([filename, outputZipFolder])
           resolve(true)
-        })
+        } catch (e) {
+          reject(e)
+        }
       })
-    }
-
-    return false
+    })
   }
 
   readDir(dir) {

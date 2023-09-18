@@ -38,7 +38,14 @@ class FtpQueueJob {
    */
   async handle({ data }) {
     logger.info('Start Handling job ftp-queue')
-    const { objectId, notificationId, userId, action, pushToQueue } = data
+
+    const {
+      objectId,
+      notificationId,
+      action,
+      pushToQueue,
+      pushToQueueData,
+    } = data
 
     this.service = NcbiService.loadFtpAdapter(data.isApex)
     await this.service.connection()
@@ -68,7 +75,7 @@ class FtpQueueJob {
     await this.service.close()
 
     if (pushToQueue) {
-      this.boss.send(pushToQueue, { userId, objectId })
+      this.boss.send(pushToQueue, { ...pushToQueueData, files: data.files })
     }
   }
 

@@ -9,24 +9,22 @@ const WordConverted = require('./WordConverted')
 const PdfConverted = require('./PdfConverted')
 
 class ExtractFactory {
-  static create(entity, trx) {
-    if (
-      entity.contentProcessing.workflow.constructor.name === 'Xml' ||
-      entity.contentProcessing.workflow.constructor.name === 'Word'
-    ) {
-      const extractFiles = new WordConverted(entity, trx)
-      return extractFiles.start()
+  static create(notification, extractFile) {
+    const isXml = notification.topic.includes('xml')
+    const isWord = notification.topic.includes('word')
+    const isPdf = notification.topic === 'submit_apex_package_receipt'
+    const isSubmit = notification.topic === 'submit_package_receipt'
+
+    if (isXml || isWord) {
+      return new WordConverted(notification, extractFile)
     }
 
-    // entity.constructor.name === 'PdfConversion'
-    if (entity.contentProcessing.workflow.constructor.name === 'Pdf') {
-      const extractFiles = new PdfConverted(entity, trx)
-      return extractFiles.start()
+    if (isPdf) {
+      return new PdfConverted(notification, extractFile)
     }
 
-    if (entity.constructor.name === 'Submit') {
-      const extractFiles = new Submitted(entity, trx)
-      return extractFiles.start()
+    if (isSubmit) {
+      return new Submitted(notification, extractFile)
     }
 
     logger.info(`kafka No Extraction needed`)

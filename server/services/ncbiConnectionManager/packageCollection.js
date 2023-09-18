@@ -43,25 +43,18 @@ class PackageCollection {
     const destFolder = `${packageInstance.path()}${name}`
 
     // eslint-disable-next-line no-return-await
-    return await boss.send(
-      'ftp-queue',
-      {
-        isApex,
-        action: 'upload',
-        pushToQueue,
-        objectId,
-        userId,
-        notificationId: savedJobQueue.id,
-        files: [
-          { local: metadataFile, remote: `${destFolder}.json` },
-          { local: zippedFile, remote: `${destFolder}.zip` },
-        ],
-      },
-      {
-        onComplete: true,
-        expireInHours: 4,
-      },
-    )
+    return await boss.send('ftp-queue', {
+      isApex,
+      action: 'upload',
+      pushToQueue,
+      pushToQueueData: { objectId, userId },
+      objectId,
+      notificationId: savedJobQueue.id,
+      files: [
+        { local: metadataFile, remote: `${destFolder}.json` },
+        { local: zippedFile, remote: `${destFolder}.zip` },
+      ],
+    })
   }
 }
 
