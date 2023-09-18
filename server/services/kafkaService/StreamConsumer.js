@@ -9,11 +9,9 @@ const {
 
 const { ActivityLog } = require('@pubsweet/models')
 
+const PgBossService = require('../pgBossService/pgBossService')
+
 const NcbiParse = require('../handleNcbiMessage/ncbiParse')
-
-const HandleNcbiMessage = require('../handleNcbiMessage/handleNcbiMessage')
-
-const HandleMessageFactory = require('../handleNcbiMessage/HandleMessageFactory')
 
 // const notify = require('../notify')
 let instance = null
@@ -127,57 +125,53 @@ class StreamConsumer {
   setupStreamToEntity(topic, restart) {
     this.stream[topic].on('data', async msgs => {
       for (let i = 0; i < msgs.length; i++) {
-        const data = (msgs[i].value || '').toString('utf8')
-
-        const activitylog = new ActivityLog({
-          data,
-          action: `incoming_${topic}`,
-          tableName: 'ncbi_notification_messages',
-        })
-
-        const savedActivity = await activitylog.save()
-
-        logger.info(`Incoming msg from ncbi topic: ${topic} data: ${data}`)
-
-        // Parse Message
         try {
+          const data = (msgs[i].value || '').toString('utf8')
+          logger.info(`Incoming msg from ncbi topic: ${topic} data: ${data}`)
+
+          const activitylog = new ActivityLog({
+            data,
+            action: `incoming_${topic}`,
+            tableName: 'ncbi_notification_messages',
+          })
+
+          const savedActivity = await activitylog.save()
+
           const ncbiParse = new NcbiParse(topic)
 
           const notification = await ncbiParse.parseMessage(data)
 
-          const handleMessage = new HandleNcbiMessage(ncbiParse)
+          const filesToExtract = ncbiParse.messageFile()
 
-          const entity = await HandleMessageFactory.create(handleMessage)
+          const boss = await PgBossService.getInstance()
 
-          const validNotification = entity.validateMessage
-            ? entity.validateMessage()
-            : handleMessage.validateMessage()
-
-          if (notification && validNotification) {
-            await ActivityLog.query()
-              .patch({
-                objectId: notification.id,
-              })
-              .findOne({
-                id: savedActivity.id,
-              })
-
-            // let eventData = {}
-            try {
-              // eslint-disable-next-line no-loop-func
-              // await useTransaction(async trx => {
-              //   await entity.handleMessage(trx)
-
-              //   await handleMessage.messageProcessed(trx)
-              // })
-              await entity.handleMessage()
-              await handleMessage.messageProcessed()
-            } catch (e) {
-              logger.error(` HandleMessage Error ${e}`)
-              return false
-            }
-
-            await entity.triggerEvent()
+          if (filesToExtract) {
+            await boss.send('ftp-queue', {
+              isApex: false,
+              action: 'download',
+              files: [
+                {
+                  local: filesToExtract.localFile,
+                  remote: filesToExtract.remoteFile,
+                },
+              ],
+              pushToQueue: 'extract-queue',
+              pushToQueueData: {
+                pushToQueue: 'handle-message-queue',
+                pushToQueueData: {
+                  topic,
+                  savedActivityId: savedActivity.id,
+                  notification,
+                  message: data,
+                },
+              },
+            })
+          } else {
+            await boss.send('handle-message-queue', {
+              topic,
+              savedActivityId: savedActivity.id,
+              message: data,
+            })
           }
         } catch (e) {
           logger.error(e)
