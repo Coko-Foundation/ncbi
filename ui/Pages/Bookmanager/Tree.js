@@ -186,11 +186,11 @@ const Tree = props => {
       return false
     }
 
-    // Don't allow nesting if it's not a part
+    // Don't allow nesting if the target is not a part
     if (!dropNode.isPart && willNest) return false
 
     // Don't allow moving parts beyond their max nesting level
-    if (dragNode.isPart) {
+    if (dragNode.isPart && maxNestingLevel) {
       const levelsWithinDraggedPart = findLevelsOfNestingInObject(dragNode)
 
       const maxLeafLevel = maxNestingLevel

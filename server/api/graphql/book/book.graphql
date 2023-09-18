@@ -3,10 +3,10 @@ type Book {
   abstractTitle: String
   alias: String
   altTitle: String
-  bookComponents: [BookComponent]
+  bookComponents(divisionLabels: [String!]): [BookComponent!]!
   bookSubmitId: String
   collection: Collection
-  divisions: [Division]!
+  divisions(divisionLabels: [String!]): [Division!]!
   domain: String
   edition: String
   errors: [Error]
@@ -15,7 +15,7 @@ type Book {
   id: ID!
   metadata: MetadataBook
   organisation: Organisation
-  parts: [BookComponent]
+  parts: [BookComponent!]
   toc: Toc
   publishedDate: DateTime
   settings: SettingsBook
@@ -344,13 +344,8 @@ type BooksOutput {
   results: [Book!]
 }
 
-type BookOutput {
-  metadata: MetadataOutput!
-  results: Book!
-}
-
 extend type Query {
-  getBook(id: ID!, divisionLabel: String, skip: Int, take: Int): BookOutput!
+  getBook(id: ID!): Book!
   getBooks(input: SearchModelInput): BooksOutput!
   getBookDivisions(bookId: ID!): [Division!]
   getBookVersions(bookId: ID!): [Book!]

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 
@@ -9,7 +9,6 @@ import UISpinner from '../../../components/common/Spinner'
 import FilterSummary from './FilterSummary'
 import { Checkbox } from '../../../components'
 import Tree from '../Tree'
-import transformData from '../transformData'
 
 // #region styled
 const Wrapper = styled.div`
@@ -73,33 +72,17 @@ const StyledCheckbox = styled(Checkbox)`
 `
 // #endregion styled
 
-const gatherKeys = data => {
-  return data.reduce((accumulated, current) => {
-    let newKeys = [current.key]
-
-    if (current.children && current.children.length > 0) {
-      newKeys = [...newKeys, ...gatherKeys(current.children)]
-    }
-
-    return [...accumulated, ...newKeys]
-  }, [])
-}
-
 const SearchResultList = props => {
   const {
-    book,
-    endIndex,
     loading,
-    organizationId,
+    onSelectAllChange,
+    onSelectionChange,
     queryParams,
+    searchMetadata,
     searchResults,
+    selectAll,
     selectedRows,
-    setSelectedRows,
-    startIndex,
-    totalResults,
   } = props
-
-  const [selectAllChecked, setSelectAllChecked] = useState(false)
 
   const {
     field: [sortField],
@@ -108,31 +91,28 @@ const SearchResultList = props => {
 
   if (loading) return <Spinner label="Searching..." pageLoader />
 
-  const onClickSelectAll = () => {
-    // Toggle the selectAllChecked state and update selectedRows accordingly.
-    const newSelectAllChecked = !selectAllChecked
-    setSelectAllChecked(newSelectAllChecked)
+  const { skip, take, total } = searchMetadata
 
-    if (newSelectAllChecked) {
-      setSelectedRows(searchResults)
+  const startIndex = total === '0' ? 0 : parseInt(skip, 10) + 1
+
+  const endIndex =
+    take === '-1'
+      ? total
+      : parseInt(skip, 10) + parseInt(searchResults.length, 10)
+
+  const handleCheck = nodes => {
+    onSelectionChange(nodes)
+  }
+
+  const handleCheckAll = () => {
+    if (selectAll) {
+      onSelectAllChange(false)
     } else {
-      setSelectedRows([])
+      onSelectAllChange(true)
     }
   }
 
-  const handleCheck = nodes => {
-    setSelectedRows(nodes)
-  }
-
-  const data = transformData(searchResults, 0, null, book, organizationId)
-
-  let checkedKeys = []
-
-  if (selectAllChecked) {
-    checkedKeys = gatherKeys(data)
-  } else {
-    checkedKeys = selectedRows.map(row => row.key)
-  }
+  const checkedKeys = selectedRows.map(row => row.key)
 
   return (
     <Wrapper>
@@ -140,31 +120,32 @@ const SearchResultList = props => {
         <Note compact content="You are seeing search results" />
         <Header>
           <ResultSummary>
-            Showing results {startIndex}-{endIndex} of {totalResults}
+            Showing results {startIndex}-{endIndex} of {total}
           </ResultSummary>
+
           <ResultSorting>Sorted by {mapSortByLabel[sortField]}</ResultSorting>
+
           <div>
             {queryParams.filters.length > 0 ? (
               <StyledFilterSummary filters={queryParams.filters} />
             ) : null}
           </div>
         </Header>
+
         <StyledCheckbox
-          checked={selectAllChecked}
+          checked={selectAll}
           label="Select all"
           name="selectAll"
-          onClick={onClickSelectAll}
+          onClick={handleCheckAll}
         />
       </HeaderWrapper>
 
-      {totalResults === 0 && (
-        <Empty>There were no results for your query</Empty>
-      )}
+      {total === 0 && <Empty>There were no results for your query</Empty>}
 
       <Tree
         canDrag={false}
         checkedKeys={checkedKeys}
-        data={data}
+        data={searchResults}
         maxNestingLevel={1}
         onCheck={handleCheck}
       />
@@ -186,16 +167,17 @@ SearchResultList.propTypes = {
       id: PropTypes.string.isRequired,
     }),
   ).isRequired,
-  setSelectedRows: PropTypes.func.isRequired,
   loading: PropTypes.bool.isRequired,
   searchResults: PropTypes.arrayOf(
     PropTypes.shape({
       id: PropTypes.string.isRequired,
     }),
   ).isRequired,
-  startIndex: PropTypes.number.isRequired,
-  endIndex: PropTypes.number.isRequired,
-  totalResults: PropTypes.number.isRequired,
+  searchMetadata: PropTypes.shape({
+    skip: PropTypes.string.isRequired,
+    take: PropTypes.string.isRequired,
+    total: PropTypes.string.isRequired,
+  }).isRequired,
   queryParams: PropTypes.shape({
     filters: PropTypes.arrayOf(
       PropTypes.shape({
@@ -219,7 +201,9 @@ SearchResultList.propTypes = {
       direction: PropTypes.string,
     }),
   }),
-  organizationId: PropTypes.string.isRequired,
+  onSelectAllChange: PropTypes.func.isRequired,
+  onSelectionChange: PropTypes.func.isRequired,
+  selectAll: PropTypes.bool.isRequired,
 }
 
 SearchResultList.defaultProps = {

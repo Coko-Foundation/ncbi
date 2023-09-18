@@ -1,6 +1,6 @@
 /* eslint-disable no-return-await */
-const { compact, flatten, isEmpty } = require('lodash')
-const { useTransaction } = require('@coko/server')
+const { isEmpty, join } = require('lodash')
+const { db, useTransaction } = require('@coko/server')
 
 const { getPubsub } = require('pubsweet-server/src/graphql/pubsub')
 
@@ -51,57 +51,8 @@ const createBookVersion = async (_, { input }, ctx) =>
     return book
   })
 
-const getBook = async (_, args, ctx) => {
-  const { id, divisionLabel, skip = 0, take = 50 } = args
-
-  const book = await Book.query().findOne({ id })
-
-  book.divisions = await Division.query()
-    .where({ bookId: book.id })
-    .orderByRaw(
-      `array_position(array['${Division.DivisionConfig.join(
-        "'::text,'",
-      )}'::text], label)`,
-    )
-
-  // Paginate the targeted divisions
-  let total = 0
-
-  if (!isEmpty(divisionLabel)) {
-    book.divisions = book.divisions.map(division => {
-      if (division.label !== divisionLabel) {
-        return {
-          ...division,
-          bookComponents: [],
-          fullBookComponents: division.bookComponents,
-        }
-      }
-
-      total = division.bookComponents.length
-      return {
-        ...division,
-        bookComponents: division.bookComponents.slice(skip, skip + take),
-        fullBookComponents: division.bookComponents,
-      }
-    })
-
-    return {
-      metadata: { total, skip, take },
-      results: book,
-    }
-  }
-
-  book.divisions = book.divisions.map(division => {
-    return { ...division, fullBookComponents: division.bookComponents }
-  })
-
-  total = flatten(book.divisions.map(division => division.bookComponents || []))
-    .length
-
-  return {
-    metadata: { total, skip: 0, take: total },
-    results: book,
-  }
+const getBook = async (_, { id }, ctx) => {
+  return await Book.query().findOne({ id })
 }
 
 const getSettingsPublisher = async settings => {
@@ -202,6 +153,21 @@ const getBookCollection = async book =>
 
 module.exports = {
   Book: {
+    async divisions(book, { divisionLabels }, ctx) {
+      const divisionsQuery = Division.query()
+        .where({ bookId: book.id })
+        .orderByRaw(
+          `array_position(array['${Division.DivisionConfig.join(
+            "'::text,'",
+          )}'::text], label)`,
+        )
+
+      if (!isEmpty(divisionLabels)) {
+        divisionsQuery.whereIn('label', divisionLabels)
+      }
+
+      return await divisionsQuery
+    },
     async metadata(book) {
       if (book.workflow === 'word') {
         const bookComponent = await BookComponent.query().findOne({
@@ -373,28 +339,32 @@ module.exports = {
     async alias(book) {
       return `bcms${book.alias}`
     },
-    async bookComponents(book, _, ctx) {
+    async bookComponents(book, { divisionLabels }, ctx) {
       let bookComponents = BookComponent.query().where({
         bookId: book.id,
         parentId: null,
       })
 
       // Filter by division if book.divisions is specified
-      if (!isEmpty(book.divisions)) {
-        const nonEmptyDivisionIds = compact(
-          book.divisions.map(div =>
-            isEmpty(div.bookComponents) ? null : div.id,
-          ),
-        )
-
-        bookComponents = bookComponents.whereIn(
-          'divisionId',
-          nonEmptyDivisionIds,
+      if (!isEmpty(divisionLabels)) {
+        bookComponents = bookComponents.whereExists(
+          db
+            .select('id')
+            .from('divisions')
+            .whereRaw(
+              `divisions.id = book_component.division_id AND
+               divisions.label IN ('${join(divisionLabels, "', '")}')`,
+            ),
         )
       }
 
       bookComponents = await bookComponents
 
+      // TODO: DO NOT DELETE THIS FUNCTION UNTIL:
+      //       1) Move the optimisations below to the loaders
+      // See node_modules/pubsweet-server/src/graphql/loaders.js (line 37: component.modelLoaders)
+      // If need be, add custom loaders to duplicate the queries below
+      // Try to use the exising loaders
       const allIssues = await Issue.query()
         .whereIn(
           'objectId',
