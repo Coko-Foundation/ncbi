@@ -1054,7 +1054,12 @@ const moveInsidePart = async (_, { input }) => {
   return componentsToMove
 }
 
-const moveComponent = async (componentIds, targetId, direction = 'above') => {
+const moveComponent = async (
+  componentIds,
+  targetId,
+  direction = 'above',
+  partId,
+) => {
   const componentsToMove = await Promise.all(
     componentIds.map(async id => BookComponent.query().findById(id)),
   )
@@ -1070,45 +1075,63 @@ const moveComponent = async (componentIds, targetId, direction = 'above') => {
     componentType: 'part',
   })
 
-  await Promise.all(
-    componentIds.map(async id => {
-      const componentIdExistsInDivision = parentDivision.bookComponents.includes(
-        id,
-      )
+  const targetIdExistInPart = []
 
-      if (componentIdExistsInDivision) {
-        const indexOfComponentId = parentDivision.bookComponents.indexOf(id)
+  bookComponentsWithParts.map(async component => {
+    const targetIdExist = component.bookComponents.includes(targetId)
 
-        parentDivision.bookComponents.splice(indexOfComponentId, 1)
+    if (targetIdExist) {
+      targetIdExistInPart.push(component)
+    }
+  })
 
-        await parentDivision.$query().patch({
-          bookComponents: parentDivision.bookComponents,
-        })
-      } else {
-        bookComponentsWithParts.map(async component => {
-          const componentIdExistsInBookComponent = component.bookComponents.includes(
-            id,
-          )
+  const deleteComponent = async () => {
+    await Promise.all(
+      componentIds.map(async id => {
+        const componentIdExistsInDivision = parentDivision.bookComponents.includes(
+          id,
+        )
 
-          if (componentIdExistsInBookComponent) {
-            const indexOfComponentId = component.bookComponents.indexOf(id)
+        if (componentIdExistsInDivision) {
+          const indexOfComponentId = parentDivision.bookComponents.indexOf(id)
 
-            component.bookComponents.splice(indexOfComponentId, 1)
+          parentDivision.bookComponents.splice(indexOfComponentId, 1)
 
-            await component.$query().patch({
-              bookComponents: component.bookComponents,
-            })
-          }
-        })
-      }
-    }),
-  )
+          await parentDivision.$query().patch({
+            bookComponents: parentDivision.bookComponents,
+          })
+        } else {
+          bookComponentsWithParts.map(async component => {
+            const componentIdExistsInBookComponent = component.bookComponents.includes(
+              id,
+            )
+
+            if (componentIdExistsInBookComponent) {
+              const indexOfComponentId = component.bookComponents.indexOf(id)
+
+              component.bookComponents.splice(indexOfComponentId, 1)
+
+              await component.$query().patch({
+                bookComponents: component.bookComponents,
+              })
+            }
+          })
+        }
+      }),
+    )
+  }
+
+  if (targetIdExistInPart.length > 1 && !partId) {
+    throw new Error('partId is missing')
+  }
+
+  await deleteComponent()
 
   const targetIdExistsInDivision = parentDivision.bookComponents.includes(
     targetId,
   )
 
-  if (targetIdExistsInDivision) {
+  if (targetIdExistsInDivision && !partId) {
     const indexOfTargetId = parentDivision.bookComponents.indexOf(targetId)
 
     if (direction === 'above') {
@@ -1121,48 +1144,93 @@ const moveComponent = async (componentIds, targetId, direction = 'above') => {
       )
     }
 
+    const unique = parentDivision.bookComponents.filter(
+      (value, index, array) => array.indexOf(value) === index,
+    )
+
     await parentDivision.$query().patch({
-      bookComponents: parentDivision.bookComponents,
+      bookComponents: unique,
     })
   } else {
-    bookComponentsWithParts.map(async component => {
-      const targetIdExistsInBookComponent = component.bookComponents.includes(
-        targetId,
+    // eslint-disable-next-line no-shadow
+    const updateBookComponent = async component => {
+      const indexOfTargetId = component.bookComponents.indexOf(targetId)
+
+      if (direction === 'above') {
+        componentIds.map(id =>
+          component.bookComponents.splice(indexOfTargetId, 0, id),
+        )
+      } else {
+        componentIds.map(id =>
+          component.bookComponents.splice(indexOfTargetId + 1, 0, id),
+        )
+      }
+
+      const uniqueComponents = component.bookComponents.filter(
+        (value, index, array) => {
+          if (componentIds.includes(value)) {
+            return array.indexOf(value) === index
+          }
+
+          return true
+        },
       )
 
-      if (targetIdExistsInBookComponent) {
-        const indexOfTargetId = component.bookComponents.indexOf(targetId)
+      await component.$query().patch({
+        bookComponents: uniqueComponents,
+      })
+    }
 
-        if (direction === 'above') {
-          componentIds.map(id =>
-            component.bookComponents.splice(indexOfTargetId, 0, id),
-          )
-        } else {
-          componentIds.map(id =>
-            component.bookComponents.splice(indexOfTargetId + 1, 0, id),
-          )
-        }
-
-        await component.$query().patch({
-          bookComponents: component.bookComponents,
-        })
+    if (targetIdExistInPart.length > 1) {
+      if (!partId) {
+        throw new Error('partId is required')
       }
-    })
+
+      targetIdExistInPart.map(async component => {
+        const targetBookComponent = component.id === partId
+
+        if (targetBookComponent) {
+          await updateBookComponent(component)
+        }
+      })
+    } else {
+      bookComponentsWithParts.map(async component => {
+        const targetIdExistsInBookComponent = component.bookComponents.includes(
+          targetId,
+        )
+
+        if (targetIdExistsInBookComponent) {
+          await updateBookComponent(component)
+        }
+      })
+    }
   }
 
   return componentsToMove
 }
 
 const moveBelow = async (_, { input }, context) => {
-  const { componentIds, targetId } = input
-  const componentsToMove = await moveComponent(componentIds, targetId, 'below')
+  const { componentIds, targetId, partId } = input
+
+  const componentsToMove = await moveComponent(
+    componentIds,
+    targetId,
+    'below',
+    partId,
+  )
 
   return componentsToMove
 }
 
 const moveAbove = async (_, { input }, context) => {
-  const { componentIds, targetId } = input
-  const componentsToMove = await moveComponent(componentIds, targetId, 'above')
+  const { componentIds, targetId, partId } = input
+
+  const componentsToMove = await moveComponent(
+    componentIds,
+    targetId,
+    'above',
+    partId,
+  )
 
   return componentsToMove
 }
