@@ -26,14 +26,14 @@ describe('Creating a new chapter-processed Word book', () => {
   })
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Adding first chapter', () => {
+  it('Adding first chapter', () => {
     cy.contains(organisation.name).click()
     cy.contains('Order chapters book').click()
     cy.get('[data-test-id="bookUpload"]').click()
     cy.get('input[type="file"]').attachFile(['chapter_02.docx'])
     cy.get('button[data-test-id="book-uplaod"]').click()
 
-    cy.contains('Untitled').click()
+    cy.get('[title="Untitled"] span a').click({ force: true })
     cy.get('div[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile([
@@ -44,14 +44,14 @@ describe('Creating a new chapter-processed Word book', () => {
   })
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Adding second chapter', () => {
+  it('Adding second chapter', () => {
     cy.contains(organisation.name).click()
     cy.contains('Order chapters book').click()
     cy.get('[data-test-id="bookUpload"]').click()
     cy.get('input[type="file"]').attachFile(['chapter_03.docx'])
     cy.get('button[data-test-id="book-uplaod"]').click()
 
-    cy.contains('Untitled').click()
+    cy.get('[title="Untitled"] span a').click({ force: true })
     cy.get('div[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile([
@@ -62,14 +62,14 @@ describe('Creating a new chapter-processed Word book', () => {
   })
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Adding third chapter', () => {
+  it('Adding third chapter', () => {
     cy.contains(organisation.name).click()
     cy.contains('Order chapters book').click()
     cy.get('[data-test-id="bookUpload"]').click()
     cy.get('input[type="file"]').attachFile(['chapter_01.docx'])
     cy.get('button[data-test-id="book-uplaod"]').click()
 
-    cy.contains('Untitled').click()
+    cy.get('[title="Untitled"] span a').click({ force: true })
     cy.get('div[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile([
@@ -100,7 +100,7 @@ describe('Ordering chapters', () => {
   })
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Validate Order by Title', () => {
+  it('Validate Order by Title', () => {
     cy.get('.ant-tree-list-holder-inner > :nth-child(1)').contains(
       'B sample chapter',
     )
@@ -115,7 +115,7 @@ describe('Ordering chapters', () => {
   })
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Ordering by label ascending', () => {
+  it('Ordering by label ascending', () => {
     cy.get('[data-test-id="bookSettings"]').click()
 
     cy.get('[data-test-id="order-chapters-select"] .select__control').click({
@@ -128,7 +128,7 @@ describe('Ordering chapters', () => {
   })
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Validate Order by label ascending', () => {
+  it('Validate Order by label ascending', () => {
     cy.get('.ant-tree-list-holder-inner > :nth-child(1)').contains(
       'New title for chapter 1',
     )
@@ -143,7 +143,7 @@ describe('Ordering chapters', () => {
   })
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Ordering by document label descending', () => {
+  it('Ordering by document label descending', () => {
     cy.get('[data-test-id="bookSettings"]').click()
 
     cy.get('[data-test-id="order-chapters-select"] .select__control').click({
@@ -171,7 +171,7 @@ describe('Ordering chapters', () => {
   })
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Ordering by date', () => {
+  it('Ordering by date', () => {
     cy.get('[data-test-id="bookSettings"]').click()
 
     cy.get('[data-test-id="order-chapters-select"] .select__control').click({

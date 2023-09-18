@@ -386,7 +386,7 @@ describe('Testing word workflow', () => {
   })
 
   /* eslint-disable-next-line jest/no-disabled-tests */
-  it.skip('checking if files are uploaded into their sections properly', () => {
+  it('checking if files are uploaded into their sections properly', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
@@ -403,7 +403,9 @@ describe('Testing word workflow', () => {
     // cy.get('[data-test-id="close-modal"]').click()
 
     cy.wait('@gqlGetOrganisationQuery')
-    cy.contains('frontmatterpart.docx').click()
+
+    cy.get('[title="Untitled"] span a:nth(1)').click({ force: true })
+
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
@@ -412,7 +414,11 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.contains('bgd-biotin.docx').click()
+
+    cy.get(
+      '[title="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file"] span a',
+    ).click({ force: true })
+
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
@@ -421,7 +427,7 @@ describe('Testing word workflow', () => {
 
     cy.get('[data-test-id="save-btn"]').click()
     cy.get('[data-test-id="back-link"]').click()
-    cy.get('[title="Untitled"]').click()
+    cy.get('[title="Untitled"] span a').click({ force: true })
     cy.get('[data-test-id="files-tab"]').click()
 
     cy.get('[data-test-id="upload-converted-input"]').attachFile(
@@ -439,6 +445,7 @@ describe('Testing word workflow', () => {
     cy.get('[title="Frontmatter Part Test"]').should('exist')
 
     cy.get('[data-test-id="-tab"]:nth(1)').should('have.text', 'body').click()
+    cy.reload()
 
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(3000)
@@ -593,13 +600,17 @@ describe('User tests', () => {
   })
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Errors tab and help pannel', () => {
+  it('Errors tab and help pannel', () => {
     cy.login(admin)
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
     cy.wait('@gqlgetBookQuery')
-    cy.contains('bgd-biotin.xml').click({ force: true })
+
+    cy.get(
+      '[title="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file"] span a',
+    ).click({ force: true })
+
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
     cy.get('.mentions__input').type(`hi @${generalUser.givenName}{enter}`)
@@ -618,7 +629,11 @@ describe('User tests', () => {
     cy.contains(organisation.name).click()
     cy.contains(chapterProcessedBook.title).click()
     cy.wait('@gqlgetBookQuery')
-    cy.contains('bgd-biotin.xml').click()
+
+    cy.get(
+      '[title="Biotin-Thiamine-Responsive Basal Ganglia Disease edit and upload converted file"] span a',
+    ).click({ force: true })
+
     cy.get('[data-test-id="errors-tab"]').click()
     cy.get('[data-test-id="show-feedback"]').click()
 

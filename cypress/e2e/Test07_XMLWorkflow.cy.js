@@ -244,7 +244,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   /* eslint-disable-next-line jest/no-disabled-tests */
-  it.skip('Uploading Source files', () => {
+  it('Uploading Source files', () => {
     // cy.wait(5000)
     cy.get('[data-test-id="bookUpload"]').click()
 
@@ -255,7 +255,7 @@ describe('Files Tab - Upload check for all the sections', () => {
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     // cy.wait(2000)
     cy.get('button[data-test-id="book-uplaod"]').click({ force: true })
-    cy.contains('Untitled').click()
+    cy.get('[title="Untitled"] span a').click({ force: true })
     cy.get('[data-test-id="metadata-tab"]').click()
 
     cy.get('[name="title"]')
@@ -472,7 +472,7 @@ describe('Files Tab - Upload check for all the sections', () => {
   })
 
   /* eslint-disable-next-line jest/no-disabled-tests */
-  it.skip('Uploading Converted file and Checking Metadata', () => {
+  it('Uploading Converted file and Checking Metadata', () => {
     // cy.get('[data-test-id="Untitled-wrapper"]').click()
     cy.get('[class*=Status__Root]').click()
 
