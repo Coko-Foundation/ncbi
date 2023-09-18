@@ -98,12 +98,14 @@ class NcbiParse {
 
     const isXml = notification.topic.includes('xml')
     const isWord = notification.topic.includes('word')
+    const isPdf = notification.topic === 'submit_apex_package_receipt'
     const isSubmit = notification.topic === 'submit_package_receipt'
 
     const filesToExtract = {
-      remoteFile: isSubmit
-        ? `/submit/${notification.data.remoteFiles}`
-        : '/convert',
+      remoteFile:
+        isSubmit || isPdf
+          ? `/submit/${notification.data.remoteFiles}`
+          : '/convert',
       localFile: `/tmp/package-unzip-${uuid()}.zip`,
     }
 
