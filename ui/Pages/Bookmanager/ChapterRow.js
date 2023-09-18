@@ -138,10 +138,8 @@ const TagsWrapper = styled.div`
   display: inline-flex;
 `
 
-const Subtitle = styled.div`
-  display: inline;
-  font-size: ${th('fontSizeBaseSmall')}
-  color: ${th('colorText')}
+const SubTitle = styled.div`
+  font-size: ${th('fontSizeBaseVerySmall')};
 `
 // #endregion styled
 
@@ -211,9 +209,7 @@ const ChapterRow = props => {
             {/* eslint-disable-next-line react/no-danger */}
             <span dangerouslySetInnerHTML={{ __html: title }} />
           </Title>
-          <Subtitle>
-            <span dangerouslySetInnerHTML={{ __html: subTitle }} />
-          </Subtitle>
+          <SubTitle>{subTitle}</SubTitle>
         </Up>
 
         {showDetails && (
@@ -301,6 +297,7 @@ ChapterRow.propTypes = {
   status: PropTypes.string.isRequired,
   title: PropTypes.string.isRequired,
   version: PropTypes.number.isRequired,
+  subTitle: PropTypes.string.isRequired,
 }
 
 ChapterRow.defaultProps = {
