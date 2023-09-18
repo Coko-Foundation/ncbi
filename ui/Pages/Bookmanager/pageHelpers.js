@@ -1,8 +1,86 @@
 /* eslint-disable camelcase */
 
 import get from 'lodash/get'
+import moment from 'moment-timezone'
 
-import { countComponents } from './bookManagerFunctions'
+import query from './graphql'
+
+const { GET_BOOK_COMPONENT_CHILDREN } = query
+
+const formatDateTime = (date, type = 'start') => {
+  if (!date || !(date instanceof Date)) {
+    throw new Error('Invalid date provided')
+  }
+
+  const momentDate = moment(date)
+
+  if (type === 'start') {
+    // Set the time to the start of the day (00:00:00.000)
+    momentDate.startOf('day')
+  } else {
+    // Set the time to the end of the day (23:59:59.999)
+    momentDate.endOf('day')
+  }
+
+  const customISOString = momentDate.format(`YYYY-MM-DDTHH:mm:ss.SSSZ`)
+
+  return customISOString
+}
+
+/**
+ * Flatten & gather keys are used for select all functionality
+ * When selecting all, if there are disabled rows, you should select the rest
+ * of them and set select all to true (as you've selected all that you can)
+ * This is why disabled rows are filtered in these functions
+ */
+
+// Takes nested tree data and returns them in a flat array
+const flatten = data => {
+  if (!data) return undefined
+
+  return data.reduce((accumulated, current) => {
+    if (current.disabled) return accumulated // see note above
+
+    const { children, ...clean } = current
+    let newItems = [clean]
+
+    if (children && children.length > 0) {
+      newItems = [...newItems, ...flatten(current.children)]
+    }
+
+    return [...accumulated, ...newItems]
+  }, [])
+}
+
+// Takes nested tree data and returns a flat array of their keys
+const gatherKeys = data => {
+  if (!data) return undefined
+
+  return data.reduce((accumulated, current) => {
+    if (current.disabled) return accumulated // see note above
+
+    // if nested, the key will be parentId.id
+    const currentKeyPath = current.key.split('.')
+    const currentKey = currentKeyPath[currentKeyPath.length - 1]
+    let newKeys = [currentKey]
+
+    if (current.children && current.children.length > 0) {
+      newKeys = [...newKeys, ...gatherKeys(current.children)]
+    }
+
+    return [...accumulated, ...newKeys]
+  }, [])
+}
+
+// Checks if the two lists contain the same ids, irrespective of order
+const isAllSelected = (allKeys, selectedKeys) => {
+  if (!Array.isArray(allKeys) || !Array.isArray(selectedKeys)) return false
+
+  // covers case where there are no book components
+  if (allKeys.length === 0 && selectedKeys.length === 0) return false
+
+  return allKeys.toSorted().toString() === selectedKeys.toSorted().toString()
+}
 
 const transformData = (
   data,
@@ -11,6 +89,8 @@ const transformData = (
   book,
   organizationId,
   divisionName,
+  client,
+  flat,
 ) => {
   if (!data || !Array.isArray(data)) return null
   if (data.length === 0) return []
@@ -18,12 +98,13 @@ const transformData = (
   return data.map(c => {
     const {
       assigneeErrors,
-      children,
+      bookComponentVersionId,
       componentType,
       convertedFile,
       divisionId,
       hasWarnings,
       id,
+      isDuplicate,
       issues,
       metadata,
       publishedDate,
@@ -35,6 +116,21 @@ const transformData = (
     } = c
 
     const { filename, hideInTOC, chapter_number, url } = metadata
+
+    let children = []
+
+    if (!flat) {
+      // if children have been requested, they will be in the cache
+      // they will not be in the get division query cache, as they are not in the request schema
+      const cachedValue = client.readQuery({
+        query: GET_BOOK_COMPONENT_CHILDREN,
+        variables: {
+          id: bookComponentVersionId,
+        },
+      })
+
+      children = cachedValue?.getBookComponent?.bookComponents.results || []
+    }
 
     // #region show toc
     let showTOCLabel = false
@@ -87,13 +183,6 @@ const transformData = (
     }
     // #endregion review data
 
-    const isDuplicate =
-      countComponents({
-        type: c.componentType,
-        id: c.id,
-        bookComponents: book?.bookComponents || [],
-      }) > 1
-
     const showAssigneeErrors =
       [
         'error',
@@ -103,7 +192,7 @@ const transformData = (
       ].includes(c.status) && (c.assigneeErrors || []).length > 0
 
     let transformedChildren = []
-    if (children)
+    if (children.length > 0)
       transformedChildren = transformData(
         children,
         level + 1,
@@ -111,15 +200,20 @@ const transformData = (
         book,
         organizationId,
         divisionName,
+        client,
       )
 
     const href = `/organizations/${organizationId}/bookmanager/${book.id}/${c.bookComponentVersionId}#${c.parentId}`
 
+    const isPart = componentType === 'part'
+
     return {
       assigneeErrors,
+      bookComponentVersionId,
       chapterNumber: chapter_number,
       children: transformedChildren,
       convertedFileStatus: convertedFile.length > 0 && convertedFile[0].status,
+      disabled: status === 'converting',
       divisionId,
       sourceFileStatus: sourceFiles.length > 0 && sourceFiles[0].status,
       filename,
@@ -133,8 +227,9 @@ const transformData = (
       // isDropTarget,
       isDuplicate,
       isHiddenInTOC: hideInTOC,
+      isLeaf: flat ? true : !isPart,
       isMissingFromTOC: showTOCLabel,
-      isPart: componentType === 'part',
+      isPart,
       isUnderRevision: !!reviewData.revise,
       key: `${parentId ? `${parentId}.` : ''}${id}`,
       lastPublished: publishedDate,
@@ -150,4 +245,4 @@ const transformData = (
   })
 }
 
-export default transformData
+export { formatDateTime, flatten, gatherKeys, isAllSelected, transformData }

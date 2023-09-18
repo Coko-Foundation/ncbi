@@ -3,7 +3,11 @@ type Division {
   created: DateTime
   updated: DateTime
   bookId: ID!
-  bookComponents: [ID]
-  fullBookComponents: [ID]
+  bookComponents(skip: Int, take: Int): BookComponentOutput!
+  fullBookComponents: [ID!]
   label: String
+}
+
+extend type Query {
+  getDivision(id: ID!): Division!
 }

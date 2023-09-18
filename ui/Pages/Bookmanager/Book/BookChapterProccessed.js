@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 
-import React, { useEffect, useContext, useState } from 'react'
+import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
@@ -13,7 +13,6 @@ import { FixedLoader, Select } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
 import { BookPartModal } from './Modals'
-import { bcListFlat, selectedParentParts } from '../bookManagerFunctions'
 
 import PermissionsGate from '../../../common/PermissionsGate'
 import DateRangePicker from '../../../components/common/DateRangePicker'
@@ -22,6 +21,7 @@ import Header from './Header'
 import Actions from './Actions'
 import Footer from './Footer'
 import Components from './Components'
+import { isAllSelected } from '../pageHelpers'
 
 // #region styled
 const Root = styled.div`
@@ -51,8 +51,6 @@ const StyledSelect = styled(Select)`
   }
 `
 // #endregion styled
-
-const PART = 'part'
 
 const divisionFilterLabels = {
   frontMatter: 'Front',
@@ -154,13 +152,16 @@ const BookManagerPage = props => {
     collectionOptions,
     currentPages,
     data,
+    divisions,
     divisionsMap,
     // groupChaptersInParts,
     isSubmitting,
+    loadingDivision,
     loadingRepeat,
     loadingSearchResults,
     moveLoading,
     onAfterSearchAction,
+    onLoadNestedData,
     onMoveSearch,
     onPageChange,
     onPublish,
@@ -172,20 +173,26 @@ const BookManagerPage = props => {
     onSubmit,
     onTabChange,
     onUpdateOrder,
-    organizationData,
+    // organizationData,
     organizationLoading,
     pageSize,
     publishing,
     reconvertingBc,
+    searchMetadata,
     searchMoveComponentsData,
     searchMoveComponentsLoading,
     searchQueryParams,
     searchResults,
+    searchResultsFlat,
+    searchResultsKeyList,
     setAppliedSearchQueryParams,
     setSearchQueryParams,
     setShowingSearch,
     tocComponent,
     totalRecords,
+    treeData,
+    treeDataFlat,
+    treeDataKeyList,
     updatingOrder,
     workflow,
   } = props
@@ -197,27 +204,25 @@ const BookManagerPage = props => {
 
   // #region state
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
+  const [searchOrFilterActive, setSearchOrFilterActive] = useState()
 
   const [selectedRows, setSelectedRows] = useState([])
   const selectedRowsCounter = selectedRows.length
+  const selectedIds = selectedRows.map(r => r.id)
 
-  const [collapseAll] = useState(true)
+  let selectAll
 
-  const [selectAll, setSelectAll] = useState({
-    frontMatter: false,
-    body: false,
-    backMatter: false,
-  })
+  if (searchOrFilterActive) {
+    selectAll = isAllSelected(searchResultsKeyList, selectedIds)
+  } else {
+    selectAll = isAllSelected(treeDataKeyList, selectedIds)
+  }
 
-  const [collapsed, setCollapsed] = useState([])
-  const [treeList, setTreeList] = useState()
   const [modalPartIsOpen, setPartIsOpen] = useState(false)
   const [isMoved, setIsMoved] = useState(0)
 
   const [modalValues, setModalValues] = useState({})
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
-
-  const [searchOrFilterActive, setSearchOrFilterActive] = useState()
 
   const [showFilters, setShowFilters] = useState(false)
 
@@ -227,7 +232,7 @@ const BookManagerPage = props => {
       component: StyledSelect,
       'data-test-id': 'division-select',
       isClearable: true,
-      options: data.getBook.results.divisions.map(division => ({
+      options: divisions.map(division => ({
         value: division.id,
         label: divisionFilterLabels[division.label],
       })),
@@ -329,114 +334,25 @@ const BookManagerPage = props => {
     selectedRows.length > 0 &&
     selectedRows.every(x => isAllowedToMoveOne(x, divisionsMap[activeTab].id))
 
-  const parentParts = selectedParentParts({
-    book: data?.getBook.results,
-    bookComponentId: selectedRows.length === 1 && selectedRows[0].id,
-  })
+  // const parentParts = selectedParentParts({
+  //   book: data?.getBook,
+  //   bookComponentId: selectedRows.length === 1 && selectedRows[0].id,
+  // })
 
-  const isAllowedToRepeatChapters =
-    selectedRows.length === 1 &&
-    isAllowedToMoveChapters &&
-    parentParts.length > 0 &&
-    !selectedRows[0].isPart
+  // const isAllowedToRepeatChapters =
+  //   selectedRows.length === 1 &&
+  //   isAllowedToMoveChapters &&
+  //   parentParts.length > 0 &&
+  //   !selectedRows[0].isPart
 
   const canPublishBc =
     canPublishMultiple({
       currentUser,
       organizationId,
-      bookId: data?.getBook.results.id,
+      bookId: data?.getBook.id,
       bookComponentId: selectedRows.map(x => x.id),
-    }) && data?.getBook.results.settings.approvalOrgAdminEditor
+    }) && data?.getBook.settings.approvalOrgAdminEditor
   // #endregion rules
-
-  useEffect(() => {
-    if (collapseAll) {
-      setCollapsed(
-        cloneDeep(
-          data?.getBook?.results.bookComponents.map(itm => {
-            if (itm.componentType === PART) {
-              return itm.id
-            }
-
-            return null
-          }),
-        ),
-      )
-    } else {
-      setCollapsed([])
-    }
-  }, [collapseAll, JSON.stringify(data?.getBook?.results.bookComponents)])
-
-  const flattenBookComponentIdsForPage = bookComponentId => {
-    const component = data?.getBook?.results.bookComponents.find(
-      bc => bc.id === bookComponentId,
-    )
-
-    return [
-      bookComponentId,
-      ...component.bookComponents.map(bc => {
-        return flattenBookComponentIdsForPage(bc)
-      }),
-    ].flat(1)
-  }
-
-  const handleSelectAllForTab = tab => {
-    if (selectAll[tab]) {
-      setSelectedRows([
-        ...selectedRows,
-        ...cloneDeep(
-          data?.getBook?.results.bookComponents.filter(
-            itm =>
-              itm.componentType !== PART &&
-              itm.status !== 'converting' &&
-              itm.divisionId === divisionsMap[tab]?.id &&
-              divisionsMap[tab].bookComponents
-                .map(bcId => flattenBookComponentIdsForPage(bcId))
-                .flat(1)
-                .includes(itm.id),
-          ),
-        ),
-      ])
-    } else {
-      setSelectedRows(
-        selectedRows.filter(itm => itm.divisionId !== divisionsMap[tab]?.id),
-      )
-    }
-  }
-
-  useEffect(() => {
-    handleSelectAllForTab('frontMatter')
-  }, [selectAll.frontMatter])
-
-  useEffect(() => {
-    handleSelectAllForTab('body')
-  }, [selectAll.body])
-
-  useEffect(() => {
-    handleSelectAllForTab('backMatter')
-  }, [selectAll.backMatter])
-
-  useEffect(() => {
-    if (data && data.getBook.results) {
-      const updatedSelection = selectedRows.map(item => {
-        let selectedItem = item
-
-        data.getBook.results.divisions.forEach(div => {
-          div.bookComponents.forEach(bc => {
-            if (item.id === bc.id) {
-              selectedItem = bc
-            }
-          })
-        })
-
-        return selectedItem
-      })
-
-      setSelectedRows([...updatedSelection])
-      const bcFullList = bcListFlat(data)
-      setTreeList(bcFullList)
-    }
-  }, [JSON.stringify(data), organizationData])
 
   // #region handlers
   const submitComponents = () => {
@@ -451,7 +367,6 @@ const BookManagerPage = props => {
     if (chapterProcessedSourceType) {
       submitComponents()
       setSelectedRows([])
-      setSelectAll({ ...selectAll, [activeTab]: false })
     } else {
       setBookSourceTypeModalIsOpen(true)
     }
@@ -486,27 +401,15 @@ const BookManagerPage = props => {
     }
   }
 
-  const handleTabChange = async selectedTab => {
-    setSelectedRows([])
-
-    setSelectAll({
-      frontMatter: false,
-      body: false,
-      backMatter: false,
-    })
-
-    onTabChange(selectedTab)
+  const handleClickTab = async selectedTab => {
+    if (selectedTab !== activeTab) {
+      setSelectedRows([])
+      onTabChange(selectedTab)
+    }
   }
 
   const handlePageChange = async page => {
     setSelectedRows([])
-
-    setSelectAll({
-      frontMatter: false,
-      body: false,
-      backMatter: false,
-    })
-
     onPageChange(page)
   }
 
@@ -603,14 +506,28 @@ const BookManagerPage = props => {
     onSearch()
     setSearchOrFilterActive(true)
   }
-  // #endregion handlers
 
-  if (!treeList) return null
+  const handleSelectionChange = nodes => {
+    setSelectedRows(nodes)
+  }
+
+  const handleSelectAllChange = enable => {
+    if (enable) {
+      if (searchOrFilterActive) {
+        setSelectedRows(searchResultsFlat)
+      } else {
+        setSelectedRows(treeDataFlat)
+      }
+    } else {
+      setSelectedRows([])
+    }
+  }
+  // #endregion handlers
 
   return (
     <RootPage>
       <BookPartModal
-        book={data?.getBook.results}
+        book={data?.getBook}
         modalIsOpen={modalPartIsOpen}
         onSkipEntriesChange={onSkipEntriesChange}
         pageSize={pageSize}
@@ -620,7 +537,7 @@ const BookManagerPage = props => {
       />
 
       <Header
-        book={data && data.getBook.results}
+        book={data && data.getBook}
         chapterIndependently={chapterIndependently}
         collectionOptions={collectionOptions}
         history={history}
@@ -633,7 +550,7 @@ const BookManagerPage = props => {
       <PermissionsGate scopes={['view-book']} showPermissionInfo>
         <Root>
           <Actions
-            book={data && data.getBook.results}
+            book={data && data.getBook}
             filters={filters}
             handleChangeFilterValue={handleChangeFilterValue}
             handleClear={handleClear}
@@ -649,22 +566,24 @@ const BookManagerPage = props => {
             addPartFn={addPartFn}
             allowedStatusesToMove={allowedStatusesToMove}
             appliedSearchQueryParams={appliedSearchQueryParams}
-            book={data?.getBook.results}
             canAddPart={canAddPart}
             canDragAndDrop={canDragAndDrop}
-            collapsed={collapsed}
-            handleTabChange={handleTabChange}
-            isSearchOn={
-              searchOrFilterActive && data?.getBook?.results.divisions
-            }
+            divisions={divisions}
+            handleClickTab={handleClickTab}
+            isSearchOn={searchOrFilterActive && divisions}
+            loadingDivision={loadingDivision}
             loadingSearchResults={loadingSearchResults}
+            onLoadNestedData={onLoadNestedData}
             onReorder={onReorder}
+            onSelectAllChange={handleSelectAllChange}
+            onSelectionChange={handleSelectionChange}
             organizationId={organizationId}
+            searchMetadata={searchMetadata}
             searchResults={searchResults}
             selectAll={selectAll}
             selectedRows={selectedRows}
-            setSelectAll={setSelectAll}
             setSelectedRows={setSelectedRows}
+            treeData={treeData}
           />
         </Root>
       </PermissionsGate>
@@ -684,18 +603,18 @@ const BookManagerPage = props => {
         disableReloadPreviewBtn={disableReloadPreviewBtn}
         divisionsMap={divisionsMap}
         groupChaptersInParts={
-          data?.getBook.results?.settings.toc.group_chapters_in_parts
+          data?.getBook?.settings.toc.group_chapters_in_parts
         }
         handlePageChange={handlePageChange}
         handlePublish={handlePublish}
         handleReloadPreview={handleReloadPreview}
         handleSubmit={handleSubmit}
         isAllowedToMoveChapters={isAllowedToMoveChapters}
-        isAllowedToRepeatChapters={isAllowedToRepeatChapters}
+        // isAllowedToRepeatChapters={isAllowedToRepeatChapters}
         isDisabledSubmit={isDisabledSubmit}
         isMoved={isMoved}
         isOrderedManually={
-          data?.getBook.results?.settings.toc.order_chapters_by === 'manual'
+          data?.getBook?.settings.toc.order_chapters_by === 'manual'
         }
         isSubmitting={isSubmitting}
         loadingRepeat={loadingRepeat}

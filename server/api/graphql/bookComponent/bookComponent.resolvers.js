@@ -29,12 +29,12 @@ const {
   User,
   Errors,
   NcbiNotificationMessage,
-  Issue,
 } = require('@pubsweet/models')
 
 const util = require('../util')
 const { getNewAlias } = require('../../../_helpers')
 
+const { paginatedBookComponents } = require('../util')
 const ParseUploadedFile = require('../../../services/handleNcbiMessage/parseUploadedFile')
 
 const {
@@ -157,8 +157,6 @@ const searchBookComponents = async (_, { input }, ctx) => {
   }
 
   const searchedBookComponents = new SearchService(BookComponent, {
-    // Default search/sort settings
-    sort: { field: ['updated'], direction: 'desc' },
     // Override search/sort settings with request preferences
     ...(input || {}),
     filter,
@@ -1235,11 +1233,36 @@ const moveAbove = async (_, { input }, context) => {
   return componentsToMove
 }
 
+// TODO - optimise
+// This is not optimal for deeply nested BookComponent queries but works
+// for the current case where we only load one level at a time
+const loadChildrenPreloadCousins = async (bookComponent, loader) => {
+  if (bookComponent.activeSiblingIds) {
+    // Pre-load ALL sibling issues to minimise database queries
+    await loader.loadMany(bookComponent.activeSiblingIds)
+  }
+
+  const objectList = await loader.load(bookComponent.id)
+
+  return objectList || []
+}
+
 module.exports = {
   BookComponent: {
     async alias(bookComponent) {
       if (isEmpty(bookComponent.alias)) return ''
       return `bcms${bookComponent.alias}`
+    },
+    async bookComponents(bookComponent, args, ctx) {
+      const divisionIdField = 'divisionId'
+      const useLoader = false // TODO - should be true for nested components
+      return await paginatedBookComponents(
+        bookComponent,
+        args,
+        ctx,
+        divisionIdField,
+        useLoader,
+      )
     },
     async isDuplicate(bookComponent) {
       const parts = await BookComponent.query().where({
@@ -1264,6 +1287,11 @@ module.exports = {
 
       return count > 1
     },
+    async division(bookComponent) {
+      return Division.query()
+        .findById(bookComponent.divisionId)
+        .throwIfNotFound()
+    },
     async channels(bookComponent, _, ctx) {
       return Channel.query().where({
         objectId: bookComponent.id,
@@ -1278,12 +1306,9 @@ module.exports = {
       // if it is loaded from Book Resolver
       if (bookComponent.teams) return bookComponent.teams
 
-      return ctx.connectors.Team.fetchAll(
-        {
-          objectId: bookComponent.id,
-        },
-        ctx,
-        { eager: '[members.[user, alias]]' },
+      return await loadChildrenPreloadCousins(
+        bookComponent,
+        ctx.loaders.Team.forBookComponents,
       )
     },
     async owner(bookComponent, _, ctx) {
@@ -1324,19 +1349,19 @@ module.exports = {
         .for(bookComponent.id)
         .orderByRaw('file_versions.version_name::int desc')
     },
-    async convertedFile(bookComponent) {
+    async convertedFile(bookComponent, _, ctx) {
       if (bookComponent.convertedFile) return bookComponent.convertedFile
-      return await BookComponent.getFiles()
-        .where({ 'file_versions.category': 'converted' })
-        .for(bookComponent.id)
-        .orderByRaw('file_versions.version_name::int desc')
+      return await loadChildrenPreloadCousins(
+        bookComponent,
+        ctx.loaders.File.convertedForBookComponents,
+      )
     },
     async sourceFiles(bookComponent, _, ctx) {
       if (bookComponent.sourceFiles) return bookComponent.sourceFiles
-      return await BookComponent.getFiles()
-        .where({ 'file_versions.category': 'source' })
-        .for(bookComponent)
-        .orderByRaw('file_versions.version_name::int desc')
+      return await loadChildrenPreloadCousins(
+        bookComponent,
+        ctx.loaders.File.sourceForBookComponents,
+      )
     },
     async errors(bookComponent, _, ctx) {
       if (bookComponent.errors) return bookComponent.errors
@@ -1350,11 +1375,10 @@ module.exports = {
     async issues(bookComponent, _, ctx) {
       if (bookComponent.issues) return bookComponent.issues
 
-      const issuesList = await Issue.query()
-        .where({ objectId: bookComponent.id })
-        .orderBy('created')
-
-      return issuesList
+      return await loadChildrenPreloadCousins(
+        bookComponent,
+        ctx.loaders.Issue.forBookComponents,
+      )
     },
   },
   Mutation: {
