@@ -1,5 +1,65 @@
 import { gql } from '@apollo/client'
 
+const bookComponentCore = `
+  id
+  bookId
+  bookComponentVersionId
+  title
+  componentType
+  updated
+  created
+  publishedDate
+  abstract
+  divisionId
+  versionName
+  status
+  issues {
+    id
+    status
+    title
+  }
+  errors {
+    id
+    noticeTypeName
+    severity
+    assignee
+    message
+    objectId
+  }
+  teams {
+    id
+    role
+    members {
+      id
+      user {
+        username
+        givenName
+        surname
+        id
+      }
+      status
+    }
+    object {
+      objectId
+      objectType
+    }
+    name
+  }
+  reviewsResponse {
+    id
+    messageId
+    bookComponentVersionId
+    userId
+    decision
+  }
+  owner {
+    id
+    username
+    givenName
+    surname
+  }
+`
+
 const CONTRIBUTOR_FIELDS = gql`
   fragment editorAuthor on MetadataBookUser {
     affiliation
@@ -59,43 +119,8 @@ const COMPONENT_FILE = gql`
 
 const BOOK_COMPONENT_FIELDS = gql`
   fragment bookComponent on BookComponent {
-    abstract
+    ${bookComponentCore}
     alias
-    issues {
-      id
-      status
-      title
-    }
-    bookComponentVersionId
-    bookId
-    componentType
-    created
-    divisionId
-    id
-    publishedDate
-    status
-    title
-    updated
-    versionName
-    teams {
-      id
-      role
-      members {
-        id
-        user {
-          username
-          givenName
-          surname
-          id
-        }
-        status
-      }
-      object {
-        objectId
-        objectType
-      }
-      name
-    }
     metadata {
       alt_title
       author {
@@ -152,26 +177,49 @@ const BOOK_COMPONENT_FIELDS = gql`
         surname
       }
     }
-    reviewsResponse {
-      id
-      messageId
-      bookComponentVersionId
-      userId
-      decision
+  }
+`
+
+const BOOK_COMPONENT_USERS = gql`
+  fragment bookComponentUsers on BookComponent {
+    ${bookComponentCore}
+    metadata {
+      alt_title
+      author {
+        affiliation
+        degrees
+        email
+        givenName
+        role
+        suffix
+        surname
+      }
+      chapter_number
+      book_component_id
+      language
+      sub_title
+      date_created
+      date_revised
+      date_updated
+      date_publication
+      section_titles
+      filename
+      url
+      hideInTOC
     }
-    owner {
+    sourceFiles {
       id
-      username
-      givenName
-      surname
+      status
+      id
+      created
+      updated
     }
-    errors {
+    convertedFile {
       id
-      noticeTypeName
-      severity
-      assignee
-      message
-      objectId
+      status
+      id
+      created
+      updated
     }
   }
 `
@@ -179,328 +227,142 @@ const BOOK_COMPONENT_FIELDS = gql`
 const GET_BOOK_USERS = gql`
   ${CONTRIBUTOR_FIELDS}
   ${COMPONENT_FILE}
+  ${BOOK_COMPONENT_USERS}
 
-  query getBook($id: ID!, $divisionLabel: String, $skip: Int, $take: Int) {
-    getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
-      metadata {
-        total
-        skip
-        take
+  query getBook($id: ID!, $divisionLabels: [String!], $skip: Int, $take: Int) {
+    getBook(id: $id) {
+      id
+      abstract
+      abstractTitle
+      alias
+      altTitle
+      bookSubmitId
+      domain
+      edition
+      publishedDate
+      updated
+      status
+      subTitle
+      title
+      workflow
+      version
+      fundedContentType
+      supplementaryFiles {
+        ...bookComponentFile
       }
-      results {
+      convertedFile {
+        ...bookComponentFile
+      }
+      supportFiles {
+        ...bookComponentFile
+      }
+      images {
+        ...bookComponentFile
+      }
+      pdf {
+        ...bookComponentFile
+      }
+      sourceFiles {
+        ...bookComponentFile
+        relatedBookComponentFile
+      }
+      channels {
         id
-        abstract
-        abstractTitle
-        alias
-        altTitle
-        bookSubmitId
-        domain
-        edition
-        publishedDate
-        updated
-        status
-        subTitle
-        title
-        workflow
-        version
-        fundedContentType
-        supplementaryFiles {
-          ...bookComponentFile
-        }
-        convertedFile {
-          ...bookComponentFile
-        }
-        supportFiles {
-          ...bookComponentFile
-        }
-        images {
-          ...bookComponentFile
-        }
-        pdf {
-          ...bookComponentFile
-        }
-        sourceFiles {
-          ...bookComponentFile
-          relatedBookComponentFile
-        }
-        channels {
+        topic
+      }
+      reviewsFiles {
+        id
+        name
+        created
+        owner {
           id
-          topic
+          username
+          givenName
+          surname
         }
-        reviewsFiles {
-          id
-          name
-          created
-          owner {
-            id
-            username
-            givenName
-            surname
-          }
-        }
-        reviewsResponse {
-          id
-          messageId
-          bookComponentVersionId
-          userId
-          decision
-        }
-        errors {
-          id
-          severity
-          assignee
-        }
-        collection {
-          id
-          collectionType
-          fileCover {
-            id
-            name
-          }
-          metadata {
-            applyCoverToBooks
-            applyPermissionsToBooks
-            applyPublisherToBooks
-            chapterProcessedSourceType
-            copyrightStatement
-            grants {
-              id
-              apply
-              country
-              institution_acronym
-              institution_code
-              institution_name
-              number
-            }
-            licenseStatement
-            licenseType
-            licenseUrl
-            notes {
-              applyNotePdf
-              description
-              title
-              type
-            }
-            openAccessLicense
-            pub_loc
-            pub_name
-            wholeBookSourceType
-          }
-        }
-        bookComponents {
-          id
-          bookId
-          bookComponents
-          bookComponentVersionId
-          title
-          componentType
-          updated
-          created
-          publishedDate
-          abstract
-          divisionId
-          versionName
-          status
-          issues {
-            id
-            status
-            title
-          }
-          errors {
-            id
-            noticeTypeName
-            severity
-            assignee
-            message
-            objectId
-          }
-          sourceFiles {
-            id
-            status
-            id
-            created
-            updated
-          }
-          convertedFile {
-            id
-            status
-            id
-            created
-            updated
-          }
-          teams {
-            id
-            role
-            members {
-              id
-              user {
-                username
-                givenName
-                surname
-                id
-              }
-              status
-            }
-            object {
-              objectId
-              objectType
-            }
-            name
-          }
-          reviewsResponse {
-            id
-            messageId
-            bookComponentVersionId
-            userId
-            decision
-          }
-          metadata {
-            author {
-              affiliation
-              degrees
-              email
-              givenName
-              role
-              suffix
-              surname
-            }
-            chapter_number
-            book_component_id
-            language
-            alt_title
-            sub_title
-            date_created
-            date_updated
-            section_titles
-            filename
-            url
-            hideInTOC
-          }
-          owner {
-            id
-            username
-          }
-        }
-
+      }
+      reviewsResponse {
+        id
+        messageId
+        bookComponentVersionId
+        userId
+        decision
+      }
+      errors {
+        id
+        severity
+        assignee
+      }
+      collection {
+        id
+        collectionType
         fileCover {
           id
           name
         }
-        fileAbstract {
+        metadata {
+          applyCoverToBooks
+          applyPermissionsToBooks
+          applyPublisherToBooks
+          chapterProcessedSourceType
+          copyrightStatement
+          grants {
+            id
+            apply
+            country
+            institution_acronym
+            institution_code
+            institution_name
+            number
+          }
+          licenseStatement
+          licenseType
+          licenseUrl
+          notes {
+            applyNotePdf
+            description
+            title
+            type
+          }
+          openAccessLicense
+          pub_loc
+          pub_name
+          wholeBookSourceType
+        }
+      }
+      bookComponents(divisionLabels: $divisionLabels) {
+        ...bookComponentUsers
+      }
+
+      fileCover {
+        id
+        name
+      }
+      fileAbstract {
+        id
+        name
+      }
+      organisation {
+        id
+        settings {
+          type {
+            publisher
+            funder
+          }
+        }
+        users {
+          results {
+            id
+            username
+          }
+        }
+        publisherOptions {
           id
           name
         }
-        organisation {
+        collections {
           id
-          settings {
-            type {
-              publisher
-              funder
-            }
-          }
-          users {
-            results {
-              id
-              username
-            }
-          }
-          publisherOptions {
-            id
-            name
-          }
-          collections {
-            id
-            title
-          }
-          teams {
-            id
-            role
-            members {
-              id
-              user {
-                username
-                givenName
-                surname
-                id
-              }
-              status
-            }
-            object {
-              objectId
-              objectType
-            }
-            name
-          }
-        }
-        parts {
-          id
-          bookId
-          bookComponents
-          bookComponentVersionId
           title
-          updated
-          created
-          publishedDate
-          abstract
-          divisionId
-        }
-        divisions {
-          id
-          bookComponents
-          fullBookComponents
-          label
-        }
-        settings {
-          alternateVersionsPdf
-          alternateVersionsPdfBook
-          approvalOrgAdminEditor
-          approvalPreviewer
-          bookLevelAffiliationStyle
-          bookLevelLinks
-          bookLevelLinksMarkdown
-          chapterIndependently
-          chapterLevelAffiliationStyle
-          citationSelfUrl
-          citationType
-          createPdf
-          createVersionLink
-          createWholebookPdf
-          displayObjectsLocation
-          footnotesDecimal
-          formatChapterDate
-          formatPublicationDate
-          indexChaptersInPubmed
-          indexInPubmed
-          multiplePublishedVersions
-          publisher {
-            id
-            name
-          }
-          publisherUrl
-          questionAnswerStyle
-          referenceListStyle
-          specialPublisherLinkText
-          specialPublisherLinkUrl
-          toc {
-            add_body_to_parts
-            allTitle
-            contributors
-            documentHistory
-            group_chapters_in_parts
-            order_chapters_by
-            subtitle
-            tocMaxDepth
-          }
-          tocExpansionLevel
-          UKPMC
-          versionLinkText
-          versionLinkUri
-          xrefAnchorStyle
-
-          # publisher
-          # qaStatus
-          # releaseStatus
-          # supportMultiplePublishedVersions
         }
         teams {
           id
@@ -521,75 +383,172 @@ const GET_BOOK_USERS = gql`
           }
           name
         }
-        metadata {
-          author {
-            ...editorAuthor
+      }
+      parts {
+        id
+        bookId
+        bookComponentVersionId
+        title
+        updated
+        created
+        publishedDate
+        abstract
+        divisionId
+      }
+      divisions(divisionLabels: $divisionLabels) {
+        id
+        bookComponents(skip: $skip, take: $take) {
+          metadata {
+            total
+            skip
+            take
           }
-          collaborativeAuthors {
-            givenName
+          results {
+            ...bookComponentUsers
           }
-          copyrightStatement
-          doi
-          filename
-          editor {
-            ...editorAuthor
-          }
-          grants {
-            id
-            apply
-            country
-            institution_acronym
-            institution_code
-            institution_name
-            number
-          }
-          licenseStatement
-          licenseType
-          licenseUrl
-          openAccessLicense
-          notes {
-            description
-            title
-            type
-          }
-          openAccess
-          dateCreated {
-            day
-            month
-            year
-          }
-          dateUpdated {
-            day
-            month
-            year
-          }
-          pubDate {
-            dateType
-            publicationFormat
-            date {
-              day
-              month
-              year
-            }
-            dateRange {
-              startMonth
-              startYear
-              endMonth
-              endYear
-            }
-          }
-          processingInstructions
-          pub_loc
-          pub_name
-          sourceType
-          volume
-          url
         }
-        issues {
+        fullBookComponents
+        label
+      }
+      settings {
+        alternateVersionsPdf
+        alternateVersionsPdfBook
+        approvalOrgAdminEditor
+        approvalPreviewer
+        bookLevelAffiliationStyle
+        bookLevelLinks
+        bookLevelLinksMarkdown
+        chapterIndependently
+        chapterLevelAffiliationStyle
+        citationSelfUrl
+        citationType
+        createPdf
+        createVersionLink
+        createWholebookPdf
+        displayObjectsLocation
+        footnotesDecimal
+        formatChapterDate
+        formatPublicationDate
+        indexChaptersInPubmed
+        indexInPubmed
+        multiplePublishedVersions
+        publisher {
           id
-          status
-          title
+          name
         }
+        publisherUrl
+        questionAnswerStyle
+        referenceListStyle
+        specialPublisherLinkText
+        specialPublisherLinkUrl
+        toc {
+          add_body_to_parts
+          allTitle
+          contributors
+          documentHistory
+          group_chapters_in_parts
+          order_chapters_by
+          subtitle
+          tocMaxDepth
+        }
+        tocExpansionLevel
+        UKPMC
+        versionLinkText
+        versionLinkUri
+        xrefAnchorStyle
+
+        # publisher
+        # qaStatus
+        # releaseStatus
+        # supportMultiplePublishedVersions
+      }
+      teams {
+        id
+        role
+        members {
+          id
+          user {
+            username
+            givenName
+            surname
+            id
+          }
+          status
+        }
+        object {
+          objectId
+          objectType
+        }
+        name
+      }
+      metadata {
+        author {
+          ...editorAuthor
+        }
+        collaborativeAuthors {
+          givenName
+        }
+        copyrightStatement
+        doi
+        filename
+        editor {
+          ...editorAuthor
+        }
+        grants {
+          id
+          apply
+          country
+          institution_acronym
+          institution_code
+          institution_name
+          number
+        }
+        licenseStatement
+        licenseType
+        licenseUrl
+        openAccessLicense
+        notes {
+          description
+          title
+          type
+        }
+        openAccess
+        dateCreated {
+          day
+          month
+          year
+        }
+        dateUpdated {
+          day
+          month
+          year
+        }
+        pubDate {
+          dateType
+          publicationFormat
+          date {
+            day
+            month
+            year
+          }
+          dateRange {
+            startMonth
+            startYear
+            endMonth
+            endYear
+          }
+        }
+        processingInstructions
+        pub_loc
+        pub_name
+        sourceType
+        volume
+        url
+      }
+      issues {
+        id
+        status
+        title
       }
     }
   }
@@ -599,202 +558,106 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
   ${CONTRIBUTOR_FIELDS}
   ${COMPONENT_FILE}
 
-  query getBook($id: ID!, $divisionLabel: String, $skip: Int, $take: Int) {
-    getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
-      metadata {
-        total
-        skip
-        take
+  query getBook($id: ID!, $divisionLabels: [String!]) {
+    getBook(id: $id) {
+      id
+      abstract
+      abstractTitle
+      alias
+      altTitle
+      bookSubmitId
+      domain
+      edition
+      publishedDate
+      updated
+      status
+      subTitle
+      title
+      workflow
+      version
+      fundedContentType
+      sourceFiles {
+        ...bookComponentFile
+        relatedBookComponentFile
       }
-      results {
+      reviewsResponse {
         id
-        abstract
-        abstractTitle
-        alias
-        altTitle
-        bookSubmitId
-        domain
-        edition
-        publishedDate
-        updated
-        status
-        subTitle
-        title
-        workflow
-        version
-        fundedContentType
-        sourceFiles {
-          ...bookComponentFile
-          relatedBookComponentFile
-        }
-        reviewsResponse {
-          id
-          messageId
-          bookComponentVersionId
-          userId
-          decision
-        }
-        errors {
-          id
-          severity
-          assignee
-        }
-        collection {
-          id
-          collectionType
-          fileCover {
-            id
-            name
-          }
-          metadata {
-            applyCoverToBooks
-            applyPermissionsToBooks
-            applyPublisherToBooks
-            chapterProcessedSourceType
-            copyrightStatement
-            grants {
-              id
-              apply
-              country
-              institution_acronym
-              institution_code
-              institution_name
-              number
-            }
-            licenseStatement
-            licenseType
-            licenseUrl
-            notes {
-              applyNotePdf
-              description
-              title
-              type
-            }
-            openAccessLicense
-            pub_loc
-            pub_name
-            wholeBookSourceType
-          }
-        }
+        messageId
+        bookComponentVersionId
+        userId
+        decision
+      }
+      errors {
+        id
+        severity
+        assignee
+      }
+      collection {
+        id
+        collectionType
         fileCover {
           id
           name
         }
-        fileAbstract {
+        metadata {
+          applyCoverToBooks
+          applyPermissionsToBooks
+          applyPublisherToBooks
+          chapterProcessedSourceType
+          copyrightStatement
+          grants {
+            id
+            apply
+            country
+            institution_acronym
+            institution_code
+            institution_name
+            number
+          }
+          licenseStatement
+          licenseType
+          licenseUrl
+          notes {
+            applyNotePdf
+            description
+            title
+            type
+          }
+          openAccessLicense
+          pub_loc
+          pub_name
+          wholeBookSourceType
+        }
+      }
+      fileCover {
+        id
+        name
+      }
+      fileAbstract {
+        id
+        name
+      }
+      organisation {
+        id
+        settings {
+          type {
+            publisher
+            funder
+          }
+        }
+        users {
+          results {
+            id
+            username
+          }
+        }
+        publisherOptions {
           id
           name
         }
-        organisation {
+        collections {
           id
-          settings {
-            type {
-              publisher
-              funder
-            }
-          }
-          users {
-            results {
-              id
-              username
-            }
-          }
-          publisherOptions {
-            id
-            name
-          }
-          collections {
-            id
-            title
-          }
-          teams {
-            id
-            role
-            members {
-              id
-              user {
-                username
-                givenName
-                surname
-                id
-              }
-              status
-            }
-            object {
-              objectId
-              objectType
-            }
-            name
-          }
-        }
-        parts {
-          id
-          bookId
-          bookComponents
-          bookComponentVersionId
           title
-          updated
-          created
-          publishedDate
-          abstract
-          divisionId
-        }
-        divisions {
-          id
-          bookComponents
-          fullBookComponents
-          label
-        }
-        settings {
-          alternateVersionsPdf
-          alternateVersionsPdfBook
-          approvalOrgAdminEditor
-          approvalPreviewer
-          bookLevelAffiliationStyle
-          bookLevelLinks
-          bookLevelLinksMarkdown
-          chapterIndependently
-          chapterLevelAffiliationStyle
-          citationSelfUrl
-          citationType
-          createPdf
-          createVersionLink
-          createWholebookPdf
-          displayObjectsLocation
-          footnotesDecimal
-          formatChapterDate
-          formatPublicationDate
-          indexChaptersInPubmed
-          indexInPubmed
-          multiplePublishedVersions
-          publisher {
-            id
-            name
-          }
-          publisherUrl
-          questionAnswerStyle
-          referenceListStyle
-          specialPublisherLinkText
-          specialPublisherLinkUrl
-          toc {
-            add_body_to_parts
-            allTitle
-            contributors
-            documentHistory
-            group_chapters_in_parts
-            order_chapters_by
-            subtitle
-            tocMaxDepth
-          }
-          tocExpansionLevel
-          UKPMC
-          versionLinkText
-          versionLinkUri
-          xrefAnchorStyle
-
-          # publisher
-          # qaStatus
-          # releaseStatus
-          # supportMultiplePublishedVersions
         }
         teams {
           id
@@ -815,70 +678,157 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
           }
           name
         }
-        metadata {
-          author {
-            ...editorAuthor
-          }
-          collaborativeAuthors {
-            givenName
-          }
-          copyrightStatement
-          doi
-          filename
-          editor {
-            ...editorAuthor
-          }
-          grants {
-            id
-            apply
-            country
-            institution_acronym
-            institution_code
-            institution_name
-            number
-          }
-          licenseStatement
-          licenseType
-          licenseUrl
-          openAccessLicense
-          notes {
-            description
-            title
-            type
-          }
-          openAccess
-          dateCreated {
-            day
-            month
-            year
-          }
-          dateUpdated {
-            day
-            month
-            year
-          }
-          pubDate {
-            dateType
-            publicationFormat
-            date {
-              day
-              month
-              year
-            }
-            dateRange {
-              startMonth
-              startYear
-              endMonth
-              endYear
-            }
-          }
-          processingInstructions
-          pub_loc
-          pub_name
-          sourceType
-          volume
-          url
+      }
+      parts {
+        id
+        bookId
+        bookComponentVersionId
+        title
+        updated
+        created
+        publishedDate
+        abstract
+        divisionId
+      }
+      divisions(divisionLabels: $divisionLabels) {
+        id
+        fullBookComponents
+        label
+      }
+      settings {
+        alternateVersionsPdf
+        alternateVersionsPdfBook
+        approvalOrgAdminEditor
+        approvalPreviewer
+        bookLevelAffiliationStyle
+        bookLevelLinks
+        bookLevelLinksMarkdown
+        chapterIndependently
+        chapterLevelAffiliationStyle
+        citationSelfUrl
+        citationType
+        createPdf
+        createVersionLink
+        createWholebookPdf
+        displayObjectsLocation
+        footnotesDecimal
+        formatChapterDate
+        formatPublicationDate
+        indexChaptersInPubmed
+        indexInPubmed
+        multiplePublishedVersions
+        publisher {
+          id
+          name
         }
+        publisherUrl
+        questionAnswerStyle
+        referenceListStyle
+        specialPublisherLinkText
+        specialPublisherLinkUrl
+        toc {
+          add_body_to_parts
+          allTitle
+          contributors
+          documentHistory
+          group_chapters_in_parts
+          order_chapters_by
+          subtitle
+          tocMaxDepth
+        }
+        tocExpansionLevel
+        UKPMC
+        versionLinkText
+        versionLinkUri
+        xrefAnchorStyle
+
+        # publisher
+        # qaStatus
+        # releaseStatus
+        # supportMultiplePublishedVersions
+      }
+      teams {
+        id
+        role
+        members {
+          id
+          user {
+            username
+            givenName
+            surname
+            id
+          }
+          status
+        }
+        object {
+          objectId
+          objectType
+        }
+        name
+      }
+      metadata {
+        author {
+          ...editorAuthor
+        }
+        collaborativeAuthors {
+          givenName
+        }
+        copyrightStatement
+        doi
+        filename
+        editor {
+          ...editorAuthor
+        }
+        grants {
+          id
+          apply
+          country
+          institution_acronym
+          institution_code
+          institution_name
+          number
+        }
+        licenseStatement
+        licenseType
+        licenseUrl
+        openAccessLicense
+        notes {
+          description
+          title
+          type
+        }
+        openAccess
+        dateCreated {
+          day
+          month
+          year
+        }
+        dateUpdated {
+          day
+          month
+          year
+        }
+        pubDate {
+          dateType
+          publicationFormat
+          date {
+            day
+            month
+            year
+          }
+          dateRange {
+            startMonth
+            startYear
+            endMonth
+            endYear
+          }
+        }
+        processingInstructions
+        pub_loc
+        pub_name
+        sourceType
+        volume
+        url
       }
     }
   }
@@ -955,7 +905,6 @@ const UPLOAD_CONVERT_FILE = gql`
       bookComponents {
         id
         bookId
-        bookComponents
         bookComponentVersionId
         title
         componentType
@@ -1024,7 +973,7 @@ const UPLOAD_CONVERT_FILE = gql`
       divisions {
         id
         label
-        bookComponents
+        fullBookComponents
       }
     }
   }
@@ -1077,6 +1026,25 @@ const GET_BOOK_COMPONENT = gql`
       sourceFiles {
         ...bookComponentFile
         relatedBookComponentFile
+      }
+    }
+  }
+`
+
+const GET_BOOK_COMPONENT_USERS = gql`
+  ${BOOK_COMPONENT_USERS}
+  query getBookComponent($id: ID!, $skip: Int, $take: Int) {
+    getBookComponent(id: $id) {
+      ...bookComponentUsers
+      bookComponents(skip: $skip, take: $take) {
+        metadata {
+          total
+          skip
+          take
+        }
+        results {
+          ...bookComponentUsers
+        }
       }
     }
   }
@@ -1536,6 +1504,7 @@ export {
   GET_BOOK_USERS,
   GET_BOOK_COMPONENTS,
   GET_BOOK_COMPONENT,
+  GET_BOOK_COMPONENT_USERS,
   UPLOAD_CONVERT_FILE,
   SUBMIT_BOOK_COMPONENTS,
   UPLOAD_PROGRESS,

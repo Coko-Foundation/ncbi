@@ -1,6 +1,5 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
-import moment from 'moment-timezone'
 import {
   useQuery,
   useLazyQuery,
@@ -13,11 +12,19 @@ import { Notification, Spinner } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
 import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
 import useGetCollections from '../../common/useGetCollectionsList'
+import {
+  transformData,
+  formatDateTime,
+  gatherKeys,
+  flatten,
+} from './pageHelpers'
 
 const {
   GET_BOOK,
+  GET_DIVISION,
   GET_ORGANIZATION,
   SEARCH_BOOK_COMPONENTS,
+  GET_BOOK_COMPONENT_CHILDREN,
   MOVE_ABOVE,
   MOVE_BELOW,
   MOVE_INSIDE,
@@ -42,26 +49,6 @@ const allowedStatusesToMove = [
   'published',
 ]
 
-const formatDateTime = (date, type = 'start') => {
-  if (!date || !(date instanceof Date)) {
-    throw new Error('Invalid date provided')
-  }
-
-  const momentDate = moment(date)
-
-  if (type === 'start') {
-    // Set the time to the start of the day (00:00:00.000)
-    momentDate.startOf('day')
-  } else {
-    // Set the time to the end of the day (23:59:59.999)
-    momentDate.endOf('day')
-  }
-
-  const customISOString = momentDate.format(`YYYY-MM-DDTHH:mm:ss.SSSZ`)
-
-  return customISOString
-}
-
 const BookManagerPage = ({
   history,
   match: {
@@ -70,6 +57,7 @@ const BookManagerPage = ({
 }) => {
   const client = useApolloClient()
 
+  // #region state
   const [activeTab, setActiveTab] = useState(DEFAULT_TAB)
   const [skip, setSkip] = useState(0)
   const [totalRecords, setTotalRecords] = useState(0)
@@ -92,29 +80,39 @@ const BookManagerPage = ({
   const [showingSearch, setShowingSearch] = useState(false)
   const [searchBookComponentsData, setSearchBookComponentsData] = useState(null)
   const [changingSearchPage, setChangingSearchPage] = useState(false)
+  // #endregion state
 
   // #region queries
-  const { data, loading, subscribeToMore, fetchMore, refetch } = useQuery(
-    GET_BOOK,
-    {
-      variables: {
-        id: bookId,
-        divisionLabel: DEFAULT_TAB,
-        skip,
-        take: PAGE_SIZE,
-      },
-      //   fetchPolicy: 'network-only',
-      //   notifyOnNetworkStatusChange: true,
-      onCompleted: initData => {
-        setTotalRecords(parseInt(initData.getBook.metadata.total, 10))
-
-        return initData
-      },
-      // skip: data !== null,
+  const { data, loading, subscribeToMore, refetch } = useQuery(GET_BOOK, {
+    variables: {
+      id: bookId,
     },
-  )
+  })
 
-  const book = data?.getBook.results
+  const book = data?.getBook
+
+  const currentDivisionId = book?.divisions.find(d => d.label === activeTab).id
+
+  const {
+    data: divisionData,
+    loading: loadingDivision,
+    fetchMore: fetchMoreDivision,
+    // subscribeToMore,
+    // refetch,
+  } = useQuery(GET_DIVISION, {
+    variables: {
+      id: currentDivisionId,
+      take: PAGE_SIZE,
+      skip,
+    },
+    onCompleted: res => {
+      setTotalRecords(
+        parseInt(res.getDivision.bookComponents.metadata.total, 10),
+      )
+
+      return res
+    },
+  })
 
   const { data: organizationData, loading: organizationLoading } = useQuery(
     GET_ORGANIZATION,
@@ -161,6 +159,8 @@ const BookManagerPage = ({
   ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
   })
+
+  const [getBookComponentChildren] = useLazyQuery(GET_BOOK_COMPONENT_CHILDREN)
   // #endregion queries
 
   // #region mutations
@@ -270,19 +270,22 @@ const BookManagerPage = ({
   const handleTabChange = async selectedTab => {
     setActiveTab(selectedTab)
 
+    const divisionId = divisions.find(d => d.label === selectedTab).id
     const skipComps = PAGE_SIZE * (currentPages[selectedTab] - 1)
 
-    const { data: fetchMoreData } = await fetchMore({
+    const { data: fetchMoreData } = await fetchMoreDivision({
       variables: {
-        id: bookId,
-        divisionLabel: selectedTab,
+        id: divisionId,
         skip: skipComps,
         take: PAGE_SIZE,
       },
     })
 
     setSkip(skipComps)
-    setTotalRecords(parseInt(fetchMoreData.getBook.metadata.total, 10))
+
+    setTotalRecords(
+      parseInt(fetchMoreData.getDivision.bookComponents.metadata.total, 10),
+    )
   }
 
   const handlePageChange = async page => {
@@ -316,17 +319,21 @@ const BookManagerPage = ({
     } else {
       setCurrentPages({ ...currentPages, [activeTab]: currentPage })
 
-      const { data: fetchMoreData } = await fetchMore({
+      const divisionId = divisions.find(d => d.label === activeTab).id
+
+      const { data: fetchMoreData } = await fetchMoreDivision({
         variables: {
-          id: bookId,
-          divisionLabel: activeTab,
+          id: divisionId,
           skip: PAGE_SIZE * (currentPage - 1),
           take: PAGE_SIZE,
         },
       })
 
       setSkip(skipComps)
-      setTotalRecords(parseInt(fetchMoreData.getBook.metadata.total, 10))
+
+      setTotalRecords(
+        parseInt(fetchMoreData.getDivision.bookComponents.metadata.total, 10),
+      )
     }
   }
 
@@ -485,7 +492,7 @@ const BookManagerPage = ({
   const handleRepeat = (id, partIds) => {
     return repeatBookComponent({
       variables: {
-        bookId: data?.getBook.results.id,
+        bookId,
         componentId: id,
         partIds,
       },
@@ -592,12 +599,26 @@ const BookManagerPage = ({
       },
     })
   }
+
+  const handleLoadNestedData = async node => {
+    getBookComponentChildren({
+      variables: {
+        id: node.bookComponentVersionId,
+      },
+    })
+
+    // remove when you figure out how to handle loading of a lazy query
+    return new Promise(resolve => {
+      resolve()
+    })
+  }
   // #endregion handlers
 
-  if (loading) return <Spinner label="Loading data..." pageLoader />
+  if (loading) return <Spinner label="Loading book..." pageLoader />
 
   // #region data wrangling
   const settings = book?.settings
+  const divisions = book?.divisions
   const metadata = book?.metadata
   const collection = book?.collection
   const workflow = book?.workflow
@@ -610,7 +631,7 @@ const BookManagerPage = ({
   const frontMatter = book?.divisions.find(d => d.label === 'frontMatter')
   const backMatter = book?.divisions.find(d => d.label === 'backMatter')
 
-  const divisions = {
+  const divisionsMap = {
     body,
     frontMatter,
     backMatter,
@@ -630,7 +651,42 @@ const BookManagerPage = ({
 
   const canAddPart = activeTab === 'body' && groupChaptersInParts
 
-  const searchResults = searchBookComponentsData?.searchBookComponents
+  const division = divisionData?.getDivision
+  const divisionName = division?.label
+  const divisionBookComponents = division?.bookComponents.results
+
+  const treeData = transformData(
+    divisionBookComponents,
+    0,
+    null,
+    book,
+    organizationId,
+    divisionName,
+    client,
+    false,
+  )
+
+  // used for select all functionality
+  const treeDataKeyList = gatherKeys(treeData)
+  const treeDataFlat = flatten(treeData)
+
+  const search = searchBookComponentsData?.searchBookComponents
+  const searchResults = search?.results
+  const searchMetadata = search?.metadata
+
+  const searchData = transformData(
+    searchResults,
+    0,
+    null,
+    book,
+    organizationId,
+    null,
+    client,
+    true,
+  )
+
+  const searchResultsKeyList = gatherKeys(searchData)
+  const searchResultsFlat = flatten(searchData)
   // #endregion data wrangling
 
   if (chapterIndependently)
@@ -647,13 +703,20 @@ const BookManagerPage = ({
         collectionOptions={collectionOptions}
         currentPages={currentPages}
         data={data}
-        divisionsMap={divisions}
+        divisions={divisions}
+        divisionsMap={divisionsMap}
         // groupChaptersInParts={groupChaptersInParts}
         isSubmitting={isSubmitting}
+        loadingDivision={
+          loadingDivision || !treeData || !treeDataFlat || !treeDataKeyList
+        }
         loadingRepeat={loadingRepeat}
-        loadingSearchResults={loadingSearchResults || changingSearchPage}
+        loadingSearchResults={
+          loadingSearchResults || changingSearchPage || !search
+        }
         moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
         onAfterSearchAction={handleAfterSearchAction}
+        onLoadNestedData={handleLoadNestedData}
         onMoveSearch={handleMoveSearch}
         onPageChange={handlePageChange}
         onPublish={handlePublish}
@@ -665,22 +728,28 @@ const BookManagerPage = ({
         onSubmit={handleSubmit}
         onTabChange={handleTabChange}
         onUpdateOrder={handleUpdateOrder}
-        organizationData={organizationData}
+        // organizationData={organizationData}
         organizationLoading={organizationLoading}
         pageSize={PAGE_SIZE}
         publishing={publishing}
         reconvertingBc={reconvertingBc}
+        searchMetadata={searchMetadata}
         searchMoveComponentsData={
           searchMoveComponentsData?.searchBookComponents?.results
         }
         searchMoveComponentsLoading={searchMoveComponentsLoading}
         searchQueryParams={searchQueryParams}
-        searchResults={searchResults}
+        searchResults={searchData}
+        searchResultsFlat={searchResultsFlat}
+        searchResultsKeyList={searchResultsKeyList}
         setAppliedSearchQueryParams={setAppliedSearchQueryParams}
         setSearchQueryParams={setSearchQueryParams}
         setShowingSearch={setShowingSearch}
         tocComponent={tocComponent}
         totalRecords={totalRecords}
+        treeData={treeData}
+        treeDataFlat={treeDataFlat}
+        treeDataKeyList={treeDataKeyList}
         updatingOrder={updatingOrder}
         workflow={workflow}
       />

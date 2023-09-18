@@ -1,21 +1,12 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable camelcase */
 
 import React from 'react'
 import styled from 'styled-components'
 
 import { th, grid } from '@pubsweet/ui-toolkit'
 
-import { Button, ButtonGroup, Checkbox } from '../../../components'
+import { Button, ButtonGroup, Checkbox, Spinner } from '../../../components'
 import Tree from '../Tree'
-
-import {
-  getDivisionFlatOrderedList,
-  getTreeList,
-} from '../bookManagerFunctions'
-
-import transformData from '../transformData'
-
 import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region styled
@@ -53,95 +44,48 @@ const DivisionHeader = styled.div`
 `
 // #endregion styled
 
-// const checkStrings = (str1 = '', str2 = '') => {
-//   return str1.toLowerCase().includes(str2.toLowerCase())
-// }
-
-const gatherKeys = data => {
-  return data.reduce((accumulated, current) => {
-    let newKeys = [current.key]
-
-    if (current.children && current.children.length > 0) {
-      newKeys = [...newKeys, ...gatherKeys(current.children)]
-    }
-
-    return [...accumulated, ...newKeys]
-  }, [])
-}
-
 const DivisionWrapper = props => {
   const {
-    addPartFn,
     allowedStatusesToMove,
-    book,
     canAddPart,
     canDragAndDrop,
-    collapsed,
+    loadingDivision,
+    onAddPart,
+    onLoadNestedData,
     onReorder,
-    organizationId,
-    section,
+    onSelectAllChange,
+    onSelectionChange,
     selectAll,
     selectedRows,
-    setSelectAll,
-    setSelectedRows,
+    treeData,
   } = props
 
-  const allSelected = selectAll[section.label] === true
-
-  const rootComponentsList = React.useMemo(
-    () =>
-      getDivisionFlatOrderedList({
-        division: section,
-        fullBookComponents: book.bookComponents,
-        collapsed,
-      }).filter(x => !x.collapsed),
-    [
-      JSON.stringify(collapsed),
-      JSON.stringify(book.bookComponents),
-      JSON.stringify(section),
-    ],
-  )
-
   const handleCheck = nodes => {
-    setSelectedRows(nodes)
+    onSelectionChange(nodes)
   }
 
-  const treeData = getTreeList(
-    rootComponentsList.filter(x => !x.collapsed).map(c => c.id),
-    book.bookComponents,
-  )
-
-  const data = transformData(
-    treeData,
-    0,
-    null,
-    book,
-    organizationId,
-    section.label,
-  )
-
-  let checkedKeys = []
-
-  if (allSelected) {
-    checkedKeys = gatherKeys(data)
-  } else {
-    checkedKeys = selectedRows.map(row => row.key)
+  const handleCheckAll = () => {
+    if (selectAll) {
+      onSelectAllChange(false)
+    } else {
+      onSelectAllChange(true)
+    }
   }
+
+  const checkedKeys = selectedRows.map(row => row.key)
+
+  if (loadingDivision)
+    return <Spinner label="Loading page data..." pageLoader />
 
   return (
     <Wrapper>
       <DivisionHeader>
         <SelectAll>
           <Checkbox
-            checked={selectAll[section.label]}
+            checked={selectAll}
             label="Select all"
             name="selectAll"
-            onClick={() =>
-              setSelectAll({
-                ...selectAll,
-                [section.label]: !selectAll[section.label],
-              })
-            }
+            onClick={handleCheckAll}
             value={selectAll}
           />
         </SelectAll>
@@ -153,7 +97,7 @@ const DivisionWrapper = props => {
                 <Button
                   data-test-id="addBookPart"
                   icon="plus"
-                  onClick={addPartFn}
+                  onClick={onAddPart}
                   primary
                   size="small"
                 >
@@ -168,10 +112,11 @@ const DivisionWrapper = props => {
       <Tree
         canDrag={canDragAndDrop}
         checkedKeys={checkedKeys}
-        data={data}
-        maxNestingLevel={3}
+        data={treeData}
+        maxNestingLevel={null}
         onCheck={handleCheck}
         onDrop={onReorder}
+        onLoadNestedData={onLoadNestedData}
         statusesThatAllowRowMove={allowedStatusesToMove}
         // onLoadNestedData={onLoadData}
       />

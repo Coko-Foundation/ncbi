@@ -27,53 +27,44 @@ const Components = props => {
     addPartFn,
     allowedStatusesToMove,
     appliedSearchQueryParams,
-    book,
     canAddPart,
     canDragAndDrop,
-    collapsed,
-    handleTabChange,
+    divisions,
+    handleClickTab,
     isSearchOn,
+    loadingDivision,
     loadingSearchResults,
+    onLoadNestedData,
     onReorder,
-    organizationId,
+    onSelectAllChange,
+    onSelectionChange,
+    searchMetadata,
     searchResults,
     selectAll,
     selectedRows,
-    setSelectAll,
-    setSelectedRows,
+    treeData,
   } = props
 
   if (isSearchOn)
     return (
       <SearchResultList
-        book={book}
-        endIndex={
-          searchResults?.metadata.take === '-1'
-            ? searchResults?.metadata.total
-            : parseInt(searchResults?.metadata.skip, 10) +
-              parseInt(searchResults?.results.length, 10)
-        }
         loading={loadingSearchResults}
-        organizationId={organizationId}
+        onSelectAllChange={onSelectAllChange}
+        onSelectionChange={onSelectionChange}
         queryParams={appliedSearchQueryParams}
-        searchResults={searchResults?.results}
+        searchMetadata={searchMetadata}
+        searchResults={searchResults}
+        selectAll={selectAll}
         selectedRows={selectedRows}
-        setSelectedRows={setSelectedRows}
-        startIndex={
-          searchResults?.metadata.total === '0'
-            ? 0
-            : parseInt(searchResults?.metadata.skip, 10) + 1
-        }
-        totalResults={searchResults?.metadata.total}
       />
     )
 
   return (
     <Tabs
       activeKey={activeTab}
-      onChangeTab={handleTabChange}
+      onChangeTab={handleClickTab}
       outlined
-      tabItems={book.divisions.map((section, sectionIndex) => {
+      tabItems={divisions.map((section, sectionIndex) => {
         const { label } = section
         return {
           key: label,
@@ -84,19 +75,18 @@ const Components = props => {
           ),
           content: (
             <DivisionWrapper
-              addPartFn={addPartFn}
               allowedStatusesToMove={allowedStatusesToMove}
-              book={book}
               canAddPart={canAddPart}
               canDragAndDrop={canDragAndDrop}
-              collapsed={collapsed}
+              loadingDivision={loadingDivision}
+              onAddPart={addPartFn}
+              onLoadNestedData={onLoadNestedData}
               onReorder={onReorder}
-              organizationId={organizationId}
-              section={section}
+              onSelectAllChange={onSelectAllChange}
+              onSelectionChange={onSelectionChange}
               selectAll={selectAll}
               selectedRows={selectedRows}
-              setSelectAll={setSelectAll}
-              setSelectedRows={setSelectedRows}
+              treeData={treeData}
             />
           ),
         }

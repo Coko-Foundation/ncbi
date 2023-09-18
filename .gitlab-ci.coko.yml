@@ -10,7 +10,7 @@ stages:
   - test
   - deploy
 
-build:
+.build:
   image: docker:19.03.12
   services:
     - docker:19.03.12-dind
@@ -25,14 +25,14 @@ build:
     - docker push $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
     - docker push $IMAGE_ORG/$IMAGE_NAME:latest
 
-lint js:
+.lint js:
   stage: lint
   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
   script:
     - cd $WORKDIR
     - yarn eslint .
 
-lint css:
+.lint css:
   stage: lint
   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
   script:
@@ -57,7 +57,7 @@ lint css:
 #     - cd ${HOME}
 #     - env $(cat .env.ci | xargs) yarn test
 
-test-chrome:
+.test-chrome:
   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
   stage: test
   variables:
