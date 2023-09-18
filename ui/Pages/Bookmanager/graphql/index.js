@@ -2016,7 +2016,7 @@ const CREATE_NEW_BOOK_VERSION = gql`
 `
 
 const MOVE_ABOVE = gql`
-  mutation MoveAbove($input: MoveComponentInput!) {
+  mutation MoveAbove($input: MoveRelativeInput!) {
     moveAbove(input: $input) {
       id
     }
@@ -2024,7 +2024,7 @@ const MOVE_ABOVE = gql`
 `
 
 const MOVE_BELOW = gql`
-  mutation MoveBelow($input: MoveComponentInput!) {
+  mutation MoveBelow($input: MoveRelativeInput!) {
     moveBelow(input: $input) {
       id
     }
