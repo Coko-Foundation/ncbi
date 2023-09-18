@@ -148,6 +148,12 @@ input MoveComponentInput {
   targetId: ID!
 }
 
+input MoveRelativeInput {
+  componentIds: [ID!]!
+  targetId: ID!
+  partId: ID
+}
+
 type ResultProgress {
   percentage: Int!
   file: String
@@ -209,8 +215,8 @@ extend type Mutation {
   createNewPublishedVersion(id: ID!): BookComponent!
   addBookComponent(id: ID!, input: BookPart): BookComponent!
   moveInsidePart(input: MoveComponentInput!): [BookComponent!]!
-  moveAbove(input: MoveComponentInput!): [BookComponent!]!
-  moveBelow(input: MoveComponentInput!): [BookComponent!]!
+  moveAbove(input: MoveRelativeInput!): [BookComponent!]!
+  moveBelow(input: MoveRelativeInput!): [BookComponent!]!
 }
 
 extend type Subscription {
