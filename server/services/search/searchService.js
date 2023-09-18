@@ -253,6 +253,7 @@ class SearchService {
     if (Model.query === undefined) {
       // Assume that model is already a query
       this.query = Model
+      this.model = this.query.modelClass()
     } else {
       // Assume that Model is a subclass of BaseModel
       this.query = Model.query()
