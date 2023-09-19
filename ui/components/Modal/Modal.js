@@ -32,7 +32,13 @@ const ModalComponent = props => {
   const { children, className, fullSize, isOpen, onClose, style, width } = props
 
   return (
-    <StyledModal isOpen={isOpen} onRequestClose={onClose} style={style || {}}>
+    <StyledModal
+      isOpen={isOpen}
+      onRequestClose={onClose}
+      // shouldCloseOnEsc
+      // shouldCloseOnOverlayClick
+      style={style || {}}
+    >
       <ModalStyled className={className} fullSize={fullSize} width={width}>
         {children}
       </ModalStyled>

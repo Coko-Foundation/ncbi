@@ -1,12 +1,13 @@
 /* eslint-disable react/prop-types */
 
-import React from 'react'
+import React, { useState } from 'react'
 import styled from 'styled-components'
 
 import { th, grid } from '@pubsweet/ui-toolkit'
 
 import { Button, ButtonGroup, Checkbox, Spinner } from '../../../components'
 import Tree from '../Tree'
+import { BookPartModal } from './Modals'
 import PermissionsGate from '../../../common/PermissionsGate'
 
 // #region styled
@@ -50,6 +51,7 @@ const DivisionWrapper = props => {
     canAddPart,
     canDragAndDrop,
     canSelect,
+    loadingAddPart,
     loadingDivision,
     onAddPart,
     onLoadNestedData,
@@ -58,8 +60,11 @@ const DivisionWrapper = props => {
     onSelectionChange,
     selectAll,
     selectedRows,
+    showPartContent,
     treeData,
   } = props
+
+  const [partModalIsOpen, setPartModalIsOpen] = useState(false)
 
   const handleCheck = nodes => {
     onSelectionChange(nodes)
@@ -98,7 +103,7 @@ const DivisionWrapper = props => {
                 <Button
                   data-test-id="addBookPart"
                   icon="plus"
-                  onClick={onAddPart}
+                  onClick={() => setPartModalIsOpen(true)}
                   primary
                   size="small"
                 >
@@ -121,6 +126,14 @@ const DivisionWrapper = props => {
         onLoadNestedData={onLoadNestedData}
         statusesThatAllowRowMove={allowedStatusesToMove}
         // onLoadNestedData={onLoadData}
+      />
+
+      <BookPartModal
+        isOpen={partModalIsOpen}
+        loadingAddPart={loadingAddPart}
+        onAddPart={onAddPart}
+        setIsOpen={setPartModalIsOpen}
+        showContent={showPartContent}
       />
     </Wrapper>
   )

@@ -24,7 +24,7 @@ const TabHeaderLabel = styled.span`
 const Components = props => {
   const {
     activeTab,
-    addPartFn,
+    onAddPart,
     allowedStatusesToMove,
     appliedSearchQueryParams,
     canAddPart,
@@ -33,6 +33,7 @@ const Components = props => {
     divisions,
     handleClickTab,
     isSearchOn,
+    loadingAddPart,
     loadingDivision,
     loadingSearchResults,
     onLoadNestedData,
@@ -43,6 +44,7 @@ const Components = props => {
     searchResults,
     selectAll,
     selectedRows,
+    showPartContent,
     treeData,
   } = props
 
@@ -81,14 +83,16 @@ const Components = props => {
               canAddPart={canAddPart}
               canDragAndDrop={canDragAndDrop}
               canSelect={canSelect}
+              loadingAddPart={loadingAddPart}
               loadingDivision={loadingDivision}
-              onAddPart={addPartFn}
+              onAddPart={onAddPart}
               onLoadNestedData={onLoadNestedData}
               onReorder={onReorder}
               onSelectAllChange={onSelectAllChange}
               onSelectionChange={onSelectionChange}
               selectAll={selectAll}
               selectedRows={selectedRows}
+              showPartContent={showPartContent}
               treeData={treeData}
             />
           ),
