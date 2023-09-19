@@ -36,6 +36,7 @@ const {
   REPEAT_BOOK_COMPONENT,
   CONVERT_SUBSCRIPTION,
   OBJECT_UPDATE_SUBSCRIPTION,
+  NEW_PART,
 } = query
 
 const PAGE_SIZE = 100
@@ -229,8 +230,14 @@ const BookManagerPage = ({
     RECONVERT_FILE,
     mutationOptions,
   )
+
+  const [addPart, { loading: loadingAddPart }] = useMutation(
+    NEW_PART,
+    mutationOptions,
+  )
   // #endregion mutations
 
+  // #region effect
   useEffect(() => {
     subscribeToMore({
       document: CONVERT_SUBSCRIPTION,
@@ -278,6 +285,7 @@ const BookManagerPage = ({
       setSearchBookComponentsData(null)
     }
   }, [showingSearch])
+  // #endregion effect
 
   // #region handlers
   const handleTabChange = async selectedTab => {
@@ -626,6 +634,27 @@ const BookManagerPage = ({
       resolve()
     })
   }
+
+  const handleAddPart = formData => {
+    return addPart({
+      variables: {
+        id: bookId,
+        input: formData,
+      },
+    })
+      .then(() => {
+        setSkip(0)
+      })
+      .catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not add part',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
+  }
   // #endregion handlers
 
   if (loading) return <Spinner label="Loading book..." pageLoader />
@@ -656,6 +685,8 @@ const BookManagerPage = ({
   const chapterProcessedSourceType = collection
     ? !!collection?.metadata?.chapterProcessedSourceType
     : !!metadata?.sourceType
+
+  const showPartContent = settings?.toc.add_body_to_parts
 
   const canDragAndDrop =
     (isSysAdmin || isOrgAdmin || isBookEditor) &&
@@ -721,6 +752,7 @@ const BookManagerPage = ({
         divisionsMap={divisionsMap}
         // groupChaptersInParts={groupChaptersInParts}
         isSubmitting={isSubmitting}
+        loadingAddPart={loadingAddPart}
         loadingDivision={
           loadingDivision || !treeData || !treeDataFlat || !treeDataKeyList
         }
@@ -732,6 +764,7 @@ const BookManagerPage = ({
           !searchResults
         }
         moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
+        onAddPart={handleAddPart}
         onAfterSearchAction={handleAfterSearchAction}
         onLoadNestedData={handleLoadNestedData}
         onMoveSearch={handleMoveSearch}
@@ -741,7 +774,6 @@ const BookManagerPage = ({
         onReorder={handleReorder}
         onRepeat={handleRepeat}
         onSearch={handleSearch}
-        onSkipEntriesChange={setSkip}
         onSubmit={handleSubmit}
         onTabChange={handleTabChange}
         onUpdateOrder={handleUpdateOrder}
@@ -762,6 +794,7 @@ const BookManagerPage = ({
         setAppliedSearchQueryParams={setAppliedSearchQueryParams}
         setSearchQueryParams={setSearchQueryParams}
         setShowingSearch={setShowingSearch}
+        showPartContent={showPartContent}
         tocComponent={tocComponent}
         totalRecords={totalRecords}
         treeData={treeData}
