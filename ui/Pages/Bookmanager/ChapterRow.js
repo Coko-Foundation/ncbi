@@ -296,7 +296,7 @@ ChapterRow.propTypes = {
   ]).isRequired,
   showAssigneeErrors: PropTypes.bool.isRequired,
   status: PropTypes.string.isRequired,
-  subTitle: PropTypes.string.isRequired,
+  subTitle: PropTypes.string,
   title: PropTypes.string.isRequired,
   version: PropTypes.number.isRequired,
 }
@@ -306,6 +306,7 @@ ChapterRow.defaultProps = {
   chapterNumber: null,
   filename: null,
   lastPublished: null,
+  subTitle: null,
 }
 
 export default ChapterRow

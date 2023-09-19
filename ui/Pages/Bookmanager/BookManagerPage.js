@@ -105,6 +105,7 @@ const BookManagerPage = ({
       take: PAGE_SIZE,
       skip,
     },
+    skip: !currentDivisionId,
     onCompleted: res => {
       setTotalRecords(
         parseInt(res.getDivision.bookComponents.metadata.total, 10),
