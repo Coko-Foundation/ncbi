@@ -205,7 +205,7 @@ const Navigation = () => {
       collectionUrl = localHistory[1]
     } else if (isTocManager || isBookComponentManager) {
       showBackToBook = true
-      bookName = bookData?.getBook.results.title
+      bookName = bookData?.getBook.title
       bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}`
     } else if (isBookManager || isCollectionManager) {
       showBackToOrganization = true

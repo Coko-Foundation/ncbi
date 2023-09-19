@@ -66,8 +66,8 @@ const BookComponentManager = () => {
   })
 
   const differentOrganizations =
-    !!bookData?.getBook.results.organisation.id &&
-    organizationId !== bookData?.getBook.results.organisation.id
+    !!bookData?.getBook.organisation.id &&
+    organizationId !== bookData?.getBook.organisation.id
 
   const { data: organizationData, loading: loadingOrg1 } = useQuery(
     GET_ORGANIZATION,
@@ -79,7 +79,7 @@ const BookComponentManager = () => {
   const { data: bookOrganization, loading: loadingOrg2 } = useQuery(
     GET_ORGANIZATION,
     {
-      variables: { id: bookData?.getBook.results.organisation.id },
+      variables: { id: bookData?.getBook.organisation.id },
       skip: !differentOrganizations,
     },
   )
@@ -157,7 +157,7 @@ const BookComponentManager = () => {
   })
 
   /* DATA WRANGLING */
-  const book = bookData?.getBook.results
+  const book = bookData?.getBook
 
   // const body = book?.divisions.find(div => div.label === 'body')
   // const bodyDivisionId = body?.id
