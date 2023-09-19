@@ -124,65 +124,74 @@ const bookComponentVersion = `
 
 const bookComponentCore = `
   id
-  bookId
-  bookComponentVersionId
-  componentType
-  title
-  updated
-  created
-  publishedDate
   abstract
-  versionName
-  status
-  teams {
+  bookComponentVersionId
+  bookId
+  componentType
+  created
+  division {
     id
-    role
-    members {
-      id
-      user {
-        username
-        givenName
-        surname
-        id
-      }
-      status
-    }
-    object {
-      objectId
-      objectType
-    }
-    name
+    label
+  }
+  hasWarnings
+  isDuplicate
+  issues {
+    id
   }
   metadata {
+    alt_title
     author {
       ${editorAuthor}
     }
-    chapter_number
     book_component_id
-    language
-    alt_title
-    sub_title
-    date_publication
+    chapter_number
     date_created
+    date_publication
     date_updated
-    section_titles
     filename
-    url
     hideInTOC
+    language
+    section_titles
+    sub_title
+    url
   }
-  reviewsResponse {
-    id
-    messageId
-    bookComponentVersionId
-    userId
-    decision
-  }
-  owner{
+  owner {
     id
     username
     givenName
     surname
   }
+  publishedDate
+  reviewsResponse {
+    id
+    bookComponentVersionId
+    decision
+    messageId
+    userId
+  }
+  status
+  teams {
+    id
+    members {
+      id
+      status
+      user {
+        id
+        givenName
+        surname
+        username
+      }
+    }
+    name
+    object {
+      objectId
+      objectType
+    }
+    role
+  }
+  title
+  updated
+  versionName
 `
 
 const bookComponent = `

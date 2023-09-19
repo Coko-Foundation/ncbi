@@ -710,7 +710,10 @@ const BookManagerPage = ({
         }
         loadingRepeat={loadingRepeat}
         loadingSearchResults={
-          loadingSearchResults || changingSearchPage || !search
+          loadingSearchResults ||
+          changingSearchPage ||
+          !searchMetadata ||
+          !searchResults
         }
         moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
         onAfterSearchAction={handleAfterSearchAction}
