@@ -422,7 +422,7 @@ const BookManagerPage = ({
       {
         field: 'title',
         operator: {
-          contains: searchTerm,
+          containsAny: searchTerm,
         },
       },
       {
