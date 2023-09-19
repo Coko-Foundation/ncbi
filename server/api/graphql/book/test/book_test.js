@@ -245,7 +245,7 @@ describe('Book GraphQL Query', () => {
       total: '6',
     })
 
-    const bookResult = body.data.getBook.results
+    const bookResult = body.data.getBook
     expect(bookResult.id).toEqual(testData.book.id)
 
     expect(bookResult.divisions.length).toEqual(3)
@@ -301,7 +301,7 @@ describe('Book GraphQL Query', () => {
       total: '6',
     })
 
-    const bookResult = body.data.getBook.results
+    const bookResult = body.data.getBook
     expect(bookResult.id).toEqual(testData.book.id)
 
     expect(bookResult.divisions.length).toEqual(3)
@@ -428,7 +428,7 @@ describe('Book GraphQL Query nested', () => {
       total: '2', // Total top level BookComponents bound to "body" division
     })
 
-    const bookResult = body.data.getBook.results
+    const bookResult = body.data.getBook
     expect(bookResult.id).toEqual(testData.book.id)
 
     expect(bookResult.divisions.length).toEqual(3)
@@ -484,7 +484,7 @@ describe('Book GraphQL Query nested', () => {
       total: '3', // Total top level BookComponents bound to bookId
     })
 
-    const bookResult = body.data.getBook.results
+    const bookResult = body.data.getBook
     expect(bookResult.id).toEqual(testData.book.id)
 
     // frontMatter components must be included due to empty 'divisionLabel'
