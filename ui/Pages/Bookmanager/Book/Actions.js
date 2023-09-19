@@ -17,12 +17,10 @@ const Wrapper = styled.div`
   display: flex;
   gap: ${grid(2)};
   justify-content: space-between;
-  padding-right: ${grid(2)};
-`
-
-const ActionRow = styled.div`
   padding: ${grid(1)};
 `
+
+const ActionRow = styled.div``
 
 const FilterSearchGroup = styled.div`
   display: flex;
@@ -61,11 +59,13 @@ const Actions = props => {
 
   return (
     <Wrapper>
-      <PermissionsGate scopes={['upload-bulk-chapters']}>
-        <ActionRow>
-          <BookUpload book={book} />
-        </ActionRow>
-      </PermissionsGate>
+      <div>
+        <PermissionsGate scopes={['upload-bulk-chapters']}>
+          <ActionRow>
+            <BookUpload book={book} />
+          </ActionRow>
+        </PermissionsGate>
+      </div>
 
       <FilterSearchGroup>
         {showFilters &&
