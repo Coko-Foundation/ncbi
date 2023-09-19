@@ -49,6 +49,7 @@ const DivisionWrapper = props => {
     allowedStatusesToMove,
     canAddPart,
     canDragAndDrop,
+    canSelect,
     loadingDivision,
     onAddPart,
     onLoadNestedData,
@@ -111,6 +112,7 @@ const DivisionWrapper = props => {
 
       <Tree
         canDrag={canDragAndDrop}
+        canSelect={canSelect}
         checkedKeys={checkedKeys}
         data={treeData}
         maxNestingLevel={null}

@@ -29,6 +29,7 @@ const Components = props => {
     appliedSearchQueryParams,
     canAddPart,
     canDragAndDrop,
+    canSelect,
     divisions,
     handleClickTab,
     isSearchOn,
@@ -48,6 +49,7 @@ const Components = props => {
   if (isSearchOn)
     return (
       <SearchResultList
+        canSelect={canSelect}
         loading={loadingSearchResults}
         onSelectAllChange={onSelectAllChange}
         onSelectionChange={onSelectionChange}
@@ -78,6 +80,7 @@ const Components = props => {
               allowedStatusesToMove={allowedStatusesToMove}
               canAddPart={canAddPart}
               canDragAndDrop={canDragAndDrop}
+              canSelect={canSelect}
               loadingDivision={loadingDivision}
               onAddPart={addPartFn}
               onLoadNestedData={onLoadNestedData}

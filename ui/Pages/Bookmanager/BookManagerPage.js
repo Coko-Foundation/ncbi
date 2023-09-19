@@ -61,7 +61,13 @@ const BookManagerPage = ({
 
   const { auth } = currentUser
 
-  const { isSysAdmin, editorForBook, orgAdminForOrganisation } = auth
+  const {
+    isSysAdmin,
+    isPDF2XMLVendor,
+    editorForBook,
+    orgAdminForOrganisation,
+  } = auth
+
   const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
   const isBookEditor = editorForBook.includes(bookId)
 
@@ -659,6 +665,7 @@ const BookManagerPage = ({
       isOrderedManually ||
       groupChaptersInParts) // having parts means that dnd needs to be on, since parts are always draggable
 
+  const canSelect = isSysAdmin || isOrgAdmin || isBookEditor || isPDF2XMLVendor
   const canAddPart = activeTab === 'body' && groupChaptersInParts
 
   const division = divisionData?.getDivision
@@ -705,6 +712,7 @@ const BookManagerPage = ({
         bodyDivisionId={bodyDivisionId}
         canAddPart={canAddPart}
         canDragAndDrop={canDragAndDrop}
+        canSelect={canSelect}
         chapterIndependently={chapterIndependently}
         chapterProcessedSourceType={chapterProcessedSourceType}
         collectionOptions={collectionOptions}
