@@ -209,6 +209,7 @@ const ChapterRow = props => {
             {/* eslint-disable-next-line react/no-danger */}
             <span dangerouslySetInnerHTML={{ __html: title }} />
           </Title>
+
           <SubTitle>{subTitle}</SubTitle>
         </Up>
 
@@ -295,9 +296,9 @@ ChapterRow.propTypes = {
   ]).isRequired,
   showAssigneeErrors: PropTypes.bool.isRequired,
   status: PropTypes.string.isRequired,
+  subTitle: PropTypes.string.isRequired,
   title: PropTypes.string.isRequired,
   version: PropTypes.number.isRequired,
-  subTitle: PropTypes.string.isRequired,
 }
 
 ChapterRow.defaultProps = {

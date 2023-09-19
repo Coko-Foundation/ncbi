@@ -237,9 +237,9 @@ const transformData = (
       previewLink: url,
       showAssigneeErrors,
       status,
+      subTitle: sub_title,
       title,
       version: Number(versionName),
-      subTitle: sub_title,
     }
   })
 }
