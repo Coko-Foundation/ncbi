@@ -683,6 +683,11 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
         id
         bookId
         bookComponentVersionId
+        bookComponents {
+          results {
+            id
+          }
+        }
         title
         updated
         created

@@ -639,15 +639,15 @@ export const bodyPartsList = book => {
     const item = allParts.find(p => p.id === partId)
     if (!item) return null
 
-    const parts = item.bookComponents.filter(part =>
-      allParts.find(p => p.id === part),
-    )
+    const parts = item.bookComponents.results
+      .map(r => r.id)
+      .filter(part => allParts.find(p => p.id === part))
 
     return {
       id: item.id,
       title: item.title,
       parts: parts.map(p => structParts(p)).filter(el => el),
-      bookComponents: item.bookComponents,
+      bookComponents: item.bookComponents.results.map(r => r.id),
     }
   }
 
