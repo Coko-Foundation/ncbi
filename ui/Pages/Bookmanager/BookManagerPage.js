@@ -105,6 +105,7 @@ const BookManagerPage = ({
       take: PAGE_SIZE,
       skip,
     },
+    skip: !currentDivisionId,
     onCompleted: res => {
       setTotalRecords(
         parseInt(res.getDivision.bookComponents.metadata.total, 10),
@@ -709,7 +710,10 @@ const BookManagerPage = ({
         }
         loadingRepeat={loadingRepeat}
         loadingSearchResults={
-          loadingSearchResults || changingSearchPage || !search
+          loadingSearchResults ||
+          changingSearchPage ||
+          !searchMetadata ||
+          !searchResults
         }
         moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
         onAfterSearchAction={handleAfterSearchAction}

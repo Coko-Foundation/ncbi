@@ -154,14 +154,6 @@ const SearchResultList = props => {
 }
 
 SearchResultList.propTypes = {
-  book: PropTypes.shape({
-    id: PropTypes.string.isRequired, // You might need to adjust this based on the actual structure of 'book'
-    settings: PropTypes.shape({
-      toc: PropTypes.shape({
-        order_chapters_by: PropTypes.string,
-      }),
-    }),
-  }).isRequired,
   selectedRows: PropTypes.arrayOf(
     PropTypes.shape({
       id: PropTypes.string.isRequired,
@@ -172,12 +164,12 @@ SearchResultList.propTypes = {
     PropTypes.shape({
       id: PropTypes.string.isRequired,
     }),
-  ).isRequired,
+  ),
   searchMetadata: PropTypes.shape({
     skip: PropTypes.string.isRequired,
     take: PropTypes.string.isRequired,
     total: PropTypes.string.isRequired,
-  }).isRequired,
+  }),
   queryParams: PropTypes.shape({
     filters: PropTypes.arrayOf(
       PropTypes.shape({
@@ -208,6 +200,8 @@ SearchResultList.propTypes = {
 
 SearchResultList.defaultProps = {
   queryParams: { filters: [] }, // Default value for queryParams
+  searchMetadata: null,
+  searchResults: null,
 }
 
 export default SearchResultList
