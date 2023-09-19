@@ -24,36 +24,42 @@ class CreatePreview {
           object,
         )
 
-        const content = new Command({
-          object,
-          transaction,
-          publishType: 'preview',
-        })
+        try {
+          const content = new Command({
+            object,
+            transaction,
+            publishType: 'preview',
+          })
 
-        const updateBookComponent = await content.executeCommand('ingestToPMC')
+          const updateBookComponent = await content.executeCommand(
+            'ingestToPMC',
+          )
 
-        const pubsub = await getPubsub()
+          const pubsub = await getPubsub()
 
-        pubsub.publish(
-          `${CONVERSION_COMPLETED}.${updateBookComponent.bookId}`,
-          {
-            conversionCompleted: {
-              id: updateBookComponent.id,
-              title: updateBookComponent.title,
-              status: updateBookComponent.status,
-              updated: updateBookComponent.updated,
-              bookId: updateBookComponent.bookId,
-              divisionId: updateBookComponent.divisionId,
-              bookComponentVersionId:
-                updateBookComponent.bookComponentVersionId,
-              componentType: updateBookComponent.componentType,
-              metadata: {
-                chapter_number: updateBookComponent.metadata.chapter_number,
-                filename: updateBookComponent.metadata.filename,
+          pubsub.publish(
+            `${CONVERSION_COMPLETED}.${updateBookComponent.bookId}`,
+            {
+              conversionCompleted: {
+                id: updateBookComponent.id,
+                title: updateBookComponent.title,
+                status: updateBookComponent.status,
+                updated: updateBookComponent.updated,
+                bookId: updateBookComponent.bookId,
+                divisionId: updateBookComponent.divisionId,
+                bookComponentVersionId:
+                  updateBookComponent.bookComponentVersionId,
+                componentType: updateBookComponent.componentType,
+                metadata: {
+                  chapter_number: updateBookComponent.metadata.chapter_number,
+                  filename: updateBookComponent.metadata.filename,
+                },
               },
             },
-          },
-        )
+          )
+        } catch (e) {
+          logger.error(`failed to Create Preview for ${object.id}`)
+        }
       })
     }
   }
