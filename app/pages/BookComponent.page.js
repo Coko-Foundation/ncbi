@@ -137,11 +137,11 @@ const BookComponentManager = () => {
   useEffect(() => {
     subscribeToMore({
       document: CONVERT_SUBSCRIPTION,
+      variables: { bookId },
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev
         return null
       },
-      variables: { bookId },
     })
 
     subscribeToMore({

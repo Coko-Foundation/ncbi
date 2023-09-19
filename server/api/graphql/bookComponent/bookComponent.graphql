@@ -223,5 +223,5 @@ extend type Mutation {
 
 extend type Subscription {
   uploadConvertFileProgress: ResultProgress
-  conversionCompleted(bookId: ID): BookComponent
+  conversionCompleted(bookId: ID!): BookComponent!
 }

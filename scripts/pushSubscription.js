@@ -24,4 +24,6 @@ const id = argv.bookComponent
       ...book,
     },
   })
+
+  process.exit(0)
 })()
