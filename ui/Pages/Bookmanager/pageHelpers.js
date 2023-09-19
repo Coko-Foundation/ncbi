@@ -88,7 +88,6 @@ const transformData = (
   parentId = null,
   book,
   organizationId,
-  divisionName,
   client,
   flat,
 ) => {
@@ -144,7 +143,7 @@ const transformData = (
       'published',
     ].includes(c.status)
 
-    if (divisionName === 'body' && tocStatusShow) {
+    if (division.label === 'body' && tocStatusShow) {
       const orderChaptersBy = book?.settings?.toc?.order_chapters_by
 
       if (orderChaptersBy === 'title') {
@@ -199,7 +198,6 @@ const transformData = (
         id,
         book,
         organizationId,
-        divisionName,
         client,
       )
 

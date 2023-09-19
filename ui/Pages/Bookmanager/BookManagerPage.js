@@ -652,7 +652,6 @@ const BookManagerPage = ({
   const canAddPart = activeTab === 'body' && groupChaptersInParts
 
   const division = divisionData?.getDivision
-  const divisionName = division?.label
   const divisionBookComponents = division?.bookComponents.results
 
   const treeData = transformData(
@@ -661,7 +660,6 @@ const BookManagerPage = ({
     null,
     book,
     organizationId,
-    divisionName,
     client,
     false,
   )
@@ -680,7 +678,6 @@ const BookManagerPage = ({
     null,
     book,
     organizationId,
-    null,
     client,
     true,
   )
