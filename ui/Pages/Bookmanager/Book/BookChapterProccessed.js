@@ -147,6 +147,7 @@ const BookManagerPage = props => {
     bodyDivisionId,
     canAddPart,
     canDragAndDrop,
+    canSelect,
     chapterIndependently,
     chapterProcessedSourceType,
     collectionOptions,
@@ -568,6 +569,7 @@ const BookManagerPage = props => {
             appliedSearchQueryParams={appliedSearchQueryParams}
             canAddPart={canAddPart}
             canDragAndDrop={canDragAndDrop}
+            canSelect={canSelect}
             divisions={divisions}
             handleClickTab={handleClickTab}
             isSearchOn={searchOrFilterActive && divisions}

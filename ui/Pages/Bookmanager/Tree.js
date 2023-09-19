@@ -136,6 +136,7 @@ const findLevelsOfNestingInObject = obj => {
 const Tree = props => {
   const {
     canDrag,
+    canSelect,
     className,
     checkedKeys,
     data,
@@ -255,7 +256,7 @@ const Tree = props => {
       <StyledTree
         allowDrop={allowDrop}
         blockNode
-        checkable
+        checkable={canSelect}
         checkedKeys={checkedKeys}
         draggable={draggable}
         height={height}

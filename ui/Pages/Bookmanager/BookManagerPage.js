@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useContext } from 'react'
 import {
   useQuery,
   useLazyQuery,
@@ -18,6 +18,7 @@ import {
   gatherKeys,
   flatten,
 } from './pageHelpers'
+import CurrentUserContext from '../../../app/userContext'
 
 const {
   GET_BOOK,
@@ -56,6 +57,19 @@ const BookManagerPage = ({
   },
 }) => {
   const client = useApolloClient()
+  const { currentUser } = useContext(CurrentUserContext)
+
+  const { auth } = currentUser
+
+  const {
+    isSysAdmin,
+    isPDF2XMLVendor,
+    editorForBook,
+    orgAdminForOrganisation,
+  } = auth
+
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
+  const isBookEditor = editorForBook.includes(bookId)
 
   // #region state
   const [activeTab, setActiveTab] = useState(DEFAULT_TAB)
@@ -645,11 +659,13 @@ const BookManagerPage = ({
     : !!metadata?.sourceType
 
   const canDragAndDrop =
-    activeTab === 'frontMatter' ||
-    activeTab === 'backMatter' ||
-    isOrderedManually ||
-    groupChaptersInParts // having parts means that dnd needs to be on, since parts are always draggable
+    (isSysAdmin || isOrgAdmin || isBookEditor) &&
+    (activeTab === 'frontMatter' ||
+      activeTab === 'backMatter' ||
+      isOrderedManually ||
+      groupChaptersInParts) // having parts means that dnd needs to be on, since parts are always draggable
 
+  const canSelect = isSysAdmin || isOrgAdmin || isBookEditor || isPDF2XMLVendor
   const canAddPart = activeTab === 'body' && groupChaptersInParts
 
   const division = divisionData?.getDivision
@@ -696,6 +712,7 @@ const BookManagerPage = ({
         bodyDivisionId={bodyDivisionId}
         canAddPart={canAddPart}
         canDragAndDrop={canDragAndDrop}
+        canSelect={canSelect}
         chapterIndependently={chapterIndependently}
         chapterProcessedSourceType={chapterProcessedSourceType}
         collectionOptions={collectionOptions}

@@ -133,6 +133,7 @@ const Footer = props => {
               />
             </PermissionsGate>
           )}
+
           {groupChaptersInParts && activeTab === 'body' && (
             <PermissionsGate scopes={['repeat-book-to']}>
               <MoveComponents

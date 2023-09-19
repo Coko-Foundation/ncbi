@@ -74,6 +74,7 @@ const StyledCheckbox = styled(Checkbox)`
 
 const SearchResultList = props => {
   const {
+    canSelect,
     loading,
     onSelectAllChange,
     onSelectionChange,
@@ -144,6 +145,7 @@ const SearchResultList = props => {
 
       <Tree
         canDrag={false}
+        canSelect={canSelect}
         checkedKeys={checkedKeys}
         data={searchResults}
         maxNestingLevel={1}
@@ -196,6 +198,7 @@ SearchResultList.propTypes = {
   onSelectAllChange: PropTypes.func.isRequired,
   onSelectionChange: PropTypes.func.isRequired,
   selectAll: PropTypes.bool.isRequired,
+  canSelect: PropTypes.bool.isRequired,
 }
 
 SearchResultList.defaultProps = {

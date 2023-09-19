@@ -57,12 +57,11 @@ export default function PermissionsGate({
 
   const permissionGranted = hasPermission({ permissions, scopes })
 
-  // eslint-disable-next-line no-console
-  console.info(
-    scopes, // .filter(x => x === 'view-book-errors-comment'),
-    roles,
-    permissionGranted,
-  )
+  // console.info(
+  //   scopes, // .filter(x => x === 'view-book-errors-comment'),
+  //   roles,
+  //   permissionGranted,
+  // )
 
   if (getPermission) return permissionGranted
 
