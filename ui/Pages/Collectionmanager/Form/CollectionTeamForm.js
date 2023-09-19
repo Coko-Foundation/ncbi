@@ -56,8 +56,8 @@ const Basic = ({
               <Field
                 component={SelectComponent}
                 mappings={data => {
-                  if (data && data.getBook.results) {
-                    return data.getBook.results.organisation.users.results.map(
+                  if (data && data.getBook) {
+                    return data.getBook.organisation.users.results.map(
                       ({ id, username }) => ({
                         value: id,
                         label: username,

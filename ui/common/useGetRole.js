@@ -41,8 +41,8 @@ const useGetRole = ({ organizationId, bookId, bookComponentVersionId }) => {
   })
 
   // Check if user has roles in any of book components
-  if (bookData?.getBook?.results) {
-    const bookComps = bookData?.getBook.results.bookComponents.map(x => x.id)
+  if (bookData?.getBook) {
+    const bookComps = bookData?.getBook.bookComponents.map(x => x.id)
 
     bookComps.forEach(item => {
       currentUser.auth.editorForBookComponent.includes(item) &&
