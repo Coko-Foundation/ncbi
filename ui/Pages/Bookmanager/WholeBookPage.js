@@ -184,6 +184,8 @@ const WholeBookPage = props => {
                               )}
                             </VersionItem>
                           ),
+                          // This generates a warning because value is expected
+                          // to be a number BUT it is a uuid
                           value: item.id,
                           onClick: () => {
                             hasPermission &&

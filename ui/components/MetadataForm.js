@@ -205,7 +205,7 @@ const handleShow = (
     edition: isBook,
     editors: isChapterProcessed,
     funding: isCollection || isBook,
-    processinginstruction: isWord,
+    processinginstructions: isWord,
     pdfprocessinginstruction: isPdf && isChapterProcessed,
     isbn: isChapterProcessed,
     issn: isChapterProcessed || isCollection,
@@ -804,7 +804,7 @@ const CollectionMetadataForm = props => {
 
   const [affiliations, setAffiliations] = useState(getAffiliationsList())
 
-  const [processingInstruction] = useState(getProcessingInstructions())
+  const [processingInstructions] = useState(getProcessingInstructions())
 
   return (
     <Wrapper className={className}>
@@ -1524,9 +1524,9 @@ const CollectionMetadataForm = props => {
                 </FormSection>
               )}
 
-              {show('processinginstruction') && (
+              {show('processinginstructions') && (
                 <FormSection label="Processing instructions">
-                  {processingInstruction.map(instruction => (
+                  {processingInstructions.map(instruction => (
                     <PermissionsGate
                       errorProps={{ disabled: true }}
                       key={instruction}
