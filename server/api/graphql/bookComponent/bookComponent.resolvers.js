@@ -156,15 +156,18 @@ const searchBookComponents = async (_, { input }, ctx) => {
     return value
   }
 
-  const searchedBookComponents = new SearchService(BookComponent, {
-    // Override search/sort settings with request preferences
-    ...(input || {}),
-    filter,
-    converters: {
-      updated: convertDateToServerTimezone,
-      publishedDate: convertDateToServerTimezone,
+  const searchedBookComponents = new SearchService(
+    BookComponent.query().where({ parent_id: null }),
+    {
+      // Override search/sort settings with request preferences
+      ...(input || {}),
+      filter,
+      converters: {
+        updated: convertDateToServerTimezone,
+        publishedDate: convertDateToServerTimezone,
+      },
     },
-  })
+  )
 
   const results = await searchedBookComponents.search()
 
