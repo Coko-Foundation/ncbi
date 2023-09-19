@@ -97,7 +97,7 @@ const BookManagerPage = ({
   // #endregion state
 
   // #region queries
-  const { data, loading, subscribeToMore, refetch } = useQuery(GET_BOOK, {
+  const { data, loading, subscribeToMore } = useQuery(GET_BOOK, {
     variables: {
       id: bookId,
     },
@@ -111,8 +111,7 @@ const BookManagerPage = ({
     data: divisionData,
     loading: loadingDivision,
     fetchMore: fetchMoreDivision,
-    // subscribeToMore,
-    // refetch,
+    refetch,
   } = useQuery(GET_DIVISION, {
     variables: {
       id: currentDivisionId,
@@ -235,19 +234,20 @@ const BookManagerPage = ({
   useEffect(() => {
     subscribeToMore({
       document: CONVERT_SUBSCRIPTION,
+      variables: { bookId },
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev
         return null
       },
-      variables: { bookId },
     })
 
     subscribeToMore({
       document: OBJECT_UPDATE_SUBSCRIPTION,
+      variables: { id: bookId },
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev
 
-        refetch()
+        refetch() // refetch division
 
         client.cache.evict({
           fieldName: SEARCH_BOOK_COMPONENTS.definitions[0].name.value,
@@ -255,7 +255,6 @@ const BookManagerPage = ({
 
         return null
       },
-      variables: { id: bookId },
     })
   })
 

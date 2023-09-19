@@ -77,7 +77,7 @@ const FileSection = ({
           key="book-component-files"
           noDataMessage="No files available"
           onRowClick={() => onRowClick}
-          rowHeight="50"
+          rowHeight={50}
           selectedRows={selectedRows}
           setSelectedRows={setSelectedRows}
         />
