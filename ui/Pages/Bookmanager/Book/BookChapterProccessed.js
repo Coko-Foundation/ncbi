@@ -12,7 +12,6 @@ import ConstantsContext from '../../../../app/constantsContext'
 import { FixedLoader, Select } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
-import { BookPartModal } from './Modals'
 
 import PermissionsGate from '../../../common/PermissionsGate'
 import DateRangePicker from '../../../components/common/DateRangePicker'
@@ -157,10 +156,12 @@ const BookManagerPage = props => {
     divisionsMap,
     // groupChaptersInParts,
     isSubmitting,
+    loadingAddPart,
     loadingDivision,
     loadingRepeat,
     loadingSearchResults,
     moveLoading,
+    onAddPart,
     onAfterSearchAction,
     onLoadNestedData,
     onMoveSearch,
@@ -170,7 +171,6 @@ const BookManagerPage = props => {
     onReorder,
     onRepeat,
     onSearch,
-    onSkipEntriesChange,
     onSubmit,
     onTabChange,
     onUpdateOrder,
@@ -189,6 +189,7 @@ const BookManagerPage = props => {
     setAppliedSearchQueryParams,
     setSearchQueryParams,
     setShowingSearch,
+    showPartContent,
     tocComponent,
     totalRecords,
     treeData,
@@ -219,12 +220,8 @@ const BookManagerPage = props => {
     selectAll = isAllSelected(treeDataKeyList, selectedIds)
   }
 
-  const [modalPartIsOpen, setPartIsOpen] = useState(false)
   const [isMoved, setIsMoved] = useState(0)
-
-  const [modalValues, setModalValues] = useState({})
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
-
   const [showFilters, setShowFilters] = useState(false)
 
   const [filters, setFilters] = useState([
@@ -436,12 +433,6 @@ const BookManagerPage = props => {
     })
   }
 
-  const addPartFn = e => {
-    e.stopPropagation()
-    setPartIsOpen(true)
-    setModalValues({})
-  }
-
   const clearFilters = () => {
     const currentFilters = cloneDeep(filters)
 
@@ -527,16 +518,6 @@ const BookManagerPage = props => {
 
   return (
     <RootPage>
-      <BookPartModal
-        book={data?.getBook}
-        modalIsOpen={modalPartIsOpen}
-        onSkipEntriesChange={onSkipEntriesChange}
-        pageSize={pageSize}
-        section={activeTab}
-        setIsOpen={setPartIsOpen}
-        values={modalValues}
-      />
-
       <Header
         book={data && data.getBook}
         chapterIndependently={chapterIndependently}
@@ -564,7 +545,6 @@ const BookManagerPage = props => {
 
           <Components
             activeTab={activeTab}
-            addPartFn={addPartFn}
             allowedStatusesToMove={allowedStatusesToMove}
             appliedSearchQueryParams={appliedSearchQueryParams}
             canAddPart={canAddPart}
@@ -573,8 +553,10 @@ const BookManagerPage = props => {
             divisions={divisions}
             handleClickTab={handleClickTab}
             isSearchOn={searchOrFilterActive && divisions}
+            loadingAddPart={loadingAddPart}
             loadingDivision={loadingDivision}
             loadingSearchResults={loadingSearchResults}
+            onAddPart={onAddPart}
             onLoadNestedData={onLoadNestedData}
             onReorder={onReorder}
             onSelectAllChange={handleSelectAllChange}
@@ -585,6 +567,7 @@ const BookManagerPage = props => {
             selectAll={selectAll}
             selectedRows={selectedRows}
             setSelectedRows={setSelectedRows}
+            showPartContent={showPartContent}
             treeData={treeData}
           />
         </Root>
