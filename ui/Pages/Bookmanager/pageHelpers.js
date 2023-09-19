@@ -114,7 +114,7 @@ const transformData = (
       versionName,
     } = c
 
-    const { filename, hideInTOC, chapter_number, url } = metadata
+    const { filename, hideInTOC, chapter_number, url, sub_title } = metadata
 
     let children = []
 
@@ -237,6 +237,7 @@ const transformData = (
       previewLink: url,
       showAssigneeErrors,
       status,
+      subTitle: sub_title,
       title,
       version: Number(versionName),
     }
