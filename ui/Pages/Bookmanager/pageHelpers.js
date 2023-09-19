@@ -88,7 +88,6 @@ const transformData = (
   parentId = null,
   book,
   organizationId,
-  divisionName,
   client,
   flat,
 ) => {
@@ -101,7 +100,7 @@ const transformData = (
       bookComponentVersionId,
       componentType,
       convertedFile,
-      divisionId,
+      division,
       hasWarnings,
       id,
       isDuplicate,
@@ -144,7 +143,7 @@ const transformData = (
       'published',
     ].includes(c.status)
 
-    if (divisionName === 'body' && tocStatusShow) {
+    if (division.label === 'body' && tocStatusShow) {
       const orderChaptersBy = book?.settings?.toc?.order_chapters_by
 
       if (orderChaptersBy === 'title') {
@@ -199,7 +198,6 @@ const transformData = (
         id,
         book,
         organizationId,
-        divisionName,
         client,
       )
 
@@ -214,7 +212,7 @@ const transformData = (
       children: transformedChildren,
       convertedFileStatus: convertedFile.length > 0 && convertedFile[0].status,
       disabled: status === 'converting',
-      divisionId,
+      divisionId: division.id,
       sourceFileStatus: sourceFiles.length > 0 && sourceFiles[0].status,
       filename,
       hasSourceFile: sourceFiles.length > 0,

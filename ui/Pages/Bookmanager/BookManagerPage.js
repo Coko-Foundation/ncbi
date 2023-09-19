@@ -167,10 +167,9 @@ const BookManagerPage = ({
   const mutationOptions = {
     refetchQueries: [
       {
-        query: GET_BOOK,
+        query: GET_DIVISION,
         variables: {
-          id: bookId,
-          divisionLabel: activeTab,
+          id: currentDivisionId,
           skip,
           take: PAGE_SIZE,
         },
@@ -363,7 +362,7 @@ const BookManagerPage = ({
     setChangingSearchPage(false)
   }
 
-  const handleReorder = (dragId, dropId, actionType) => {
+  const handleReorder = (dragId, dropId, actionType, partId = null) => {
     // console.log(`Move ${dragId} ${actionType} ${dropId}`)
 
     const actionTypeValues = ['above', 'below', 'inside']
@@ -378,6 +377,7 @@ const BookManagerPage = ({
         input: {
           componentIds: Array.isArray(dragId) ? dragId : [dragId],
           targetId: dropId,
+          ...(actionType !== 'inside' && { partId }),
         },
       },
     }
@@ -652,7 +652,6 @@ const BookManagerPage = ({
   const canAddPart = activeTab === 'body' && groupChaptersInParts
 
   const division = divisionData?.getDivision
-  const divisionName = division?.label
   const divisionBookComponents = division?.bookComponents.results
 
   const treeData = transformData(
@@ -661,7 +660,6 @@ const BookManagerPage = ({
     null,
     book,
     organizationId,
-    divisionName,
     client,
     false,
   )
@@ -680,7 +678,6 @@ const BookManagerPage = ({
     null,
     book,
     organizationId,
-    null,
     client,
     true,
   )
