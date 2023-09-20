@@ -35,12 +35,14 @@ const BookComponentManager = () => {
 
   const history = useHistory()
 
-  const { data: bookComponentData, loading: loadingBookComponent } = useQuery(
-    GET_BOOK_COMPONENT,
-    {
-      variables: { id: bookComponentId },
-    },
-  )
+  const {
+    data: bookComponentData,
+    loading: loadingBookComponent,
+    subscribeToMore: subscribeToMoreBookComponent,
+    refetch: refetchBookComponent,
+  } = useQuery(GET_BOOK_COMPONENT, {
+    variables: { id: bookComponentId },
+  })
 
   const {
     data: nextPreviousData,
@@ -144,6 +146,17 @@ const BookComponentManager = () => {
       },
     })
 
+    subscribeToMoreBookComponent({
+      document: OBJECT_UPDATE_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+
+        refetchBookComponent()
+        return null
+      },
+      variables: { id: bookComponentData?.getBookComponent?.id },
+    })
+
     subscribeToMore({
       document: OBJECT_UPDATE_SUBSCRIPTION,
       updateQuery: (prev, { subscriptionData }) => {
@@ -152,7 +165,7 @@ const BookComponentManager = () => {
         refetch()
         return null
       },
-      variables: { id: bookComponentData?.getBookComponent?.id },
+      variables: { id: bookData?.getBook?.id },
     })
   })
 
