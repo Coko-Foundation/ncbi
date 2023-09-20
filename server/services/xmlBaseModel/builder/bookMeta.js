@@ -11,6 +11,7 @@ const { transformHTMLToXML } = require('./transform')
 
 const {
   replaceSpecialChars,
+  isStringNotEmptyOrNull,
   getAllProcessingInstructions,
 } = require('../../../_helpers')
 
@@ -134,11 +135,14 @@ class BookMeta extends XmlBuilder {
       abstract = new Abstract(this.data, this.context)
     }
 
-    if (this.data && this.data.edition !== '' && this.data.edition !== null) {
+    if (this.data && isStringNotEmptyOrNull(this.data.metadata.edition)) {
       edition = `<edition>${replaceSpecialChars(this.data.edition)}</edition>`
     }
 
-    if (this.data.metadata && this.data.metadata.volume !== '') {
+    if (
+      this.data.metadata &&
+      isStringNotEmptyOrNull(this.data.metadata.volume)
+    ) {
       volume = `<book-volume-number>${replaceSpecialChars(
         this.data.metadata.volume,
       )}</book-volume-number>`
@@ -152,7 +156,7 @@ class BookMeta extends XmlBuilder {
       issn = `<issn>${replaceSpecialChars(this.data.metadata.issn)}</issn>`
     }
 
-    if (this.data.metadata && this.data.metadata.isbn !== '') {
+    if (this.data.metadata && isStringNotEmptyOrNull(this.data.metadata.isbn)) {
       isbn = `<isbn>${replaceSpecialChars(this.data.metadata.isbn)}</isbn>`
     }
 
