@@ -16,6 +16,8 @@ import {
   Spinner,
   Tag as UITag,
   Toggle,
+  Icon,
+  Checkbox,
 } from './common'
 
 import {
@@ -101,6 +103,18 @@ const NoResults = styled.div`
   padding: ${grid(2)} 0;
   text-align: center;
 `
+
+const Space = styled.div`
+  min-width: 32px;
+`
+
+const CIcon = styled(Icon)`
+  cursor: pointer;
+`
+
+const PartItem = styled(Item)`
+  padding-left: ${({ level }) => grid(level * 3)};
+`
 // #endregion styled
 
 const MoveComponents = props => {
@@ -121,7 +135,7 @@ const MoveComponents = props => {
   } = props
 
   const [modalIsOpen, setIsOpen] = useState(false)
-
+  const [collapsed, setCollapsed] = useState([])
   const [selectedOptions, setSelectedOptions] = useState([])
   const [selectedParentId, setSelectedParentId] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
@@ -141,7 +155,7 @@ const MoveComponents = props => {
           }),
         )
       : setSelectedOptions([])
-  }, [partsList])
+  }, [partsList, modalIsOpen])
 
   const handleSelectPart = (partId, parentId = null) => {
     if (!repeatChapters) {
@@ -178,6 +192,11 @@ const MoveComponents = props => {
     setSearchTerm('')
   }
 
+  const handleCollapsePart = partId => {
+    const newVal = xor(collapsed, [partId])
+    setCollapsed(newVal)
+  }
+
   const getChildrenIds = parentComponent => {
     if (!parentComponent.children.length) {
       return []
@@ -199,6 +218,46 @@ const MoveComponents = props => {
     const fullIds = selectedBookComponents.map(bc => bc.id)
     const filteredIds = fullIds.filter(f => !childrenIds.includes(f))
     return filteredIds
+  }
+
+  const handleRepeatTree = (fullParts, level = 0) => {
+    return fullParts
+      .map(parentPart => {
+        return (
+          <>
+            <PartItem level={level}>
+              {parentPart.parts.length > 0 ? (
+                <CIcon
+                  color="colorText"
+                  onClick={() => handleCollapsePart(parentPart.id)}
+                >
+                  {collapsed.includes(parentPart.id)
+                    ? 'chevron-right'
+                    : 'chevron-down'}
+                </CIcon>
+              ) : (
+                <Space />
+              )}
+              <Checkbox
+                checked={selectedOptions.includes(parentPart.id)}
+                label={
+                  <span
+                    dangerouslySetInnerHTML={{ __html: parentPart.title }}
+                  />
+                }
+                name={parentPart.id}
+                onClick={() => {
+                  handleSelectPart(parentPart.id)
+                }}
+              />
+            </PartItem>
+            {parentPart.parts.length && !collapsed.includes(parentPart.id)
+              ? handleRepeatTree(parentPart.parts, level + 1)
+              : null}
+          </>
+        )
+      })
+      .filter(p => p)
   }
 
   const onlyPartsSelected = selectedBookComponents.every(bc => bc.isPart)
@@ -242,123 +301,135 @@ const MoveComponents = props => {
 
         <ModalBody height="60vh">
           {/* show list of selected chapters in case of moving */}
-          {!repeatChapters &&
-            selectedBookComponents.length &&
-            selectedBookComponents.map(item => (
-              <li key={item.title}>
-                <BookComponents>
-                  {/* <Icon>minus</Icon> */}
-                  <DisplayInlineEditor content={item.title} />
-                </BookComponents>
-              </li>
-            ))}
-
-          <br />
-
-          <Item>
-            <Label searchLabel>Search for the position:</Label>
-          </Item>
-
-          <Item>
-            <SearchWrapper>
-              <Search
-                customSearchValue={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                triggerSearch={handleSearch}
-              />
-
-              <ButtonGroup>
-                <Button onClick={handleSearch} status="primary">
-                  Search
-                </Button>
-
-                <Button onClick={handleClear} outlined status="primary">
-                  Clear
-                </Button>
-              </ButtonGroup>
-            </SearchWrapper>
-          </Item>
-
-          <br />
-
-          <ResultsWrapper>
-            {loadingParts && <Spinner label="Searching..." />}
-
-            {!loadingParts && showSearchResults && (
-              <ResultsLabel>
-                <span>Results:</span>
-                <Toggle
-                  checked={showPartOnlyForDuplicates}
-                  label="Show tags only for duplicates"
-                  onClick={() =>
-                    setShowPartOnlyForDuplicates(!showPartOnlyForDuplicates)
-                  }
-                />
-              </ResultsLabel>
-            )}
-
-            {!loadingParts && showSearchResults && repeatChapters && bodyId && (
-              <Result
-                key={bodyId}
-                onClick={() => handleSelectPart(bodyId)}
-                selected={selectedOptions.includes(bodyId)}
-              >
-                <Label>BODY</Label>
-              </Result>
-            )}
-
-            {!loadingParts &&
-              showSearchResults &&
-              partsList &&
-              partsList.length === 0 && (
-                <NoResults>
-                  There were no matches for your search terms
-                </NoResults>
+          {repeatChapters && (
+            <>
+              {bodyId && (
+                <Item>
+                  <Space />
+                  <Label onClick={() => handleSelectPart(bodyId)}>
+                    <Checkbox
+                      checked={selectedOptions.includes(bodyId)}
+                      options={[{ value: bodyId, label: 'Body' }]}
+                    />
+                    BODY
+                  </Label>
+                </Item>
               )}
+              {partsList &&
+                Array.isArray(partsList) &&
+                handleRepeatTree(partsList)}
+            </>
+          )}
+          {!repeatChapters && (
+            <>
+              {selectedBookComponents.length &&
+                selectedBookComponents.map(item => (
+                  <li key={item.title}>
+                    <BookComponents>
+                      {/* <Icon>minus</Icon> */}
+                      <DisplayInlineEditor content={item.title} />
+                    </BookComponents>
+                  </li>
+                ))}
 
-            {!loadingParts &&
-              showSearchResults &&
-              partsList &&
-              partsList.length > 0 &&
-              partsList.map(item => {
-                return (
-                  <Result
-                    key={item.id}
-                    onClick={() => handleSelectPart(item.id, item.parentId)}
-                    selected={
-                      selectedOptions.includes(item.id) &&
-                      selectedParentId === item.parentId
-                    }
-                  >
-                    {item.componentType === 'part' && (
-                      <Tag label="Part" size="small" />
-                    )}
-                    <Label>
-                      <span
-                        dangerouslySetInnerHTML={{
-                          __html: item.title,
-                        }}
-                      />
-                    </Label>
-                    {(!showPartOnlyForDuplicates ||
-                      (showPartOnlyForDuplicates && item.isDuplicate)) && (
-                      <Tag
-                        label={
-                          item.parentTitle ? (
-                            <>
-                              Within Part: <em>{item.parentTitle}</em>
-                            </>
-                          ) : (
-                            <>Within Body</>
-                          )
+              <br />
+
+              <Item>
+                <Label searchLabel>Search for the position:</Label>
+              </Item>
+
+              <Item>
+                <SearchWrapper>
+                  <Search
+                    customSearchValue={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                    triggerSearch={handleSearch}
+                  />
+
+                  <ButtonGroup>
+                    <Button onClick={handleSearch} status="primary">
+                      Search
+                    </Button>
+
+                    <Button onClick={handleClear} outlined status="primary">
+                      Clear
+                    </Button>
+                  </ButtonGroup>
+                </SearchWrapper>
+              </Item>
+
+              <br />
+
+              <ResultsWrapper>
+                {loadingParts && <Spinner label="Searching..." />}
+
+                {!loadingParts && showSearchResults && (
+                  <ResultsLabel>
+                    <span>Results:</span>
+                    <Toggle
+                      checked={showPartOnlyForDuplicates}
+                      label="Show tags only for duplicates"
+                      onClick={() =>
+                        setShowPartOnlyForDuplicates(!showPartOnlyForDuplicates)
+                      }
+                    />
+                  </ResultsLabel>
+                )}
+
+                {!loadingParts &&
+                  showSearchResults &&
+                  partsList &&
+                  partsList.length === 0 && (
+                    <NoResults>
+                      There were no matches for your search terms
+                    </NoResults>
+                  )}
+
+                {!loadingParts &&
+                  showSearchResults &&
+                  partsList &&
+                  partsList.length > 0 &&
+                  partsList.map(item => {
+                    return (
+                      <Result
+                        key={item.id}
+                        onClick={() => handleSelectPart(item.id, item.parentId)}
+                        selected={
+                          selectedOptions.includes(item.id) &&
+                          selectedParentId === item.parentId
                         }
-                        size="small"
-                      />
-                    )}
-                  </Result>
-                )
-              })}
-          </ResultsWrapper>
+                      >
+                        {item.componentType === 'part' && (
+                          <Tag label="Part" size="small" />
+                        )}
+                        <Label>
+                          <span
+                            dangerouslySetInnerHTML={{
+                              __html: item.title,
+                            }}
+                          />
+                        </Label>
+                        {(!showPartOnlyForDuplicates ||
+                          (showPartOnlyForDuplicates && item.isDuplicate)) && (
+                          <Tag
+                            label={
+                              item.parentTitle ? (
+                                <>
+                                  Within Part: <em>{item.parentTitle}</em>
+                                </>
+                              ) : (
+                                <>Within Body</>
+                              )
+                            }
+                            size="small"
+                          />
+                        )}
+                      </Result>
+                    )
+                  })}
+              </ResultsWrapper>
+            </>
+          )}
         </ModalBody>
 
         <ModalFooter>
@@ -391,6 +462,8 @@ const MoveComponents = props => {
                     isLoading ||
                     selectedOptions.length < 1 ||
                     !selectedOptions[0] ||
+                    !partsList ||
+                    partsList.length === 0 ||
                     !partsList
                       .filter(p => p.componentType === 'part')
                       .find(pL => pL.id === selectedOptions[0])

@@ -280,11 +280,11 @@ const BookManagerPage = ({
       parseInt(
         showingSearch
           ? searchBookComponentsData.searchBookComponents.metadata.total
-          : data?.getBook.metadata.total,
+          : divisionData?.getDivision.bookComponents.metadata.total,
         10,
       ),
     )
-  }, [data, searchBookComponentsData])
+  }, [divisionData, searchBookComponentsData])
 
   useEffect(() => {
     if (!showingSearch) {

@@ -9,7 +9,7 @@ import isEmpty from 'lodash/isEmpty'
 import { canPublishMultiple } from '../../../common/userRights'
 import CurrentUserContext from '../../../../app/userContext'
 import ConstantsContext from '../../../../app/constantsContext'
-import { FixedLoader, Select } from '../../../components'
+import { Select } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
 
@@ -21,6 +21,7 @@ import Actions from './Actions'
 import Footer from './Footer'
 import Components from './Components'
 import { isAllSelected } from '../pageHelpers'
+import { selectedParentParts, bodyPartsList } from '../bookManagerFunctions'
 
 // #region styled
 const Root = styled.div`
@@ -332,16 +333,18 @@ const BookManagerPage = props => {
     selectedRows.length > 0 &&
     selectedRows.every(x => isAllowedToMoveOne(x, divisionsMap[activeTab].id))
 
-  // const parentParts = selectedParentParts({
-  //   book: data?.getBook,
-  //   bookComponentId: selectedRows.length === 1 && selectedRows[0].id,
-  // })
+  const parentParts = selectedParentParts({
+    book: data?.getBook,
+    bookComponentId: selectedRows.length === 1 && selectedRows[0].id,
+  })
 
-  // const isAllowedToRepeatChapters =
-  //   selectedRows.length === 1 &&
-  //   isAllowedToMoveChapters &&
-  //   parentParts.length > 0 &&
-  //   !selectedRows[0].isPart
+  const isAllowedToRepeatChapters =
+    selectedRows.length === 1 &&
+    isAllowedToMoveChapters &&
+    parentParts.length > 0 &&
+    !selectedRows[0].isPart
+
+  const partsList = data?.getBook && bodyPartsList(data.getBook)
 
   const canPublishBc =
     canPublishMultiple({
@@ -573,11 +576,6 @@ const BookManagerPage = props => {
         </Root>
       </PermissionsGate>
 
-      {publishing && <FixedLoader title="Publishing in progress..." />}
-      {isSubmitting && <FixedLoader title="Submitting Files..." />}
-      {updatingOrder && <FixedLoader title="Updating order" />}
-      {reconvertingBc && <FixedLoader title="Reloading preview..." />}
-
       <Footer
         activeTab={activeTab}
         bodyDivisionId={bodyDivisionId}
@@ -595,7 +593,7 @@ const BookManagerPage = props => {
         handleReloadPreview={handleReloadPreview}
         handleSubmit={handleSubmit}
         isAllowedToMoveChapters={isAllowedToMoveChapters}
-        // isAllowedToRepeatChapters={isAllowedToRepeatChapters}
+        isAllowedToRepeatChapters={isAllowedToRepeatChapters}
         isDisabledSubmit={isDisabledSubmit}
         isMoved={isMoved}
         isOrderedManually={
@@ -607,6 +605,7 @@ const BookManagerPage = props => {
         onMoveSearch={onMoveSearch}
         onReorder={onReorder}
         pageSize={pageSize}
+        partsList={partsList}
         publishing={publishing}
         reconvertingBc={reconvertingBc}
         repeatChapters={repeatChapters}

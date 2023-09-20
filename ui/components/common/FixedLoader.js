@@ -8,14 +8,14 @@ const FixedLoaderUi = styled.div`
   align-items: center;
   background: #fff;
   border: 1px solid #0b65cb;
-  bottom: 10%;
+  bottom: 60px;
   color: ${th('colorPrimary')};
   display: flex;
   /* stylelint-disable-next-line declaration-no-important */
   height: 54px !important;
   padding: 10px;
   position: fixed;
-  right: 2%;
+  right: 4px;
 
   > svg,
   > span {
