@@ -484,10 +484,20 @@ const BookManagerPage = ({
         },
       },
       {
-        field: 'title',
-        operator: {
-          containsAny: searchTerm,
-        },
+        or: [
+          {
+            field: 'title',
+            operator: {
+              containsAny: searchTerm,
+            },
+          },
+          {
+            field: 'title',
+            operator: {
+              contains: searchTerm,
+            },
+          },
+        ],
       },
       {
         field: 'id',
