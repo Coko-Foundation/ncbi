@@ -132,6 +132,12 @@ const bookComponentCore = `
   division {
     id
     label
+    bookComponents {
+      results {
+        id
+        title
+	    }
+    }
   }
   hasWarnings
   isDuplicate
@@ -1285,6 +1291,11 @@ const SEARCH_BOOK_COMPONENTS = gql`
           id
           status
         }
+        parts {
+          id
+          title
+        }
+        isDuplicate
       }
     }
   }

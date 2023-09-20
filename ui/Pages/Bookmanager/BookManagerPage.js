@@ -94,6 +94,7 @@ const BookManagerPage = ({
   const [searchCriteria, setSearchCriteria] = useState([])
   const [showingSearch, setShowingSearch] = useState(false)
   const [searchBookComponentsData, setSearchBookComponentsData] = useState(null)
+  const [searchMoveComponentsData, setSearchMoveComponentsData] = useState(null)
   const [changingSearchPage, setChangingSearchPage] = useState(false)
   // #endregion state
 
@@ -170,9 +171,50 @@ const BookManagerPage = ({
 
   const [
     searchMoveComponents,
-    { data: searchMoveComponentsData, loading: searchMoveComponentsLoading },
+    { loading: searchMoveComponentsLoading },
   ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
+    onCompleted: rawData => {
+      const parsedData = []
+
+      rawData.searchBookComponents.results.forEach(bc => {
+        const { id, title, componentType, isDuplicate, parts, division } = bc
+        const belongsToParts = parts.length > 0
+
+        const isInDivision = division.bookComponents.results
+          .map(r => r.id)
+          .includes(bc.id)
+
+        const itemCore = {
+          id,
+          title,
+          componentType,
+          isDuplicate,
+        }
+
+        if (isInDivision) {
+          parsedData.push({
+            ...itemCore,
+            parentId: null,
+            parentTitle: null,
+            parentIsBody: true,
+          })
+        }
+
+        if (belongsToParts) {
+          bc.parts.map(p => {
+            return parsedData.push({
+              ...itemCore,
+              parentId: p.id,
+              parentTitle: p.title,
+              parentIsBody: false,
+            })
+          })
+        }
+      })
+
+      setSearchMoveComponentsData(parsedData)
+    },
   })
 
   const [getBookComponentChildren] = useLazyQuery(GET_BOOK_COMPONENT_CHILDREN)
@@ -783,9 +825,7 @@ const BookManagerPage = ({
         publishing={publishing}
         reconvertingBc={reconvertingBc}
         searchMetadata={searchMetadata}
-        searchMoveComponentsData={
-          searchMoveComponentsData?.searchBookComponents?.results
-        }
+        searchMoveComponentsData={searchMoveComponentsData}
         searchMoveComponentsLoading={searchMoveComponentsLoading}
         searchQueryParams={searchQueryParams}
         searchResults={searchData}

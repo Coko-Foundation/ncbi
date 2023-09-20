@@ -1267,11 +1267,8 @@ module.exports = {
         useLoader,
       )
     },
-    async isDuplicate(bookComponent) {
-      const parts = await BookComponent.query().where({
-        componentType: 'part',
-        bookId: bookComponent.bookId,
-      })
+    async isDuplicate(bookComponent, _, ctx) {
+      const parts = await ctx.loaders.Book.getParts.load(bookComponent.bookId)
 
       let bookComponentsFlat = []
 
@@ -1381,6 +1378,15 @@ module.exports = {
       return await loadChildrenPreloadCousins(
         bookComponent,
         ctx.loaders.Issue.forBookComponents,
+      )
+    },
+    async parts(bookComponent, _, ctx) {
+      const { bookId, id: bookComponentId } = bookComponent
+
+      const allParts = await ctx.loaders.Book.getParts.load(bookId)
+      return allParts.filter(
+        part =>
+          part.bookComponents && part.bookComponents.includes(bookComponentId),
       )
     },
   },

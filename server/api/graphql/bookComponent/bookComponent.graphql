@@ -32,6 +32,7 @@ type BookComponent {
   hasWarnings: Boolean
   errors: [Error]
   issues: [Issue]
+  parts: [BookComponent!]!
 }
 
 type BookComponentOverview {

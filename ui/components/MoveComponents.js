@@ -14,6 +14,8 @@ import {
   FixedLoader,
   Search as UISearch,
   Spinner,
+  Tag as UITag,
+  Toggle,
 } from './common'
 
 import {
@@ -56,6 +58,8 @@ const Search = styled(UISearch)`
 
 const ResultsLabel = styled.div`
   border-bottom: 1px solid ${th('colorText')};
+  display: flex;
+  justify-content: space-between;
   margin-bottom: ${grid(1)};
 `
 
@@ -63,6 +67,7 @@ const Result = styled.div`
   border: 1px solid transparent;
   cursor: pointer;
   display: flex;
+  gap: ${grid(1)};
   padding: ${grid(1)};
   transition: all 0.1s ease-in;
 
@@ -83,6 +88,18 @@ const ResultsWrapper = styled.div`
   > div:nth-of-type(odd):not(:first-child) {
     background: ${th('colorBackgroundHue')};
   }
+`
+
+const Tag = styled(UITag)`
+  background-color: ${th('colorPrimaryLighter')};
+  color: ${th('colorPrimary')};
+`
+
+/* display: flex;
+justify */
+const NoResults = styled.div`
+  padding: ${grid(2)} 0;
+  text-align: center;
 `
 // #endregion styled
 
@@ -106,8 +123,13 @@ const MoveComponents = props => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [selectedOptions, setSelectedOptions] = useState([])
+  const [selectedParentId, setSelectedParentId] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [showSearchResults, setShowSearchResults] = useState(false)
+
+  const [showPartOnlyForDuplicates, setShowPartOnlyForDuplicates] = useState(
+    true,
+  )
 
   useEffect(() => {
     selectedBookComponents.length === 1
@@ -121,9 +143,10 @@ const MoveComponents = props => {
       : setSelectedOptions([])
   }, [partsList])
 
-  const handleSelectPart = partId => {
+  const handleSelectPart = (partId, parentId = null) => {
     if (!repeatChapters) {
       setSelectedOptions([partId])
+      setSelectedParentId(parentId)
     } else {
       const newVal = xor(selectedOptions, [partId])
       setSelectedOptions(newVal)
@@ -144,6 +167,8 @@ const MoveComponents = props => {
   const handleClear = () => {
     setSearchTerm('')
     setShowSearchResults(false)
+    setSelectedParentId(null)
+    // setShowPartOnlyForDuplicates(false)
   }
 
   const handleCloseModal = () => {
@@ -177,6 +202,7 @@ const MoveComponents = props => {
   }
 
   const onlyPartsSelected = selectedBookComponents.every(bc => bc.isPart)
+
   return (
     <>
       <Button
@@ -259,7 +285,16 @@ const MoveComponents = props => {
             {loadingParts && <Spinner label="Searching..." />}
 
             {!loadingParts && showSearchResults && (
-              <ResultsLabel>Results:</ResultsLabel>
+              <ResultsLabel>
+                <span>Results:</span>
+                <Toggle
+                  checked={showPartOnlyForDuplicates}
+                  label="Show tags only for duplicates"
+                  onClick={() =>
+                    setShowPartOnlyForDuplicates(!showPartOnlyForDuplicates)
+                  }
+                />
+              </ResultsLabel>
             )}
 
             {!loadingParts && showSearchResults && repeatChapters && bodyId && (
@@ -275,20 +310,51 @@ const MoveComponents = props => {
             {!loadingParts &&
               showSearchResults &&
               partsList &&
-              partsList.map(part => {
+              partsList.length === 0 && (
+                <NoResults>
+                  There were no matches for your search terms
+                </NoResults>
+              )}
+
+            {!loadingParts &&
+              showSearchResults &&
+              partsList &&
+              partsList.length > 0 &&
+              partsList.map(item => {
                 return (
                   <Result
-                    key={part.id}
-                    onClick={() => handleSelectPart(part.id)}
-                    selected={selectedOptions.includes(part.id)}
+                    key={item.id}
+                    onClick={() => handleSelectPart(item.id, item.parentId)}
+                    selected={
+                      selectedOptions.includes(item.id) &&
+                      selectedParentId === item.parentId
+                    }
                   >
+                    {item.componentType === 'part' && (
+                      <Tag label="Part" size="small" />
+                    )}
                     <Label>
                       <span
                         dangerouslySetInnerHTML={{
-                          __html: part.title,
+                          __html: item.title,
                         }}
                       />
                     </Label>
+                    {(!showPartOnlyForDuplicates ||
+                      (showPartOnlyForDuplicates && item.isDuplicate)) && (
+                      <Tag
+                        label={
+                          item.parentTitle ? (
+                            <>
+                              Within Part: <em>{item.parentTitle}</em>
+                            </>
+                          ) : (
+                            <>Within Body</>
+                          )
+                        }
+                        size="small"
+                      />
+                    )}
                   </Result>
                 )
               })}
@@ -334,6 +400,7 @@ const MoveComponents = props => {
                       targetId: selectedOptions[0],
                       componentIds: handleRemoveChildren(),
                       action: 'inside',
+                      partId: selectedParentId,
                     })
 
                     handleCloseModal()
@@ -359,6 +426,7 @@ const MoveComponents = props => {
                     targetId: selectedOptions[0],
                     componentIds: handleRemoveChildren(),
                     action: 'below',
+                    partId: selectedParentId,
                   })
 
                   handleCloseModal()
@@ -383,6 +451,7 @@ const MoveComponents = props => {
                     targetId: selectedOptions[0],
                     componentIds: handleRemoveChildren(),
                     action: 'above',
+                    partId: selectedParentId,
                   })
 
                   handleCloseModal()

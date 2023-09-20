@@ -36,12 +36,14 @@ const BookModal = props => {
     })
   }
 
+  const closeModal = () => {
+    setIsOpen(false)
+  }
+
   return (
     <>
-      <Modal isOpen={isOpen}>
-        <ModalHeader hideModal={() => setIsOpen(false)}>
-          Add new part
-        </ModalHeader>
+      <Modal isOpen={isOpen} onClose={closeModal}>
+        <ModalHeader hideModal={closeModal}>Add new part</ModalHeader>
 
         <ModalBody>
           <DragAndDrop>
@@ -71,7 +73,7 @@ const BookModal = props => {
           <Button
             data-test-id="cancel-add-part"
             disabled={loadingAddPart}
-            onClick={() => setIsOpen(false)}
+            onClick={closeModal}
             outlined
             status="primary"
           >
