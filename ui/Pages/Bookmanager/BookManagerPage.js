@@ -18,6 +18,7 @@ import {
   gatherKeys,
   flatten,
 } from './pageHelpers'
+import { moveSearch, parseMoveSearchData } from './commonPageHelpers'
 import CurrentUserContext from '../../../app/userContext'
 
 const {
@@ -175,44 +176,7 @@ const BookManagerPage = ({
   ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
     onCompleted: rawData => {
-      const parsedData = []
-
-      rawData.searchBookComponents.results.forEach(bc => {
-        const { id, title, componentType, isDuplicate, parts, division } = bc
-        const belongsToParts = parts.length > 0
-
-        const isInDivision = division.bookComponents.results
-          .map(r => r.id)
-          .includes(bc.id)
-
-        const itemCore = {
-          id,
-          title,
-          componentType,
-          isDuplicate,
-        }
-
-        if (isInDivision) {
-          parsedData.push({
-            ...itemCore,
-            parentId: null,
-            parentTitle: null,
-            parentIsBody: true,
-          })
-        }
-
-        if (belongsToParts) {
-          bc.parts.map(p => {
-            return parsedData.push({
-              ...itemCore,
-              parentId: p.id,
-              parentTitle: p.title,
-              parentIsBody: false,
-            })
-          })
-        }
-      })
-
+      const parsedData = parseMoveSearchData(rawData)
       setSearchMoveComponentsData(parsedData)
     },
   })
@@ -463,67 +427,11 @@ const BookManagerPage = ({
     })
   }
 
-  const handleMoveSearch = ({
-    searchTerm,
-    divisionId,
-    repeatChapters,
-    autoSorted,
-    selectedRows,
-  }) => {
-    const criteria = [
-      {
-        field: 'bookId',
-        operator: {
-          eq: bookId,
-        },
-      },
-      {
-        field: 'divisionId',
-        operator: {
-          eq: divisionId,
-        },
-      },
-      {
-        or: [
-          {
-            field: 'title',
-            operator: {
-              containsAny: searchTerm,
-            },
-          },
-          {
-            field: 'title',
-            operator: {
-              contains: searchTerm,
-            },
-          },
-        ],
-      },
-      {
-        field: 'id',
-        operator: {
-          notin: selectedRows,
-        },
-      },
-    ]
-
-    if (repeatChapters || autoSorted) {
-      criteria.push({
-        field: 'componentType',
-        operator: {
-          eq: 'part',
-        },
-      })
-    }
-
-    return searchMoveComponents({
-      variables: {
-        input: {
-          search: {
-            criteria,
-          },
-        },
-      },
+  const handleMoveSearch = options => {
+    return moveSearch({
+      ...options,
+      bookId,
+      searchFn: searchMoveComponents,
     })
   }
 

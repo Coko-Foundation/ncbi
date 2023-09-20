@@ -125,6 +125,9 @@ const BookComponentPage = props => {
     prevComponent,
     searchGranthub,
     workflow,
+    onMoveSearch,
+    searchMoveComponentsData,
+    searchMoveComponentsLoading,
   } = props
 
   const { bookId, organizationId } = useParams()
@@ -270,8 +273,11 @@ const BookComponentPage = props => {
               bookComponentMetadata={bookComponentMetadata}
               handleSaveMetadata={handleSaveMetadata}
               isSaving={isSaving}
+              onMoveSearch={onMoveSearch}
               organizationId={organizationId}
               searchGranthub={searchGranthub}
+              searchMoveComponentsData={searchMoveComponentsData}
+              searchMoveComponentsLoading={searchMoveComponentsLoading}
               tabsRightComponent={
                 <RightComponent>
                   <LastUpdatedDate bookComponent={bookComponent} />

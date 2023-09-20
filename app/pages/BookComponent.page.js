@@ -1,7 +1,8 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect } from 'react'
-import { useQuery, useMutation } from '@apollo/client'
+import React, { useState, useEffect } from 'react'
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client'
 import { useHistory, useParams, useLocation } from 'react-router-dom'
+import query from '../../ui/Pages/Bookmanager/graphql'
 
 import BookComponentPage from '../../ui/Pages/Bookmanager/BookComponentPage'
 import { Spinner, Notification } from '../../ui/components'
@@ -18,6 +19,10 @@ import {
 } from '../graphql/bookComponent'
 
 import { GET_ORGANIZATION } from '../graphql/createBook'
+import {
+  moveSearch,
+  parseMoveSearchData,
+} from '../../ui/Pages/Bookmanager/commonPageHelpers'
 
 import {
   componentAPIToComponentMetadata,
@@ -30,10 +35,10 @@ const PAGE = 'bookComponent'
 
 const BookComponentManager = () => {
   const { bookId, bookComponentId, organizationId } = useParams()
-
   const { hash: partId } = useLocation()
-
   const history = useHistory()
+
+  const [searchMoveComponentsData, setSearchMoveComponentsData] = useState(null)
 
   const {
     data: bookComponentData,
@@ -134,6 +139,25 @@ const BookComponentManager = () => {
           title: 'Error',
         })
       })
+  }
+
+  const [
+    searchMoveComponents,
+    { loading: searchMoveComponentsLoading },
+  ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
+    fetchPolicy: 'no-cache',
+    onCompleted: rawData => {
+      const parsedData = parseMoveSearchData(rawData)
+      setSearchMoveComponentsData(parsedData)
+    },
+  })
+
+  const handleMoveSearch = options => {
+    return moveSearch({
+      ...options,
+      bookId,
+      searchFn: searchMoveComponents,
+    })
   }
 
   useEffect(() => {
@@ -329,9 +353,12 @@ const BookComponentManager = () => {
       loadingBookComponent={loadingBookComponent}
       loadingNewVersion={loadingNewVersion}
       nextComponent={nextPreviousData?.getNextPrevious[1]}
+      onMoveSearch={handleMoveSearch}
       onPageClick={onPageClick}
       prevComponent={nextPreviousData?.getNextPrevious[0]}
       searchGranthub={searchGranthubFn}
+      searchMoveComponentsData={searchMoveComponentsData}
+      searchMoveComponentsLoading={searchMoveComponentsLoading}
       workflow={workflow}
     />
   )
