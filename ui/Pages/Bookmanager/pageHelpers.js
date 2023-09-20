@@ -79,7 +79,9 @@ const isAllSelected = (allKeys, selectedKeys) => {
   // covers case where there are no book components
   if (allKeys.length === 0 && selectedKeys.length === 0) return false
 
-  return allKeys.toSorted().toString() === selectedKeys.toSorted().toString()
+  const allKeysCopy = [...allKeys]
+  const selectedKeysCopy = [...selectedKeys]
+  return allKeysCopy.sort().toString() === selectedKeysCopy.sort().toString()
 }
 
 const transformData = (
