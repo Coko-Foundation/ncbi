@@ -57,6 +57,10 @@ createPublish () {
   node ./scripts/triggerPublish.js --bookComponent dc1981f5-c295-4437-94d8-446a6be690c9
 }
 
+createPgBossQueue () {
+  node ./scripts/triggerPgBoss.js
+}
+
 loadJobString () {
   node ./server/services/kafkaService/consoleProducer.js --topic submit_package_receipt
   node ./server/services/kafkaService/consoleProducer.js --topic convert_word_book_chapter_receipt
@@ -225,6 +229,12 @@ while test $# -gt 0; do
     --create-publish)
       if test $# -gt 0; then
         createPublish
+      fi
+      shift
+      ;;
+    --create-pg-boss)
+      if test $# -gt 0; then
+        createPgBossQueue
       fi
       shift
       ;;

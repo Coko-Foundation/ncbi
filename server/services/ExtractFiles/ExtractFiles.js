@@ -42,22 +42,22 @@ class ExtractFiles {
       myStream.on('error', err => reject(err))
 
       myStream.on('end', async () => {
-        const filenames = this.readDir(outputZipFolder)
-
-        filenames.forEach(file => {
-          const fileKey = file.substring(
-            `${outputZipFolder}/`.length,
-            file.length,
-          )
-
-          this.files[this.notification.id][fileKey] = FileService.write({
-            filename: path.basename(file),
-            stream: fs.createReadStream(file),
-            transaction: this.transaction,
-          })
-        })
-
         try {
+          const filenames = this.readDir(outputZipFolder)
+
+          filenames.forEach(file => {
+            const fileKey = file.substring(
+              `${outputZipFolder}/`.length,
+              file.length,
+            )
+
+            this.files[this.notification.id][fileKey] = FileService.write({
+              filename: path.basename(file),
+              stream: fs.createReadStream(file),
+              transaction: this.transaction,
+            })
+          })
+
           await this.categorizeFiles(this.notification.id)
           await this.cleanExtractedFiles([filename, outputZipFolder])
           resolve(true)
