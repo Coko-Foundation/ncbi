@@ -52,8 +52,9 @@ const Footer = props => {
     updatingOrder,
   } = props
 
-  const handleReorder = ({ componentIds, targetId, action }) => {
-    onReorder(componentIds, targetId, action)
+  const handleReorder = ({ componentIds, targetId, action, partId }) => {
+    onReorder(componentIds, targetId, action, partId)
+
     setIsMoved(isMoved + 1)
     setSelectedRows([])
   }
