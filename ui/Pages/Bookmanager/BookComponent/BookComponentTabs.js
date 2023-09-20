@@ -51,6 +51,9 @@ const BookComponentTabs = props => {
     organizationId,
     searchGranthub,
     tabsRightComponent,
+    onMoveSearch,
+    searchMoveComponentsData,
+    searchMoveComponentsLoading,
   } = props
 
   if (!bookComponent) return null
@@ -157,7 +160,10 @@ const BookComponentTabs = props => {
           FeedBack={FeedBackUI}
           groupChaptersInParts={book.settings.toc.group_chapters_in_parts}
           listOfPartsOfBook={partsList}
+          onMoveSearch={onMoveSearch}
           parentPartsOfComponent={parentParts}
+          searchMoveComponentsData={searchMoveComponentsData}
+          searchMoveComponentsLoading={searchMoveComponentsLoading}
           sourceFiles={bookComponent.sourceFiles}
           sourceType={book.metadata.sourceType}
           url={bookComponent.metadata.url}

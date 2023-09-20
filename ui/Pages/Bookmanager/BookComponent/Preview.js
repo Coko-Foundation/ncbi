@@ -74,6 +74,9 @@ const Preview = ({
   enableUpload,
   sourceType = '',
   collectionSourceType = '',
+  onMoveSearch,
+  searchMoveComponentsData,
+  searchMoveComponentsLoading,
 }) => {
   const [previewLink, setLink] = useState(null)
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
@@ -392,7 +395,9 @@ const Preview = ({
                   isDisabled={!isAllowedToMove}
                   isLoading={updatingOrder}
                   key="move-book-component"
-                  listOfParts={listOfPartsOfBook}
+                  listOfParts={searchMoveComponentsData}
+                  loadingParts={searchMoveComponentsLoading}
+                  onSearch={onMoveSearch}
                   selectedBookComponents={[
                     { id: componentId, title: componentTitle },
                   ]}
