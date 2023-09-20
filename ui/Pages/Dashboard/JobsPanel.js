@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable react/prop-types */
-import React, { useContext, useState, useEffect } from 'react'
+import React, { useContext, useState } from 'react'
 import moment from 'moment'
 import styled from 'styled-components'
 import { Redirect } from 'react-router-dom'
@@ -275,7 +275,7 @@ const ChaptersPanel = () => {
   const loadedData =
     cloneDeep(
       data?.getChaptersOverview?.results.map(item => ({
-        checked: item.checked,
+        checked: selectedRows.includes(item.id),
         ...item,
       })),
     ) || []
@@ -302,6 +302,7 @@ const ChaptersPanel = () => {
             onChange={v => {
               if (!v) setSelectedStatus(null)
               if (v) setSelectedStatus(v.value)
+              setSelectedRows([])
             }}
             options={[
               { value: 'converting', label: 'Converting' },
@@ -316,29 +317,22 @@ const ChaptersPanel = () => {
       <TableWithToolbar
         data={data?.getChaptersOverview}
         noPagination
-        selectedRows={selectedRows}
-        setSelectedRows={setSelectedRows}
+        selected={selectedRows}
+        setSelected={setSelectedRows}
         tools={{
           right: [RetryBulkAction],
           left: [],
         }}
       >
-        {({
-          checkboxColumn,
-          loadedData: innerLoadedData,
-          selectedRows: inerSelectedRows,
-          setSelectedRows: inerSetSelctedRows,
-        }) => {
-          useEffect(() => {
-            inerSelectedRows.length > 0 && setSelectedRows(inerSelectedRows)
-          }, [inerSelectedRows])
+        {props => {
+          const { checkboxColumn } = props
 
           return (
             <Table
               columns={[checkboxColumn].concat(columns)}
               headerHeight={40}
               key="usersPage"
-              loadedData={innerLoadedData}
+              loadedData={loadedData}
               loading={loading}
               onColumnClick={col => {
                 if (col.dataKey === 'id') col.event.stopPropagation()
