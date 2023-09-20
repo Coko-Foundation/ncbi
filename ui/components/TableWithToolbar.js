@@ -34,8 +34,12 @@ export default ({
     ? useCustomQuery(query)
     : [null, [null, null]]
 
-  const [selectedRows, setSelectedRows] =
-    selected && setSelected ? [selected, setSelected] : useState(selected || [])
+  let [selectedRows, setSelectedRows] = useState(selected || [])
+
+  if (selected && setSelected) {
+    selectedRows = selected
+    setSelectedRows = setSelected
+  }
 
   const useDataFromProps = !query && dataFromProps
 
@@ -93,7 +97,7 @@ export default ({
     if (Array.isArray(item)) {
       const itemIds = item.map(tm => tm.id)
 
-      if (item[0].checked) {
+      if (item[0]?.checked) {
         const addSelectedRow = selectedRows.concat(itemIds)
         setSelectedRows([...new Set(addSelectedRow)])
       } else {
