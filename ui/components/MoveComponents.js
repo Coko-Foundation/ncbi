@@ -206,7 +206,7 @@ const MoveComponents = props => {
   }
 
   const getChildrenIds = parentComponent => {
-    if (!parentComponent?.children?.length) {
+    if (!parentComponent.children?.length) {
       return []
     }
 
