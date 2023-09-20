@@ -38,6 +38,7 @@ const {
   CONVERT_SUBSCRIPTION,
   OBJECT_UPDATE_SUBSCRIPTION,
   NEW_PART,
+  UPDATE_BOOK,
 } = query
 
 const PAGE_SIZE = 100
@@ -131,12 +132,9 @@ const BookManagerPage = ({
     },
   })
 
-  const { data: organizationData, loading: organizationLoading } = useQuery(
-    GET_ORGANIZATION,
-    {
-      variables: { id: organizationId },
-    },
-  )
+  const { data: organizationData } = useQuery(GET_ORGANIZATION, {
+    variables: { id: organizationId },
+  })
 
   const bookOrganizationId = book?.organisation.id
   const differentOrganizations = organizationId !== bookOrganizationId
@@ -239,6 +237,11 @@ const BookManagerPage = ({
 
   const [addPart, { loading: loadingAddPart }] = useMutation(
     NEW_PART,
+    mutationOptions,
+  )
+
+  const [updateBook, { loading: loadingUpdateBook }] = useMutation(
+    UPDATE_BOOK,
     mutationOptions,
   )
   // #endregion mutations
@@ -615,6 +618,23 @@ const BookManagerPage = ({
         })
       })
   }
+
+  const handleUpdateBook = input => {
+    return updateBook({
+      variables: {
+        id: bookId,
+        input,
+      },
+    }).catch(err => {
+      console.error(err)
+
+      Notification({
+        message: `Could not update - ${err.message}`,
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+  }
   // #endregion handlers
 
   if (loading) return <Spinner label="Loading book..." pageLoader />
@@ -723,6 +743,7 @@ const BookManagerPage = ({
           !searchMetadata ||
           !searchResults
         }
+        loadingUpdateBook={loadingUpdateBook}
         moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
         onAddPart={handleAddPart}
         onAfterSearchAction={handleAfterSearchAction}
@@ -736,9 +757,8 @@ const BookManagerPage = ({
         onSearch={handleSearch}
         onSubmit={handleSubmit}
         onTabChange={handleTabChange}
+        onUpdateBook={handleUpdateBook}
         onUpdateOrder={handleUpdateOrder}
-        // organizationData={organizationData}
-        organizationLoading={organizationLoading}
         pageSize={PAGE_SIZE}
         publishing={publishing}
         reconvertingBc={reconvertingBc}

@@ -1106,12 +1106,63 @@ const UPDATE_BOOK = gql`
             startYear
             endMonth
             endYear
-      }
+          }
         }
         pub_loc
         pub_name
         sourceType
         volume
+      }
+      settings {
+        alternateVersionsPdf
+        alternateVersionsPdfBook
+        approvalOrgAdminEditor
+        approvalPreviewer
+        bookLevelAffiliationStyle
+        bookLevelLinks
+        bookLevelLinksMarkdown
+        chapterIndependently
+        chapterLevelAffiliationStyle
+        citationSelfUrl
+        citationType
+        createPdf
+        createVersionLink
+        createWholebookPdf
+        displayObjectsLocation
+        footnotesDecimal
+        formatChapterDate
+        formatPublicationDate
+        indexChaptersInPubmed
+        indexInPubmed
+        multiplePublishedVersions
+        publisher {
+          id
+          name
+        }
+        publisherUrl
+        questionAnswerStyle
+        referenceListStyle
+        specialPublisherLinkText
+        specialPublisherLinkUrl
+        toc {
+          add_body_to_parts
+          allTitle
+          contributors
+          documentHistory
+          group_chapters_in_parts
+          order_chapters_by
+          subtitle
+          tocMaxDepth
+        }
+        tocExpansionLevel
+        UKPMC
+        versionLinkText
+        versionLinkUri
+        xrefAnchorStyle
+        # publisher
+        # qaStatus
+        # releaseStatus
+        # supportMultiplePublishedVersions
       }
     }
   }
