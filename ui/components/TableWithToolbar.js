@@ -23,6 +23,7 @@ export default ({
   pushRightAfter,
   query,
   selected,
+  setSelected,
   target,
   toolBarProps,
   tools,
@@ -33,7 +34,8 @@ export default ({
     ? useCustomQuery(query)
     : [null, [null, null]]
 
-  const [selectedRows, setSelectedRows] = useState(selected || [])
+  const [selectedRows, setSelectedRows] =
+    selected && setSelected ? [selected, setSelected] : useState(selected || [])
 
   const useDataFromProps = !query && dataFromProps
 
