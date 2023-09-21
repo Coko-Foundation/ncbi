@@ -659,7 +659,6 @@ const GET_BOOK_USERS = gql`
 // # ${BOOK_COMPONENT_BOOK}
 const GET_BOOK = gql`
   ${COMPONENT_FILE}
-  ${BOOK_COMPONENT_BOOK}
   
   query getBook($id: ID!) {
     getBook(id: $id) {
@@ -790,9 +789,9 @@ const GET_BOOK = gql`
           name
         }
       }
-      bookComponents {
-        ...bookComponentBook
-      }
+      # bookComponents {
+      #   ...bookComponentBook
+      # }
       toc {
         id
         updated
@@ -841,7 +840,7 @@ const GET_BOOK = gql`
         #     ...bookComponentBook
         #   }
         # }
-        fullBookComponents
+        # fullBookComponents
         label
       }
       settings {
