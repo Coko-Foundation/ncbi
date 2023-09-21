@@ -20,6 +20,8 @@ import {
   Checkbox,
 } from './common'
 
+import Notification from './Notification'
+
 import {
   MoveComponents as MoveIcon,
   RepeatComponents as RepeatIcon,
@@ -205,6 +207,23 @@ const MoveComponents = props => {
     setCollapsed(newVal)
   }
 
+  const handleReorder = async action => {
+    await onReorder({
+      targetId: selectedOptions[0],
+      componentIds: handleRemoveChildren(),
+      action,
+      partId: selectedParentId,
+    })
+
+    Notification({
+      message: 'Items moved successfully',
+      type: 'success',
+      title: 'Success',
+    })
+
+    handleCloseModal()
+  }
+
   const getChildrenIds = parentComponent => {
     if (!parentComponent.children.length) {
       return []
@@ -361,7 +380,9 @@ const MoveComponents = props => {
               <br />
 
               <ResultsWrapper>
-                {loadingParts && <Spinner label="Searching..." />}
+                {loadingParts && showSearchResults && (
+                  <Spinner label="Searching..." />
+                )}
 
                 {!loadingParts && showSearchResults && (
                   <ResultsLabel>
@@ -468,16 +489,7 @@ const MoveComponents = props => {
                       .filter(p => p.componentType === 'part')
                       .find(pL => pL.id === selectedOptions[0])
                   }
-                  onClick={async () => {
-                    await onReorder({
-                      targetId: selectedOptions[0],
-                      componentIds: handleRemoveChildren(),
-                      action: 'inside',
-                      partId: selectedParentId,
-                    })
-
-                    handleCloseModal()
-                  }}
+                  onClick={() => handleReorder('inside')}
                   status="primary"
                   title="Select one or more parts to save"
                 >
@@ -496,16 +508,7 @@ const MoveComponents = props => {
                     divisionId === bodyId &&
                     !(onlyPartsSelected || allSelectedChildrenHaveParents))
                 }
-                onClick={async () => {
-                  await onReorder({
-                    targetId: selectedOptions[0],
-                    componentIds: handleRemoveChildren(),
-                    action: 'below',
-                    partId: selectedParentId,
-                  })
-
-                  handleCloseModal()
-                }}
+                onClick={() => handleReorder('below')}
                 status="primary"
                 title="Select one or more parts to save"
               >
@@ -523,16 +526,7 @@ const MoveComponents = props => {
                     divisionId === bodyId &&
                     !(onlyPartsSelected || allSelectedChildrenHaveParents))
                 }
-                onClick={async () => {
-                  await onReorder({
-                    targetId: selectedOptions[0],
-                    componentIds: handleRemoveChildren(),
-                    action: 'above',
-                    partId: selectedParentId,
-                  })
-
-                  handleCloseModal()
-                }}
+                onClick={() => handleReorder('above')}
                 status="primary"
                 title="Select one or more parts to save"
               >
