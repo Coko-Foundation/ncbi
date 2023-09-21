@@ -120,12 +120,14 @@ const BookComponentPage = props => {
     loadingBook,
     loadingBookComponent,
     loadingNewVersion,
+    moveLoading,
     nextComponent,
     onPageClick,
     prevComponent,
     searchGranthub,
     workflow,
     onMoveSearch,
+    onReorder,
     searchMoveComponentsData,
     searchMoveComponentsLoading,
   } = props
@@ -273,7 +275,9 @@ const BookComponentPage = props => {
               bookComponentMetadata={bookComponentMetadata}
               handleSaveMetadata={handleSaveMetadata}
               isSaving={isSaving}
+              moveLoading={moveLoading}
               onMoveSearch={onMoveSearch}
+              onReorder={onReorder}
               organizationId={organizationId}
               searchGranthub={searchGranthub}
               searchMoveComponentsData={searchMoveComponentsData}

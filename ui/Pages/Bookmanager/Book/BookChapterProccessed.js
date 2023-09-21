@@ -570,7 +570,6 @@ const BookManagerPage = props => {
             searchResults={searchResults}
             selectAll={selectAll}
             selectedRows={selectedRows}
-            setSelectedRows={setSelectedRows}
             showPartContent={showPartContent}
             treeData={treeData}
           />
