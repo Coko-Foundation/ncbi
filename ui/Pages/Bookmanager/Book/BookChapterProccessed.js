@@ -161,6 +161,7 @@ const BookManagerPage = props => {
     loadingDivision,
     loadingRepeat,
     loadingSearchResults,
+    loadingUpdateBook,
     moveLoading,
     onAddPart,
     onAfterSearchAction,
@@ -174,9 +175,8 @@ const BookManagerPage = props => {
     onSearch,
     onSubmit,
     onTabChange,
+    onUpdateBook,
     onUpdateOrder,
-    // organizationData,
-    organizationLoading,
     pageSize,
     publishing,
     reconvertingBc,
@@ -526,8 +526,9 @@ const BookManagerPage = props => {
         chapterIndependently={chapterIndependently}
         collectionOptions={collectionOptions}
         history={history}
+        loadingUpdateBook={loadingUpdateBook}
+        onUpdateBook={onUpdateBook}
         organizationId={organizationId}
-        organizationLoading={organizationLoading}
         tocComponent={tocComponent}
         workflow={workflow}
       />

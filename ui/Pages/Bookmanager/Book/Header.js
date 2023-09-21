@@ -13,13 +13,14 @@ import PermissionsGate from '../../../common/PermissionsGate'
 const Header = props => {
   const {
     book,
-    collectionOptions,
-    organizationLoading,
-    tocComponent,
-    organizationId,
-    workflow,
     chapterIndependently,
+    collectionOptions,
     history,
+    loadingUpdateBook,
+    onUpdateBook,
+    organizationId,
+    tocComponent,
+    workflow,
   } = props
 
   return (
@@ -34,7 +35,8 @@ const Header = props => {
             <BookSettings
               book={book}
               collectionOptions={collectionOptions}
-              loading={organizationLoading}
+              loadingUpdateBook={loadingUpdateBook}
+              onUpdateBook={onUpdateBook}
             />
           </PermissionsGate>
 
