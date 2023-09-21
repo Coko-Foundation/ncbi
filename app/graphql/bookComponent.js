@@ -1501,6 +1501,30 @@ const COMMENTS_SUBSCRIPTION = gql`
   }
 `
 
+const MOVE_ABOVE = gql`
+  mutation MoveAbove($input: MoveRelativeInput!) {
+    moveAbove(input: $input) {
+      id
+    }
+  }
+`
+
+const MOVE_BELOW = gql`
+  mutation MoveBelow($input: MoveRelativeInput!) {
+    moveBelow(input: $input) {
+      id
+    }
+  }
+`
+
+const MOVE_INSIDE = gql`
+  mutation MoveInside($input: MoveComponentInput!) {
+    moveInsidePart(input: $input) {
+      id
+    }
+  }
+`
+
 export {
   UPDATE_BOOK_COMPONENT,
   UPDATE_BOOK_COMPONENTS,
@@ -1533,4 +1557,7 @@ export {
   GET_BOOK_VERSIONS,
   GET_NEXT_PREVIOUS_BOOK_COMPONENT,
   GET_BOOK_USERS_OPTIMIZED,
+  MOVE_ABOVE,
+  MOVE_BELOW,
+  MOVE_INSIDE,
 }

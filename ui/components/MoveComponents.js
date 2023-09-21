@@ -211,6 +211,10 @@ const MoveComponents = props => {
   }
 
   const handleRemoveChildren = () => {
+    if (selectedBookComponents.length === 1) {
+      return [selectedBookComponents[0].id]
+    }
+
     const childrenIds = selectedBookComponents
       .map(bc => getChildrenIds(bc))
       .flat(1)
@@ -261,6 +265,10 @@ const MoveComponents = props => {
   }
 
   const onlyPartsSelected = selectedBookComponents.every(bc => bc.isPart)
+
+  const allSelectedChildrenHaveParents = selectedBookComponents
+    .filter(f => !f.isPart)
+    .every(c => c.parentId)
 
   return (
     <>
@@ -392,7 +400,7 @@ const MoveComponents = props => {
                   partsList.map(item => {
                     return (
                       <Result
-                        key={item.id}
+                        key={item.key}
                         onClick={() => handleSelectPart(item.id, item.parentId)}
                         selected={
                           selectedOptions.includes(item.id) &&
@@ -492,7 +500,9 @@ const MoveComponents = props => {
                   selectedOptions.length < 1 ||
                   !selectedOptions[0] ||
                   selectedOptions[0] === bodyId ||
-                  (autoSorted && divisionId === bodyId && !onlyPartsSelected)
+                  (autoSorted &&
+                    divisionId === bodyId &&
+                    !(onlyPartsSelected || allSelectedChildrenHaveParents))
                 }
                 onClick={async () => {
                   await onReorder({
@@ -517,7 +527,9 @@ const MoveComponents = props => {
                   selectedOptions.length < 1 ||
                   !selectedOptions[0] ||
                   selectedOptions[0] === bodyId ||
-                  (autoSorted && divisionId === bodyId && !onlyPartsSelected)
+                  (autoSorted &&
+                    divisionId === bodyId &&
+                    !(onlyPartsSelected || allSelectedChildrenHaveParents))
                 }
                 onClick={async () => {
                   await onReorder({
