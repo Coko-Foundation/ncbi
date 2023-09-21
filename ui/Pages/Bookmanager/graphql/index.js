@@ -656,9 +656,9 @@ const GET_BOOK_USERS = gql`
   }
 `
 
-// # ${BOOK_COMPONENT_BOOK}
 const GET_BOOK = gql`
   ${COMPONENT_FILE}
+  ${BOOK_COMPONENT_BOOK}
   
   query getBook($id: ID!) {
     getBook(id: $id) {
