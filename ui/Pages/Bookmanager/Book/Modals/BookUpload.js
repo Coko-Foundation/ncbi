@@ -136,7 +136,7 @@ export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [isUploadEnabled, setUpload] = useState(false)
-  const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE)
+  const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE_OPTIMIZED)
   const { s } = useContext(ConstantsContext)
 
   const conversionBulkFinished =

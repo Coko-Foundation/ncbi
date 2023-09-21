@@ -134,7 +134,7 @@ const bookComponentCore = `
       results {
         id
         title
-	    }
+      }
     }
   }
   hasWarnings
@@ -814,7 +814,7 @@ const GET_BOOK = gql`
         bookComponents {
           results {
             id
-		      }
+          }
         }
         title
       #   updated
@@ -1296,6 +1296,28 @@ const UPLOAD_CONVERT_FILE = gql`
         id
         label
         fullBookComponents
+      }
+    }
+  }
+`
+
+const UPLOAD_CONVERT_FILE_OPTIMIZED = gql`
+  mutation uploadConvertFiles(
+    $files: [FileUploadInput!]
+    $id: ID!
+    $versionName: Int
+    $category: String!
+  ) {
+    uploadConvertFiles(
+      files: $files
+      id: $id
+      versionName: $versionName
+      category: $category
+    ) {
+      id
+      title
+      bookComponents {
+        id
       }
     }
   }
@@ -2145,6 +2167,7 @@ export default {
   UPDATE_ISSUE,
   UPDATETAGFILE,
   UPLOAD_CONVERT_FILE,
+  UPLOAD_CONVERT_FILE_OPTIMIZED,
   UPLOAD_FILE,
   UPLOAD_PROGRESS,
 }
