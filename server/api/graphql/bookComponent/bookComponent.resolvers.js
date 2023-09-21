@@ -110,7 +110,7 @@ const searchBookComponents = async (_, { input }, ctx) => {
         token = `${token}.`
       }
 
-      orCondition.push({ field: 'alias', operator: { contains: token } })
+      orCondition.push({ field: 'alias', operator: { beginsWith: token } })
     })
 
     filter.push({ or: orCondition })
