@@ -14,7 +14,7 @@ import PermissionsGate from '../../../common/PermissionsGate'
 import FeedBack from './FeedBack'
 import ErrorsHelp from './ErrorsHelp'
 import { getBookComponentReviewResponse } from '../../../common/utils'
-import { bodyPartsList, selectedParentParts } from '../bookManagerFunctions'
+import { selectedParentParts } from '../bookManagerFunctions'
 
 const Wrapper = styled.div`
   display: flex;
@@ -53,6 +53,7 @@ const BookComponentTabs = props => {
     tabsRightComponent,
     onMoveSearch,
     onReorder,
+    partsList,
     moveLoading,
     searchMoveComponentsData,
     searchMoveComponentsLoading,
@@ -94,8 +95,6 @@ const BookComponentTabs = props => {
     component: bookComponent,
     bookTeams: book.teams,
   })
-
-  const partsList = book && bodyPartsList(book)
 
   const parentParts = selectedParentParts({
     book,

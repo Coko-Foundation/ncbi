@@ -699,6 +699,7 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
         id
         fullBookComponents
         label
+        partsNested
       }
       settings {
         alternateVersionsPdf

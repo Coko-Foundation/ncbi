@@ -261,6 +261,9 @@ const BookComponentManager = () => {
   const workflow = book?.workflow
   // const isWord = workflow === 'word'
 
+  const division = book?.divisions.find(d => d.id === bookComponent?.divisionId)
+  const partsList = division ? JSON.parse(division?.partsNested) : []
+
   const filename = bookComponent?.metadata?.filename
   const isPart = bookComponent?.componentType === 'part'
 
@@ -405,6 +408,7 @@ const BookComponentManager = () => {
       onMoveSearch={handleMoveSearch}
       onPageClick={onPageClick}
       onReorder={handleReorder}
+      partsList={partsList}
       prevComponent={nextPreviousData?.getNextPrevious[0]}
       searchGranthub={searchGranthubFn}
       searchMoveComponentsData={searchMoveComponentsData}
