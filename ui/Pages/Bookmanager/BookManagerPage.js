@@ -113,7 +113,8 @@ const BookManagerPage = ({
 
   const book = data?.getBook
 
-  const currentDivisionId = book?.divisions.find(d => d.label === activeTab).id
+  const currentDivision = book?.divisions.find(d => d.label === activeTab)
+  const currentDivisionId = currentDivision?.id
 
   const {
     data: divisionData,
@@ -639,6 +640,8 @@ const BookManagerPage = ({
     backMatter,
   }
 
+  const currentDivisionNestedParts = JSON.parse(currentDivision.partsNested)
+
   const bodyDivisionId = body.id
 
   const chapterProcessedSourceType = collection
@@ -709,7 +712,6 @@ const BookManagerPage = ({
         data={data}
         divisions={divisions}
         divisionsMap={divisionsMap}
-        // groupChaptersInParts={groupChaptersInParts}
         isSubmitting={isSubmitting}
         loadingAddPart={loadingAddPart}
         loadingDivision={
@@ -739,6 +741,7 @@ const BookManagerPage = ({
         onUpdateBook={handleUpdateBook}
         onUpdateOrder={handleUpdateOrder}
         pageSize={PAGE_SIZE}
+        partsList={currentDivisionNestedParts}
         publishing={publishing}
         reconvertingBc={reconvertingBc}
         searchMetadata={searchMetadata}
