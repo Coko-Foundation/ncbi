@@ -42,6 +42,7 @@ const flatten = data => {
     if (current.disabled) return accumulated // see note above
 
     const { children, ...clean } = current
+    clean.children = []
     let newItems = [clean]
 
     if (children && children.length > 0) {
