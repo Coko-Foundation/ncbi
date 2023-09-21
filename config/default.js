@@ -73,7 +73,7 @@ module.exports = {
     logger,
     pool: {
       idleTimeoutMillis: 20000,
-      max: 10,
+      max: 20,
       min: 0,
       createTimeoutMillis: 30000,
       acquireTimeoutMillis: 300000,

@@ -31,7 +31,12 @@ const test = async () => {
       },
       message: 'data',
     },
-    files: [{ local: '/tmp/test.json', remote: `test.json` }],
+    files: [
+      {
+        local: '/tmp/package-unzip-fb13d25d-2417-4758-912f-2f0d05fbce5e.zip',
+        remote: `test.json`,
+      },
+    ],
   })
 }
 
