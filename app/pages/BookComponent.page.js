@@ -257,6 +257,12 @@ const BookComponentManager = () => {
   // const { prevComp, nextComp } = flatOrderedBookComponents
   const bookComponent = bookComponentData?.getBookComponent
 
+  const currentDivision = bookComponent?.division
+
+  const currentDivisionNestedParts = currentDivision
+    ? JSON.parse(currentDivision.partsNested)
+    : []
+
   const isMultiChapterBook = book?.settings.chapterIndependently
   const workflow = book?.workflow
   // const isWord = workflow === 'word'
@@ -391,6 +397,7 @@ const BookComponentManager = () => {
       bookComponentVersionsCount={bookComponentVersionsCount}
       collectionOptions={collectionOptions}
       createNewBookcomponentVersion={createNewBookcomponentVersion}
+      currentDivisionNestedParts={currentDivisionNestedParts}
       filename={filename}
       handleSaveMetadata={handleSaveMetadata}
       iconName={iconName}

@@ -111,6 +111,7 @@ const BookComponentPage = props => {
     bookComponentVersionsCount,
     createNewBookcomponentVersion,
     collectionOptions,
+    currentDivisionNestedParts,
     filename,
     handleSaveMetadata,
     iconName,
@@ -273,6 +274,7 @@ const BookComponentPage = props => {
               book={book}
               bookComponent={bookComponent}
               bookComponentMetadata={bookComponentMetadata}
+              currentDivisionNestedParts={currentDivisionNestedParts}
               handleSaveMetadata={handleSaveMetadata}
               isSaving={isSaving}
               moveLoading={moveLoading}
