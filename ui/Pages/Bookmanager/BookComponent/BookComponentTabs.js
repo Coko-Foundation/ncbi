@@ -52,6 +52,8 @@ const BookComponentTabs = props => {
     searchGranthub,
     tabsRightComponent,
     onMoveSearch,
+    onReorder,
+    moveLoading,
     searchMoveComponentsData,
     searchMoveComponentsLoading,
   } = props
@@ -160,7 +162,9 @@ const BookComponentTabs = props => {
           FeedBack={FeedBackUI}
           groupChaptersInParts={book.settings.toc.group_chapters_in_parts}
           listOfPartsOfBook={partsList}
+          moveLoading={moveLoading}
           onMoveSearch={onMoveSearch}
+          onReorder={onReorder}
           parentPartsOfComponent={parentParts}
           searchMoveComponentsData={searchMoveComponentsData}
           searchMoveComponentsLoading={searchMoveComponentsLoading}

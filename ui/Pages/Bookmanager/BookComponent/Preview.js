@@ -65,6 +65,7 @@ const Preview = ({
   bookBodyDivision,
   groupChaptersInParts,
   listOfPartsOfBook,
+  moveLoading,
   canPublish,
   workflow,
   parentPartsOfComponent,
@@ -77,6 +78,7 @@ const Preview = ({
   onMoveSearch,
   searchMoveComponentsData,
   searchMoveComponentsLoading,
+  onReorder,
 }) => {
   const [previewLink, setLink] = useState(null)
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
@@ -126,6 +128,10 @@ const Preview = ({
     } else {
       setBookSourceTypeModalIsOpen(true)
     }
+  }
+
+  const handleReorder = ({ componentIds, targetId, action, partId }) => {
+    onReorder(componentIds, targetId, action, partId)
   }
 
   const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
@@ -392,11 +398,13 @@ const Preview = ({
               <PermissionsGate scopes={['order-by-drag-drop', 'move-book-to']}>
                 <MoveComponents
                   bodyId={bodyDivisionId}
+                  groupInParts={groupChaptersInParts}
                   isDisabled={!isAllowedToMove}
                   isLoading={updatingOrder}
                   key="move-book-component"
                   listOfParts={searchMoveComponentsData}
-                  loadingParts={searchMoveComponentsLoading}
+                  loadingParts={searchMoveComponentsLoading || moveLoading}
+                  onReorder={handleReorder}
                   onSearch={onMoveSearch}
                   selectedBookComponents={[
                     { id: componentId, title: componentTitle },

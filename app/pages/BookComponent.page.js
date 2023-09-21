@@ -16,10 +16,14 @@ import {
   GET_NEXT_PREVIOUS_BOOK_COMPONENT,
   OBJECT_UPDATE_SUBSCRIPTION,
   GET_BOOK_USERS_OPTIMIZED,
+  MOVE_ABOVE,
+  MOVE_BELOW,
+  MOVE_INSIDE,
 } from '../graphql/bookComponent'
 
 import { GET_ORGANIZATION } from '../graphql/createBook'
 import {
+  handleComponentReorder,
   moveSearch,
   parseMoveSearchData,
 } from '../../ui/Pages/Bookmanager/commonPageHelpers'
@@ -99,6 +103,38 @@ const BookComponentManager = () => {
     differentOrganizations,
   })
 
+  const mutationOptions = {
+    refetchQueries: [
+      {
+        query: GET_BOOK_COMPONENT,
+        variables: { id: bookComponentId },
+      },
+      {
+        query: GET_NEXT_PREVIOUS_BOOK_COMPONENT,
+        variables: { id: bookComponentId, partId: partId.substring(1) },
+      },
+      {
+        query: GET_BOOK_USERS_OPTIMIZED,
+        variables: { id: bookId },
+      },
+    ],
+  }
+
+  const [moveAbove, { loading: moveAboveLoading }] = useMutation(
+    MOVE_ABOVE,
+    mutationOptions,
+  )
+
+  const [moveBelow, { loading: moveBelowLoading }] = useMutation(
+    MOVE_BELOW,
+    mutationOptions,
+  )
+
+  const [moveInside, { loading: moveInsideLoading }] = useMutation(
+    MOVE_INSIDE,
+    mutationOptions,
+  )
+
   const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
     NEW_BOOK_COMPONENT_VERSION,
   )
@@ -158,6 +194,18 @@ const BookComponentManager = () => {
       bookId,
       searchFn: searchMoveComponents,
     })
+  }
+
+  const handleReorder = (dragId, dropId, actionType, parentPartId = null) => {
+    return handleComponentReorder(
+      dragId,
+      dropId,
+      actionType,
+      parentPartId,
+      moveAbove,
+      moveInside,
+      moveBelow,
+    )
   }
 
   useEffect(() => {
@@ -352,9 +400,11 @@ const BookComponentManager = () => {
       loadingBook={loadingBook}
       loadingBookComponent={loadingBookComponent}
       loadingNewVersion={loadingNewVersion}
+      moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
       nextComponent={nextPreviousData?.getNextPrevious[1]}
       onMoveSearch={handleMoveSearch}
       onPageClick={onPageClick}
+      onReorder={handleReorder}
       prevComponent={nextPreviousData?.getNextPrevious[0]}
       searchGranthub={searchGranthubFn}
       searchMoveComponentsData={searchMoveComponentsData}

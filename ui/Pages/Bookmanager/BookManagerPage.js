@@ -18,7 +18,11 @@ import {
   gatherKeys,
   flatten,
 } from './pageHelpers'
-import { moveSearch, parseMoveSearchData } from './commonPageHelpers'
+import {
+  handleComponentReorder,
+  moveSearch,
+  parseMoveSearchData,
+} from './commonPageHelpers'
 import CurrentUserContext from '../../../app/userContext'
 
 const {
@@ -393,41 +397,16 @@ const BookManagerPage = ({
     setChangingSearchPage(false)
   }
 
-  const handleReorder = (dragId, dropId, actionType, partId = null) => {
-    // console.log(`Move ${dragId} ${actionType} ${dropId}`)
-
-    const actionTypeValues = ['above', 'below', 'inside']
-
-    if (!actionType || !actionTypeValues.includes(actionType)) {
-      console.error(`Hanlde reorder: Invalid action type "${actionType}"`)
-      return null
-    }
-
-    const variables = {
-      variables: {
-        input: {
-          componentIds: Array.isArray(dragId) ? dragId : [dragId],
-          targetId: dropId,
-          ...(actionType !== 'inside' && { partId }),
-        },
-      },
-    }
-
-    let mutationToRun
-
-    if (actionType === 'above') mutationToRun = moveAbove
-    if (actionType === 'inside') mutationToRun = moveInside
-    if (actionType === 'below') mutationToRun = moveBelow
-
-    return mutationToRun(variables).catch(res => {
-      console.error(res)
-
-      Notification({
-        message: 'Could not update',
-        type: 'danger',
-        title: 'Error',
-      })
-    })
+  const handleReorder = (dragId, dropId, actionType, parentPartId = null) => {
+    return handleComponentReorder(
+      dragId,
+      dropId,
+      actionType,
+      parentPartId,
+      moveAbove,
+      moveInside,
+      moveBelow,
+    )
   }
 
   const handleMoveSearch = options => {

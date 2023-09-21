@@ -85,6 +85,7 @@ const parseMoveSearchData = data => {
     if (isInDivision) {
       parsedData.push({
         ...itemCore,
+        key: id,
         parentId: null,
         parentTitle: null,
         parentIsBody: true,
@@ -95,6 +96,7 @@ const parseMoveSearchData = data => {
       bc.parts.map(p => {
         return parsedData.push({
           ...itemCore,
+          key: `${p.id}.${id}`,
           parentId: p.id,
           parentTitle: p.title,
           parentIsBody: false,
@@ -106,4 +108,49 @@ const parseMoveSearchData = data => {
   return parsedData
 }
 
-export { moveSearch, parseMoveSearchData }
+const handleComponentReorder = (
+  dragId,
+  dropId,
+  actionType,
+  partId,
+  moveAbove,
+  moveInside,
+  moveBelow,
+) => {
+  // console.log(`Move ${dragId} ${actionType} ${dropId}`)
+
+  const actionTypeValues = ['above', 'below', 'inside']
+
+  if (!actionType || !actionTypeValues.includes(actionType)) {
+    console.error(`Hanlde reorder: Invalid action type "${actionType}"`)
+    return null
+  }
+
+  const variables = {
+    variables: {
+      input: {
+        componentIds: Array.isArray(dragId) ? dragId : [dragId],
+        targetId: dropId,
+        ...(actionType !== 'inside' && { partId }),
+      },
+    },
+  }
+
+  let mutationToRun
+
+  if (actionType === 'above') mutationToRun = moveAbove
+  if (actionType === 'inside') mutationToRun = moveInside
+  if (actionType === 'below') mutationToRun = moveBelow
+
+  return mutationToRun(variables).catch(res => {
+    console.error(res)
+
+    Notification({
+      message: 'Could not update',
+      type: 'danger',
+      title: 'Error',
+    })
+  })
+}
+
+export { moveSearch, parseMoveSearchData, handleComponentReorder }
