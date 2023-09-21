@@ -123,6 +123,7 @@ const BookComponentPage = props => {
     moveLoading,
     nextComponent,
     onPageClick,
+    partsList,
     prevComponent,
     searchGranthub,
     workflow,
@@ -279,6 +280,7 @@ const BookComponentPage = props => {
               onMoveSearch={onMoveSearch}
               onReorder={onReorder}
               organizationId={organizationId}
+              partsList={partsList}
               searchGranthub={searchGranthub}
               searchMoveComponentsData={searchMoveComponentsData}
               searchMoveComponentsLoading={searchMoveComponentsLoading}
