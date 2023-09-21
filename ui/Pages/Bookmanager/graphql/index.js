@@ -789,9 +789,9 @@ const GET_BOOK = gql`
           name
         }
       }
-      # bookComponents {
-      #   ...bookComponentBook
-      # }
+      bookComponents {
+        ...bookComponentBook
+      }
       toc {
         id
         updated
@@ -840,7 +840,7 @@ const GET_BOOK = gql`
         #     ...bookComponentBook
         #   }
         # }
-        # fullBookComponents
+        fullBookComponents
         label
       }
       settings {

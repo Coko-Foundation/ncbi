@@ -33,20 +33,20 @@ const Footer = props => {
     handleReloadPreview,
     handleSubmit,
     isAllowedToMoveChapters,
-    // isAllowedToRepeatChapters,
+    isAllowedToRepeatChapters,
     isDisabledSubmit,
     isMoved,
     isOrderedManually,
     isSubmitting,
-    // loadingRepeat,
+    loadingRepeat,
     moveLoading,
     onMoveSearch,
     onReorder,
     pageSize,
-    // partsList,
+    partsList,
     publishing,
     reconvertingBc,
-    // repeatChapters,
+    repeatChapters,
     searchMoveComponentsData,
     searchMoveComponentsLoading,
     searchOrFilterActive,
@@ -148,7 +148,7 @@ const Footer = props => {
               </PermissionsGate>
             )}
 
-            {/* {groupChaptersInParts && activeTab === 'body' && (
+            {groupChaptersInParts && activeTab === 'body' && (
               <PermissionsGate scopes={['repeat-book-to']}>
                 <MoveComponents
                   bodyId={bodyDivisionId}
@@ -166,7 +166,7 @@ const Footer = props => {
                   }}
                 />
               </PermissionsGate>
-            )} */}
+            )}
           </ButtonGroup>
         }
         middleComponent={
