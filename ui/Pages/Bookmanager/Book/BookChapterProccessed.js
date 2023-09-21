@@ -21,7 +21,7 @@ import Actions from './Actions'
 import Footer from './Footer'
 import Components from './Components'
 import { isAllSelected } from '../pageHelpers'
-// import { selectedParentParts, bodyPartsList } from '../bookManagerFunctions'
+// import { selectedParentParts } from '../bookManagerFunctions'
 
 // #region styled
 const Root = styled.div`
@@ -155,7 +155,6 @@ const BookManagerPage = props => {
     data,
     divisions,
     divisionsMap,
-    // groupChaptersInParts,
     isSubmitting,
     loadingAddPart,
     loadingDivision,
@@ -178,6 +177,7 @@ const BookManagerPage = props => {
     onUpdateBook,
     onUpdateOrder,
     pageSize,
+    partsList,
     publishing,
     reconvertingBc,
     searchMetadata,
@@ -338,13 +338,11 @@ const BookManagerPage = props => {
   //   bookComponentId: selectedRows.length === 1 && selectedRows[0].id,
   // })
 
-  // const isAllowedToRepeatChapters =
-  //   selectedRows.length === 1 &&
-  //   isAllowedToMoveChapters &&
-  //   parentParts.length > 0 &&
-  //   !selectedRows[0].isPart
-
-  // const partsList = data?.getBook && bodyPartsList(data.getBook)
+  const isAllowedToRepeatChapters =
+    selectedRows.length === 1 &&
+    isAllowedToMoveChapters &&
+    // parentParts.length > 0 &&
+    !selectedRows[0].isPart
 
   const canPublishBc =
     canPublishMultiple({
@@ -593,7 +591,7 @@ const BookManagerPage = props => {
         handleReloadPreview={handleReloadPreview}
         handleSubmit={handleSubmit}
         isAllowedToMoveChapters={isAllowedToMoveChapters}
-        // isAllowedToRepeatChapters={isAllowedToRepeatChapters}
+        isAllowedToRepeatChapters={isAllowedToRepeatChapters}
         isDisabledSubmit={isDisabledSubmit}
         isMoved={isMoved}
         isOrderedManually={
@@ -605,7 +603,7 @@ const BookManagerPage = props => {
         onMoveSearch={onMoveSearch}
         onReorder={onReorder}
         pageSize={pageSize}
-        // partsList={partsList}
+        partsList={partsList}
         publishing={publishing}
         reconvertingBc={reconvertingBc}
         repeatChapters={repeatChapters}

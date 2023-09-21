@@ -1,11 +1,12 @@
 type Division {
   id: ID!
-  created: DateTime
+  created: DateTime!
   updated: DateTime
   bookId: ID!
   bookComponents(skip: Int, take: Int): BookComponentOutput!
-  fullBookComponents: [ID!]
-  label: String
+  fullBookComponents: [ID!]!
+  label: String!
+  partsNested: String!
 }
 
 extend type Query {

@@ -145,6 +145,14 @@ const MoveComponents = props => {
     true,
   )
 
+  const partsListWithBody = [
+    {
+      id: bodyId,
+      title: 'BODY',
+      children: partsList,
+    },
+  ]
+
   useEffect(() => {
     selectedBookComponents.length === 1
       ? setSelectedOptions(
@@ -225,43 +233,41 @@ const MoveComponents = props => {
   }
 
   const handleRepeatTree = (fullParts, level = 0) => {
-    return fullParts
-      .map(parentPart => {
-        return (
-          <>
-            <PartItem level={level}>
-              {parentPart.parts.length > 0 ? (
-                <CIcon
-                  color="colorText"
-                  onClick={() => handleCollapsePart(parentPart.id)}
-                >
-                  {collapsed.includes(parentPart.id)
-                    ? 'chevron-right'
-                    : 'chevron-down'}
-                </CIcon>
-              ) : (
-                <Space />
-              )}
-              <Checkbox
-                checked={selectedOptions.includes(parentPart.id)}
-                label={
-                  <span
-                    dangerouslySetInnerHTML={{ __html: parentPart.title }}
-                  />
-                }
-                name={parentPart.id}
-                onClick={() => {
-                  handleSelectPart(parentPart.id)
-                }}
-              />
-            </PartItem>
-            {parentPart.parts.length && !collapsed.includes(parentPart.id)
-              ? handleRepeatTree(parentPart.parts, level + 1)
-              : null}
-          </>
-        )
-      })
-      .filter(p => p)
+    return fullParts.map(parentPart => {
+      return (
+        <div key={parentPart.id}>
+          <PartItem level={level}>
+            {parentPart.children.length > 0 ? (
+              <CIcon
+                color="colorText"
+                onClick={() => handleCollapsePart(parentPart.id)}
+              >
+                {collapsed.includes(parentPart.id)
+                  ? 'chevron-right'
+                  : 'chevron-down'}
+              </CIcon>
+            ) : (
+              <Space />
+            )}
+
+            <Checkbox
+              checked={selectedOptions.includes(parentPart.id)}
+              label={
+                <span dangerouslySetInnerHTML={{ __html: parentPart.title }} />
+              }
+              name={parentPart.id}
+              onClick={() => {
+                handleSelectPart(parentPart.id)
+              }}
+            />
+          </PartItem>
+
+          {parentPart.children.length && !collapsed.includes(parentPart.id)
+            ? handleRepeatTree(parentPart.children, level + 1)
+            : null}
+        </div>
+      )
+    })
   }
 
   const onlyPartsSelected = selectedBookComponents.every(bc => bc.isPart)
@@ -309,25 +315,11 @@ const MoveComponents = props => {
 
         <ModalBody height="60vh">
           {/* show list of selected chapters in case of moving */}
-          {repeatChapters && (
-            <>
-              {bodyId && (
-                <Item>
-                  <Space />
-                  <Label onClick={() => handleSelectPart(bodyId)}>
-                    <Checkbox
-                      checked={selectedOptions.includes(bodyId)}
-                      options={[{ value: bodyId, label: 'Body' }]}
-                    />
-                    BODY
-                  </Label>
-                </Item>
-              )}
-              {partsList &&
-                Array.isArray(partsList) &&
-                handleRepeatTree(partsList)}
-            </>
-          )}
+          {repeatChapters &&
+            partsListWithBody &&
+            Array.isArray(partsListWithBody) &&
+            handleRepeatTree(partsListWithBody)}
+
           {!repeatChapters && (
             <>
               {selectedBookComponents.length &&

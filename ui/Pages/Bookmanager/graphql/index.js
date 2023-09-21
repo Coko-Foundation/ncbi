@@ -789,9 +789,6 @@ const GET_BOOK = gql`
           name
         }
       }
-      # bookComponents {
-      #   ...bookComponentBook
-      # }
       toc {
         id
         updated
@@ -830,18 +827,8 @@ const GET_BOOK = gql`
       }
       divisions {
         id
-        # bookComponents(skip: $skip, take: $take) {
-        #   metadata {
-        #     total
-        #     skip
-        #     take
-        #   }
-        #   results {
-        #     ...bookComponentBook
-        #   }
-        # }
-        # fullBookComponents
         label
+        partsNested
       }
       settings {
         alternateVersionsPdf

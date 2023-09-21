@@ -87,7 +87,7 @@ Checkbox.propTypes = {
   /** True if checkbox is disabled */
   disabled: PropTypes.bool,
   /** Checkbox label */
-  label: PropTypes.string,
+  label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   /** Input name */
   name: PropTypes.string,
 }
