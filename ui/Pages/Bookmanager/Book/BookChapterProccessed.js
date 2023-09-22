@@ -191,6 +191,7 @@ const BookManagerPage = props => {
     setSearchQueryParams,
     setShowingSearch,
     showPartContent,
+    title,
     tocComponent,
     totalRecords,
     treeData,
@@ -527,6 +528,7 @@ const BookManagerPage = props => {
         loadingUpdateBook={loadingUpdateBook}
         onUpdateBook={onUpdateBook}
         organizationId={organizationId}
+        title={title}
         tocComponent={tocComponent}
         workflow={workflow}
       />
