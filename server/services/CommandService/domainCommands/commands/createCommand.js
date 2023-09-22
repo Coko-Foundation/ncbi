@@ -13,6 +13,7 @@ const {
   TeamMember,
   BookSettingsTemplate,
   Organisation,
+  User,
 } = require('@pubsweet/models')
 
 const { logger } = require('@coko/server')
@@ -251,11 +252,25 @@ class CreateCommand {
       const teamEditor = teams.find(team => team.role === 'editor')
 
       if (this.userId) {
-        await TeamMember.query(this.transaction).insert({
-          status: 'enabled',
-          teamId: teamEditor.id,
-          userId: this.userId,
-        })
+        const isSysAdmin = await User.hasRoleOnObject(
+          this.userId,
+          'sysAdmin',
+          this.data.organisationId,
+        )
+
+        const isOrgAdmin = await User.hasRoleOnObject(
+          this.userId,
+          'orgAdmin',
+          this.data.organisationId,
+        )
+
+        if (!(isSysAdmin || isOrgAdmin)) {
+          await TeamMember.query(this.transaction).insert({
+            status: 'enabled',
+            teamId: teamEditor.id,
+            userId: this.userId,
+          })
+        }
 
         notify('bookCreated', {
           bookTitle: book.title,
