@@ -7,6 +7,7 @@ const {
   TeamMember,
   Team,
   Book,
+  User,
 } = require('@pubsweet/models')
 
 const {
@@ -169,11 +170,31 @@ class CreateCommand {
       /* find Author Team and assigning current user to the created BookComponent */
       const team = teams.find(tm => tm.role === 'author')
 
-      await TeamMember.query(this.transaction).insert({
-        status: 'enabled',
-        teamId: team.id,
-        userId: this.data.ownerId,
-      })
+      const isSysAdmin = await User.hasRoleOnObject(
+        this.userId,
+        'sysAdmin',
+        this.data.organisationId,
+      )
+
+      const isOrgAdmin = await User.hasRoleOnObject(
+        this.userId,
+        'orgAdmin',
+        this.data.organisationId,
+      )
+
+      const isOrgEditor = await User.hasRoleOnObject(
+        this.userId,
+        'editor',
+        this.data.organisationId,
+      )
+
+      if (!(isSysAdmin || isOrgAdmin || isOrgEditor)) {
+        await TeamMember.query(this.transaction).insert({
+          status: 'enabled',
+          teamId: team.id,
+          userId: this.data.ownerId,
+        })
+      }
     }
 
     return teams
