@@ -1322,22 +1322,7 @@ const SEARCH_BOOK_COMPONENTS = gql`
         skip
         take
       }
-      results {
-        ${bookComponent}
-        sourceFiles {
-          id
-          status
-        }
-        convertedFile {
-          id
-          status
-        }
-        parts {
-          id
-          title
-        }
-        isDuplicate
-      }
+      ${bookComponentRow}
     }
   }
 `
