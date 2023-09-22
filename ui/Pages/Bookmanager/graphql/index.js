@@ -52,40 +52,38 @@ const bookComponentFile = `
 `
 
 const bookComponentRow = `
-  results {
+  id
+  assigneeErrors
+  bookComponentVersionId
+  componentType
+  convertedFile {
     id
-    assigneeErrors
-    bookComponentVersionId
-    componentType
-    convertedFile {
-      id
-      status
-    }
-    division {
-      id
-      label
-    }
-    hasWarnings
-    isDuplicate
-    issues {
-      id
-    }
-    metadata {
-      filename
-      hideInTOC
-      chapter_number
-      url
-    }
-    publishedDate
     status
-    sourceFiles {
-      id
-      status
-    }
-    title
-    updated
-    versionName
   }
+  division {
+    id
+    label
+  }
+  hasWarnings
+  isDuplicate
+  issues {
+    id
+  }
+  metadata {
+    filename
+    hideInTOC
+    chapter_number
+    url
+  }
+  publishedDate
+  status
+  sourceFiles {
+    id
+    status
+  }
+  title
+  updated
+  versionName
 `
 
 // eslint-disable-next-line no-unused-vars
@@ -828,6 +826,7 @@ const GET_BOOK = gql`
       divisions {
         id
         label
+        fullBookComponents
         partsNested
       }
       settings {
@@ -982,7 +981,9 @@ const GET_DIVISION = gql`
         metadata {
           total
         }
-        ${bookComponentRow}
+        results {
+          ${bookComponentRow}
+        }
       }
     }
   }
@@ -993,7 +994,9 @@ const GET_BOOK_COMPONENT_CHILDREN = gql`
     getBookComponent(id: $id) {
       id
       bookComponents {
-        ${bookComponentRow}
+        results {
+          ${bookComponentRow}
+        }
       }
     }
   }
@@ -1322,7 +1325,13 @@ const SEARCH_BOOK_COMPONENTS = gql`
         skip
         take
       }
-      ${bookComponentRow}
+      results {
+        ${bookComponentRow}
+        parts {
+          id
+          title
+        }
+      }
     }
   }
 `

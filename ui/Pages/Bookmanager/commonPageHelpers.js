@@ -64,16 +64,25 @@ const moveSearch = ({
   })
 }
 
-const parseMoveSearchData = data => {
+const parseMoveSearchData = (data, divisions) => {
   const parsedData = []
 
   data.searchBookComponents.results.forEach(bc => {
     const { id, title, componentType, isDuplicate, parts, division } = bc
     const belongsToParts = parts.length > 0
 
-    const isInDivision = division.bookComponents.results
-      .map(r => r.id)
-      .includes(bc.id)
+    const divisionComponentIds = divisions?.find(d => d.id === division.id)
+      ?.fullBookComponents
+
+    if (!divisionComponentIds) {
+      console.error(
+        `Parse move data: Cannot find component ids for division id ${division.id}!`,
+      )
+
+      return
+    }
+
+    const isInDivision = divisionComponentIds.includes(bc.id)
 
     const itemCore = {
       id,

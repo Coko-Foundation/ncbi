@@ -47,16 +47,17 @@ const BookComponentTabs = props => {
     bookComponent,
     bookComponentMetadata,
     handleSaveMetadata,
+    isBookOrderedManually,
     isSaving,
-    organizationId,
-    searchGranthub,
-    tabsRightComponent,
+    moveLoading,
     onMoveSearch,
     onReorder,
+    organizationId,
     partsList,
-    moveLoading,
+    searchGranthub,
     searchMoveComponentsData,
     searchMoveComponentsLoading,
+    tabsRightComponent,
   } = props
 
   if (!bookComponent) return null
@@ -160,6 +161,7 @@ const BookComponentTabs = props => {
           convertedFile={bookComponent.convertedFile}
           FeedBack={FeedBackUI}
           groupChaptersInParts={book.settings.toc.group_chapters_in_parts}
+          isBookOrderedManually={isBookOrderedManually}
           listOfPartsOfBook={partsList}
           moveLoading={moveLoading}
           onMoveSearch={onMoveSearch}

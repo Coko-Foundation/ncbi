@@ -109,11 +109,12 @@ const BookComponentPage = props => {
     bookComponent,
     bookComponentMetadata,
     bookComponentVersionsCount,
-    createNewBookcomponentVersion,
     collectionOptions,
+    createNewBookcomponentVersion,
     filename,
     handleSaveMetadata,
     iconName,
+    isBookOrderedManually,
     isMultiChapterBook,
     isPart,
     isSaving,
@@ -122,15 +123,15 @@ const BookComponentPage = props => {
     loadingNewVersion,
     moveLoading,
     nextComponent,
+    onMoveSearch,
     onPageClick,
+    onReorder,
     partsList,
     prevComponent,
     searchGranthub,
-    workflow,
-    onMoveSearch,
-    onReorder,
     searchMoveComponentsData,
     searchMoveComponentsLoading,
+    workflow,
   } = props
 
   const { bookId, organizationId } = useParams()
@@ -275,6 +276,7 @@ const BookComponentPage = props => {
               bookComponent={bookComponent}
               bookComponentMetadata={bookComponentMetadata}
               handleSaveMetadata={handleSaveMetadata}
+              isBookOrderedManually={isBookOrderedManually}
               isSaving={isSaving}
               moveLoading={moveLoading}
               onMoveSearch={onMoveSearch}

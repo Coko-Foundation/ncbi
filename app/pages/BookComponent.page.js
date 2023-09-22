@@ -183,7 +183,12 @@ const BookComponentManager = () => {
   ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
     onCompleted: rawData => {
-      const parsedData = parseMoveSearchData(rawData)
+      const divisions = bookData?.getBook.divisions.map(d => ({
+        id: d.id,
+        fullBookComponents: d.fullBookComponents,
+      }))
+
+      const parsedData = parseMoveSearchData(rawData, divisions)
       setSearchMoveComponentsData(parsedData)
     },
   })
@@ -253,6 +258,9 @@ const BookComponentManager = () => {
   //   bookComponentVersionId: bookComponentId,
   //   partId, // optional
   // })
+
+  const isBookOrderedManually =
+    book?.settings?.toc?.order_chapters_by === 'manual' || false
 
   // const { prevComp, nextComp } = flatOrderedBookComponents
   const bookComponent = bookComponentData?.getBookComponent
@@ -397,6 +405,7 @@ const BookComponentManager = () => {
       filename={filename}
       handleSaveMetadata={handleSaveMetadata}
       iconName={iconName}
+      isBookOrderedManually={isBookOrderedManually}
       isMultiChapterBook={isMultiChapterBook}
       isPart={isPart}
       isSaving={updatingBookComponent}
