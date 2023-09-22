@@ -295,6 +295,24 @@ const MoveComponents = props => {
     .filter(f => !f.isPart)
     .every(c => c.parentId)
 
+  const isAllMoveDisabled =
+    isLoading || selectedOptions.length < 1 || !selectedOptions[0]
+
+  const isMoveAboveOrBelowDisabled =
+    isAllMoveDisabled ||
+    selectedOptions[0] === bodyId ||
+    (autoSorted &&
+      divisionId === bodyId &&
+      !(onlyPartsSelected || allSelectedChildrenHaveParents))
+
+  const isMoveInsideDisabled =
+    isAllMoveDisabled ||
+    !partsList ||
+    partsList.length === 0 ||
+    !partsList
+      .filter(p => p.componentType === 'part')
+      .find(pL => pL.id === selectedOptions[0])
+
   return (
     <>
       <Button
@@ -479,16 +497,7 @@ const MoveComponents = props => {
               {groupInParts && (
                 <Button
                   data-test-id="move-into-target-metadata"
-                  disabled={
-                    isLoading ||
-                    selectedOptions.length < 1 ||
-                    !selectedOptions[0] ||
-                    !partsList ||
-                    partsList.length === 0 ||
-                    !partsList
-                      .filter(p => p.componentType === 'part')
-                      .find(pL => pL.id === selectedOptions[0])
-                  }
+                  disabled={isMoveInsideDisabled}
                   onClick={() => handleReorder('inside')}
                   status="primary"
                   title="Select one or more parts to save"
@@ -499,15 +508,7 @@ const MoveComponents = props => {
 
               <Button
                 data-test-id="move-below-target-metadata"
-                disabled={
-                  isLoading ||
-                  selectedOptions.length < 1 ||
-                  !selectedOptions[0] ||
-                  selectedOptions[0] === bodyId ||
-                  (autoSorted &&
-                    divisionId === bodyId &&
-                    !(onlyPartsSelected || allSelectedChildrenHaveParents))
-                }
+                disabled={isMoveAboveOrBelowDisabled}
                 onClick={() => handleReorder('below')}
                 status="primary"
                 title="Select one or more parts to save"
@@ -517,15 +518,7 @@ const MoveComponents = props => {
 
               <Button
                 data-test-id="move-above-target-metadata"
-                disabled={
-                  isLoading ||
-                  selectedOptions.length < 1 ||
-                  !selectedOptions[0] ||
-                  selectedOptions[0] === bodyId ||
-                  (autoSorted &&
-                    divisionId === bodyId &&
-                    !(onlyPartsSelected || allSelectedChildrenHaveParents))
-                }
+                disabled={isMoveAboveOrBelowDisabled}
                 onClick={() => handleReorder('above')}
                 status="primary"
                 title="Select one or more parts to save"

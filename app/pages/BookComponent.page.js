@@ -259,6 +259,9 @@ const BookComponentManager = () => {
   //   partId, // optional
   // })
 
+  const isBookOrderedManually =
+    book?.settings?.toc?.order_chapters_by === 'manual' || false
+
   // const { prevComp, nextComp } = flatOrderedBookComponents
   const bookComponent = bookComponentData?.getBookComponent
 
@@ -402,6 +405,7 @@ const BookComponentManager = () => {
       filename={filename}
       handleSaveMetadata={handleSaveMetadata}
       iconName={iconName}
+      isBookOrderedManually={isBookOrderedManually}
       isMultiChapterBook={isMultiChapterBook}
       isPart={isPart}
       isSaving={updatingBookComponent}
