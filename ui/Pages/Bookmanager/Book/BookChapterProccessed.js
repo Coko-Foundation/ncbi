@@ -176,6 +176,7 @@ const BookManagerPage = props => {
     onTabChange,
     onUpdateBook,
     onUpdateOrder,
+    onUpload,
     pageSize,
     partsList,
     publishing,
@@ -541,6 +542,7 @@ const BookManagerPage = props => {
             handleChangeFilterValue={handleChangeFilterValue}
             handleClear={handleClear}
             handleSearch={handleSearch}
+            onUpload={onUpload}
             searchQueryParams={searchQueryParams}
             setSearchQueryParams={setSearchQueryParams}
             setShowFilters={setShowFilters}

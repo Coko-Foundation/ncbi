@@ -1,13 +1,8 @@
 /* eslint-disable prefer-object-spread */
-/* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable no-plusplus */
-/* eslint-disable no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
+
 import React, { useState, useContext, useEffect } from 'react'
-import { useMutation } from '@apollo/client'
 import isEmpty from 'lodash/isEmpty'
-import { getOperationName } from '@apollo/client/utilities'
 
 import styled from 'styled-components'
 import { v4 as uuid } from 'uuid'
@@ -35,8 +30,8 @@ import {
   PDFBulkUploadText,
   XMLBulkUploadText,
 } from '../../../../common/utils'
-import query from '../../graphql'
 
+// #region styled
 const Wrapper = styled.div`
   min-height: 300px;
 `
@@ -88,17 +83,22 @@ const RowItem = styled.div`
 const RowItemIcon = styled.div`
   flex: 0 1 40px;
 `
+// #endregion styled
 
-export default ({ book }) => {
+const notAllowedStatuses = [
+  'failed',
+  'publish-failed',
+  'converting',
+  'loading-preview',
+  'publishing',
+]
+
+const BookUpload = props => {
+  const { book, onUpload } = props
+  const { s } = useContext(ConstantsContext)
+  const { workflow } = book
+
   let convertingBookComp = []
-
-  const notAllowedStatuses = [
-    'failed',
-    'publish-failed',
-    'converting',
-    'loading-preview',
-    'publishing',
-  ]
 
   if (book?.bookComponents) {
     convertingBookComp = book?.bookComponents.filter(
@@ -117,8 +117,6 @@ export default ({ book }) => {
     status: x.status,
   }))
 
-  const { workflow } = book
-
   const {
     dispatch,
     getInputProps,
@@ -134,10 +132,7 @@ export default ({ book }) => {
   })
 
   const [modalIsOpen, setIsOpen] = useState(false)
-
   const [isUploadEnabled, setUpload] = useState(false)
-  const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE)
-  const { s } = useContext(ConstantsContext)
 
   const conversionBulkFinished =
     fileList?.length > 0 && fileList.every(f => f.status === 'uploaded')
@@ -148,6 +143,40 @@ export default ({ book }) => {
       fileList.length = 0
     }
   }, [conversionBulkFinished])
+
+  const handleUpload = async () => {
+    setUpload(true)
+
+    dispatch({
+      payload: {
+        update: {
+          progress: 1,
+          status: 'uploading',
+        },
+      },
+      type: 'update',
+    })
+
+    onUpload(fileList)
+      .catch(err => {
+        console.error(err)
+
+        Notification({
+          message: 'Could not upload',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
+      .finally(() => setIsOpen(false))
+  }
+
+  const closeModal = () => {
+    dispatch({
+      type: 'removeConverted',
+    })
+
+    setIsOpen(false)
+  }
 
   return (
     <>
@@ -176,26 +205,15 @@ export default ({ book }) => {
         </FixedLoader>
       )}
 
-      <Modal isOpen={modalIsOpen}>
-        <ModalHeader
-          hideModal={() => {
-            dispatch({
-              type: 'removeConverted',
-            })
-
-            setIsOpen(false)
-          }}
-          minimize
-        >
+      <Modal isOpen={modalIsOpen} onClose={closeModal}>
+        <ModalHeader hideModal={closeModal} minimize>
           Upload
         </ModalHeader>
 
         <ModalBody>
           <>
             {workflow === 'word' && <WordBulkUploadText />}
-
             {workflow === 'pdf' && <PDFBulkUploadText />}
-
             {workflow === 'xml' && <XMLBulkUploadText />}
 
             <Wrapper>
@@ -285,40 +303,7 @@ export default ({ book }) => {
           <Button
             data-test-id="book-uplaod"
             disabled={!isValid || isUploadEnabled}
-            onClick={async () => {
-              setUpload(true)
-
-              dispatch({
-                payload: {
-                  update: {
-                    progress: 1,
-                    status: 'uploading',
-                  },
-                },
-                type: 'update',
-              })
-
-              uploadBookComponent({
-                refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                variables: {
-                  files: fileList
-                    .filter(f => f.status !== 'uploaded')
-                    .map(file => Object.assign({ data: file })),
-                  id: book.id,
-                  category: 'source',
-                },
-              })
-                .catch(err => {
-                  console.error(err)
-
-                  Notification({
-                    message: 'Could not upload',
-                    type: 'danger',
-                    title: 'Error',
-                  })
-                })
-                .finally(() => setIsOpen(false))
-            }}
+            onClick={handleUpload}
             status="primary"
           >
             Upload
@@ -328,3 +313,5 @@ export default ({ book }) => {
     </>
   )
 }
+
+export default BookUpload

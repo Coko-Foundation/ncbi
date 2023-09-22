@@ -43,6 +43,7 @@ const {
   OBJECT_UPDATE_SUBSCRIPTION,
   NEW_PART,
   UPDATE_BOOK,
+  UPLOAD_CONVERT_FILE_OPTIMIZED,
 } = query
 
 const PAGE_SIZE = 100
@@ -254,6 +255,11 @@ const BookManagerPage = ({
   // they need different return values and different refetches (metadata does not need a refetch at all)
   const [updateBook, { loading: loadingUpdateBook }] = useMutation(
     UPDATE_BOOK,
+    mutationOptions,
+  )
+
+  const [uploadBookComponent] = useMutation(
+    UPLOAD_CONVERT_FILE_OPTIMIZED,
     mutationOptions,
   )
   // #endregion mutations
@@ -622,6 +628,20 @@ const BookManagerPage = ({
       })
     })
   }
+
+  const handleUpload = fileList => {
+    const files = fileList
+      .filter(f => f.status !== 'uploaded')
+      .map(file => ({ data: file }))
+
+    return uploadBookComponent({
+      variables: {
+        files,
+        id: bookId,
+        category: 'source',
+      },
+    })
+  }
   // #endregion handlers
 
   if (loading) return <Spinner label="Loading book..." pageLoader />
@@ -748,6 +768,7 @@ const BookManagerPage = ({
         onTabChange={handleTabChange}
         onUpdateBook={handleUpdateBook}
         onUpdateOrder={handleUpdateOrder}
+        onUpload={handleUpload}
         pageSize={PAGE_SIZE}
         partsList={currentDivisionNestedParts}
         publishing={publishing}

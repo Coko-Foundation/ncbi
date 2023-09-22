@@ -47,14 +47,15 @@ const ClearButton = styled(Button)`
 const Actions = props => {
   const {
     book,
-    showFilters,
     filters,
     handleChangeFilterValue,
-    setShowFilters,
-    searchQueryParams,
-    setSearchQueryParams,
     handleClear,
     handleSearch,
+    onUpload,
+    searchQueryParams,
+    setSearchQueryParams,
+    setShowFilters,
+    showFilters,
   } = props
 
   return (
@@ -62,7 +63,7 @@ const Actions = props => {
       <div>
         <PermissionsGate scopes={['upload-bulk-chapters']}>
           <ActionRow>
-            <BookUpload book={book} />
+            <BookUpload book={book} onUpload={onUpload} />
           </ActionRow>
         </PermissionsGate>
       </div>
@@ -92,6 +93,7 @@ const Actions = props => {
           }}
           value={searchQueryParams.search}
         />
+
         <SearchButton
           // disabled={
           //   searchQueryParams.search === '' || searchQueryParams.filters.length === 0
