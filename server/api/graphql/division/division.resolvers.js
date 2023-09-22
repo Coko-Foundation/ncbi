@@ -52,7 +52,7 @@ const partsNested = async division => {
 
 const bookComponents = async (division, args, ctx) => {
   const divisionIdField = 'id'
-  const useLoader = false // TODO - should be true for nested components
+  const useLoader = true // TODO - should be true for nested components
   return paginatedBookComponents(
     division,
     args,
