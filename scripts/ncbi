@@ -61,6 +61,10 @@ createPgBossQueue () {
   node ./scripts/triggerPgBoss.js
 }
 
+createTocXml () {
+  node ./scripts/triggerCreateTocXml.js --bookComponent d59e6bdc-6fd8-4eb3-90f0-a53cb233328d
+}
+
 loadJobString () {
   node ./server/services/kafkaService/consoleProducer.js --topic submit_package_receipt
   node ./server/services/kafkaService/consoleProducer.js --topic convert_word_book_chapter_receipt
@@ -235,6 +239,12 @@ while test $# -gt 0; do
     --create-pg-boss)
       if test $# -gt 0; then
         createPgBossQueue
+      fi
+      shift
+      ;;
+    --create-toc-xml)
+      if test $# -gt 0; then
+        createTocXml
       fi
       shift
       ;;
