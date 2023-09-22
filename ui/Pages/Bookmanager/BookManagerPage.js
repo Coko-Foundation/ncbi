@@ -176,7 +176,7 @@ const BookManagerPage = ({
   const [
     searchMoveComponents,
     { loading: searchMoveComponentsLoading },
-  ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
+  ] = useLazyQuery(SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
     onCompleted: rawData => {
       const parsedData = parseMoveSearchData(rawData)
