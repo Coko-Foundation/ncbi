@@ -581,7 +581,7 @@ MoveComponents.propTypes = {
   isLoading: PropTypes.bool,
   updatePlacement: PropTypes.func.isRequired,
   onReorder: PropTypes.func,
-  onSearch: PropTypes.func.isRequired,
+  onSearch: PropTypes.func,
   bodyId: PropTypes.string,
   loadingParts: PropTypes.bool,
   groupInParts: PropTypes.bool,
@@ -601,6 +601,7 @@ MoveComponents.defaultProps = {
   divisionId: null,
   autoSorted: false,
   onReorder: null,
+  onSearch: null,
 }
 
 export default MoveComponents

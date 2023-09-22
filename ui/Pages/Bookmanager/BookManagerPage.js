@@ -179,7 +179,12 @@ const BookManagerPage = ({
   ] = useLazyQuery(SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
     onCompleted: rawData => {
-      const parsedData = parseMoveSearchData(rawData)
+      const divisions = data?.getBook.divisions.map(d => ({
+        id: d.id,
+        fullBookComponents: d.fullBookComponents,
+      }))
+
+      const parsedData = parseMoveSearchData(rawData, divisions)
       setSearchMoveComponentsData(parsedData)
     },
   })
