@@ -17,8 +17,10 @@ import { GET_ORGANIZATION } from '../../../../../app/graphql/createBook'
 
 const PAGE = 'bookComponent'
 
-const BookComponentManager = () => {
+const BookComponentManager = props => {
   const { bookId, organizationId } = useParams()
+
+  const { onUpdateBook, loadingUpdateBook } = props
 
   const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
     GET_BOOK_USERS,
@@ -96,6 +98,8 @@ const BookComponentManager = () => {
       iconName="book"
       loadingBook={loadingBook}
       loadingNewVersion={false}
+      loadingUpdateBook={loadingUpdateBook}
+      onUpdateBook={onUpdateBook}
       searchGranthub={searchGranthubFn}
       workflow={workflow}
     />

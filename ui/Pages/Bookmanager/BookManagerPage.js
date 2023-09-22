@@ -799,7 +799,9 @@ const BookManagerPage = ({
     return (
       <WholeBookPage
         history={history}
+        loadingUpdateBook={loadingUpdateBook}
         match={{ params: { bookId, organizationId } }}
+        onUpdateBook={handleUpdateBook}
       />
     )
   }
