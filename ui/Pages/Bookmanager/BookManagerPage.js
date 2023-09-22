@@ -250,6 +250,8 @@ const BookManagerPage = ({
     mutationOptions,
   )
 
+  // TO DO -- break update settings & update metadata into separate mutations
+  // they need different return values and different refetches (metadata does not need a refetch at all)
   const [updateBook, { loading: loadingUpdateBook }] = useMutation(
     UPDATE_BOOK,
     mutationOptions,
@@ -625,6 +627,7 @@ const BookManagerPage = ({
   if (loading) return <Spinner label="Loading book..." pageLoader />
 
   // #region data wrangling
+  const title = book?.title
   const settings = book?.settings
   const divisions = book?.divisions
   const metadata = book?.metadata
@@ -760,6 +763,7 @@ const BookManagerPage = ({
         setSearchQueryParams={setSearchQueryParams}
         setShowingSearch={setShowingSearch}
         showPartContent={showPartContent}
+        title={title}
         tocComponent={tocComponent}
         totalRecords={totalRecords}
         treeData={treeData}

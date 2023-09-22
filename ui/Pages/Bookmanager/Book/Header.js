@@ -19,6 +19,7 @@ const Header = props => {
     loadingUpdateBook,
     onUpdateBook,
     organizationId,
+    title,
     tocComponent,
     workflow,
   } = props
@@ -28,7 +29,11 @@ const Header = props => {
       childrenRight={
         <ButtonGroup>
           <PermissionsGate scopes={['view-book-metadata']}>
-            <BookMetadata book={book} />
+            <BookMetadata
+              book={book}
+              loadingUpdateBook={loadingUpdateBook}
+              onUpdateBook={onUpdateBook}
+            />
           </PermissionsGate>
 
           <PermissionsGate scopes={['view-book-settings']}>
@@ -62,7 +67,7 @@ const Header = props => {
           </PermissionsGate>
         </ButtonGroup>
       }
-      title={book.title}
+      title={title}
       type={
         workflow === 'word' || chapterIndependently
           ? 'bookWithChapters'
