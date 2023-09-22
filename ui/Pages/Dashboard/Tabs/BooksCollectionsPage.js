@@ -327,22 +327,33 @@ const BooksCollectionsPage = ({
     right: [DeleteBulk], // [DownloadBulk, ArchiveBulk, DeleteBulk],
   }
 
+  // Prepare or condition for matching searchValue
+  const searchValueChecks = [
+    {
+      field: 'title',
+      operator: {
+        contains: searchValue,
+      },
+    },
+  ]
+
+  Array.from(
+    searchValue.matchAll(/(?<=^|[\s&|])bcms[0-9]+(\.[0-9]*)?(?=$|[\s&|])/g),
+  ).forEach(bcmsMatch => {
+    let token = bcmsMatch[0].slice(4, bcmsMatch[0].length)
+
+    if (bcmsMatch[1] === undefined) {
+      // For containsAny, bcms id requires the full code up to the "."; this
+      // bcms id does not include a "." so add it to the end
+      token = `${token}.`
+    }
+
+    searchValueChecks.push({ field: 'alias', operator: { beginsWith: token } })
+  })
+
   const criteria = [
     {
-      or: [
-        {
-          field: 'title',
-          operator: {
-            contains: searchValue,
-          },
-        },
-        {
-          field: 'alias',
-          operator: {
-            contains: searchValue.replace(/^bcms/, ''),
-          },
-        },
-      ],
+      or: searchValueChecks,
     },
     {
       field: 'workflow',
