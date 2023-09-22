@@ -1315,10 +1315,6 @@ const UPLOAD_CONVERT_FILE_OPTIMIZED = gql`
       category: $category
     ) {
       id
-      title
-      bookComponents {
-        id
-      }
     }
   }
 `
