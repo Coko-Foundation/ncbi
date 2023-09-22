@@ -89,6 +89,8 @@ const WholeBookPage = props => {
     workflow,
     collectionOptions,
     bookVersions = [],
+    onUpdateBook,
+    loadingUpdateBook,
   } = props
 
   const isWholeBook = !book?.settings.chapterIndependently
@@ -124,6 +126,8 @@ const WholeBookPage = props => {
                   <BookSettings
                     book={book}
                     collectionOptions={collectionOptions}
+                    loadingUpdateBook={loadingUpdateBook}
+                    onUpdateBook={onUpdateBook}
                   />
                 </PermissionsGate>
                 <PermissionsGate scopes={['view-book-team']}>
