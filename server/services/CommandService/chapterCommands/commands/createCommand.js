@@ -170,11 +170,7 @@ class CreateCommand {
       /* find Author Team and assigning current user to the created BookComponent */
       const team = teams.find(tm => tm.role === 'author')
 
-      const isSysAdmin = await User.hasRoleOnObject(
-        this.userId,
-        'sysAdmin',
-        this.data.organisationId,
-      )
+      const isSysAdmin = await User.hasGlobalRole(this.userId, 'sysAdmin')
 
       const isOrgAdmin = await User.hasRoleOnObject(
         this.userId,
