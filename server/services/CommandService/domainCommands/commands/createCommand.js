@@ -252,11 +252,7 @@ class CreateCommand {
       const teamEditor = teams.find(team => team.role === 'editor')
 
       if (this.userId) {
-        const isSysAdmin = await User.hasRoleOnObject(
-          this.userId,
-          'sysAdmin',
-          this.data.organisationId,
-        )
+        const isSysAdmin = await User.hasGlobalRole(this.userId, 'sysAdmin')
 
         const isOrgAdmin = await User.hasRoleOnObject(
           this.userId,
