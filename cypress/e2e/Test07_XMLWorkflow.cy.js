@@ -153,7 +153,7 @@ describe('Parts - Create Parts and add/remove editors', () => {
     cy.get('[name="metadata.editor[0].surname"]').type('doe')
     cy.get('[name="metadata.editor[0].givenName"]').type('john')
     cy.get('[name="metadata.editor[0].suffix"]').type('1010')
-    cy.get('[data-test-id="save-book-metadata"]').click({ force: true })
+    cy.get('[data-test-id="save-add-part"]').click({ force: true })
     cy.wait('@gqlGetOrganisationQuery')
     cy.get('[title="Part32"] span a').should('exist')
   })
