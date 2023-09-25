@@ -16,7 +16,7 @@ import {
 } from '../../../../components'
 
 import { FormBookTeam } from '../Form'
-import PermissionsGate from '../../../../common/PermissionsGate'
+import PermissionsGate from '../../../../common/PermissionsGate' // PERMISSIONS
 
 const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};

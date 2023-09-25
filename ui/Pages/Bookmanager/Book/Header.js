@@ -8,7 +8,7 @@ import React from 'react'
 
 import { BookHeader, Button, ButtonGroup, Status } from '../../../components'
 import { BookMetadata, BookSettings, BookTeams } from './Modals'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
 
 const Header = props => {
   const {
