@@ -45,15 +45,3 @@ services:
       - KAFKA_URL=${KAFKA_URL}
     volumes:
       - /tmp:/tmp
-
-  promtail:
-    image: grafana/promtail:2.8.3
-    volumes:
-      - ./promtail-local-config.yaml:/etc/promtail/config.yaml:ro
-      - /var/run/docker.sock:/var/run/docker.sock
-    command: [-config.file=/etc/promtail/config.yaml, -config.expand-env=true]
-    environment:
-      LOKI_URL: ${LOKI_URL:-http://localhost::3100/loki/api/v1/push}
-      LOKI_USER_NAME: ${LOKI_USER_NAME:-loki_user}
-      LOKI_USER_PASS: ${LOKI_USER_PASS:-loki_password}
-      LOKI_TENANT_NAME: ${LOKI_TENANT_NAME:-application_name}
