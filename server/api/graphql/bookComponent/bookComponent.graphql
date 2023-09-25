@@ -184,6 +184,8 @@ extend type Query {
   getBookComponents(bookId: ID!): [BookComponent!]
   searchBookComponents(input: SearchModelInput): BookComponentOutput!
   getBookComponent(id: ID!): BookComponent!
+  getBookComponentById(id: ID!): BookComponent!
+  getBookComponentsById(ids: [ID!]!): [BookComponent!]!
   getNextPrevious(id: ID!, partId: ID!): [OrderBookComponent]
 }
 

@@ -217,8 +217,10 @@ const Tree = props => {
   }
 
   const handleDrop = info => {
-    const dragId = info.dragNode.id
-    const dropId = info.node.id
+    const { dragNode, node: dropNode } = info
+
+    const dragId = dragNode.id
+    const dropId = dropNode.id
 
     const dropPos = info.node.pos.split('-')
     const dropPosition = info.dropPosition - Number(dropPos[dropPos.length - 1])
@@ -229,7 +231,9 @@ const Tree = props => {
     if (dropPosition === 0) actionType = 'inside'
     if (dropPosition === 1) actionType = 'below'
 
-    return onDrop(dragId, dropId, actionType)
+    const parentIds = [dragNode.parentId, dropNode.parentId]
+
+    return onDrop(dragId, dropId, actionType, null, parentIds)
   }
 
   const handleDragStart = info => {

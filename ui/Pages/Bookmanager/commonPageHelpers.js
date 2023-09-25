@@ -1,3 +1,5 @@
+import uniq from 'lodash/uniq'
+
 const moveSearch = ({
   searchTerm,
   divisionId,
@@ -117,25 +119,53 @@ const parseMoveSearchData = (data, divisions) => {
   return parsedData
 }
 
-const handleComponentReorder = (
+const handleComponentReorder = async (
   dragId,
   dropId,
   actionType,
   partId,
+  parentIdsToRefresh,
   moveAbove,
   moveInside,
   moveBelow,
+  refetchBookComponentChildren,
 ) => {
   // console.log(`Move ${dragId} ${actionType} ${dropId}`)
 
+  const messages = []
+  const baseMessage = 'Handle reorder:'
   const actionTypeValues = ['above', 'below', 'inside']
 
+  if (!dragId) messages.push(`${baseMessage} Missing drag id`)
+  if (!dropId) messages.push(`${baseMessage} Missing drop id`)
+
   if (!actionType || !actionTypeValues.includes(actionType)) {
-    console.error(`Hanlde reorder: Invalid action type "${actionType}"`)
+    messages.push(`${baseMessage} Invalid action type "${actionType}"`)
+  }
+
+  if (!Array.isArray(parentIdsToRefresh))
+    messages.push(`${baseMessage} Parent ids to refresh needs to be an array`)
+
+  if (!moveAbove)
+    messages.push(`${baseMessage} Missing move above function definition`)
+
+  if (!moveInside)
+    messages.push(`${baseMessage} Missing move inside function definition`)
+
+  if (!moveBelow)
+    messages.push(`${baseMessage} Missing move below function definition`)
+
+  if (!refetchBookComponentChildren)
+    messages.push(
+      `${baseMessage} Missing refetch book component children definition`,
+    )
+
+  if (messages.length > 0) {
+    messages.forEach(message => console.error(message))
     return null
   }
 
-  const variables = {
+  const args = {
     variables: {
       input: {
         componentIds: Array.isArray(dragId) ? dragId : [dragId],
@@ -151,13 +181,15 @@ const handleComponentReorder = (
   if (actionType === 'inside') mutationToRun = moveInside
   if (actionType === 'below') mutationToRun = moveBelow
 
-  return mutationToRun(variables).catch(res => {
-    console.error(res)
+  return mutationToRun(args).then(() => {
+    let idsToRefetch = parentIdsToRefresh
+    if (actionType === 'inside') idsToRefetch.push(dropId)
+    idsToRefetch = uniq(parentIdsToRefresh).filter(i => i)
 
-    Notification({
-      message: 'Could not update',
-      type: 'danger',
-      title: 'Error',
+    refetchBookComponentChildren({
+      variables: {
+        ids: idsToRefetch,
+      },
     })
   })
 }

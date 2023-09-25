@@ -208,12 +208,18 @@ const MoveComponents = props => {
   }
 
   const handleReorder = async action => {
-    await onReorder({
-      targetId: selectedOptions[0],
-      componentIds: handleRemoveChildren(),
-      action,
-      partId: selectedParentId,
-    })
+    const componentIds = handleRemoveChildren()
+    const targetId = selectedOptions[0]
+    const partId = selectedParentId
+
+    const componentIdsParents = selectedBookComponents.map(bc => bc.parentId)
+    const targetIdParent = partsList.find(i => i.id === targetId).parentId
+    const parentIdsToRefresh = [...componentIdsParents, targetIdParent]
+
+    await onReorder(componentIds, targetId, action, partId, parentIdsToRefresh)
+
+    // success
+    handleCloseModal()
 
     Notification({
       message: 'Items moved successfully',
@@ -221,7 +227,14 @@ const MoveComponents = props => {
       title: 'Success',
     })
 
-    handleCloseModal()
+    // error
+    //   console.error(res)
+
+    // Notification({
+    //   message: 'Could not update',
+    //   type: 'danger',
+    //   title: 'Error',
+    // })
   }
 
   const getChildrenIds = parentComponent => {

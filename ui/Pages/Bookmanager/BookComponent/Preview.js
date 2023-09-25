@@ -1,7 +1,5 @@
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
+
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
@@ -133,8 +131,14 @@ const Preview = props => {
     }
   }
 
-  const handleReorder = ({ componentIds, targetId, action, partId }) => {
-    onReorder(componentIds, targetId, action, partId)
+  const handleReorder = (
+    componentIds,
+    targetId,
+    action,
+    partId,
+    parentIdsToRefresh,
+  ) => {
+    onReorder(componentIds, targetId, action, partId, parentIdsToRefresh)
   }
 
   const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
@@ -339,16 +343,6 @@ const Preview = props => {
         width="100%"
       />
     )
-  }
-
-  const disabledOptions = {
-    requestReview: !['preview', 'approve'].includes(componentStatus),
-    revise:
-      !['in-review', 'preview'].includes(componentStatus) ||
-      inReviewConverting(),
-    approve:
-      !['in-review', 'preview'].includes(componentStatus) ||
-      inReviewConverting(),
   }
 
   return (
