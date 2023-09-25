@@ -277,6 +277,10 @@ const BookManagerPage = props => {
           value: 'tagging-errors',
           label: s('status.taggingErrors'),
         },
+        {
+          value: 'publish-failed',
+          label: s('status.publishingFailed'),
+        },
       ],
       placeholder: 'Status',
       selected: !!searchQueryParams.filters.find(f => f.name === 'status')
