@@ -138,7 +138,7 @@ export const disablePublish = ({ url, status }) => {
 }
 // #endregion status actions
 
-const BookManagerPage = props => {
+const BookChapterProcessed = props => {
   const {
     activeTab,
     allowedStatusesToMove,
@@ -642,4 +642,4 @@ const BookManagerPage = props => {
   )
 }
 
-export default BookManagerPage
+export default BookChapterProcessed

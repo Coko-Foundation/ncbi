@@ -9,7 +9,7 @@ import {
 
 import query from './graphql'
 import { Notification, Spinner } from '../../components'
-import BookChapterProccessed from './Book/BookChapterProccessed'
+import BookChapterProcessed from './Book/BookChapterProcessed'
 import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
 import useGetCollections from '../../common/useGetCollectionsList'
 import {
@@ -776,7 +776,7 @@ const BookManagerPage = ({
 
   if (chapterIndependently)
     return (
-      <BookChapterProccessed
+      <BookChapterProcessed
         activeTab={activeTab}
         allowedStatusesToMove={allowedStatusesToMove}
         appliedSearchQueryParams={appliedSearchQueryParams}
