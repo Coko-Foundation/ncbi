@@ -7,23 +7,23 @@ import {
   useApolloClient,
 } from '@apollo/client'
 
-import query from './graphql'
-import { Notification, Spinner } from '../../components'
-import BookChapterProcessed from './Book/BookChapterProcessed'
-import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
-import useGetCollections from '../../common/useGetCollectionsList'
+import query from '../../ui/Pages/Bookmanager/graphql'
+import { Notification, Spinner } from '../../ui/components'
+import BookChapterProcessed from '../../ui/Pages/Bookmanager/Book/BookChapterProcessed'
+import WholeBookPage from '../../ui/Pages/Bookmanager/BookComponent/asWholeBook/BookComponent.page'
+import useGetCollections from '../../ui/common/useGetCollectionsList'
 import {
   transformData,
   formatDateTime,
   gatherKeys,
   flatten,
-} from './pageHelpers'
+} from '../../ui/Pages/Bookmanager/pageHelpers'
 import {
   handleComponentReorder,
   moveSearch,
   parseMoveSearchData,
-} from './commonPageHelpers'
-import CurrentUserContext from '../../../app/userContext'
+} from '../../ui/Pages/Bookmanager/commonPageHelpers'
+import CurrentUserContext from '../userContext'
 
 const {
   GET_BOOK,

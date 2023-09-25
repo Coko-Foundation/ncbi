@@ -6,22 +6,21 @@ import { PageLayout } from '@coko/client'
 import App from './components/App'
 import PrivateRoute from './components/PrivateRoute'
 
-// import Navigation from './components/Navigation'
 import {
   Signup,
   SignUpNcbi,
   Login,
   LoginNcbi,
   SysAdminPage,
-  BookManagerPage,
   JobsPanel,
 } from '../ui/Pages'
 
 import {
+  BookComponentManager,
+  BookManager,
+  CollectionManager,
   CreateBook,
   CreateCollection,
-  CollectionManager,
-  BookComponentManager,
   Navigation,
   Organization,
   Organizations,
@@ -44,9 +43,7 @@ const routes = (
         />
 
         <PrivateRoute component={Organizations} exact path="/organizations" />
-
         <PrivateRoute component={SysAdminPage} exact path="/dashboard" />
-
         <PrivateRoute component={JobsPanel} exact path="/jobs" />
 
         <PrivateRoute
@@ -68,7 +65,7 @@ const routes = (
         />
 
         <PrivateRoute
-          component={BookManagerPage}
+          component={BookManager}
           exact
           path="/organizations/:organizationId/bookmanager/:bookId"
         />
@@ -83,18 +80,21 @@ const routes = (
           exact
           path="/organizations/:organizationId/bookmanager/:bookId/toc/:id"
         />
+
         <PrivateRoute
           component={CollectionManager}
           exact
           path="/organizations/:organizationId/collectionmanager/:collectionId"
         />
+
         <PrivateRoute
           component={Toc}
           exact
           path="/organizations/:organizationId/collectionmanager/:collectionId/toc/:id"
         />
+
         <PrivateRoute
-          component={BookManagerPage}
+          component={BookManager}
           exact
           path="/organizations/:organizationId/collectionmanager/:collectionId/bookmanager/:bookId/"
         />
