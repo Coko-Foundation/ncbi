@@ -1,188 +1,16 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable jest/no-disabled-tests */
-const { BookComponent, User } = require('@pubsweet/models')
+const { BookComponent } = require('@pubsweet/models')
 
 const { db } = require('@coko/server')
 
-const { startServer } = require('pubsweet-server')
-// eslint-disable-next-line import/no-extraneous-dependencies
-const supertest = require('supertest')
-
-const authentication = require('pubsweet-server/src/authentication')
-// const { createBookAndOrganization } = require('../../book/test/book_test')
 const _ = require('lodash')
-const dbCleaner = require('../../helpers/db_cleaner')
 const addSeedFactory = require('../../../../services/dbSeederFactory')
-
-const fixtures = {
-  otherUser: {
-    email: 'some1@example.com',
-    type: 'user',
-    username: 'test1',
-  },
-  otherUser1: {
-    email: 'some2@example.com',
-    type: 'user',
-    username: 'test2',
-  },
-  user: {
-    email: 'test@example.com',
-    password: 'test',
-    type: 'user',
-    username: 'testuser',
-  },
-}
-
-describe.skip('BookComponent GraphQL', () => {
-  let token
-  let user
-  let server
-  let graphqlQuery
-  let graphqlQueryUpload
-
-  beforeAll(async () => {
-    server = await startServer()
-    await dbCleaner()
-    user = await new User(fixtures.user).save()
-    token = authentication.token.create(user)
-
-    graphqlQuery = (query, variables) => {
-      const request = supertest(server)
-      const req = request.post('/graphql').send({ query, variables })
-      if (token) req.set('Authorization', `Bearer ${token}`)
-      return req
-    }
-
-    graphqlQueryUpload = (query, variables) => {
-      const request = supertest(server)
-
-      const req = request
-        .post('/graphql')
-        .field(
-          'operations',
-          JSON.stringify({
-            operationName: null,
-            query,
-            variables,
-          }),
-        )
-        .field(
-          'map',
-          JSON.stringify({
-            0: ['variables.file.data'],
-          }),
-        )
-        .attach('0', Buffer.from('hello world'), 'hello.txt')
-
-      if (token) req.set('Authorization', `Bearer ${token}`)
-      return req
-    }
-  })
-
-  afterAll(done => {
-    server.close(done)
-  })
-
-  afterEach(async () => {
-    await dbCleaner()
-  })
-
-  /* eslint-disable-next-line jest/no-commented-out-tests */
-  // it('can upload a new version of bookComponent', async () => {
-  //   const input = {
-  //     email: 'org@test.org',
-  //     name: 'testorg',
-  //   }
-
-  //   const createInput = {
-  //     settings: {
-  //       chapterIndependently: false,
-  //       wholeBook: false,
-  //       eachChapter: true,
-  //       multiplePublishedVersions: true,
-  //     },
-  //     title: 'test book',
-  //     workflow: 'word',
-  //   }
-
-  //   const { book } = await createBookAndOrganization(
-  //     input,
-  //     createInput,
-  //     graphqlQuery,
-  //   )
-
-  //   const { body } = await graphqlQueryUpload(
-  //     `mutation($file: FileUploadInput, $id: ID!) {
-  //       uploadFileVersion(file: $file, id: $id) {
-  //           id
-  //           title
-  //           versionName
-  //         }
-  //       }`,
-  //     {
-  //       file: { data: '' },
-  //       id: bookComponent.model.id,
-  //     },
-  //   )
-
-  //   const [previousBookComponent] = await FileVersion.query().where(
-  //     'bookComponentId',
-  //     '=',
-  //     bookComponent.model.id,
-  //   )
-
-  //   expect(previousBookComponent.versionName).toBe('1')
-  //   expect(body.data.uploadBookComponentVersion.versionName).toBe('2')
-  // })
-
-  /* eslint-disable-next-line jest/no-commented-out-tests */
-  // it('can publish multiple bookComponents', async () => {
-  //   const input = {
-  //     email: 'org@test.org',
-  //     name: 'testorg',
-  //   }
-
-  //   const createInput = {
-  //     settings: {
-  //       chapterIndependently: false,
-  //       wholeBook: false,
-  //       eachChapter: true,
-  //       multiplePublishedVersions: true,
-  //     },
-  //     title: 'test book',
-  //     workflow: 'word',
-  //   }
-
-  //   const { book } = await createBookAndOrganization(
-  //     input,
-  //     createInput,
-  //     graphqlQuery,
-  //   )
-
-  //   const { body } = await graphqlQueryUpload(
-  //     `mutation($files: [FileUploadInput!], $id: ID!, $versionName: Int) {
-  //       uploadConvertFiles(files: $files, id: $id, versionName: $versionName) {
-  //           id
-  //           title
-  //           versionName
-  //         }
-  //       }`,
-  //     {
-  //       files: [{ data: '' }],
-  //       id: book.data.createBook.id,
-  //     },
-  //   )
-
-  //   /* eslint-disable-next-line no-console */
-  //   console.log(body)
-  // })
-})
+const createGraphQLServer = require('../../helpers/createTestServer')
 
 describe('searchBookComponents GraphQL', () => {
-  let token
-  let server
   let seeder
-  let graphqlQuery
+  let testServer
   let testBook1
   let testBook2
 
@@ -244,32 +72,16 @@ describe('searchBookComponents GraphQL', () => {
     input = argsString(input)
 
     // Render and return template
-    return `{searchBookComponents(input: ${input}){
+    return {
+      query: `{searchBookComponents(input: ${input}){
   metadata{skip, take, total}, results{id, updated, bookId, divisionId, title,
-  alias, metadata{filename, sub_title}}}}`
+  alias, metadata{filename, sub_title}}}}`,
+    }
   }
 
   beforeAll(async () => {
     seeder = addSeedFactory()
-    server = await startServer()
 
-    graphqlQuery = (query, variables) => {
-      const request = supertest(server)
-      const req = request.post('/graphql').send({ query, variables })
-      if (token) req.set('Authorization', `Bearer ${token}`)
-      return req
-    }
-  })
-
-  afterAll(async done => {
-    await server.close(done)
-  })
-
-  afterEach(async () => {
-    await db.raw('ROLLBACK')
-  })
-
-  beforeEach(async () => {
     await db.raw('BEGIN')
 
     const { user } = await seeder.insert('addAdmin', {
@@ -277,6 +89,8 @@ describe('searchBookComponents GraphQL', () => {
       username: 'admin',
       email: 'admin@admin.com',
     })
+
+    testServer = await createGraphQLServer(user.id)
 
     testBook1 = await seeder.insert('addBookDetailed', {
       user,
@@ -371,8 +185,12 @@ describe('searchBookComponents GraphQL', () => {
     await updateBookComponents(0)
   })
 
+  afterAll(async done => {
+    await db.raw('ROLLBACK')
+  })
+
   it('returns an error because operator is not "containsAny"', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         skip: 0,
         take: 15,
@@ -380,37 +198,42 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    expect(body.data).toBe(null)
+    expect(res.data).toBe(null)
 
-    expect(body.errors).toEqual([
-      {
-        name: 'GraphQLError',
-        message: "'search' is required to use the 'containsAny' operator",
-        extensions: { code: 'INTERNAL_SERVER_ERROR' },
-      },
-    ])
+    expect(res.errors.length).toEqual(1)
+    expect(res.errors[0].constructor.name).toEqual('GraphQLError')
+    expect(res.errors[0].path).toEqual(['searchBookComponents'])
+
+    expect(res.errors[0].message).toEqual(
+      "'search' is required to use the 'containsAny' operator",
+    )
+
+    expect(res.errors[0].extensions).toEqual({ code: 'INTERNAL_SERVER_ERROR' })
   })
 
   it('returns book components from multiple books and divisions', async () => {
-    const { body } = await graphqlQuery(
-      makeSearchQuery({ search: ['containsAny', 'apple'] }),
+    const res = await testServer.executeOperation(
+      makeSearchQuery({
+        search: ['containsAny', 'apple'],
+        sort: { field: ['updated'], direction: 'desc' },
+      }),
     )
 
-    expect(body.errors).toBe(undefined)
-    expect(Object.keys(body.data)).toEqual(['searchBookComponents'])
+    expect(res.errors).toBe(undefined)
+    expect(Object.keys(res.data)).toEqual(['searchBookComponents'])
 
-    expect(Object.keys(body.data.searchBookComponents)).toEqual([
+    expect(Object.keys(res.data.searchBookComponents)).toEqual([
       'metadata',
       'results',
     ])
 
-    expect(body.data.searchBookComponents.metadata).toEqual({
+    expect(res.data.searchBookComponents.metadata).toEqual({
       skip: '0',
       take: '-1',
       total: '3',
     })
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results instanceof Array).toBe(true)
     expect(results.length).toEqual(3)
 
@@ -430,28 +253,29 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('returns book components from multiple divisions in 1 book', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         search: ['containsAny', 'apple file bcms2003'],
         criteria: [{ field: 'bookId', operator: { eq: testBook1.book.id } }],
+        sort: { field: ['updated'], direction: 'desc' },
       }),
     )
 
-    expect(body.errors).toBe(undefined)
-    expect(Object.keys(body.data)).toEqual(['searchBookComponents'])
+    expect(res.errors).toBe(undefined)
+    expect(Object.keys(res.data)).toEqual(['searchBookComponents'])
 
-    expect(Object.keys(body.data.searchBookComponents)).toEqual([
+    expect(Object.keys(res.data.searchBookComponents)).toEqual([
       'metadata',
       'results',
     ])
 
-    expect(body.data.searchBookComponents.metadata).toEqual({
+    expect(res.data.searchBookComponents.metadata).toEqual({
       skip: '0',
       take: '-1',
       total: '4',
     })
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results instanceof Array).toBe(true)
     expect(results.length).toEqual(4)
 
@@ -484,7 +308,7 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('sorts and paginates with skip 0', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         skip: 0,
         take: 3,
@@ -493,21 +317,21 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    expect(body.errors).toBe(undefined)
-    expect(Object.keys(body.data)).toEqual(['searchBookComponents'])
+    expect(res.errors).toBe(undefined)
+    expect(Object.keys(res.data)).toEqual(['searchBookComponents'])
 
-    expect(Object.keys(body.data.searchBookComponents)).toEqual([
+    expect(Object.keys(res.data.searchBookComponents)).toEqual([
       'metadata',
       'results',
     ])
 
-    expect(body.data.searchBookComponents.metadata).toEqual({
+    expect(res.data.searchBookComponents.metadata).toEqual({
       skip: '0',
       take: '3',
       total: '5',
     })
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
 
     expect(
       results.map(r => _.omit(r, ['id', 'updated', 'bookId', 'divisionId'])),
@@ -537,7 +361,7 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('sorts and paginates with skip 3', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         skip: 3,
         take: 3,
@@ -546,13 +370,13 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    expect(body.data.searchBookComponents.metadata).toEqual({
+    expect(res.data.searchBookComponents.metadata).toEqual({
       skip: '3',
       take: '3',
       total: '5',
     })
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
 
     expect(
       results.map(r => _.omit(r, ['id', 'updated', 'bookId', 'divisionId'])),
@@ -573,7 +397,7 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('includes BookComponents by id array', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['title'], direction: 'desc' },
         search: ['containsAny', 'bcms2003.1 kitchen bcms2001'],
@@ -591,13 +415,13 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    expect(body.data.searchBookComponents.metadata).toEqual({
+    expect(res.data.searchBookComponents.metadata).toEqual({
       skip: '0',
       take: '-1',
       total: '2',
     })
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
 
     expect(
       results.map(r => _.omit(r, ['id', 'updated', 'bookId', 'divisionId'])),
@@ -621,7 +445,7 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('excludes BookComponents by id array', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['title'], direction: 'desc' },
         search: ['containsAny', 'bcms2003.1 kitchen bcms2001'],
@@ -639,13 +463,13 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    expect(body.data.searchBookComponents.metadata).toEqual({
+    expect(res.data.searchBookComponents.metadata).toEqual({
       skip: '0',
       take: '-1',
       total: '3',
     })
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
 
     expect(
       results.map(r => _.omit(r, ['id', 'updated', 'bookId', 'divisionId'])),
@@ -672,7 +496,7 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('extends search with a fullSearch on title', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['title'], direction: 'desc' },
         search: ['containsAny', 'jam'],
@@ -680,19 +504,19 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    expect(body.data.searchBookComponents.metadata).toEqual({
+    expect(res.data.searchBookComponents.metadata).toEqual({
       skip: '0',
       take: '-1',
       total: '1',
     })
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(1)
     expect(results[0].title).toEqual('Basic cooking: Apple and banana jam')
   })
 
   it('extends search with title != "Basic cooking..."', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['title'], direction: 'asc' },
         search: ['containsAny', 'jam'],
@@ -705,7 +529,7 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(2)
 
     // Not excluded by title
@@ -720,7 +544,7 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('extends search with alias < 1002.1', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['alias'], direction: 'asc' },
         search: ['containsAny', 'jam kitchen'],
@@ -728,14 +552,14 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(1)
     expect(results[0].title).toEqual('Front matter 1: Apple and banana jam')
     expect(results[0].alias).toEqual('bcms1001.1')
   })
 
   it('extends search with alias <= 1002.1', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['alias'], direction: 'asc' },
         search: ['containsAny', 'jam kitchen'],
@@ -743,7 +567,7 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(2)
     expect(results[0].title).toEqual('Front matter 1: Apple and banana jam')
     expect(results[0].alias).toEqual('bcms1001.1')
@@ -752,7 +576,7 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('extends search with alias > 2003.1', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['alias'], direction: 'asc' },
         search: ['containsAny', 'cooking abc'],
@@ -760,14 +584,14 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(1)
     expect(results[0].metadata.filename).toEqual('abc.docx')
     expect(results[0].alias).toEqual('bcms4001.1')
   })
 
   it('extends search with alias >= 2003.1', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['alias'], direction: 'asc' },
         search: ['containsAny', 'cooking abc'],
@@ -775,7 +599,7 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(2)
     expect(results[0].title).toEqual('Advanced cooking: Everything else')
     expect(results[0].alias).toEqual('bcms2003.1')
@@ -784,22 +608,23 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('extends search with title contains "cooking: Everything"', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         search: ['containsAny', 'cooking abc'],
         criteria: [
           { field: 'title', operator: { contains: 'cooking: Everything' } },
         ],
+        sort: { field: ['updated'], direction: 'desc' },
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(1)
     expect(results[0].title).toEqual('Advanced cooking: Everything else')
   })
 
   it('extends search with title notContains "cooking: Everything"', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['title'], direction: 'asc' },
         search: ['containsAny', 'cooking abc'],
@@ -809,7 +634,7 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(5)
     expect(results[0].title).toEqual('ABC: Apple to zebra')
     expect(results[1].title).toEqual('Basic cooking: Apple and banana jam')
@@ -823,7 +648,7 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('extends search with title beginsWith "basic cooking:"', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['title'], direction: 'asc' },
         search: ['containsAny', 'cooking abc'],
@@ -833,7 +658,7 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(2)
     expect(results[0].title).toEqual('Basic cooking: Apple and banana jam')
 
@@ -843,7 +668,7 @@ describe('searchBookComponents GraphQL', () => {
   })
 
   it('extends search with title endsWith " zebra"', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['title'], direction: 'asc' },
         search: ['containsAny', 'cooking abc'],
@@ -851,13 +676,13 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(1)
     expect(results[0].title).toEqual('ABC: Apple to zebra')
   })
 
   it('extends search with title containsAll "apple ZEBRA"', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['title'], direction: 'asc' },
         search: ['containsAny', 'cooking abc'],
@@ -867,13 +692,13 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(1)
     expect(results[0].title).toEqual('ABC: Apple to zebra')
   })
 
   it('extends search with title containsNone "apple ZEBRA"', async () => {
-    const { body } = await graphqlQuery(
+    const res = await testServer.executeOperation(
       makeSearchQuery({
         sort: { field: ['title'], direction: 'asc' },
         search: ['containsAny', 'cooking abc'],
@@ -883,7 +708,7 @@ describe('searchBookComponents GraphQL', () => {
       }),
     )
 
-    const { results } = body.data.searchBookComponents
+    const { results } = res.data.searchBookComponents
     expect(results.length).toEqual(4)
     expect(results[0].title).toEqual('Advanced cooking: Everything else')
 
