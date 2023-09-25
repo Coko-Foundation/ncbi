@@ -65,6 +65,7 @@ const Preview = props => {
     FeedBack, // component
     groupChaptersInParts,
     isBookOrderedManually,
+    isComponentInDivisionTopLevel,
     isLatestVersion,
     isWholeBook = false,
     listOfPartsOfBook,
@@ -412,8 +413,12 @@ const Preview = props => {
                 />
 
                 <MoveComponents
+                  bodyId={bodyDivisionId}
                   isDisabled={!isAllowedToRepeatChapters}
                   isLoading={loadingRepeat}
+                  isSelectedRowInDivisionTopLevel={
+                    isComponentInDivisionTopLevel
+                  }
                   key="repeat-book-component"
                   listOfParts={listOfPartsOfBook}
                   repeatChapters
@@ -428,6 +433,7 @@ const Preview = props => {
         }
         rightComponent={FeedBack}
       />
+
       <ConfirmReviewPublishModal
         componentTitle={componentTitle}
         data={getReviewData()}
@@ -435,6 +441,7 @@ const Preview = props => {
         publishing={publishing}
         setIsOpen={setReviewConfirmIsOpen}
       />
+
       <ConfirmPublishing
         bookComponents={
           componentId
@@ -454,6 +461,7 @@ const Preview = props => {
         publishing={publishing}
         setIsOpen={setConfirmIsOpen}
       />
+
       {publishing && (
         <FixedLoader>
           <Spinner />

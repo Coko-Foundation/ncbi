@@ -37,6 +37,7 @@ const Footer = props => {
     isDisabledSubmit,
     isMoved,
     isOrderedManually,
+    isSelectedRowInDivisionTopLevel,
     isSubmitting,
     loadingRepeat,
     moveLoading,
@@ -159,6 +160,9 @@ const Footer = props => {
                   bodyId={bodyDivisionId}
                   isDisabled={!isAllowedToRepeatChapters}
                   isLoading={loadingRepeat}
+                  isSelectedRowInDivisionTopLevel={
+                    isSelectedRowInDivisionTopLevel
+                  }
                   key="repeat-book-component"
                   listOfParts={partsList}
                   loadingParts={searchMoveComponentsLoading}

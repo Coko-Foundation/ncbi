@@ -687,6 +687,7 @@ const BookManagerPage = ({
   }
 
   const currentDivisionNestedParts = JSON.parse(currentDivision.partsNested)
+  const currentDivisionBookComponentIds = currentDivision.fullBookComponents
 
   const bodyDivisionId = body.id
 
@@ -754,6 +755,7 @@ const BookManagerPage = ({
         chapterIndependently={chapterIndependently}
         chapterProcessedSourceType={chapterProcessedSourceType}
         collectionOptions={collectionOptions}
+        currentDivisionBookComponentIds={currentDivisionBookComponentIds}
         currentPages={currentPages}
         data={data}
         divisions={divisions}

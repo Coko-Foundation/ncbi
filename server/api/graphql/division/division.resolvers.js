@@ -38,7 +38,8 @@ const partsNested = async division => {
       return {
         id: part.id,
         title: part.title,
-        children,
+        children, // children parts
+        bookComponents: part.bookComponents, // all child ids
       }
     })
 

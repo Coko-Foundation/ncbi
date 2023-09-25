@@ -21,7 +21,6 @@ import Actions from './Actions'
 import Footer from './Footer'
 import Components from './Components'
 import { isAllSelected } from '../pageHelpers'
-// import { selectedParentParts } from '../bookManagerFunctions'
 
 // #region styled
 const Root = styled.div`
@@ -151,6 +150,7 @@ const BookManagerPage = props => {
     chapterIndependently,
     chapterProcessedSourceType,
     collectionOptions,
+    currentDivisionBookComponentIds,
     currentPages,
     data,
     divisions,
@@ -222,6 +222,10 @@ const BookManagerPage = props => {
   } else {
     selectAll = isAllSelected(treeDataKeyList, selectedIds)
   }
+
+  const isSelectedRowInDivisionTopLevel =
+    selectedRows.length === 1 &&
+    currentDivisionBookComponentIds.includes(selectedRows[0].id)
 
   const [isMoved, setIsMoved] = useState(0)
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
@@ -338,11 +342,6 @@ const BookManagerPage = props => {
   const isAllowedToMoveChapters =
     selectedRows.length > 0 &&
     selectedRows.every(x => isAllowedToMoveOne(x, divisionsMap[activeTab].id))
-
-  // const parentParts = selectedParentParts({
-  //   book: data?.getBook,
-  //   bookComponentId: selectedRows.length === 1 && selectedRows[0].id,
-  // })
 
   const isAllowedToRepeatChapters =
     selectedRows.length === 1 &&
@@ -605,6 +604,7 @@ const BookManagerPage = props => {
         isOrderedManually={
           data?.getBook?.settings.toc.order_chapters_by === 'manual'
         }
+        isSelectedRowInDivisionTopLevel={isSelectedRowInDivisionTopLevel}
         isSubmitting={isSubmitting}
         loadingRepeat={loadingRepeat}
         moveLoading={moveLoading}
