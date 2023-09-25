@@ -1,9 +1,10 @@
 /* eslint-disable react/prop-types */
+
 import React, { useState, useRef } from 'react'
-import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
+
 import { th, darken } from '@pubsweet/ui-toolkit'
+
 import {
   Modal,
   ModalBody,
@@ -16,7 +17,6 @@ import {
 
 import { FormBookTeam } from '../Form'
 import PermissionsGate from '../../../../common/PermissionsGate'
-import query from '../../graphql'
 
 const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
@@ -30,49 +30,34 @@ const Container = styled.div`
   width: 100%;
 `
 
-export default ({ book }) => {
+const BookTeams = props => {
+  const { book, loadingUpdateBookTeams, onUpdateBookTeams } = props
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [updateBookTeam, { loading }] = useMutation(query.UPDATE_BOOK_TEAM)
+
   const toggleModal = () => setIsOpen(!modalIsOpen)
 
   const saveBookTeam = async () => {
     const formData = await modalRef.current.triggerSave()
 
-    if (formData) {
-      const members = formData.teams.map(team => ({
-        id: team.id,
-        team: {
-          members: team.members.map(tm => ({
-            status: tm.status,
-            user: { id: tm.user.id },
-          })),
-        },
-      }))
-
-      updateBookTeam({
-        awaitRefetchQueries: true,
-        refetchQueries: [
-          getOperationName(query.GET_BOOK_USERS),
-          getOperationName(query.GET_BOOK_COMPONENT),
-        ],
-        variables: {
-          input: members,
-        },
-      })
-        .then(() => {
-          setIsOpen(false)
-        })
-        .catch(res => {
-          console.error(res)
-
-          Notification({
-            message: 'Could not update',
-            type: 'danger',
-            title: 'Error',
-          })
-        })
+    if (!formData) {
+      console.error('Book teams modal: No form data!')
+      return
     }
+
+    onUpdateBookTeams(formData.teams)
+      .then(() => {
+        setIsOpen(false)
+      })
+      .catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not update',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
   }
 
   return (
@@ -112,11 +97,11 @@ export default ({ book }) => {
                   <PermissionsGate scopes={['edit-book-team']}>
                     <Button
                       data-test-id="save-book-team"
-                      disabled={loading}
+                      disabled={loadingUpdateBookTeams}
                       onClick={saveBookTeam}
                       status="primary"
                     >
-                      {loading ? 'Saving...' : 'Save'}
+                      {loadingUpdateBookTeams ? 'Saving...' : 'Save'}
                     </Button>
                   </PermissionsGate>
                   <Button
@@ -125,7 +110,7 @@ export default ({ book }) => {
                     outlined
                     size="small"
                   >
-                    {loading ? 'Close' : 'Cancel'}
+                    {loadingUpdateBookTeams ? 'Close' : 'Cancel'}
                   </Button>
                 </div>
                 <PermissionsGate scopes={['edit-book-team']}>
@@ -147,7 +132,9 @@ export default ({ book }) => {
           </Modal>
         )}
       </TableWithToolbar>
-      {loading && <FixedLoader title="Saving book teams..." />}
+      {loadingUpdateBookTeams && <FixedLoader title="Saving book teams..." />}
     </>
   )
 }
+
+export default BookTeams

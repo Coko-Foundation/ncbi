@@ -45,6 +45,7 @@ const {
   UPDATE_BOOK,
   UPLOAD_CONVERT_FILE_OPTIMIZED,
   GET_MULTIPLE_BOOK_COMPONENT_CHILDREN,
+  UPDATE_BOOK_TEAM,
 } = query
 
 const PAGE_SIZE = 100
@@ -266,6 +267,10 @@ const BookManagerPage = ({
   const [updateBook, { loading: loadingUpdateBook }] = useMutation(
     UPDATE_BOOK,
     mutationOptions,
+  )
+
+  const [updateBookTeam, { loading: loadingUpdateBookTeams }] = useMutation(
+    UPDATE_BOOK_TEAM,
   )
 
   const [uploadBookComponent] = useMutation(
@@ -660,6 +665,33 @@ const BookManagerPage = ({
       },
     })
   }
+
+  const handleUpdateBookTeams = teams => {
+    const members = teams.map(team => ({
+      id: team.id,
+      team: {
+        members: team.members.map(tm => ({
+          status: tm.status,
+          user: { id: tm.user.id },
+        })),
+      },
+    }))
+
+    return updateBookTeam({
+      awaitRefetchQueries: true,
+      refetchQueries: [
+        {
+          query: GET_BOOK,
+          variables: { id: bookId },
+        },
+        // getOperationName(query.GET_BOOK_USERS),
+        // getOperationName(query.GET_BOOK_COMPONENT),
+      ],
+      variables: {
+        input: members,
+      },
+    })
+  }
   // #endregion handlers
 
   if (loading) return <Spinner label="Loading book..." pageLoader />
@@ -773,6 +805,7 @@ const BookManagerPage = ({
           !searchResults
         }
         loadingUpdateBook={loadingUpdateBook}
+        loadingUpdateBookTeams={loadingUpdateBookTeams}
         moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
         onAddPart={handleAddPart}
         onAfterSearchAction={handleAfterSearchAction}
@@ -787,6 +820,7 @@ const BookManagerPage = ({
         onSubmit={handleSubmit}
         onTabChange={handleTabChange}
         onUpdateBook={handleUpdateBook}
+        onUpdateBookTeams={handleUpdateBookTeams}
         onUpdateOrder={handleUpdateOrder}
         onUpload={handleUpload}
         pageSize={PAGE_SIZE}

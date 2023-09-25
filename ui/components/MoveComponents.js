@@ -5,6 +5,7 @@ import PropTypes from 'prop-types'
 import styled, { css } from 'styled-components'
 import { forEach, xor } from 'lodash'
 import { grid, th } from '@pubsweet/ui-toolkit'
+
 import DisplayInlineEditor from './wax/DisplayInlneEditor'
 
 import { Modal, ModalBody, ModalFooter, ModalHeader } from './Modal'

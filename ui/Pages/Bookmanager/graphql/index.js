@@ -86,40 +86,6 @@ const bookComponentRow = `
   versionName
 `
 
-// eslint-disable-next-line no-unused-vars
-const bookComponentVersion = `
-  id
-  bookId
-  bookComponentId
-  title
-  updated
-  created
-  publishedDate
-  abstract
-  versionName
-  status
-  sourceFile {
-    ${bookComponentFile}
-  }
-  convertedFile {
-    ${bookComponentFile}
-  }
-  metadata {
-    author {
-      ${editorAuthor}
-    }
-    book_component_id
-    language
-    alt_title
-    sub_title
-    date_created
-    date_updated
-    section_titles
-    url
-  }
-
-`
-
 const bookComponentCore = `
   id
   abstract

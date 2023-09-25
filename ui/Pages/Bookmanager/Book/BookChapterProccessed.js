@@ -161,6 +161,7 @@ const BookManagerPage = props => {
     loadingRepeat,
     loadingSearchResults,
     loadingUpdateBook,
+    loadingUpdateBookTeams,
     moveLoading,
     onAddPart,
     onAfterSearchAction,
@@ -175,6 +176,7 @@ const BookManagerPage = props => {
     onSubmit,
     onTabChange,
     onUpdateBook,
+    onUpdateBookTeams,
     onUpdateOrder,
     onUpload,
     pageSize,
@@ -530,7 +532,9 @@ const BookManagerPage = props => {
         collectionOptions={collectionOptions}
         history={history}
         loadingUpdateBook={loadingUpdateBook}
+        loadingUpdateBookTeams={loadingUpdateBookTeams}
         onUpdateBook={onUpdateBook}
+        onUpdateBookTeams={onUpdateBookTeams}
         organizationId={organizationId}
         title={title}
         tocComponent={tocComponent}
@@ -627,7 +631,7 @@ const BookManagerPage = props => {
         updatingOrder={updatingOrder}
       />
 
-      <ConfirmPublishing
+      <ConfirmPublishing // ARCH
         bookComponents={selectedRows}
         modalIsOpen={confirmIsOpen}
         publishBookComponent={publishBookcompFn}
