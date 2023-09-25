@@ -1,7 +1,5 @@
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
+
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
@@ -67,6 +65,7 @@ const Preview = props => {
     FeedBack, // component
     groupChaptersInParts,
     isBookOrderedManually,
+    isComponentInDivisionTopLevel,
     isLatestVersion,
     isWholeBook = false,
     listOfPartsOfBook,
@@ -133,8 +132,14 @@ const Preview = props => {
     }
   }
 
-  const handleReorder = ({ componentIds, targetId, action, partId }) => {
-    onReorder(componentIds, targetId, action, partId)
+  const handleReorder = (
+    componentIds,
+    targetId,
+    action,
+    partId,
+    parentIdsToRefresh,
+  ) => {
+    onReorder(componentIds, targetId, action, partId, parentIdsToRefresh)
   }
 
   const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
@@ -341,16 +346,6 @@ const Preview = props => {
     )
   }
 
-  const disabledOptions = {
-    requestReview: !['preview', 'approve'].includes(componentStatus),
-    revise:
-      !['in-review', 'preview'].includes(componentStatus) ||
-      inReviewConverting(),
-    approve:
-      !['in-review', 'preview'].includes(componentStatus) ||
-      inReviewConverting(),
-  }
-
   return (
     <Wrapper>
       <PreviewWrapper>
@@ -418,8 +413,12 @@ const Preview = props => {
                 />
 
                 <MoveComponents
+                  bodyId={bodyDivisionId}
                   isDisabled={!isAllowedToRepeatChapters}
                   isLoading={loadingRepeat}
+                  isSelectedRowInDivisionTopLevel={
+                    isComponentInDivisionTopLevel
+                  }
                   key="repeat-book-component"
                   listOfParts={listOfPartsOfBook}
                   repeatChapters
@@ -434,6 +433,7 @@ const Preview = props => {
         }
         rightComponent={FeedBack}
       />
+
       <ConfirmReviewPublishModal
         componentTitle={componentTitle}
         data={getReviewData()}
@@ -441,6 +441,7 @@ const Preview = props => {
         publishing={publishing}
         setIsOpen={setReviewConfirmIsOpen}
       />
+
       <ConfirmPublishing
         bookComponents={
           componentId
@@ -460,6 +461,7 @@ const Preview = props => {
         publishing={publishing}
         setIsOpen={setConfirmIsOpen}
       />
+
       {publishing && (
         <FixedLoader>
           <Spinner />

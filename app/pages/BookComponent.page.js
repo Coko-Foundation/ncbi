@@ -103,6 +103,17 @@ const BookComponentManager = () => {
     differentOrganizations,
   })
 
+  const [getMultipleBookComponentsById] = useLazyQuery(
+    query.GET_MULTIPLE_BOOK_COMPONENT_CHILDREN,
+    {
+      fetchPolicy: 'network-only',
+    },
+  )
+
+  const bodyId = bookData?.getBook.divisions.find(d => d.label === 'body')?.id
+  if (bookData && !bodyId)
+    console.error('Book component page: Body division id not found!')
+
   const mutationOptions = {
     refetchQueries: [
       {
@@ -116,6 +127,10 @@ const BookComponentManager = () => {
       {
         query: GET_BOOK_USERS_OPTIMIZED,
         variables: { id: bookId },
+      },
+      {
+        query: query.GET_DIVISION,
+        variables: { id: bodyId, take: 100, skip: 0 },
       },
     ],
   }
@@ -201,15 +216,23 @@ const BookComponentManager = () => {
     })
   }
 
-  const handleReorder = (dragId, dropId, actionType, parentPartId = null) => {
+  const handleReorder = (
+    dragId,
+    dropId,
+    actionType,
+    parentPartId = null,
+    parentIdsToRefresh = [],
+  ) => {
     return handleComponentReorder(
       dragId,
       dropId,
       actionType,
       parentPartId,
+      parentIdsToRefresh,
       moveAbove,
       moveInside,
       moveBelow,
+      getMultipleBookComponentsById,
     )
   }
 
@@ -274,6 +297,10 @@ const BookComponentManager = () => {
 
   const filename = bookComponent?.metadata?.filename
   const isPart = bookComponent?.componentType === 'part'
+
+  const isComponentInDivisionTopLevel = division?.fullBookComponents.includes(
+    bookComponent.id,
+  )
 
   let iconName = 'book'
 
@@ -406,6 +433,7 @@ const BookComponentManager = () => {
       handleSaveMetadata={handleSaveMetadata}
       iconName={iconName}
       isBookOrderedManually={isBookOrderedManually}
+      isComponentInDivisionTopLevel={isComponentInDivisionTopLevel}
       isMultiChapterBook={isMultiChapterBook}
       isPart={isPart}
       isSaving={updatingBookComponent}

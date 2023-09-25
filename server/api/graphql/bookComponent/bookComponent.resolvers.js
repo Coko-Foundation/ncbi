@@ -62,6 +62,10 @@ const getBookComponents = async (_, { bookId }, ctx) => {
   return bookComponent
 }
 
+const getBookComponentsById = async (_, { ids }) => {
+  return BookComponent.query().whereIn('id', ids)
+}
+
 const searchBookComponents = async (_, { input }, ctx) => {
   const filter = get(input, 'search.criteria', [])
   let search = get(remove(filter, { field: 'search' }), '0.operator', {})
@@ -179,6 +183,9 @@ const searchBookComponents = async (_, { input }, ctx) => {
 
 const getBookComponent = async (_, { id }, ctx) =>
   BookComponent.query().findOne({ bookComponentVersionId: id })
+
+const getBookComponentById = async (_, { id }, ctx) =>
+  BookComponent.query().findById(id).throwIfNotFound()
 
 const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponent = await BookComponent.query().findOne({ id })
@@ -1259,6 +1266,7 @@ module.exports = {
     async bookComponents(bookComponent, args, ctx) {
       const divisionIdField = 'divisionId'
       const useLoader = false // TODO - should be true for nested components
+
       return await paginatedBookComponents(
         bookComponent,
         args,
@@ -1409,7 +1417,9 @@ module.exports = {
   },
   Query: {
     getBookComponent,
+    getBookComponentById,
     getBookComponents,
+    getBookComponentsById,
     searchBookComponents,
     getChaptersOverview,
     getNextPrevious,

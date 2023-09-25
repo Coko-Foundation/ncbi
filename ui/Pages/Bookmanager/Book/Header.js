@@ -8,7 +8,7 @@ import React from 'react'
 
 import { BookHeader, Button, ButtonGroup, Status } from '../../../components'
 import { BookMetadata, BookSettings, BookTeams } from './Modals'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
 
 const Header = props => {
   const {
@@ -17,7 +17,9 @@ const Header = props => {
     collectionOptions,
     history,
     loadingUpdateBook,
+    loadingUpdateBookTeams,
     onUpdateBook,
+    onUpdateBookTeams,
     organizationId,
     title,
     tocComponent,
@@ -46,7 +48,11 @@ const Header = props => {
           </PermissionsGate>
 
           <PermissionsGate scopes={['view-book-team']}>
-            <BookTeams book={book} />
+            <BookTeams
+              book={book}
+              loadingUpdateBookTeams={loadingUpdateBookTeams}
+              onUpdateBookTeams={onUpdateBookTeams}
+            />
           </PermissionsGate>
 
           <PermissionsGate scopes={['view-book-toc']}>

@@ -9,7 +9,7 @@ import {
 
 import query from './graphql'
 import { Notification, Spinner } from '../../components'
-import BookChapterProccessed from './Book/BookChapterProccessed'
+import BookChapterProcessed from './Book/BookChapterProcessed'
 import WholeBookPage from './BookComponent/asWholeBook/BookComponent.page'
 import useGetCollections from '../../common/useGetCollectionsList'
 import {
@@ -44,6 +44,8 @@ const {
   NEW_PART,
   UPDATE_BOOK,
   UPLOAD_CONVERT_FILE_OPTIMIZED,
+  GET_MULTIPLE_BOOK_COMPONENT_CHILDREN,
+  UPDATE_BOOK_TEAM,
 } = query
 
 const PAGE_SIZE = 100
@@ -190,7 +192,16 @@ const BookManagerPage = ({
     },
   })
 
-  const [getBookComponentChildren] = useLazyQuery(GET_BOOK_COMPONENT_CHILDREN)
+  const [getBookComponentChildren] = useLazyQuery(GET_BOOK_COMPONENT_CHILDREN, {
+    fetchPolicy: 'network-only',
+  })
+
+  const [getMultipleBookComponentsById] = useLazyQuery(
+    GET_MULTIPLE_BOOK_COMPONENT_CHILDREN,
+    {
+      fetchPolicy: 'network-only',
+    },
+  )
   // #endregion queries
 
   // #region mutations
@@ -256,6 +267,10 @@ const BookManagerPage = ({
   const [updateBook, { loading: loadingUpdateBook }] = useMutation(
     UPDATE_BOOK,
     mutationOptions,
+  )
+
+  const [updateBookTeam, { loading: loadingUpdateBookTeams }] = useMutation(
+    UPDATE_BOOK_TEAM,
   )
 
   const [uploadBookComponent] = useMutation(
@@ -411,15 +426,23 @@ const BookManagerPage = ({
     setChangingSearchPage(false)
   }
 
-  const handleReorder = (dragId, dropId, actionType, parentPartId = null) => {
+  const handleReorder = (
+    dragId,
+    dropId,
+    actionType,
+    parentPartId = null,
+    parentIdsToRefresh = [],
+  ) => {
     return handleComponentReorder(
       dragId,
       dropId,
       actionType,
       parentPartId,
+      parentIdsToRefresh,
       moveAbove,
       moveInside,
       moveBelow,
+      getMultipleBookComponentsById,
     )
   }
 
@@ -581,7 +604,7 @@ const BookManagerPage = ({
   const handleLoadNestedData = async node => {
     getBookComponentChildren({
       variables: {
-        id: node.bookComponentVersionId,
+        id: node.id,
       },
     })
 
@@ -642,6 +665,33 @@ const BookManagerPage = ({
       },
     })
   }
+
+  const handleUpdateBookTeams = teams => {
+    const members = teams.map(team => ({
+      id: team.id,
+      team: {
+        members: team.members.map(tm => ({
+          status: tm.status,
+          user: { id: tm.user.id },
+        })),
+      },
+    }))
+
+    return updateBookTeam({
+      awaitRefetchQueries: true,
+      refetchQueries: [
+        {
+          query: GET_BOOK,
+          variables: { id: bookId },
+        },
+        // getOperationName(query.GET_BOOK_USERS),
+        // getOperationName(query.GET_BOOK_COMPONENT),
+      ],
+      variables: {
+        input: members,
+      },
+    })
+  }
   // #endregion handlers
 
   if (loading) return <Spinner label="Loading book..." pageLoader />
@@ -669,6 +719,7 @@ const BookManagerPage = ({
   }
 
   const currentDivisionNestedParts = JSON.parse(currentDivision.partsNested)
+  const currentDivisionBookComponentIds = currentDivision.fullBookComponents
 
   const bodyDivisionId = body.id
 
@@ -725,7 +776,7 @@ const BookManagerPage = ({
 
   if (chapterIndependently)
     return (
-      <BookChapterProccessed
+      <BookChapterProcessed
         activeTab={activeTab}
         allowedStatusesToMove={allowedStatusesToMove}
         appliedSearchQueryParams={appliedSearchQueryParams}
@@ -736,6 +787,7 @@ const BookManagerPage = ({
         chapterIndependently={chapterIndependently}
         chapterProcessedSourceType={chapterProcessedSourceType}
         collectionOptions={collectionOptions}
+        currentDivisionBookComponentIds={currentDivisionBookComponentIds}
         currentPages={currentPages}
         data={data}
         divisions={divisions}
@@ -753,6 +805,7 @@ const BookManagerPage = ({
           !searchResults
         }
         loadingUpdateBook={loadingUpdateBook}
+        loadingUpdateBookTeams={loadingUpdateBookTeams}
         moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
         onAddPart={handleAddPart}
         onAfterSearchAction={handleAfterSearchAction}
@@ -767,6 +820,7 @@ const BookManagerPage = ({
         onSubmit={handleSubmit}
         onTabChange={handleTabChange}
         onUpdateBook={handleUpdateBook}
+        onUpdateBookTeams={handleUpdateBookTeams}
         onUpdateOrder={handleUpdateOrder}
         onUpload={handleUpload}
         pageSize={PAGE_SIZE}

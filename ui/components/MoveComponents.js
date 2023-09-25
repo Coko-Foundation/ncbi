@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled, { css } from 'styled-components'
-import { xor } from 'lodash'
+import { forEach, xor } from 'lodash'
 import { grid, th } from '@pubsweet/ui-toolkit'
+
 import DisplayInlineEditor from './wax/DisplayInlneEditor'
 
 import { Modal, ModalBody, ModalFooter, ModalHeader } from './Modal'
@@ -26,7 +27,6 @@ import {
   MoveComponents as MoveIcon,
   RepeatComponents as RepeatIcon,
 } from './common/SvgIcon'
-import { getSelectedParts } from '../common/utils'
 
 // #region styled
 const BookComponents = styled.div`
@@ -119,6 +119,42 @@ const PartItem = styled(Item)`
 `
 // #endregion styled
 
+function searchTree(element, id) {
+  const array = []
+
+  if (element.bookComponents?.includes(id)) {
+    array.push(element.id)
+  }
+
+  if (element.children?.length) {
+    let result = []
+
+    forEach(element.children, (part, i) => {
+      result = searchTree(element.children[i], id)
+      array.push(...result)
+    })
+  }
+
+  return array
+}
+
+export const getSelectedParts = ({
+  bookComponentId,
+  parts,
+  bodyId,
+  isInBody,
+}) => {
+  const temp = []
+
+  forEach(parts, part => {
+    temp.push(...searchTree(part, bookComponentId))
+  })
+
+  const base = isInBody ? [bodyId] : []
+
+  return [...base, ...temp]
+}
+
 const MoveComponents = props => {
   const {
     autoSorted,
@@ -127,6 +163,7 @@ const MoveComponents = props => {
     groupInParts,
     isDisabled,
     isLoading,
+    isSelectedRowInDivisionTopLevel,
     listOfParts: partsList, // tree list of parts inside body
     loadingParts,
     onReorder,
@@ -162,6 +199,7 @@ const MoveComponents = props => {
             bookComponentId: selectedBookComponents[0].id,
             parts: partsList,
             bodyId,
+            isInBody: isSelectedRowInDivisionTopLevel,
           }),
         )
       : setSelectedOptions([])
@@ -208,12 +246,18 @@ const MoveComponents = props => {
   }
 
   const handleReorder = async action => {
-    await onReorder({
-      targetId: selectedOptions[0],
-      componentIds: handleRemoveChildren(),
-      action,
-      partId: selectedParentId,
-    })
+    const componentIds = handleRemoveChildren()
+    const targetId = selectedOptions[0]
+    const partId = selectedParentId
+
+    const componentIdsParents = selectedBookComponents.map(bc => bc.parentId)
+    const targetIdParent = partsList.find(i => i.id === targetId).parentId
+    const parentIdsToRefresh = [...componentIdsParents, targetIdParent]
+
+    await onReorder(componentIds, targetId, action, partId, parentIdsToRefresh)
+
+    // success
+    handleCloseModal()
 
     Notification({
       message: 'Items moved successfully',
@@ -221,7 +265,14 @@ const MoveComponents = props => {
       title: 'Success',
     })
 
-    handleCloseModal()
+    // error
+    //   console.error(res)
+
+    // Notification({
+    //   message: 'Could not update',
+    //   type: 'danger',
+    //   title: 'Error',
+    // })
   }
 
   const getChildrenIds = parentComponent => {
@@ -580,6 +631,7 @@ MoveComponents.propTypes = {
   groupInParts: PropTypes.bool,
   divisionId: PropTypes.string,
   autoSorted: PropTypes.bool,
+  isSelectedRowInDivisionTopLevel: PropTypes.bool,
 }
 
 MoveComponents.defaultProps = {
@@ -595,6 +647,7 @@ MoveComponents.defaultProps = {
   autoSorted: false,
   onReorder: null,
   onSearch: null,
+  isSelectedRowInDivisionTopLevel: false,
 }
 
 export default MoveComponents

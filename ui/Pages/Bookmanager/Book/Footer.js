@@ -1,10 +1,6 @@
 /* eslint-disable react/prop-types */
 
 import React from 'react'
-// import PropTypes from 'prop-types'
-// import styled from 'styled-components'
-
-// import { grid, th } from '@pubsweet/ui-toolkit'
 
 import {
   ActionBar,
@@ -15,7 +11,7 @@ import {
 } from '../../../components'
 import MoveComponents from '../../../components/MoveComponents'
 import Information from '../../../components/Information'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
 
 const Footer = props => {
   const {
@@ -37,6 +33,7 @@ const Footer = props => {
     isDisabledSubmit,
     isMoved,
     isOrderedManually,
+    isSelectedRowInDivisionTopLevel,
     isSubmitting,
     loadingRepeat,
     moveLoading,
@@ -59,11 +56,16 @@ const Footer = props => {
     updatingOrder,
   } = props
 
-  const handleReorder = ({ componentIds, targetId, action, partId }) => {
-    onReorder(componentIds, targetId, action, partId)
-
+  const handleReorder = (
+    componentIds,
+    targetId,
+    action,
+    partId,
+    parentIdsToRefresh,
+  ) => {
     setIsMoved(isMoved + 1)
     setSelectedRows([])
+    return onReorder(componentIds, targetId, action, partId, parentIdsToRefresh)
   }
 
   return (
@@ -154,6 +156,9 @@ const Footer = props => {
                   bodyId={bodyDivisionId}
                   isDisabled={!isAllowedToRepeatChapters}
                   isLoading={loadingRepeat}
+                  isSelectedRowInDivisionTopLevel={
+                    isSelectedRowInDivisionTopLevel
+                  }
                   key="repeat-book-component"
                   listOfParts={partsList}
                   loadingParts={searchMoveComponentsLoading}

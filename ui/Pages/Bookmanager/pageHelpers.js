@@ -124,12 +124,10 @@ const transformData = (
       // they will not be in the get division query cache, as they are not in the request schema
       const cachedValue = client.readQuery({
         query: GET_BOOK_COMPONENT_CHILDREN,
-        variables: {
-          id: bookComponentVersionId,
-        },
+        variables: { id },
       })
 
-      children = cachedValue?.getBookComponent?.bookComponents.results || []
+      children = cachedValue?.getBookComponentById?.bookComponents.results || []
     }
 
     // #region show toc

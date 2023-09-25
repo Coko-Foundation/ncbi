@@ -86,40 +86,6 @@ const bookComponentRow = `
   versionName
 `
 
-// eslint-disable-next-line no-unused-vars
-const bookComponentVersion = `
-  id
-  bookId
-  bookComponentId
-  title
-  updated
-  created
-  publishedDate
-  abstract
-  versionName
-  status
-  sourceFile {
-    ${bookComponentFile}
-  }
-  convertedFile {
-    ${bookComponentFile}
-  }
-  metadata {
-    author {
-      ${editorAuthor}
-    }
-    book_component_id
-    language
-    alt_title
-    sub_title
-    date_created
-    date_updated
-    section_titles
-    url
-  }
-
-`
-
 const bookComponentCore = `
   id
   abstract
@@ -991,7 +957,20 @@ const GET_DIVISION = gql`
 
 const GET_BOOK_COMPONENT_CHILDREN = gql`
   query GetBookComponentChildren($id: ID!) {
-    getBookComponent(id: $id) {
+    getBookComponentById(id: $id) {
+      id
+      bookComponents {
+        results {
+          ${bookComponentRow}
+        }
+      }
+    }
+  }
+`
+
+const GET_MULTIPLE_BOOK_COMPONENT_CHILDREN = gql`
+  query GetMultipleBookComponentChildren($ids: [ID!]!) {
+    getBookComponentsById(ids: $ids) {
       id
       bookComponents {
         results {
@@ -2136,6 +2115,7 @@ export default {
   GET_DIVISION,
   GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS,
   GET_GLOBAL_TEAMS,
+  GET_MULTIPLE_BOOK_COMPONENT_CHILDREN,
   GET_ORGANISATION_USERS,
   GET_ORGANIZATION,
   GET_VENDOR_ISSUESDT,

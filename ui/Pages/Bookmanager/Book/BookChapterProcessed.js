@@ -13,7 +13,7 @@ import { Select } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
 
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
 import DateRangePicker from '../../../components/common/DateRangePicker'
 
 import Header from './Header'
@@ -21,7 +21,6 @@ import Actions from './Actions'
 import Footer from './Footer'
 import Components from './Components'
 import { isAllSelected } from '../pageHelpers'
-// import { selectedParentParts } from '../bookManagerFunctions'
 
 // #region styled
 const Root = styled.div`
@@ -139,7 +138,7 @@ export const disablePublish = ({ url, status }) => {
 }
 // #endregion status actions
 
-const BookManagerPage = props => {
+const BookChapterProcessed = props => {
   const {
     activeTab,
     allowedStatusesToMove,
@@ -151,6 +150,7 @@ const BookManagerPage = props => {
     chapterIndependently,
     chapterProcessedSourceType,
     collectionOptions,
+    currentDivisionBookComponentIds,
     currentPages,
     data,
     divisions,
@@ -161,6 +161,7 @@ const BookManagerPage = props => {
     loadingRepeat,
     loadingSearchResults,
     loadingUpdateBook,
+    loadingUpdateBookTeams,
     moveLoading,
     onAddPart,
     onAfterSearchAction,
@@ -175,6 +176,7 @@ const BookManagerPage = props => {
     onSubmit,
     onTabChange,
     onUpdateBook,
+    onUpdateBookTeams,
     onUpdateOrder,
     onUpload,
     pageSize,
@@ -222,6 +224,10 @@ const BookManagerPage = props => {
   } else {
     selectAll = isAllSelected(treeDataKeyList, selectedIds)
   }
+
+  const isSelectedRowInDivisionTopLevel =
+    selectedRows.length === 1 &&
+    currentDivisionBookComponentIds.includes(selectedRows[0].id)
 
   const [isMoved, setIsMoved] = useState(0)
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
@@ -338,11 +344,6 @@ const BookManagerPage = props => {
   const isAllowedToMoveChapters =
     selectedRows.length > 0 &&
     selectedRows.every(x => isAllowedToMoveOne(x, divisionsMap[activeTab].id))
-
-  // const parentParts = selectedParentParts({
-  //   book: data?.getBook,
-  //   bookComponentId: selectedRows.length === 1 && selectedRows[0].id,
-  // })
 
   const isAllowedToRepeatChapters =
     selectedRows.length === 1 &&
@@ -531,7 +532,9 @@ const BookManagerPage = props => {
         collectionOptions={collectionOptions}
         history={history}
         loadingUpdateBook={loadingUpdateBook}
+        loadingUpdateBookTeams={loadingUpdateBookTeams}
         onUpdateBook={onUpdateBook}
+        onUpdateBookTeams={onUpdateBookTeams}
         organizationId={organizationId}
         title={title}
         tocComponent={tocComponent}
@@ -605,6 +608,7 @@ const BookManagerPage = props => {
         isOrderedManually={
           data?.getBook?.settings.toc.order_chapters_by === 'manual'
         }
+        isSelectedRowInDivisionTopLevel={isSelectedRowInDivisionTopLevel}
         isSubmitting={isSubmitting}
         loadingRepeat={loadingRepeat}
         moveLoading={moveLoading}
@@ -627,7 +631,7 @@ const BookManagerPage = props => {
         updatingOrder={updatingOrder}
       />
 
-      <ConfirmPublishing
+      <ConfirmPublishing // ARCH
         bookComponents={selectedRows}
         modalIsOpen={confirmIsOpen}
         publishBookComponent={publishBookcompFn}
@@ -638,4 +642,4 @@ const BookManagerPage = props => {
   )
 }
 
-export default BookManagerPage
+export default BookChapterProcessed

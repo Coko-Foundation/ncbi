@@ -21,7 +21,6 @@ import BookComponentPart from './BookComponent/BookPartComponent'
 import {
   LastPublishedDate,
   StatusView,
-  // selectedParentParts,
   LastUpdatedDate,
 } from './bookManagerFunctions'
 import { canModifyBook } from '../../common/userRights'
@@ -115,6 +114,7 @@ const BookComponentPage = props => {
     handleSaveMetadata,
     iconName,
     isBookOrderedManually,
+    isComponentInDivisionTopLevel,
     isMultiChapterBook,
     isPart,
     isSaving,
@@ -147,11 +147,6 @@ const BookComponentPage = props => {
   })
 
   const hasEditRight = hasOneModifierRoles || currentUser?.auth.isPDF2XMLVendor
-
-  // const counter = selectedParentParts({
-  //   book,
-  //   bookComponentId: bookComponent?.id,
-  // })
 
   return (
     <Wrapper>
@@ -277,6 +272,7 @@ const BookComponentPage = props => {
               bookComponentMetadata={bookComponentMetadata}
               handleSaveMetadata={handleSaveMetadata}
               isBookOrderedManually={isBookOrderedManually}
+              isComponentInDivisionTopLevel={isComponentInDivisionTopLevel}
               isSaving={isSaving}
               moveLoading={moveLoading}
               onMoveSearch={onMoveSearch}

@@ -8,7 +8,7 @@ import { th, grid } from '@pubsweet/ui-toolkit'
 import { Button, ButtonGroup, Checkbox, Spinner } from '../../../components'
 import Tree from '../Tree'
 import { BookPartModal } from './Modals'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
 
 // #region styled
 const Wrapper = styled.div`
