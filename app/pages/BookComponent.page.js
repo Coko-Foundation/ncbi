@@ -275,6 +275,10 @@ const BookComponentManager = () => {
   const filename = bookComponent?.metadata?.filename
   const isPart = bookComponent?.componentType === 'part'
 
+  const isComponentInDivisionTopLevel = division?.fullBookComponents.includes(
+    bookComponent.id,
+  )
+
   let iconName = 'book'
 
   if (isMultiChapterBook) {
@@ -406,6 +410,7 @@ const BookComponentManager = () => {
       handleSaveMetadata={handleSaveMetadata}
       iconName={iconName}
       isBookOrderedManually={isBookOrderedManually}
+      isComponentInDivisionTopLevel={isComponentInDivisionTopLevel}
       isMultiChapterBook={isMultiChapterBook}
       isPart={isPart}
       isSaving={updatingBookComponent}

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled, { css } from 'styled-components'
-import { xor } from 'lodash'
+import { forEach, xor } from 'lodash'
 import { grid, th } from '@pubsweet/ui-toolkit'
 import DisplayInlineEditor from './wax/DisplayInlneEditor'
 
@@ -26,7 +26,6 @@ import {
   MoveComponents as MoveIcon,
   RepeatComponents as RepeatIcon,
 } from './common/SvgIcon'
-import { getSelectedParts } from '../common/utils'
 
 // #region styled
 const BookComponents = styled.div`
@@ -119,6 +118,42 @@ const PartItem = styled(Item)`
 `
 // #endregion styled
 
+function searchTree(element, id) {
+  const array = []
+
+  if (element.bookComponents?.includes(id)) {
+    array.push(element.id)
+  }
+
+  if (element.children?.length) {
+    let result = []
+
+    forEach(element.children, (part, i) => {
+      result = searchTree(element.children[i], id)
+      array.push(...result)
+    })
+  }
+
+  return array
+}
+
+export const getSelectedParts = ({
+  bookComponentId,
+  parts,
+  bodyId,
+  isInBody,
+}) => {
+  const temp = []
+
+  forEach(parts, part => {
+    temp.push(...searchTree(part, bookComponentId))
+  })
+
+  const base = isInBody ? [bodyId] : []
+
+  return [...base, ...temp]
+}
+
 const MoveComponents = props => {
   const {
     autoSorted,
@@ -127,6 +162,7 @@ const MoveComponents = props => {
     groupInParts,
     isDisabled,
     isLoading,
+    isSelectedRowInDivisionTopLevel,
     listOfParts: partsList, // tree list of parts inside body
     loadingParts,
     onReorder,
@@ -162,6 +198,7 @@ const MoveComponents = props => {
             bookComponentId: selectedBookComponents[0].id,
             parts: partsList,
             bodyId,
+            isInBody: isSelectedRowInDivisionTopLevel,
           }),
         )
       : setSelectedOptions([])
@@ -580,6 +617,7 @@ MoveComponents.propTypes = {
   groupInParts: PropTypes.bool,
   divisionId: PropTypes.string,
   autoSorted: PropTypes.bool,
+  isSelectedRowInDivisionTopLevel: PropTypes.bool,
 }
 
 MoveComponents.defaultProps = {
@@ -595,6 +633,7 @@ MoveComponents.defaultProps = {
   autoSorted: false,
   onReorder: null,
   onSearch: null,
+  isSelectedRowInDivisionTopLevel: false,
 }
 
 export default MoveComponents

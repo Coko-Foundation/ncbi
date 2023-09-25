@@ -48,6 +48,7 @@ const BookComponentTabs = props => {
     bookComponentMetadata,
     handleSaveMetadata,
     isBookOrderedManually,
+    isComponentInDivisionTopLevel,
     isSaving,
     moveLoading,
     onMoveSearch,
@@ -162,6 +163,7 @@ const BookComponentTabs = props => {
           FeedBack={FeedBackUI}
           groupChaptersInParts={book.settings.toc.group_chapters_in_parts}
           isBookOrderedManually={isBookOrderedManually}
+          isComponentInDivisionTopLevel={isComponentInDivisionTopLevel}
           listOfPartsOfBook={partsList}
           moveLoading={moveLoading}
           onMoveSearch={onMoveSearch}
