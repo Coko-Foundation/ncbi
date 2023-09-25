@@ -11,7 +11,7 @@ import query from '../../ui/Pages/Bookmanager/graphql'
 import { Notification, Spinner } from '../../ui/components'
 import BookChapterProcessed from '../../ui/Pages/Bookmanager/Book/BookChapterProcessed'
 import WholeBookPage from '../../ui/Pages/Bookmanager/BookComponent/asWholeBook/BookComponent.page'
-import useGetCollections from '../../ui/common/useGetCollectionsList'
+import useGetCollections from './_helpers/useGetCollectionsList'
 import {
   transformData,
   formatDateTime,

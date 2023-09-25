@@ -1,6 +1,6 @@
 import uniqBy from 'lodash/uniqBy'
 import { useQuery } from '@apollo/client'
-import { GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS } from './bookComponentQuery'
+import { GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS } from '../../../ui/common/bookComponentQuery'
 
 const useGetCollections = ({
   organization: urlOrganization,

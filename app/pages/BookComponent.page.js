@@ -33,7 +33,7 @@ import {
   componentMetadataToComponentAPI,
 } from './_helpers/componentSettingsToApiConverter'
 import Granthub from './_helpers/Granthub'
-import useGetCollections from '../../ui/common/useGetCollectionsList'
+import useGetCollections from './_helpers/useGetCollectionsList'
 
 const PAGE = 'bookComponent'
 
