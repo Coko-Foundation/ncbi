@@ -44,6 +44,7 @@ const {
   NEW_PART,
   UPDATE_BOOK,
   UPLOAD_CONVERT_FILE_OPTIMIZED,
+  GET_MULTIPLE_BOOK_COMPONENT_CHILDREN,
 } = query
 
 const PAGE_SIZE = 100
@@ -190,7 +191,16 @@ const BookManagerPage = ({
     },
   })
 
-  const [getBookComponentChildren] = useLazyQuery(GET_BOOK_COMPONENT_CHILDREN)
+  const [getBookComponentChildren] = useLazyQuery(GET_BOOK_COMPONENT_CHILDREN, {
+    fetchPolicy: 'network-only',
+  })
+
+  const [getMultipleBookComponentsById] = useLazyQuery(
+    GET_MULTIPLE_BOOK_COMPONENT_CHILDREN,
+    {
+      fetchPolicy: 'network-only',
+    },
+  )
   // #endregion queries
 
   // #region mutations
@@ -411,15 +421,23 @@ const BookManagerPage = ({
     setChangingSearchPage(false)
   }
 
-  const handleReorder = (dragId, dropId, actionType, parentPartId = null) => {
+  const handleReorder = (
+    dragId,
+    dropId,
+    actionType,
+    parentPartId = null,
+    parentIdsToRefresh = [],
+  ) => {
     return handleComponentReorder(
       dragId,
       dropId,
       actionType,
       parentPartId,
+      parentIdsToRefresh,
       moveAbove,
       moveInside,
       moveBelow,
+      getMultipleBookComponentsById,
     )
   }
 
@@ -581,7 +599,7 @@ const BookManagerPage = ({
   const handleLoadNestedData = async node => {
     getBookComponentChildren({
       variables: {
-        id: node.bookComponentVersionId,
+        id: node.id,
       },
     })
 
