@@ -34,6 +34,7 @@ const edits = {
 
   navColor: '#eeeeee',
 
+  colorBackgroundHue: '#F7F7F7',
   colorApprove: '#578000',
   colorBorder: '#aeb0b5',
   colorBlue: '#0071BC',
@@ -41,6 +42,7 @@ const edits = {
   colorErrorLight: '#B40422',
   colorInnerBorder: '#D9D9DA',
   colorPrimary: '#205493',
+  colorPrimaryLighter: '#EAF1FA',
   colorPrimaryDark: '#212121',
   colorPrimaryDarker: '#205493',
   colorRedPrimary: '#E31C3D',

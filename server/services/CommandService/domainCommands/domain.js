@@ -1,5 +1,12 @@
 const { Book, FileVersion } = require('@pubsweet/models')
+
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
 const BaseCommand = require('../baseCommand')
+
+const logger = getRawLogger()
 
 const FileService = require('../../file/fileService')
 
@@ -166,6 +173,10 @@ class Domain extends BaseCommand {
 
     if (data.files.length > 0) {
       data.files.forEach(async f => {
+        logger.info(
+          `File is added: ${f.name} on category ${f.category} on Book ${book.id}, bcms${book.alias}`,
+        )
+
         await book.addFile(f, f.category, 'new-upload', data.transaction)
       })
     }

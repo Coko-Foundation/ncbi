@@ -28,14 +28,20 @@ class Publish {
 
         const Command = contentProccess.command
 
-        const chapter = new Command({
-          id: object.id,
-          userId: object.ownerId,
-          transaction,
-          manual: false,
-        })
+        try {
+          const chapter = new Command({
+            id: object.id,
+            userId: object.ownerId,
+            transaction,
+            manual: false,
+          })
 
-        await chapter.executeCommand('publishComponent')
+          await chapter.executeCommand('publishComponent')
+        } catch (e) {
+          throw new Error('Automatically Publish failed')
+        }
+      }).catch(e => {
+        logger.error(e)
       })
     }
   }

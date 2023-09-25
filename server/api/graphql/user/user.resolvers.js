@@ -6,7 +6,13 @@ const authentication = require('pubsweet-server/src/authentication')
 const { parseString } = require('xml2js')
 const { forEach, get } = require('lodash')
 
-const { useTransaction } = require('@coko/server')
+const {
+  useTransaction,
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const { Team, TeamMember } = require('@pubsweet/models')
 
 const notify = require('../../../services/notify')
@@ -202,6 +208,10 @@ const updateNcbiUser = async (
         )
       }),
     )
+
+    logger.info(
+      `Teams were updated for User: ${id}. New Teams: ${JSON.stringify(teams)}`,
+    )
   }
 
   const updateData = {
@@ -219,6 +229,10 @@ const updateNcbiUser = async (
       const updatedUser = await User.query(trx).patchAndFetchById(
         id,
         updateData,
+      )
+
+      logger.info(
+        `User with id ${id} was updated.Data ${JSON.stringify(updateData)}`,
       )
 
       // Get team data
@@ -260,6 +274,8 @@ const updateNcbiUser = async (
           userId: id,
           teamId: sysAdminTeam.id,
         })
+
+        logger.info(`User with id : ${id} is now sysAdmin}`)
       }
 
       if (!adminInput && isAlreadySysAdmin) {
@@ -273,6 +289,8 @@ const updateNcbiUser = async (
           userId: id,
           teamId: vendorTeam.id,
         })
+
+        logger.info(`User with id : ${id} is now in pdf2xmlVendor Team}`)
       }
 
       if (!vendorInput && isAlreadyVendor) {
@@ -304,7 +322,8 @@ const createCokoUser = async (_, { input }, ctx) => {
     }
 
     // const user = await ctx.connectors.User.create(props, ctx)
-    const user = await User.query(trx).insert(input)
+    const user = await User.query(trx).insert(input).returning('*')
+    logger.info(`New user Created ${user.id}`)
 
     return user
   }
@@ -390,7 +409,9 @@ const createMyNcbiUser = async (_, { input }, ctx) => {
   const insertValues = { username, email, ncbiAccountId, ...userData }
 
   const query = async trx => {
-    const newUser = await User.query(trx).insert(insertValues)
+    const newUser = await User.query(trx).insert(insertValues).returning('*')
+
+    logger.info(`New user Created ${newUser.id}`)
 
     return newUser
   }
@@ -399,6 +420,10 @@ const createMyNcbiUser = async (_, { input }, ctx) => {
 }
 
 const verifyUsers = async (_, { id: users, organisationId }, ctx) => {
+  const organisation = await ctx.connectors.Organisation.model
+    .query()
+    .findOne({ id: organisationId })
+
   const orgTeamUser = await ctx.connectors.Team.model.query().findOne({
     object_id: organisationId,
     object_type: 'Organisation',
@@ -412,6 +437,12 @@ const verifyUsers = async (_, { id: users, organisationId }, ctx) => {
     .patch({ status: 'enabled' })
     .whereIn(['user_id', 'team_id', 'status'], userTeamId)
 
+  logger.info(
+    `Users Verified for Organization ${organisation.name} : [${users.join(
+      ',',
+    )}]`,
+  )
+
   const result = await ctx.connectors.User.model.query().whereIn('id', users)
 
   notify('verifyUsers', {
@@ -423,6 +454,10 @@ const verifyUsers = async (_, { id: users, organisationId }, ctx) => {
 }
 
 const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
+  const organisation = await ctx.connectors.Organisation.model
+    .query()
+    .findOne({ id: organisationId })
+
   const orgTeamUser = await ctx.connectors.Team.model.query().findOne({
     object_id: organisationId,
     object_type: 'Organisation',
@@ -435,6 +470,12 @@ const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
     .query()
     .patch({ status: 'rejected' })
     .whereIn(['user_id', 'team_id', 'status'], userTeamId)
+
+  logger.info(
+    `Users rejected for Organisation ${organisation.name}: [${users.join(
+      ',',
+    )}]`,
+  )
 
   const result = await ctx.connectors.User.model.query().whereIn('id', users)
 
@@ -476,6 +517,10 @@ const checkAllOrganizationUsers = async (
   { input: { organisationId, role }, action },
   ctx,
 ) => {
+  const organisation = await ctx.connectors.Organisation.model
+    .query()
+    .findOne({ id: organisationId })
+
   const orgTeamUser = await ctx.connectors.Team.model.query().where({
     object_id: organisationId,
     object_type: 'Organisation',
@@ -483,6 +528,8 @@ const checkAllOrganizationUsers = async (
   })
 
   if (action === 'VERIFY') {
+    logger.info(`All users of Organisation ${organisation.name}  are verified`)
+
     await this.query
       .patch({ status: 'enabled' })
       .whereIn(['team_id', 'status'], [[orgTeamUser.id, 'unverified']])
@@ -491,6 +538,8 @@ const checkAllOrganizationUsers = async (
   }
 
   if (action === 'REJECT') {
+    logger.info(`All users of Organisation ${organisation.name}  are rejected`)
+
     await this.query
       .patch({ status: 'enabled' })
       .whereIn(['team_id', 'status'], [[orgTeamUser.id, 'rejected']])
@@ -501,6 +550,11 @@ const checkAllOrganizationUsers = async (
   if (action === 'ASSIGNTEAM') {
     const team = { object_id: organisationId, objectType: 'Organisation', role }
     await TeamMemberFactory.assign(team, [])
+
+    logger.info(
+      `All users of Organisation ${organisation.name}  are assigned to role: ${role}`,
+    )
+
     return 'assignteam'
   }
 

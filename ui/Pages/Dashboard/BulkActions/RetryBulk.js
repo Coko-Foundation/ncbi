@@ -46,10 +46,13 @@ export default ({
   })
 
   const shouldDisable =
+    selectedRows.length === 0 ||
     selectedRows.filter(item => {
       const found = loadedData.find(ld => ld.id === item)
+      // Disable the button if hidden rows are selected OR there are rows with
+      // unsupported statuses
       return !['converting', 'loading-preview', 'publishing'].includes(
-        found.status,
+        found?.status,
       )
     }).length > 0
 

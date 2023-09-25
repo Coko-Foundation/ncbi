@@ -2,7 +2,7 @@
 /* eslint-disable no-return-await */
 /* eslint-disable arrow-body-style */
 /* eslint-disable no-param-reassign */
-// const pubsweetServer = require('pubsweet-server')
+
 const { UserInputError } = require('apollo-server-express')
 
 const { User, FileVersion, SourceConvertedFile } = require('@pubsweet/models')

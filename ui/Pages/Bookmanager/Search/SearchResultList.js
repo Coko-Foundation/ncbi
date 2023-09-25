@@ -1,12 +1,14 @@
-import React, { useState } from 'react'
+import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
+
 import { grid, th } from '@pubsweet/ui-toolkit'
-import SearchResultRow from './SearchResultRow'
+
 import UINote from '../../../components/common/Note'
 import UISpinner from '../../../components/common/Spinner'
 import FilterSummary from './FilterSummary'
 import { Checkbox } from '../../../components'
+import Tree from '../Tree'
 
 // #region styled
 const Wrapper = styled.div`
@@ -17,11 +19,6 @@ const Wrapper = styled.div`
 
 const HeaderWrapper = styled.div`
   border-bottom: 1px solid ${th('colorBorder')};
-`
-
-const List = styled.div`
-  flex-grow: 1;
-  overflow-y: auto;
 `
 
 const Header = styled.div`
@@ -65,7 +62,6 @@ const Empty = styled.div`
   margin: 0 auto;
   padding: ${grid(4)};
 `
-// #endregion styled
 
 const StyledFilterSummary = styled(FilterSummary)`
   font-size: ${th('fontSizeBaseSmall')};
@@ -74,30 +70,20 @@ const StyledFilterSummary = styled(FilterSummary)`
 const StyledCheckbox = styled(Checkbox)`
   padding-left: 16px;
 `
+// #endregion styled
 
 const SearchResultList = props => {
   const {
-    selectedRows,
-    setSelectedRows,
+    canSelect,
     loading,
-    searchResults,
-    startIndex,
-    endIndex,
-    totalResults,
-    onClickResult,
-    divisions,
+    onSelectAllChange,
+    onSelectionChange,
     queryParams,
+    searchMetadata,
+    searchResults,
+    selectAll,
+    selectedRows,
   } = props
-
-  const [selectAllChecked, setSelectAllChecked] = useState(false)
-
-  const getDivisionLabel = divisionId => {
-    const division = divisions.find(div => div.id === divisionId)
-
-    const divNameParts = division.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-
-    return divNameParts[0].toUpperCase() + divNameParts.slice(1)
-  }
 
   const {
     field: [sortField],
@@ -106,15 +92,28 @@ const SearchResultList = props => {
 
   if (loading) return <Spinner label="Searching..." pageLoader />
 
-  const onClickSelectAll = () => {
-    setSelectAllChecked(!selectAllChecked)
+  const { skip, take, total } = searchMetadata
 
-    if (!selectAllChecked) {
-      setSelectedRows(searchResults)
+  const startIndex = total === '0' ? 0 : parseInt(skip, 10) + 1
+
+  const endIndex =
+    take === '-1'
+      ? total
+      : parseInt(skip, 10) + parseInt(searchResults.length, 10)
+
+  const handleCheck = nodes => {
+    onSelectionChange(nodes)
+  }
+
+  const handleCheckAll = () => {
+    if (selectAll) {
+      onSelectAllChange(false)
     } else {
-      setSelectedRows([])
+      onSelectAllChange(true)
     }
   }
+
+  const checkedKeys = selectedRows.map(row => row.key)
 
   return (
     <Wrapper>
@@ -122,41 +121,36 @@ const SearchResultList = props => {
         <Note compact content="You are seeing search results" />
         <Header>
           <ResultSummary>
-            Showing results {startIndex}-{endIndex} of {totalResults}
+            Showing results {startIndex}-{endIndex} of {total}
           </ResultSummary>
+
           <ResultSorting>Sorted by {mapSortByLabel[sortField]}</ResultSorting>
+
           <div>
             {queryParams.filters.length > 0 ? (
               <StyledFilterSummary filters={queryParams.filters} />
             ) : null}
           </div>
         </Header>
+
         <StyledCheckbox
-          checked={selectAllChecked}
+          checked={selectAll}
           label="Select all"
           name="selectAll"
-          onClick={onClickSelectAll}
+          onClick={handleCheckAll}
         />
       </HeaderWrapper>
 
-      {totalResults === 0 && (
-        <Empty>There were no results for your query</Empty>
-      )}
+      {total === 0 && <Empty>There were no results for your query</Empty>}
 
-      {totalResults > 0 && (
-        <List>
-          {searchResults.map(result => (
-            <SearchResultRow
-              divisionName={getDivisionLabel(result.divisionId)}
-              key={result.id}
-              onRowClick={onClickResult}
-              row={result}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-            />
-          ))}
-        </List>
-      )}
+      <Tree
+        canDrag={false}
+        canSelect={canSelect}
+        checkedKeys={checkedKeys}
+        data={searchResults}
+        maxNestingLevel={1}
+        onCheck={handleCheck}
+      />
     </Wrapper>
   )
 }
@@ -167,23 +161,17 @@ SearchResultList.propTypes = {
       id: PropTypes.string.isRequired,
     }),
   ).isRequired,
-  setSelectedRows: PropTypes.func.isRequired,
   loading: PropTypes.bool.isRequired,
   searchResults: PropTypes.arrayOf(
     PropTypes.shape({
       id: PropTypes.string.isRequired,
     }),
-  ).isRequired,
-  startIndex: PropTypes.number.isRequired,
-  endIndex: PropTypes.number.isRequired,
-  totalResults: PropTypes.number.isRequired,
-  onClickResult: PropTypes.func.isRequired,
-  divisions: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired,
-    }),
-  ).isRequired,
+  ),
+  searchMetadata: PropTypes.shape({
+    skip: PropTypes.string.isRequired,
+    take: PropTypes.string.isRequired,
+    total: PropTypes.string.isRequired,
+  }),
   queryParams: PropTypes.shape({
     filters: PropTypes.arrayOf(
       PropTypes.shape({
@@ -207,10 +195,16 @@ SearchResultList.propTypes = {
       direction: PropTypes.string,
     }),
   }),
+  onSelectAllChange: PropTypes.func.isRequired,
+  onSelectionChange: PropTypes.func.isRequired,
+  selectAll: PropTypes.bool.isRequired,
+  canSelect: PropTypes.bool.isRequired,
 }
 
 SearchResultList.defaultProps = {
   queryParams: { filters: [] }, // Default value for queryParams
+  searchMetadata: null,
+  searchResults: null,
 }
 
 export default SearchResultList

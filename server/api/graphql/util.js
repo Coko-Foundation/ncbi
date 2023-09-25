@@ -1,7 +1,12 @@
+/* eslint-disable no-return-await */
+const { has, isEmpty } = require('lodash')
+
 const {
   getPubsub,
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
+
+const { BookComponent } = require('@pubsweet/models')
 
 const FileService = require('../../services/file/fileService')
 
@@ -86,7 +91,97 @@ const uploadStreamFile = async (files, category, context) => {
   }
 }
 
+/**
+ * Implements common pagination logic for displaying BookComponents nested in a
+ * Division or another BookComponent.
+ * @param {string} divisionIdField
+ *   Parent field identifying the Division to which BookComponents must belong.
+ *   If parent is a Division: divisionIdField == "id"
+ *   If parent is a BookComponent: divisionIdField == "divisionId"
+ * @param {boolean} useLoader
+ *   If true, use "ctx.loaders.BookComponent.divisionMap" to load the pre-mapped
+ *   list of ALL BookComponents belonging to the current division. This is
+ *   faster when loading large, deeply nested BookComponent queries.
+ *   If false, query BookComponent directly and retrieve just the immediate
+ *   children of the parent. This is faster for shallow queries where there is
+ *   no need to resolve nested BookComponents.
+ * @param {Division|BookComponent} parent
+ *   The parent object.
+ *   Retrieve the BookComponents matching "parent.bookComponents".
+ * @param {Object} args
+ *   The args received from a graphql query.
+ * @param {Object} ctx
+ *   The ctx received from a graphql query.
+ */
+const paginatedBookComponents = async (
+  parent,
+  args,
+  ctx,
+  divisionIdField,
+  useLoader,
+) => {
+  const { skip = 0, take = -1 } = args
+  const results = []
+  let total = 0
+
+  // Build "parent.bookComponents"
+  if (!isEmpty(parent.bookComponents)) {
+    // bookComponentMap: BookComponents for this parent mapped by their ids
+    let bookComponentMap
+
+    if (useLoader) {
+      // Use loader: assumes bookComponentMap is likely to be needed by other
+      // resolver calls; preloads and maps ALL parent's descendants
+      bookComponentMap = await ctx.loaders.BookComponent.divisionMapped.load(
+        parent[divisionIdField],
+      )
+    } else {
+      // Bypass loader: assumes ONLY this resolver will need bookComponentMap;
+      // loads ONLY the parent's immediate children
+      bookComponentMap = {}
+
+      // Load ONLY parent.bookComponents
+      const bookComponents = await BookComponent.query()
+        .where({ divisionId: parent[divisionIdField], parentId: null })
+        .whereIn('id', parent.bookComponents)
+
+      // Map parent.bookComponents to bookComponentMap
+      bookComponents.forEach(bc => {
+        bookComponentMap[bc.id] = bc
+      })
+    }
+
+    // Get BookComponent ids of the parent's immediate children
+    let bookComponentIds = parent.bookComponents
+    total = bookComponentIds.length
+
+    if (skip || take > 0) {
+      // Apply pagination
+      if (take < 0) {
+        bookComponentIds = bookComponentIds.slice(skip)
+      } else {
+        bookComponentIds = bookComponentIds.slice(skip, skip + take)
+      }
+    }
+
+    bookComponentIds.forEach(bcId => {
+      if (has(bookComponentMap, bcId)) {
+        results.push({
+          ...bookComponentMap[bcId],
+          activeSiblingIds: bookComponentIds,
+        })
+      }
+    })
+  }
+
+  return {
+    metadata: { skip, take, total },
+    results,
+  }
+}
+
 module.exports = {
   uploadStreamFile,
   validateUpload,
+  paginatedBookComponents,
 }

@@ -117,7 +117,7 @@ class NcbiNotificationMessage extends BaseModel {
 
     if (notifications.length > 0) {
       notProcessed = notProcessed.filter(
-        n => !!notifications.find(not => not.id !== n.id),
+        n => !notifications.some(not => not.id === n.id),
       )
     }
 

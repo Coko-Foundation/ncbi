@@ -1,4 +1,10 @@
 const { BookComponent, Book } = require('@pubsweet/models')
+
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
 const StatusService = require('../../../statusService/statusService')
 
 class IncreaseFileVersionCommand {
@@ -70,6 +76,14 @@ class IncreaseFileVersionCommand {
       this.transaction,
     ).patchAndFetchById(this.data.id, this.data)
 
+    const { id, alias } = bookComponent
+
+    logger.info(
+      `Chapter id: ${id}, bcms${alias} is updated by user : ${
+        this.currentUser
+      }. Updated Data: ${JSON.stringify(this.data)} `,
+    )
+
     await StatusService.update({
       entity: bookComponent,
       status: this.data.status,
@@ -83,6 +97,10 @@ class IncreaseFileVersionCommand {
     if (this.files.length > 0) {
       // eslint-disable-next-line no-plusplus
       for (let i = 0, len = this.files.length; i < len; i++) {
+        logger.info(
+          `File is uploaded: ${this.files[i].name} by user ${this.currentUser} on category ${this.files[i].category} on Model ${id}, bcms${alias}`,
+        )
+
         // eslint-disable-next-line no-await-in-loop
         await bookComponent.addFile(
           this.files[i],

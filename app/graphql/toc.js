@@ -25,7 +25,7 @@ const toc = `
         assignee
       }
       collection {
-        id 
+        id
         status
         books {
           id
@@ -35,7 +35,7 @@ const toc = `
       book {
         id
         bookComponents {
-          id 
+          id
           status
         }
       }
@@ -81,7 +81,7 @@ convertedFile {
 const GET_TOC_BOOK_COMPONENT = gql`
   query getBookComponent($id: ID!) {
     getBookComponent(id: $id) {
-   ${tocBookComponent} 
+   ${tocBookComponent}
     }
   }
 `
@@ -95,19 +95,12 @@ const GET_TOC = gql`
 `
 
 const GET_BOOK_COMPONENT_STATUSES = gql`
-  query getBookStatuses(
-    $id: ID!
-    $divisionLabel: String
-    $skip: Int
-    $take: Int
-  ) {
-    getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
-      results {
+  query getBookStatuses($id: ID!, $divisionLabels: [String!]) {
+    getBook(id: $id) {
+      id
+      bookComponents(divisionLabels: $divisionLabels) {
         id
-        bookComponents {
-          id
-          status
-        }
+        status
       }
     }
   }
@@ -127,87 +120,32 @@ mutation publishTocs(
     $toc: [ID!]
   ) {
     publishTocs(toc: $toc) {
-      ${toc} 
+      ${toc}
     }
   }
 `
 
 const GET_BOOK = gql`
-  query getBook($id: ID!, $divisionLabel: String, $skip: Int, $take: Int) {
-    getBook(id: $id, divisionLabel: $divisionLabel, skip: $skip, take: $take) {
-      metadata {
-        total
-        skip
-        take
-      }
-      results {
+  query getBook($id: ID!, $divisionLabels: [String!]) {
+    getBook(id: $id) {
+      id
+      title
+      abstract
+      abstractTitle
+      subTitle
+      altTitle
+      edition
+      workflow
+      domain
+      alias
+      status
+      bookSubmitId
+      publishedDate
+      collection {
         id
-        title
-        abstract
-        abstractTitle
-        subTitle
-        altTitle
-        edition
-        workflow
-        domain
-        alias
-        status
-        bookSubmitId
-        publishedDate
-        collection {
-          id
-        }
-        organisation {
-          id
-          teams {
-            id
-            role
-            members {
-              id
-              user {
-                username
-                givenName
-                surname
-                id
-                # status
-              }
-              status
-            }
-            object {
-              objectId
-              objectType
-            }
-            name
-          }
-        }
-        bookComponents {
-          id
-          bookId
-          bookComponents
-          bookComponentVersionId
-          title
-          componentType
-          updated
-          created
-          publishedDate
-          abstract
-          divisionId
-          versionName
-          status
-          errors {
-            id
-            noticeTypeName
-            severity
-            assignee
-            message
-            objectId
-          }
-
-          metadata {
-            url
-          }
-        }
-
+      }
+      organisation {
+        id
         teams {
           id
           role
@@ -218,7 +156,7 @@ const GET_BOOK = gql`
               givenName
               surname
               id
-              #   status
+              # status
             }
             status
           }
@@ -228,6 +166,53 @@ const GET_BOOK = gql`
           }
           name
         }
+      }
+      bookComponents(divisionLabels: $divisionLabels) {
+        id
+        bookId
+        bookComponentVersionId
+        title
+        componentType
+        updated
+        created
+        publishedDate
+        abstract
+        divisionId
+        versionName
+        status
+        errors {
+          id
+          noticeTypeName
+          severity
+          assignee
+          message
+          objectId
+        }
+
+        metadata {
+          url
+        }
+      }
+
+      teams {
+        id
+        role
+        members {
+          id
+          user {
+            username
+            givenName
+            surname
+            id
+            #   status
+          }
+          status
+        }
+        object {
+          objectId
+          objectType
+        }
+        name
       }
     }
   }

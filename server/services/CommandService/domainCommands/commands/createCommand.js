@@ -13,6 +13,7 @@ const {
   TeamMember,
   BookSettingsTemplate,
   Organisation,
+  User,
 } = require('@pubsweet/models')
 
 const { logger } = require('@coko/server')
@@ -56,6 +57,10 @@ class CreateCommand {
       transaction: this.transaction,
       alias: await getNewAlias({ from: this.data.alias }),
     })
+
+    logger.info(
+      `Book id: ${id}, bcms${alias} is created. From user id: ${this.userId}`,
+    )
 
     // CREATE DOMAIN FOR BOOK
     const organisation = await Organisation.query(this.transaction).findOne({
@@ -132,6 +137,12 @@ class CreateCommand {
         logger.error(detailsData.body)
         throw new NCBIError('Get domain details request failed')
       }
+
+      logger.info(
+        `Remote Ncbi Domain with domain : ${domainId} was updated successfully with data : ${JSON.stringify(
+          detailsData.body,
+        )} from user id: ${this.userId}`,
+      )
 
       const domainData = detailsData.body
 
@@ -230,6 +241,7 @@ class CreateCommand {
         domainId,
         input: patchData,
         transaction: this.transaction,
+        user: this.userId,
       })
 
       await domainUpdate.executeCommand('update')
@@ -240,11 +252,21 @@ class CreateCommand {
       const teamEditor = teams.find(team => team.role === 'editor')
 
       if (this.userId) {
-        await TeamMember.query(this.transaction).insert({
-          status: 'enabled',
-          teamId: teamEditor.id,
-          userId: this.userId,
-        })
+        const isSysAdmin = await User.hasGlobalRole(this.userId, 'sysAdmin')
+
+        const isOrgAdmin = await User.hasRoleOnObject(
+          this.userId,
+          'orgAdmin',
+          this.data.organisationId,
+        )
+
+        if (!(isSysAdmin || isOrgAdmin)) {
+          await TeamMember.query(this.transaction).insert({
+            status: 'enabled',
+            teamId: teamEditor.id,
+            userId: this.userId,
+          })
+        }
 
         notify('bookCreated', {
           bookTitle: book.title,

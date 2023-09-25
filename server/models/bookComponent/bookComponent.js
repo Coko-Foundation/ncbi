@@ -17,6 +17,7 @@ const {
   stringNullable,
   booleanDefaultFalse,
   arrayOfStringsDefaultEmpty,
+  arrayOfStringOrNullsDefaultEmpty,
 } = require('../_helpers/types')
 
 const StatusService = require('../../services/statusService/statusService')
@@ -241,7 +242,7 @@ class BookComponent extends BaseModel {
               items: {
                 type: 'object',
                 properties: {
-                  affiliation: arrayOfStringsDefaultEmpty,
+                  affiliation: arrayOfStringOrNullsDefaultEmpty,
                   degrees: stringNullable,
                   email: stringNullable,
                   givenName: stringNullable,
@@ -269,7 +270,7 @@ class BookComponent extends BaseModel {
               items: {
                 type: 'object',
                 properties: {
-                  affiliation: arrayOfStringsDefaultEmpty,
+                  affiliation: arrayOfStringOrNullsDefaultEmpty,
                   degrees: stringNullable,
                   email: stringNullable,
                   givenName: stringNullable,

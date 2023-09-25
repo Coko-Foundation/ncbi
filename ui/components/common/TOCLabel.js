@@ -2,10 +2,10 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { v4 as uuid } from 'uuid'
+import { Tooltip } from 'antd'
+import { QuestionOutlined, SyncOutlined } from '@ant-design/icons'
 
 import { th, grid } from '@pubsweet/ui-toolkit'
-import Icon from './Icon'
-import Tooltip from './Tooltip'
 
 const StopLine = () => (
   <svg
@@ -51,57 +51,71 @@ const Excluded = styled.div`
   width: 100%;
 `
 
-const StyledIcon = styled(Icon)`
-  padding: 0;
-  padding-left: 4px;
+const TOCLabelWrapper = styled.span`
+  margin-right: ${grid(0.5)};
 `
+
+const explainers = {
+  excluded: 'Excluded from table of contents.',
+  duplicate: 'Appears in more than one part.',
+  missing:
+    'Can not place in TOC because the ordering value specified in Settings is missing from the source file.',
+}
 
 const TOCLabel = props => {
   const { className, excluded, duplicate, missing } = props
-  const id = uuid()
-
-  const handleClick = e => e.stopPropagation()
 
   if (!excluded && !duplicate && !missing) return null
+
+  const id = uuid()
+
+  const handleClick = e => {
+    e.preventDefault()
+  }
+
+  const tooltipText = Object.keys(explainers)
+    .reduce((accumulated, current) => {
+      if (props[current]) accumulated.push(explainers[current])
+      return accumulated
+    }, [])
+    .join(' ')
+
   return (
-    <Label
-      className={className}
-      data-event="click hover focus"
-      data-for={id}
-      data-tip
-      missing={missing}
-      onClick={handleClick}
-    >
-      TOC
-      {excluded && (
-        <Excluded>
-          <StopLine />
-        </Excluded>
-      )}
-      {duplicate && (
-        <StyledIcon color="colorTextReverse" size={2}>
-          refresh-cw
-        </StyledIcon>
-      )}
-      {missing && ' ?'}
-      <Tooltip id={id} place="left">
-        {excluded && 'Excluded from table of contents'}
+    <Tooltip title={tooltipText} trigger="click">
+      <Label
+        className={className}
+        data-event="click hover focus"
+        data-for={id}
+        data-tip
+        missing={missing}
+        onClick={handleClick}
+      >
+        <TOCLabelWrapper>TOC</TOCLabelWrapper>
 
-        {duplicate && 'Appears in more than one part'}
+        {excluded && (
+          <Excluded>
+            <StopLine />
+          </Excluded>
+        )}
 
-        {missing &&
-          'Can not place in TOC becuase the ordering value specified in Settings is missing from the source file'}
-      </Tooltip>
-    </Label>
+        {duplicate && <SyncOutlined />}
+
+        {missing && <QuestionOutlined />}
+      </Label>
+    </Tooltip>
   )
 }
 
 TOCLabel.propTypes = {
-  excluded: PropTypes.bool.isRequired,
-  duplicate: PropTypes.bool.isRequired,
-  missing: PropTypes.bool.isRequired,
+  duplicate: PropTypes.bool,
+  excluded: PropTypes.bool,
+  missing: PropTypes.bool,
 }
 
-TOCLabel.defaultProps = {}
+TOCLabel.defaultProps = {
+  duplicate: false,
+  excluded: false,
+  missing: false,
+}
 
 export default TOCLabel

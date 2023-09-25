@@ -7,6 +7,12 @@ const {
   SourceConvertedFile,
 } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const bookParser = require('../xmlBaseModel/book')
 
 const OrderService = require('../orderService/orderService')
@@ -72,6 +78,10 @@ class WholeBook {
       if (parsedData.files.length > 0) {
         // eslint-disable-next-line no-plusplus
         for (let i = 0, len = parsedData.files.length; i < len; i++) {
+          logger.info(
+            `File is added: ${parsedData.files[i].name} on category ${parsedData.files[i].category} on Book ${book.id}, bcms${book.alias}`,
+          )
+
           // eslint-disable-next-line no-await-in-loop
           const bookFile = await book.addFile(
             parsedData.files[i],

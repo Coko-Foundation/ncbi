@@ -5,10 +5,8 @@ const {
 
 const { pubsubManager } = require('pubsweet-server')
 
-const { flatten } = require('lodash')
+const { flatten, isEmpty } = require('lodash')
 const { Events, Book, File } = require('@pubsweet/models')
-
-const ExtractFactory = require('../ExtractFiles/ExtractFactory')
 
 const FileService = require('../file/fileService')
 
@@ -28,18 +26,17 @@ class Conversion {
     this.contentProcessing = contentProcessing
     this.notification = notification
     this.object = null
+    this.files = {}
   }
 
-  get remoteFolderPath() {
-    if (this.contentProcessing.workflow.remoteFolderPath)
-      return this.contentProcessing.workflow.remoteFolderPath
-    return `/convert/${this.contentProcessing.workflow.type}/${this.contentProcessing.type}/out`
+  setFiles(files) {
+    this.files = files
   }
 
-  async extractDatafromConvertedFile(files, transaction) {
+  async extractDatafromConvertedFile(transaction) {
     let parsedData = null
 
-    const { id } = files.find(f => f.category === 'converted')
+    const { id } = this.files.find(f => f.category === 'converted')
 
     try {
       const content = await FileService.getSourceToBuffer(id, transaction)
@@ -67,10 +64,10 @@ class Conversion {
     return this.contentProcessing.hasErrors() ? 'conversion-errors' : status
   }
 
-  async applyCover(files, transaction) {
+  async applyCover(transaction) {
     const id = this.object.type === 'book' ? this.object.id : this.object.bookId
     logger.info(`Saving Cover for Book ${id}`)
-    const cover = files.find(f => f.category === 'cover')
+    const cover = this.files.find(f => f.category === 'cover')
 
     if (cover) {
       const book = await Book.query(transaction)
@@ -94,18 +91,11 @@ class Conversion {
 
   async handleMessage(transaction) {
     let parsedData = null
-    let files = []
 
-    if (this.contentProcessing.notification.data.remoteFiles) {
-      const extractFiles = await ExtractFactory.create(this, transaction)
+    if (!isEmpty(this.files)) {
+      parsedData = await this.extractDatafromConvertedFile(transaction)
 
-      files = await extractFiles.transformFiles(
-        this.contentProcessing.notification.data.id,
-      )
-
-      parsedData = await this.extractDatafromConvertedFile(files, transaction)
-
-      if (parsedData) parsedData.files = files
+      if (parsedData) parsedData.files = this.files
     }
 
     const status = this.calculateStatus()
@@ -168,7 +158,7 @@ class Conversion {
     if (this.contentProcessing.workflow.type === 'pdf') {
       this.eventData = {
         ...this.eventData,
-        ...(await this.applyCover(files, transaction)),
+        ...(await this.applyCover(transaction)),
       }
     }
   }

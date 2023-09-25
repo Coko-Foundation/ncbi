@@ -7,12 +7,13 @@ type BookComponent {
   created: DateTime
   versionName: String
   divisionId: ID!
+  division: Division!
   status: String!
   publishedDate: DateTime
   componentType: String
   metadata: MetadataBookComponent
   bookComponentVersionId: ID!
-  bookComponents: [ID]
+  bookComponents(skip: Int, take: Int): BookComponentOutput!
   sourceFiles: [FileVersion]
   convertedFile: [FileVersion]
   reviewsFiles: [FileVersion]
@@ -31,6 +32,7 @@ type BookComponent {
   hasWarnings: Boolean
   errors: [Error]
   issues: [Issue]
+  parts: [BookComponent!]!
 }
 
 type BookComponentOverview {
@@ -64,7 +66,7 @@ type BookComponentOverviewOutput {
 
 type BookComponentOutput {
   metadata: MetadataOutput!
-  results: [BookComponent!]
+  results: [BookComponent!]!
 }
 
 type ReviewResponse {
@@ -121,6 +123,7 @@ input UpdateBookComponentInput {
   status: String
   metadata: MetadataBookComponentInput
 }
+
 input BookPart {
   title: String
   content: String
@@ -146,6 +149,12 @@ input MetadataBookComponentInput {
 input MoveComponentInput {
   componentIds: [ID!]!
   targetId: ID!
+}
+
+input MoveRelativeInput {
+  componentIds: [ID!]!
+  targetId: ID!
+  partId: ID
 }
 
 type ResultProgress {
@@ -209,11 +218,11 @@ extend type Mutation {
   createNewPublishedVersion(id: ID!): BookComponent!
   addBookComponent(id: ID!, input: BookPart): BookComponent!
   moveInsidePart(input: MoveComponentInput!): [BookComponent!]!
-  moveAbove(input: MoveComponentInput!): [BookComponent!]!
-  moveBelow(input: MoveComponentInput!): [BookComponent!]!
+  moveAbove(input: MoveRelativeInput!): [BookComponent!]!
+  moveBelow(input: MoveRelativeInput!): [BookComponent!]!
 }
 
 extend type Subscription {
   uploadConvertFileProgress: ResultProgress
-  conversionCompleted(bookId: ID): BookComponent
+  conversionCompleted(bookId: ID!): BookComponent!
 }

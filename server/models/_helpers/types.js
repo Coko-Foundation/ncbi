@@ -64,9 +64,16 @@ const dateTime = {
   format: 'date-time',
 }
 
+const arrayOfStringOrNullsDefaultEmpty = {
+  default: [],
+  items: string,
+  type: ['array', 'null'],
+}
+
 module.exports = {
   arrayOfIdsDefaultEmpty,
   arrayOfStringsDefaultEmpty,
+  arrayOfStringOrNullsDefaultEmpty,
   boolean,
   booleanNullable,
   booleanDefaultFalse,

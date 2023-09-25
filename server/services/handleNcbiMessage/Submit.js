@@ -25,8 +25,6 @@ const { PackageCollection, Domain } = require('..')
 const FileService = require('../file/fileService')
 const { model: Events } = require('../events/eventService')
 
-const ExtractFactory = require('../ExtractFiles/ExtractFactory')
-
 class Submit {
   remoteFolderPath = '/submit'
 
@@ -34,15 +32,25 @@ class Submit {
     this.contentProcessing = { notification: { data: null }, workflow: {} }
     this.notification = notification
     this.extractFiles = {}
+    this.files = {}
+  }
+
+  setFiles(files) {
+    this.files = files
   }
 
   async handleMessage(transaction) {
-    this.extractFiles = await ExtractFactory.create(this)
+    if (!this.files[this.notification.data.id]) {
+      throw Error(`i couldn't find necessary files for submission`)
+    }
+
+    if (!this.files[this.notification.data.id]['meta.xml']) {
+      throw Error(`I could not find a meta.xml file`)
+    }
 
     const submitMeta = new SubmitMeta(
       await FileService.getSourceToBuffer(
-        (await this.extractFiles.files[this.notification.data.id]['meta.xml'])
-          .id,
+        this.files[this.notification.data.id]['meta.xml'].id,
         transaction,
       ),
     )
@@ -97,11 +105,6 @@ class Submit {
 
   // eslint-disable-next-line class-methods-use-this
   async sentForConversion(book, submitMeta, transaction) {
-    const files = await this.extractFiles.transformFiles(
-      this.notification.data.id,
-      this.user.id || null,
-    )
-
     const { source } = this.extractFiles.filesCategory[
       this.notification.data.id
     ]
@@ -113,7 +116,7 @@ class Submit {
         bookId: book.id,
         filename: source.find(s => s.category === 'source').name,
         fileId: source.find(s => s.category === 'source').id,
-        files,
+        files: this.files,
         ownerId: this.user.id || null,
         category: 'source',
         transaction,
@@ -126,7 +129,7 @@ class Submit {
         componentType: 'chapter',
         filename: source.find(s => s.category === 'source').name,
         fileId: source.find(s => s.category === 'source').id,
-        files,
+        files: this.files,
         ownerId: this.user.id || null,
         category: 'source',
         transaction,
@@ -195,12 +198,7 @@ class Submit {
   async applyCover(book, transaction) {
     logger.info(`Saving Cover for Book ${book.id}`)
 
-    const files = await this.extractFiles.transformFiles(
-      this.notification.data.id,
-      this.user.id || null,
-    )
-
-    const cover = files.find(f => f.category === 'cover')
+    const cover = this.files.find(f => f.category === 'cover')
 
     if (cover) {
       await Book.query(transaction)

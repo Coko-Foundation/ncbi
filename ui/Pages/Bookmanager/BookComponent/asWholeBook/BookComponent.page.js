@@ -17,8 +17,10 @@ import { GET_ORGANIZATION } from '../../../../../app/graphql/createBook'
 
 const PAGE = 'bookComponent'
 
-const BookComponentManager = () => {
+const BookComponentManager = props => {
   const { bookId, organizationId } = useParams()
+
+  const { onUpdateBook, loadingUpdateBook } = props
 
   const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
     GET_BOOK_USERS,
@@ -44,15 +46,15 @@ const BookComponentManager = () => {
   )
 
   const differentOrganizations =
-    !!bookData?.getBook.results.organisation.id &&
-    organizationId !== bookData?.getBook.results.organisation.id
+    !!bookData?.getBook.organisation.id &&
+    organizationId !== bookData?.getBook.organisation.id
 
   const { data: organizationData } = useQuery(GET_ORGANIZATION, {
     variables: { id: organizationId },
   })
 
   const { data: bookOrganization } = useQuery(GET_ORGANIZATION, {
-    variables: { id: bookData?.getBook.results.organisation.id },
+    variables: { id: bookData?.getBook.organisation.id },
     skip: !differentOrganizations,
   })
 
@@ -76,7 +78,7 @@ const BookComponentManager = () => {
   })
 
   /* DATA WRANGLING */
-  const book = bookData?.getBook.results
+  const book = bookData?.getBook
 
   const workflow = book?.workflow
   // const isWord = workflow === 'word'
@@ -96,6 +98,8 @@ const BookComponentManager = () => {
       iconName="book"
       loadingBook={loadingBook}
       loadingNewVersion={false}
+      loadingUpdateBook={loadingUpdateBook}
+      onUpdateBook={onUpdateBook}
       searchGranthub={searchGranthubFn}
       workflow={workflow}
     />

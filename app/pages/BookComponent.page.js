@@ -1,7 +1,8 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect } from 'react'
-import { useQuery, useMutation } from '@apollo/client'
+import React, { useState, useEffect } from 'react'
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client'
 import { useHistory, useParams, useLocation } from 'react-router-dom'
+import query from '../../ui/Pages/Bookmanager/graphql'
 
 import BookComponentPage from '../../ui/Pages/Bookmanager/BookComponentPage'
 import { Spinner, Notification } from '../../ui/components'
@@ -15,9 +16,17 @@ import {
   GET_NEXT_PREVIOUS_BOOK_COMPONENT,
   OBJECT_UPDATE_SUBSCRIPTION,
   GET_BOOK_USERS_OPTIMIZED,
+  MOVE_ABOVE,
+  MOVE_BELOW,
+  MOVE_INSIDE,
 } from '../graphql/bookComponent'
 
 import { GET_ORGANIZATION } from '../graphql/createBook'
+import {
+  handleComponentReorder,
+  moveSearch,
+  parseMoveSearchData,
+} from '../../ui/Pages/Bookmanager/commonPageHelpers'
 
 import {
   componentAPIToComponentMetadata,
@@ -30,17 +39,19 @@ const PAGE = 'bookComponent'
 
 const BookComponentManager = () => {
   const { bookId, bookComponentId, organizationId } = useParams()
-
   const { hash: partId } = useLocation()
-
   const history = useHistory()
 
-  const { data: bookComponentData, loading: loadingBookComponent } = useQuery(
-    GET_BOOK_COMPONENT,
-    {
-      variables: { id: bookComponentId },
-    },
-  )
+  const [searchMoveComponentsData, setSearchMoveComponentsData] = useState(null)
+
+  const {
+    data: bookComponentData,
+    loading: loadingBookComponent,
+    subscribeToMore: subscribeToMoreBookComponent,
+    refetch: refetchBookComponent,
+  } = useQuery(GET_BOOK_COMPONENT, {
+    variables: { id: bookComponentId },
+  })
 
   const {
     data: nextPreviousData,
@@ -66,8 +77,8 @@ const BookComponentManager = () => {
   })
 
   const differentOrganizations =
-    !!bookData?.getBook.results.organisation.id &&
-    organizationId !== bookData?.getBook.results.organisation.id
+    !!bookData?.getBook.organisation.id &&
+    organizationId !== bookData?.getBook.organisation.id
 
   const { data: organizationData, loading: loadingOrg1 } = useQuery(
     GET_ORGANIZATION,
@@ -79,7 +90,7 @@ const BookComponentManager = () => {
   const { data: bookOrganization, loading: loadingOrg2 } = useQuery(
     GET_ORGANIZATION,
     {
-      variables: { id: bookData?.getBook.results.organisation.id },
+      variables: { id: bookData?.getBook.organisation.id },
       skip: !differentOrganizations,
     },
   )
@@ -91,6 +102,38 @@ const BookComponentManager = () => {
     bookOrganization: bookOrganization?.getOrganisation,
     differentOrganizations,
   })
+
+  const mutationOptions = {
+    refetchQueries: [
+      {
+        query: GET_BOOK_COMPONENT,
+        variables: { id: bookComponentId },
+      },
+      {
+        query: GET_NEXT_PREVIOUS_BOOK_COMPONENT,
+        variables: { id: bookComponentId, partId: partId.substring(1) },
+      },
+      {
+        query: GET_BOOK_USERS_OPTIMIZED,
+        variables: { id: bookId },
+      },
+    ],
+  }
+
+  const [moveAbove, { loading: moveAboveLoading }] = useMutation(
+    MOVE_ABOVE,
+    mutationOptions,
+  )
+
+  const [moveBelow, { loading: moveBelowLoading }] = useMutation(
+    MOVE_BELOW,
+    mutationOptions,
+  )
+
+  const [moveInside, { loading: moveInsideLoading }] = useMutation(
+    MOVE_INSIDE,
+    mutationOptions,
+  )
 
   const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
     NEW_BOOK_COMPONENT_VERSION,
@@ -134,14 +177,61 @@ const BookComponentManager = () => {
       })
   }
 
+  const [
+    searchMoveComponents,
+    { loading: searchMoveComponentsLoading },
+  ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
+    fetchPolicy: 'no-cache',
+    onCompleted: rawData => {
+      const divisions = bookData?.getBook.divisions.map(d => ({
+        id: d.id,
+        fullBookComponents: d.fullBookComponents,
+      }))
+
+      const parsedData = parseMoveSearchData(rawData, divisions)
+      setSearchMoveComponentsData(parsedData)
+    },
+  })
+
+  const handleMoveSearch = options => {
+    return moveSearch({
+      ...options,
+      bookId,
+      searchFn: searchMoveComponents,
+    })
+  }
+
+  const handleReorder = (dragId, dropId, actionType, parentPartId = null) => {
+    return handleComponentReorder(
+      dragId,
+      dropId,
+      actionType,
+      parentPartId,
+      moveAbove,
+      moveInside,
+      moveBelow,
+    )
+  }
+
   useEffect(() => {
     subscribeToMore({
       document: CONVERT_SUBSCRIPTION,
+      variables: { bookId },
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev
         return null
       },
-      variables: { bookId },
+    })
+
+    subscribeToMoreBookComponent({
+      document: OBJECT_UPDATE_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+
+        refetchBookComponent()
+        return null
+      },
+      variables: { id: bookComponentData?.getBookComponent?.id },
     })
 
     subscribeToMore({
@@ -152,12 +242,12 @@ const BookComponentManager = () => {
         refetch()
         return null
       },
-      variables: { id: bookComponentData?.getBookComponent?.id },
+      variables: { id: bookData?.getBook?.id },
     })
   })
 
   /* DATA WRANGLING */
-  const book = bookData?.getBook.results
+  const book = bookData?.getBook
 
   // const body = book?.divisions.find(div => div.label === 'body')
   // const bodyDivisionId = body?.id
@@ -169,12 +259,18 @@ const BookComponentManager = () => {
   //   partId, // optional
   // })
 
+  const isBookOrderedManually =
+    book?.settings?.toc?.order_chapters_by === 'manual' || false
+
   // const { prevComp, nextComp } = flatOrderedBookComponents
   const bookComponent = bookComponentData?.getBookComponent
 
   const isMultiChapterBook = book?.settings.chapterIndependently
   const workflow = book?.workflow
   // const isWord = workflow === 'word'
+
+  const division = book?.divisions.find(d => d.id === bookComponent?.divisionId)
+  const partsList = division ? JSON.parse(division?.partsNested) : []
 
   const filename = bookComponent?.metadata?.filename
   const isPart = bookComponent?.componentType === 'part'
@@ -309,16 +405,23 @@ const BookComponentManager = () => {
       filename={filename}
       handleSaveMetadata={handleSaveMetadata}
       iconName={iconName}
+      isBookOrderedManually={isBookOrderedManually}
       isMultiChapterBook={isMultiChapterBook}
       isPart={isPart}
       isSaving={updatingBookComponent}
       loadingBook={loadingBook}
       loadingBookComponent={loadingBookComponent}
       loadingNewVersion={loadingNewVersion}
+      moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
       nextComponent={nextPreviousData?.getNextPrevious[1]}
+      onMoveSearch={handleMoveSearch}
       onPageClick={onPageClick}
+      onReorder={handleReorder}
+      partsList={partsList}
       prevComponent={nextPreviousData?.getNextPrevious[0]}
       searchGranthub={searchGranthubFn}
+      searchMoveComponentsData={searchMoveComponentsData}
+      searchMoveComponentsLoading={searchMoveComponentsLoading}
       workflow={workflow}
     />
   )

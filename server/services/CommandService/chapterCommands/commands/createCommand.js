@@ -7,7 +7,14 @@ const {
   TeamMember,
   Team,
   Book,
+  User,
 } = require('@pubsweet/models')
+
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
 
 const FileService = require('../../../file/fileService')
 
@@ -58,6 +65,12 @@ class CreateCommand {
       alias: await getNewAlias({ from: this.data.alias }),
     })
 
+    const { id, alias, ownerId } = createdBookComponent
+
+    logger.info(
+      `Chapter id: ${id}, bcms${alias} is created by user : ${ownerId} `,
+    )
+
     await this.updateDivision(createdBookComponent)
 
     const book = await Book.query(this.transaction).findOne({
@@ -68,6 +81,14 @@ class CreateCommand {
       await this.createVendorMetaFile(createdBookComponent.alias)
 
     if (this.files.length > 0) {
+      logger.info(
+        `Files were uploaded: [${this.files.map(f => f.name)}] by user ${
+          this.data.ownerId
+        } on category ${this.files[0].category} on Model ${
+          createdBookComponent.id
+        }, bcms${createdBookComponent.alias}`,
+      )
+
       this.files.forEach(async f => {
         await createdBookComponent.addFile(
           { ...f, bookComponentId: createdBookComponent.id },
@@ -149,11 +170,27 @@ class CreateCommand {
       /* find Author Team and assigning current user to the created BookComponent */
       const team = teams.find(tm => tm.role === 'author')
 
-      await TeamMember.query(this.transaction).insert({
-        status: 'enabled',
-        teamId: team.id,
-        userId: this.data.ownerId,
-      })
+      const isSysAdmin = await User.hasGlobalRole(this.userId, 'sysAdmin')
+
+      const isOrgAdmin = await User.hasRoleOnObject(
+        this.userId,
+        'orgAdmin',
+        this.data.organisationId,
+      )
+
+      const isOrgEditor = await User.hasRoleOnObject(
+        this.userId,
+        'editor',
+        this.data.organisationId,
+      )
+
+      if (!(isSysAdmin || isOrgAdmin || isOrgEditor)) {
+        await TeamMember.query(this.transaction).insert({
+          status: 'enabled',
+          teamId: team.id,
+          userId: this.data.ownerId,
+        })
+      }
     }
 
     return teams

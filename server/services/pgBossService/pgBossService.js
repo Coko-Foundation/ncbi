@@ -8,6 +8,8 @@ const logger = getRawLogger()
 
 const FtpQueueJob = require('./ftpQueueJob')
 const SubmitQueueJob = require('./submitQueueJob')
+const ExtractQueue = require('./extractQueue')
+const HandleMessageQueue = require('./handleMessageQueue')
 
 class PgBossService {
   static instance
@@ -34,6 +36,20 @@ class PgBossService {
     })
 
     logger.info(`${SubmitQueueJob.name()} queue is subscribed`)
+
+    await this.boss.work(ExtractQueue.name(), async data => {
+      const extractQueue = ExtractQueue.getInstance(this.boss)
+      await extractQueue.handle(data)
+    })
+
+    logger.info(`${ExtractQueue.name()} queue is subscribed`)
+
+    await this.boss.work(HandleMessageQueue.name(), async data => {
+      const handleMessageQueue = HandleMessageQueue.getInstance(this.boss)
+      await handleMessageQueue.handle(data)
+    })
+
+    logger.info(`${HandleMessageQueue.name()} queue is subscribed`)
   }
 
   static async getInstance() {

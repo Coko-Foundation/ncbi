@@ -53,7 +53,7 @@ const BookHeader = props => {
 
         <Title>
           <SvgIcon name={type} />
-          <DisplayInlineEditor content={title} />
+          <DisplayInlineEditor content={title} key={title} />
         </Title>
 
         {childrenLeft}

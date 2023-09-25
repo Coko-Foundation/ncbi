@@ -90,6 +90,7 @@ services:
     volumes:
       - /tmp:/tmp
       - ./config:/home/node/app/config
+      - ./scripts:/home/node/app/scripts
       - ./server:/home/node/app/server
 
   db:

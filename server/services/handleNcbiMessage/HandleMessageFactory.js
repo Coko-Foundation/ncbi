@@ -2,13 +2,6 @@
 const { isString, split } = require('lodash')
 const { Book, BookComponent } = require('@pubsweet/models')
 
-const BookComponentConversion = require('./bookComponentConversion')
-const ChapterXmlConversion = require('./chapterXmlConversion')
-const PdfConversion = require('./PdfConversion')
-const CoverPreview = require('./coverPreview')
-const BookXmlConversion = require('./bookXmlConversion')
-const BookComponentPreview = require('./bookComponentPreview')
-const FtpSubmitPackage = require('./ftpSubmitPackage')
 const ChapterProcessed = require('./ChapterProcessed')
 const WholeBook = require('./WholeBook')
 const Word = require('./Word')
@@ -20,13 +13,6 @@ const Submit = require('./Submit')
 const Publish = require('./Publish')
 
 const entity = {
-  ChapterXmlConversion,
-  BookXmlConversion,
-  BookComponentConversion,
-  BookComponentPreview,
-  FtpSubmitPackage,
-  PdfConversion,
-  CoverPreview,
   Word,
   Xml,
   Pdf,

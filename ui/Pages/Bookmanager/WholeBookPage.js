@@ -89,6 +89,8 @@ const WholeBookPage = props => {
     workflow,
     collectionOptions,
     bookVersions = [],
+    onUpdateBook,
+    loadingUpdateBook,
   } = props
 
   const isWholeBook = !book?.settings.chapterIndependently
@@ -124,6 +126,8 @@ const WholeBookPage = props => {
                   <BookSettings
                     book={book}
                     collectionOptions={collectionOptions}
+                    loadingUpdateBook={loadingUpdateBook}
+                    onUpdateBook={onUpdateBook}
                   />
                 </PermissionsGate>
                 <PermissionsGate scopes={['view-book-team']}>
@@ -184,6 +188,8 @@ const WholeBookPage = props => {
                               )}
                             </VersionItem>
                           ),
+                          // This generates a warning because value is expected
+                          // to be a number BUT it is a uuid
                           value: item.id,
                           onClick: () => {
                             hasPermission &&

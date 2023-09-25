@@ -4,6 +4,7 @@
 /* eslint-disable no-param-reassign */
 const cheerio = require('cheerio')
 const { UserInputError } = require('apollo-server-express')
+const { raw } = require('objection')
 
 const { flatten, uniq, get, orderBy, isEmpty, remove } = require('lodash')
 
@@ -15,7 +16,7 @@ const {
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
 
-const { useTransaction } = require('@coko/server')
+const { useTransaction, logger } = require('@coko/server')
 
 const {
   Book,
@@ -28,12 +29,12 @@ const {
   User,
   Errors,
   NcbiNotificationMessage,
-  Issue,
 } = require('@pubsweet/models')
 
 const util = require('../util')
 const { getNewAlias } = require('../../../_helpers')
 
+const { paginatedBookComponents } = require('../util')
 const ParseUploadedFile = require('../../../services/handleNcbiMessage/parseUploadedFile')
 
 const {
@@ -76,18 +77,24 @@ const searchBookComponents = async (_, { input }, ctx) => {
     const orCondition = [
       {
         // Remove all xml tags from title
-        field: "regexp_replace(title, '<[a-zA-z/][^>]+>', ' ', 'g')",
+        field: raw("regexp_replace(title, '<[a-zA-z/][^>]+>', ' ', 'g')"),
         operator: { containsAny: search },
       },
       {
-        field: "metadata->>'sub_title'",
+        field: raw("metadata->>'sub_title'"),
         operator: { containsAny: search },
       },
       {
-        // to_tsvector does not always split "filename" as expected so
-        // replace all non-alpha characters with spaces
-        field: "regexp_replace(metadata->>'filename', '[^a-zA-Z]', ' ', 'g')",
+        // Match any search words found in tokenised filename
+        field: raw(
+          "regexp_replace(metadata->>'filename', '[^a-zA-Z]', ' ', 'g')",
+        ),
         operator: { containsAny: search },
+      },
+      {
+        // Match the full or partial (untokenised) filename
+        field: raw("metadata->>'filename'"),
+        operator: { contains: search },
       },
     ]
 
@@ -103,7 +110,7 @@ const searchBookComponents = async (_, { input }, ctx) => {
         token = `${token}.`
       }
 
-      orCondition.push({ field: 'alias', operator: { contains: token } })
+      orCondition.push({ field: 'alias', operator: { beginsWith: token } })
     })
 
     filter.push({ or: orCondition })
@@ -149,17 +156,18 @@ const searchBookComponents = async (_, { input }, ctx) => {
     return value
   }
 
-  const searchedBookComponents = new SearchService(BookComponent, {
-    // Default search/sort settings
-    sort: { field: ['updated'], direction: 'desc' },
-    // Override search/sort settings with request preferences
-    ...(input || {}),
-    filter,
-    converters: {
-      updated: convertDateToServerTimezone,
-      publishedDate: convertDateToServerTimezone,
+  const searchedBookComponents = new SearchService(
+    BookComponent.query().where({ parent_id: null }),
+    {
+      // Override search/sort settings with request preferences
+      ...(input || {}),
+      filter,
+      converters: {
+        updated: convertDateToServerTimezone,
+        publishedDate: convertDateToServerTimezone,
+      },
     },
-  })
+  )
 
   const results = await searchedBookComponents.search()
 
@@ -273,6 +281,14 @@ const uploadFile = async (_, { files, id, category }, context) => {
     console.log(e)
     throw new UserInputError(e)
   }
+
+  logger.info(
+    `Files were uploaded: [${dbModels.map(f => f.name)}] by user ${
+      context.user
+    } on category ${category} on Model ${contentProccess.object.id}, bcms${
+      contentProccess.object.alias
+    }`,
+  )
 
   const uploaded = await Promise.all(
     dbModels.map(
@@ -937,32 +953,33 @@ const getNextPrevious = async (_, { id, partId }, context) => {
   return [previousBookComponent, nextBookComponent]
 }
 
-const moveInsidePart = async (_, { input }, context) => {
+const moveInsidePart = async (_, { input }) => {
   const { componentIds, targetId } = input
 
-  const componentsToMove = []
-
-  await Promise.all(
-    componentIds.map(async id => {
-      const componentToMove = await BookComponent.query().findById(id)
-
-      componentsToMove.push(componentToMove)
-    }),
+  const componentsToMove = await Promise.all(
+    componentIds.map(async id => BookComponent.query().findById(id)),
   )
 
   const { bookId } = componentsToMove[0]
 
-  const targetComponent = await BookComponent.query()
-    .findById(targetId)
-    .where('bookId', bookId)
+  const targetComponent = await BookComponent.query().findById(targetId)
 
   if (targetComponent) {
-    const updatedComponents = targetComponent.bookComponents.concat(
-      componentIds,
-    )
+    const updatedComponents = [
+      ...componentIds,
+      ...targetComponent.bookComponents,
+    ]
+
+    const uniqueComponents = updatedComponents.filter((value, index, array) => {
+      if (componentIds.includes(value)) {
+        return array.indexOf(value) === index
+      }
+
+      return true
+    })
 
     await targetComponent.$query().patch({
-      bookComponents: updatedComponents,
+      bookComponents: uniqueComponents,
     })
   }
 
@@ -1038,15 +1055,14 @@ const moveInsidePart = async (_, { input }, context) => {
   return componentsToMove
 }
 
-const moveComponent = async (componentIds, targetId, direction = 'above') => {
-  const componentsToMove = []
-
-  await Promise.all(
-    componentIds.map(async id => {
-      const componentToMove = await BookComponent.query().findById(id)
-
-      componentsToMove.push(componentToMove)
-    }),
+const moveComponent = async (
+  componentIds,
+  targetId,
+  direction = 'above',
+  partId,
+) => {
+  const componentsToMove = await Promise.all(
+    componentIds.map(async id => BookComponent.query().findById(id)),
   )
 
   const { bookId } = componentsToMove[0]
@@ -1060,45 +1076,63 @@ const moveComponent = async (componentIds, targetId, direction = 'above') => {
     componentType: 'part',
   })
 
-  await Promise.all(
-    componentIds.map(async id => {
-      const componentIdExistsInDivision = parentDivision.bookComponents.includes(
-        id,
-      )
+  const targetIdExistInPart = []
 
-      if (componentIdExistsInDivision) {
-        const indexOfComponentId = parentDivision.bookComponents.indexOf(id)
+  bookComponentsWithParts.map(async component => {
+    const targetIdExist = component.bookComponents.includes(targetId)
 
-        parentDivision.bookComponents.splice(indexOfComponentId, 1)
+    if (targetIdExist) {
+      targetIdExistInPart.push(component)
+    }
+  })
 
-        await parentDivision.$query().patch({
-          bookComponents: parentDivision.bookComponents,
-        })
-      } else {
-        bookComponentsWithParts.map(async component => {
-          const componentIdExistsInBookComponent = component.bookComponents.includes(
-            id,
-          )
+  const deleteComponent = async () => {
+    await Promise.all(
+      componentIds.map(async id => {
+        const componentIdExistsInDivision = parentDivision.bookComponents.includes(
+          id,
+        )
 
-          if (componentIdExistsInBookComponent) {
-            const indexOfComponentId = component.bookComponents.indexOf(id)
+        if (componentIdExistsInDivision) {
+          const indexOfComponentId = parentDivision.bookComponents.indexOf(id)
 
-            component.bookComponents.splice(indexOfComponentId, 1)
+          parentDivision.bookComponents.splice(indexOfComponentId, 1)
 
-            await component.$query().patch({
-              bookComponents: component.bookComponents,
-            })
-          }
-        })
-      }
-    }),
-  )
+          await parentDivision.$query().patch({
+            bookComponents: parentDivision.bookComponents,
+          })
+        } else {
+          bookComponentsWithParts.map(async component => {
+            const componentIdExistsInBookComponent = component.bookComponents.includes(
+              id,
+            )
+
+            if (componentIdExistsInBookComponent) {
+              const indexOfComponentId = component.bookComponents.indexOf(id)
+
+              component.bookComponents.splice(indexOfComponentId, 1)
+
+              await component.$query().patch({
+                bookComponents: component.bookComponents,
+              })
+            }
+          })
+        }
+      }),
+    )
+  }
+
+  if (targetIdExistInPart.length > 1 && !partId) {
+    throw new Error('partId is missing')
+  }
+
+  await deleteComponent()
 
   const targetIdExistsInDivision = parentDivision.bookComponents.includes(
     targetId,
   )
 
-  if (targetIdExistsInDivision) {
+  if (targetIdExistsInDivision && !partId) {
     const indexOfTargetId = parentDivision.bookComponents.indexOf(targetId)
 
     if (direction === 'above') {
@@ -1111,50 +1145,109 @@ const moveComponent = async (componentIds, targetId, direction = 'above') => {
       )
     }
 
+    const unique = parentDivision.bookComponents.filter(
+      (value, index, array) => array.indexOf(value) === index,
+    )
+
     await parentDivision.$query().patch({
-      bookComponents: parentDivision.bookComponents,
+      bookComponents: unique,
     })
   } else {
-    bookComponentsWithParts.map(async component => {
-      const targetIdExistsInBookComponent = component.bookComponents.includes(
-        targetId,
+    // eslint-disable-next-line no-shadow
+    const updateBookComponent = async component => {
+      const indexOfTargetId = component.bookComponents.indexOf(targetId)
+
+      if (direction === 'above') {
+        componentIds.map(id =>
+          component.bookComponents.splice(indexOfTargetId, 0, id),
+        )
+      } else {
+        componentIds.map(id =>
+          component.bookComponents.splice(indexOfTargetId + 1, 0, id),
+        )
+      }
+
+      const uniqueComponents = component.bookComponents.filter(
+        (value, index, array) => {
+          if (componentIds.includes(value)) {
+            return array.indexOf(value) === index
+          }
+
+          return true
+        },
       )
 
-      if (targetIdExistsInBookComponent) {
-        const indexOfTargetId = component.bookComponents.indexOf(targetId)
+      await component.$query().patch({
+        bookComponents: uniqueComponents,
+      })
+    }
 
-        if (direction === 'above') {
-          componentIds.map(id =>
-            component.bookComponents.splice(indexOfTargetId, 0, id),
-          )
-        } else {
-          componentIds.map(id =>
-            component.bookComponents.splice(indexOfTargetId + 1, 0, id),
-          )
-        }
-
-        await component.$query().patch({
-          bookComponents: component.bookComponents,
-        })
+    if (targetIdExistInPart.length > 1) {
+      if (!partId) {
+        throw new Error('partId is required')
       }
-    })
+
+      targetIdExistInPart.map(async component => {
+        const targetBookComponent = component.id === partId
+
+        if (targetBookComponent) {
+          await updateBookComponent(component)
+        }
+      })
+    } else {
+      bookComponentsWithParts.map(async component => {
+        const targetIdExistsInBookComponent = component.bookComponents.includes(
+          targetId,
+        )
+
+        if (targetIdExistsInBookComponent) {
+          await updateBookComponent(component)
+        }
+      })
+    }
   }
 
   return componentsToMove
 }
 
 const moveBelow = async (_, { input }, context) => {
-  const { componentIds, targetId } = input
-  const componentsToMove = await moveComponent(componentIds, targetId, 'below')
+  const { componentIds, targetId, partId } = input
+
+  const componentsToMove = await moveComponent(
+    componentIds,
+    targetId,
+    'below',
+    partId,
+  )
 
   return componentsToMove
 }
 
 const moveAbove = async (_, { input }, context) => {
-  const { componentIds, targetId } = input
-  const componentsToMove = await moveComponent(componentIds, targetId, 'above')
+  const { componentIds, targetId, partId } = input
+
+  const componentsToMove = await moveComponent(
+    componentIds,
+    targetId,
+    'above',
+    partId,
+  )
 
   return componentsToMove
+}
+
+// TODO - optimise
+// This is not optimal for deeply nested BookComponent queries but works
+// for the current case where we only load one level at a time
+const loadChildrenPreloadCousins = async (bookComponent, loader) => {
+  if (bookComponent.activeSiblingIds) {
+    // Pre-load ALL sibling issues to minimise database queries
+    await loader.loadMany(bookComponent.activeSiblingIds)
+  }
+
+  const objectList = await loader.load(bookComponent.id)
+
+  return objectList || []
 }
 
 module.exports = {
@@ -1163,11 +1256,19 @@ module.exports = {
       if (isEmpty(bookComponent.alias)) return ''
       return `bcms${bookComponent.alias}`
     },
-    async isDuplicate(bookComponent) {
-      const parts = await BookComponent.query().where({
-        componentType: 'part',
-        bookId: bookComponent.bookId,
-      })
+    async bookComponents(bookComponent, args, ctx) {
+      const divisionIdField = 'divisionId'
+      const useLoader = false // TODO - should be true for nested components
+      return await paginatedBookComponents(
+        bookComponent,
+        args,
+        ctx,
+        divisionIdField,
+        useLoader,
+      )
+    },
+    async isDuplicate(bookComponent, _, ctx) {
+      const parts = await ctx.loaders.Book.getParts.load(bookComponent.bookId)
 
       let bookComponentsFlat = []
 
@@ -1186,6 +1287,11 @@ module.exports = {
 
       return count > 1
     },
+    async division(bookComponent) {
+      return Division.query()
+        .findById(bookComponent.divisionId)
+        .throwIfNotFound()
+    },
     async channels(bookComponent, _, ctx) {
       return Channel.query().where({
         objectId: bookComponent.id,
@@ -1200,12 +1306,9 @@ module.exports = {
       // if it is loaded from Book Resolver
       if (bookComponent.teams) return bookComponent.teams
 
-      return ctx.connectors.Team.fetchAll(
-        {
-          objectId: bookComponent.id,
-        },
-        ctx,
-        { eager: '[members.[user, alias]]' },
+      return await loadChildrenPreloadCousins(
+        bookComponent,
+        ctx.loaders.Team.forBookComponents,
       )
     },
     async owner(bookComponent, _, ctx) {
@@ -1246,19 +1349,19 @@ module.exports = {
         .for(bookComponent.id)
         .orderByRaw('file_versions.version_name::int desc')
     },
-    async convertedFile(bookComponent) {
+    async convertedFile(bookComponent, _, ctx) {
       if (bookComponent.convertedFile) return bookComponent.convertedFile
-      return await BookComponent.getFiles()
-        .where({ 'file_versions.category': 'converted' })
-        .for(bookComponent.id)
-        .orderByRaw('file_versions.version_name::int desc')
+      return await loadChildrenPreloadCousins(
+        bookComponent,
+        ctx.loaders.File.convertedForBookComponents,
+      )
     },
     async sourceFiles(bookComponent, _, ctx) {
       if (bookComponent.sourceFiles) return bookComponent.sourceFiles
-      return await BookComponent.getFiles()
-        .where({ 'file_versions.category': 'source' })
-        .for(bookComponent)
-        .orderByRaw('file_versions.version_name::int desc')
+      return await loadChildrenPreloadCousins(
+        bookComponent,
+        ctx.loaders.File.sourceForBookComponents,
+      )
     },
     async errors(bookComponent, _, ctx) {
       if (bookComponent.errors) return bookComponent.errors
@@ -1272,11 +1375,19 @@ module.exports = {
     async issues(bookComponent, _, ctx) {
       if (bookComponent.issues) return bookComponent.issues
 
-      const issuesList = await Issue.query()
-        .where({ objectId: bookComponent.id })
-        .orderBy('created')
+      return await loadChildrenPreloadCousins(
+        bookComponent,
+        ctx.loaders.Issue.forBookComponents,
+      )
+    },
+    async parts(bookComponent, _, ctx) {
+      const { bookId, id: bookComponentId } = bookComponent
 
-      return issuesList
+      const allParts = await ctx.loaders.Book.getParts.load(bookId)
+      return allParts.filter(
+        part =>
+          part.bookComponents && part.bookComponents.includes(bookComponentId),
+      )
     },
   },
   Mutation: {

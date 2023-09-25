@@ -9,6 +9,12 @@ const cloneDeep = require('lodash/cloneDeep')
 const BaseModel = require('@pubsweet/base-model')
 
 const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
+const {
   models: [{ model: Team }],
 } = require('@pubsweet/model-team')
 
@@ -782,6 +788,10 @@ class Book extends BaseModel {
       await Book.query(transaction).patch({ status }).findOne({ id: this.id })
       const book = await Book.query(transaction).findOne({ id: this.id })
 
+      logger.info(
+        `Status of Book id: ${book.id}, bcms${book.alias}, ${book.domain} is updated to ${status}`,
+      )
+
       if (book.collectionId) {
         const { collection } = await this.$query(transaction).joinEager(
           'collection',
@@ -831,7 +841,7 @@ class Book extends BaseModel {
       }),
     )
 
-    let bcs = await BookComponent.query()
+    const bcs = await BookComponent.query()
       .skipUndefined()
       .whereIn('id', bookComponentUUIDArray)
       .andWhere(builder => {
@@ -849,7 +859,7 @@ class Book extends BaseModel {
         )}'::uuid], id)`,
       )
 
-    return (bcs = await Promise.all(
+    return await Promise.all(
       (bcs || []).map(async bookComponent => {
         bookComponent.convertedFile = await BookComponent.getFiles()
           .where({ 'file_versions.category': 'converted' })
@@ -858,7 +868,30 @@ class Book extends BaseModel {
 
         return bookComponent
       }),
-    ))
+    )
+  }
+
+  async getBookComponentsNested(bcIds, options) {
+    let secondLevel = []
+
+    if (bcIds.length > 0) {
+      secondLevel = await this.loadBookComponents(bcIds, options)
+
+      if (secondLevel.length > 0) {
+        secondLevel = await Promise.all(
+          secondLevel.map(async bc2nd => {
+            bc2nd.secondLevel = await this.getBookComponentsNested(
+              bc2nd.bookComponents,
+              options,
+            )
+
+            return bc2nd
+          }),
+        )
+      }
+    }
+
+    return secondLevel
   }
 
   async getBookComponentsByDivision(options) {
@@ -880,30 +913,10 @@ class Book extends BaseModel {
         if (partsOn && division.bookComponents) {
           division.bookComponents = await Promise.all(
             division.bookComponents.map(async bc => {
-              if (bc.bookComponents.length > 0) {
-                bc.secondLevel = await this.loadBookComponents(
-                  bc.bookComponents,
-                  options,
-                )
-
-                // Go down one more level. This is the third, and last, in the allowed hierarchy
-                await Promise.all(
-                  bc.secondLevel.map(async bc2nd => {
-                    if (bc2nd.bookComponents.length > 0) {
-                      bc2nd.secondLevel = await this.loadBookComponents(
-                        bc2nd.bookComponents,
-                        options,
-                      )
-                    } else {
-                      bc2nd.secondLevel = []
-                    }
-
-                    return bc
-                  }),
-                )
-              } else {
-                bc.secondLevel = []
-              }
+              bc.secondLevel = await this.getBookComponentsNested(
+                bc.bookComponents,
+                options,
+              )
 
               return bc
             }),

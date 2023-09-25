@@ -1,5 +1,11 @@
 const { Book } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 class IncreaseFileVersionCommand {
   constructor({ transaction, files, category, currentUser, ...data }) {
     this.currentUser = currentUser
@@ -68,6 +74,14 @@ class IncreaseFileVersionCommand {
     const book = await Book.query(this.transaction)
       .patchAndFetchById(this.data.id, this.data)
       .returning('*')
+
+    logger.info(
+      `Book id: ${book.id}, bcms${book.alias}, ${
+        book.domain
+      } is updated by user : ${
+        this.currentUser
+      }. Updated Data: ${JSON.stringify(this.data)} `,
+    )
 
     let fileCover = null
 

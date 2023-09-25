@@ -27,9 +27,11 @@ const StyledTag = styled.span`
 `
 
 const Tag = props => {
-  const { color, label, onClickRemove, size } = props
+  const { className, color, label, onClickRemove, size } = props
+
   return (
-    <StyledTag color={color} size={size}>
+    <StyledTag className={className} color={color} size={size}>
+      {' '}
       <span>{label}</span>
       {onClickRemove && (
         <Icon color="white" onClick={onClickRemove} size={2}>
@@ -42,7 +44,7 @@ const Tag = props => {
 
 Tag.propTypes = {
   color: PropTypes.string,
-  label: PropTypes.string.isRequired,
+  label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]).isRequired,
   onClickRemove: PropTypes.func,
   size: PropTypes.string,
 }

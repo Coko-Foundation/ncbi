@@ -543,7 +543,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
               type="warning"
             />
             <ActionBar
-              leftComponent={[
+              leftComponent={
                 <>
                   <PermissionsGate
                     key="book"
@@ -578,9 +578,9 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                       Submit
                     </Button>
                   </PermissionsGate>
-                </>,
-              ]}
-              rightComponent={[
+                </>
+              }
+              rightComponent={
                 <Dropdown
                   data-test-id="files-tab-downloader"
                   direction="up"
@@ -596,8 +596,8 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
                   status="primary"
                 >
                   Download
-                </Dropdown>,
-              ]}
+                </Dropdown>
+              }
             />
           </Root>
         )

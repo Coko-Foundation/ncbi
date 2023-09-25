@@ -1,168 +1,23 @@
 /* eslint-disable no-shadow */
+/* eslint-disable no-unused-vars */
 /* eslint-disable jest/no-disabled-tests */
-const _ = require('lodash')
-const { startServer } = require('pubsweet-server')
-const supertest = require('supertest')
-
-const authentication = require('pubsweet-server/src/authentication')
+const { Book } = require('@pubsweet/models')
 
 const { db } = require('@coko/server')
-const { Book, User } = require('@pubsweet/models')
-const dbCleaner = require('../../helpers/db_cleaner')
+
+const _ = require('lodash')
 const addSeedFactory = require('../../../../services/dbSeederFactory')
-
-const fixtures = {
-  otherUser: {
-    email: 'some1@example.com',
-    type: 'user',
-    username: 'test1',
-  },
-  otherUser1: {
-    email: 'some2@example.com',
-    type: 'user',
-    username: 'test2',
-  },
-  user: {
-    email: 'test@example.com',
-    password: 'test',
-    type: 'user',
-    username: 'testuser',
-  },
-}
-
-const createBookAndOrganization = async (orgInput, bookInput, graphqlQuery) => {
-  const organisation = await createOrganization(orgInput, graphqlQuery)
-
-  const book = await createBook(
-    {
-      ...bookInput,
-      organisationId: organisation.id,
-    },
-    graphqlQuery,
-  )
-
-  return { book, organisation }
-}
-
-const createOrganization = async (input, graphqlQuery) => {
-  const { body } = await graphqlQuery(
-    `mutation($input: CreateOrganisationInput!) {
-        createOrganisation(input: $input) {
-          id
-          name
-          email
-        }
-      }`,
-    {
-      input: {
-        ...input,
-      },
-    },
-  )
-
-  return body.data.createOrganisation
-}
-
-const createBook = async (input, graphqlQuery) => {
-  const { body } = await graphqlQuery(
-    `mutation($input: CreateBookInput!) {
-          createBook(input: $input) {
-            id
-            organisation {
-              id
-              name
-            }
-            updated
-            title
-            workflow
-            status
-            settings {
-              chapterIndependently
-              multiplePublishedVersions
-              wholeBook
-              eachChapter
-            }
-          }
-        }`,
-    {
-      input,
-    },
-  )
-
-  return body
-}
-
-/* eslint-disable-next-line jest/no-export */
-module.exports = {
-  createBook,
-  createBookAndOrganization,
-  createOrganization,
-}
-
-/** expectBookComponentsToMatch
- * Helper function for comparing BookComponents by title and child
- * BookComponents.
- */
-const expectBookComponentsToMatch = (
-  dbComponents,
-  returnedComponents,
-  compareFields = ['title'],
-) => {
-  expect(dbComponents.length).toEqual(returnedComponents.length)
-
-  dbComponents.forEach(dbComponent => {
-    // Cannot guarantee the order in which components are returned; use _.find
-    const returnedComponent = _.find(returnedComponents, { id: dbComponent.id })
-
-    compareFields.forEach(fieldName => {
-      expect(returnedComponent[fieldName]).toEqual(dbComponent[fieldName])
-    })
-
-    if (_.isEmpty(dbComponent.bookComponents)) {
-      expect(returnedComponent.bookComponents).toEqual([])
-    } else {
-      // "bookComponentReturned.bookComponents" should be an id array
-      // Sort both arrays before comparing them
-      expect(_.sortBy(returnedComponent.bookComponents)).toEqual(
-        _.sortBy(dbComponent.bookComponents.map(bc => bc.id)),
-      )
-    }
-  })
-}
+const createGraphQLServer = require('../../helpers/createTestServer')
 
 describe('Book GraphQL Query', () => {
-  let token
-  // let user
-  let server
   let seeder
-  let graphqlQuery
+  let testServer
   let testData
   let allBodyBookComponents
 
   beforeAll(async () => {
     seeder = addSeedFactory()
-    server = await startServer()
-    /* await dbCleaner()
-    user = await new User(fixtures.user).save()
-    token = authentication.token.create(user) */
 
-    graphqlQuery = (query, variables) => {
-      const request = supertest(server)
-      const req = request.post('/graphql').send({ query, variables })
-      if (token) req.set('Authorization', `Bearer ${token}`)
-      return req
-    }
-  })
-
-  afterAll(done => {
-    server.close(done)
-  })
-
-  afterEach(async () => {
-    await db.raw('ROLLBACK')
-  })
-
-  beforeEach(async () => {
     await db.raw('BEGIN')
 
     const { user } = await seeder.insert('addAdmin', {
@@ -170,6 +25,8 @@ describe('Book GraphQL Query', () => {
       username: 'admin',
       email: 'admin@admin.com',
     })
+
+    testServer = await createGraphQLServer(user.id)
 
     testData = await seeder.insert('addBookDetailed', {
       user,
@@ -230,150 +87,255 @@ describe('Book GraphQL Query', () => {
     ]
   })
 
-  it('validates "getBook" query with skip 0', async () => {
-    const { body } = await graphqlQuery(
-      `{
-  getBook(id: "${testData.book.id}", divisionLabel: "body", take: 3, skip: 0)
-  {metadata{skip, take, total},
-  results{id, divisions{id, label, bookComponents}, bookComponents{id, bookComponents, metadata{chapter_number}}}}
-}`,
+  afterAll(async done => {
+    await db.raw('ROLLBACK')
+  })
+
+  it('expects full results for "getBook" query with no filters or pagination', async () => {
+    const res = await testServer.executeOperation({
+      query: `{
+  getBook(id: "${testData.book.id}") {
+    id,
+    divisions {
+      id,
+      label,
+      fullBookComponents,
+      bookComponents {
+        metadata{skip, take, total},
+        results{id}
+      }
+    },
+    bookComponents {
+      id,
+      bookComponents {
+        metadata{skip, take, total},
+        results{id}
+      },
+      metadata{chapter_number},
+      title
+    }
+  }}`,
+    })
+
+    // Validate getBook.id
+    const bookResult = res.data.getBook
+    expect(bookResult.id).toEqual(testData.book.id)
+
+    // Validate getBook.divisions
+    const divisionResult = _.keyBy(bookResult.divisions, 'label')
+
+    expect(_.sortBy(_.keys(divisionResult))).toEqual([
+      'backMatter',
+      'body',
+      'frontMatter',
+    ])
+
+    expect(divisionResult.frontMatter.id).toEqual(testData.frontMatter.id)
+
+    expect(divisionResult.frontMatter.fullBookComponents).toEqual([
+      testData.frontMatter.bookComponents[0].id,
+    ])
+
+    expect(divisionResult.frontMatter.bookComponents.metadata).toEqual({
+      skip: '0',
+      take: '-1',
+      total: '1',
+    })
+
+    expect(divisionResult.frontMatter.bookComponents.results).toEqual([
+      { id: testData.frontMatter.bookComponents[0].id },
+    ])
+
+    expect(divisionResult.body.id).toEqual(testData.body.id)
+
+    expect(divisionResult.body.fullBookComponents).toEqual(
+      _.range(0, 6).map(i => testData.body.bookComponents[i].id),
     )
 
-    expect(body.data.getBook.metadata).toEqual({
+    expect(divisionResult.body.bookComponents.metadata).toEqual({
+      skip: '0',
+      take: '-1',
+      total: '6',
+    })
+
+    expect(divisionResult.body.bookComponents.results).toEqual(
+      _.range(0, 6).map(i => {
+        return { id: testData.body.bookComponents[i].id }
+      }),
+    )
+
+    expect(divisionResult.backMatter.id).toEqual(testData.backMatter.id)
+
+    expect(divisionResult.backMatter.fullBookComponents).toEqual([
+      testData.backMatter.bookComponents[0].id,
+      testData.backMatter.bookComponents[1].id,
+    ])
+
+    expect(divisionResult.backMatter.bookComponents.metadata).toEqual({
+      skip: '0',
+      take: '-1',
+      total: '2',
+    })
+
+    expect(divisionResult.backMatter.bookComponents.results).toEqual([
+      { id: testData.backMatter.bookComponents[0].id },
+      { id: testData.backMatter.bookComponents[1].id },
+    ])
+
+    // Validate getBook.bookComponents
+    const bookComponentRefs = _.sortBy(
+      bookResult.bookComponents.map(bc =>
+        bc.metadata?.chapter_number
+          ? `Chpt:${bc.metadata.chapter_number}`
+          : `Ttl:${bc.title}`,
+      ),
+    )
+
+    // getBook.bookComponents is unordered BUT all components must be present
+    expect(bookComponentRefs).toEqual([
+      'Chpt:Appendix A',
+      'Chpt:Chapter 1',
+      'Chpt:Chapter 2',
+      'Chpt:Chapter 3',
+      'Chpt:Chapter 4',
+      'Chpt:Chapter five',
+      'Ttl:Glossary',
+      'Ttl:Index',
+      'Ttl:Preface',
+    ])
+
+    // There should be no nested BookComponents
+    _.range(0, 9).forEach(i => {
+      expect(bookResult.bookComponents[i].bookComponents).toEqual({
+        metadata: {
+          skip: '0',
+          take: '-1',
+          total: '0',
+        },
+        results: [],
+      })
+    })
+  })
+
+  it('validates "getBook" query with skip 0', async () => {
+    const res = await testServer.executeOperation({
+      query: `{
+  getBook(id: "${testData.book.id}") {
+    id,
+    divisions(divisionLabels: ["body"]) {
+      id,
+      label,
+      fullBookComponents,
+      bookComponents(take: 3, skip: 0) {
+        metadata{skip, take, total},
+        results{id}
+      }
+    },
+    bookComponents(divisionLabels: ["body"]){
+      id,
+      bookComponents {
+        metadata{skip, take, total},
+        results{id}
+      },
+      metadata{chapter_number}
+    }
+  }}`,
+    })
+
+    // Validate getBook.id
+    const bookResult = res.data.getBook
+    expect(bookResult.id).toEqual(testData.book.id)
+
+    // Validate getBook.divisions
+    expect(bookResult.divisions.length).toEqual(1)
+    const divisionResult = bookResult.divisions[0]
+    expect(divisionResult.id).toEqual(testData.body.id)
+    expect(divisionResult.label).toEqual('body')
+
+    expect(divisionResult.fullBookComponents).toEqual(
+      _.range(0, 6).map(i => testData.body.bookComponents[i].id),
+    )
+
+    expect(divisionResult.bookComponents.metadata).toEqual({
       skip: '0',
       take: '3',
       total: '6',
     })
 
-    const bookResult = body.data.getBook.results
-    expect(bookResult.id).toEqual(testData.book.id)
-
-    expect(bookResult.divisions.length).toEqual(3)
-
-    // frontMatter components must be excluded due to 'divisionLabel:"body"'
-    expect(bookResult.divisions[0]).toEqual({
-      id: testData.frontMatter.id,
-      label: testData.frontMatter.label,
-      bookComponents: [],
-    })
-
-    // Body book components should be paginated but take exceeds total
-    expect(testData.body.bookComponents.length).toEqual(6)
-
-    expect(bookResult.divisions[1]).toEqual({
-      id: testData.body.id,
-      label: testData.body.label,
-      bookComponents: [
-        testData.body.bookComponents[0].id,
-        testData.body.bookComponents[1].id,
-        testData.body.bookComponents[2].id,
-      ],
-    })
-
-    // frontMatter components must be excluded due to 'divisionLabel:"body"'
-    expect(bookResult.divisions[2]).toEqual({
-      id: testData.backMatter.id,
-      label: testData.backMatter.label,
-      bookComponents: [],
-    })
-
-    // bookResult.bookComponents must not be filtered and should contain every
-    // BookComponent linked to the "body" division
-    expectBookComponentsToMatch(
-      allBodyBookComponents,
-      bookResult.bookComponents,
-      ['metadata'],
+    expect(divisionResult.bookComponents.results).toEqual(
+      _.range(0, 3).map(i => {
+        return { id: testData.body.bookComponents[i].id }
+      }),
     )
+
+    // Validate getBook.bookComponents
+    const bookComponentRefs = _.sortBy(
+      bookResult.bookComponents.map(bc => bc.metadata.chapter_number),
+    )
+
+    // getBook.bookComponents: all body components must be present
+    expect(bookComponentRefs).toEqual([
+      'Appendix A',
+      'Chapter 1',
+      'Chapter 2',
+      'Chapter 3',
+      'Chapter 4',
+      'Chapter five',
+    ])
   })
 
   it('validates last page of the "getBook" query', async () => {
-    const { body } = await graphqlQuery(
-      `{
-  getBook(id: "${testData.book.id}", divisionLabel: "body", take: 4, skip: 4)
-  {metadata{skip, take, total},
-  results{id, divisions{id, label, bookComponents}, bookComponents{id, bookComponents, metadata{chapter_number}}}}
-}`,
+    const res = await testServer.executeOperation({
+      query: `{
+  getBook(id: "${testData.book.id}") {
+    id,
+    divisions(divisionLabels: ["body"]) {
+      id,
+      label,
+      fullBookComponents,
+      bookComponents(take: 4, skip: 4) {
+        metadata{skip, take, total},
+        results{id}
+      }
+    }
+  }}`,
+    })
+
+    // Validate getBook.id
+    const bookResult = res.data.getBook
+    expect(bookResult.id).toEqual(testData.book.id)
+
+    // Validate getBook.divisions
+    expect(bookResult.divisions.length).toEqual(1)
+    const divisionResult = bookResult.divisions[0]
+    expect(divisionResult.id).toEqual(testData.body.id)
+    expect(divisionResult.label).toEqual('body')
+
+    expect(divisionResult.fullBookComponents).toEqual(
+      _.range(0, 6).map(i => testData.body.bookComponents[i].id),
     )
 
-    expect(body.data.getBook.metadata).toEqual({
+    expect(divisionResult.bookComponents.metadata).toEqual({
       skip: '4',
       take: '4',
       total: '6',
     })
 
-    const bookResult = body.data.getBook.results
-    expect(bookResult.id).toEqual(testData.book.id)
-
-    expect(bookResult.divisions.length).toEqual(3)
-
-    // frontMatter components must be excluded due to 'divisionLabel:"body"'
-    expect(bookResult.divisions[0]).toEqual({
-      id: testData.frontMatter.id,
-      label: testData.frontMatter.label,
-      bookComponents: [],
-    })
-
-    // Body book components should be paginated but take exceeds total
-    expect(testData.body.bookComponents.length).toEqual(6)
-
-    expect(bookResult.divisions[1]).toEqual({
-      id: testData.body.id,
-      label: testData.body.label,
-      bookComponents: [
-        testData.body.bookComponents[4].id,
-        testData.body.bookComponents[5].id,
-      ],
-    })
-
-    // frontMatter components must be excluded due to 'divisionLabel:"body"'
-    expect(bookResult.divisions[2]).toEqual({
-      id: testData.backMatter.id,
-      label: testData.backMatter.label,
-      bookComponents: [],
-    })
-
-    // bookResult.bookComponents must not be filtered and should contain every
-    // BookComponent linked to the "body" division
-    expectBookComponentsToMatch(
-      allBodyBookComponents,
-      bookResult.bookComponents,
-      ['metadata'],
+    expect(divisionResult.bookComponents.results).toEqual(
+      _.range(4, 6).map(i => {
+        return { id: testData.body.bookComponents[i].id }
+      }),
     )
   })
 })
 
 describe('Book GraphQL Query nested', () => {
-  let token
-  // let user
-  let server
   let seeder
-  let graphqlQuery
+  let testServer
   let testData
 
   beforeAll(async () => {
     seeder = addSeedFactory()
-    server = await startServer()
-    /* await dbCleaner()
-    user = await new User(fixtures.user).save()
-    token = authentication.token.create(user) */
-
-    graphqlQuery = (query, variables) => {
-      const request = supertest(server)
-      const req = request.post('/graphql').send({ query, variables })
-      if (token) req.set('Authorization', `Bearer ${token}`)
-      return req
-    }
-  })
-
-  afterAll(done => {
-    server.close(done)
-  })
-
-  afterEach(async () => {
-    await db.raw('ROLLBACK')
-  })
-
-  beforeEach(async () => {
     await db.raw('BEGIN')
 
     const { user } = await seeder.insert('addAdmin', {
@@ -381,6 +343,8 @@ describe('Book GraphQL Query nested', () => {
       username: 'admin',
       email: 'admin@admin.com',
     })
+
+    testServer = await createGraphQLServer(user.id)
 
     testData = await seeder.insert('addBookDetailed', {
       user,
@@ -414,377 +378,144 @@ describe('Book GraphQL Query nested', () => {
     })
   })
 
-  it('validates single page "getBook" query with "divisionLabel: body"', async () => {
-    const { body } = await graphqlQuery(
-      `{
-  getBook(id: "${testData.book.id}", divisionLabel:"body", take: 3, skip: 0)
-  {metadata{skip, take, total}, results{id, divisions{id, label, bookComponents}, bookComponents{id, title, bookComponents}}}
-}`,
-    )
+  afterAll(async () => {
+    await db.raw('ROLLBACK')
+  })
 
-    expect(body.data.getBook.metadata).toEqual({
+  it('validates single page "getBook" query with "divisionLabel: body"', async () => {
+    const res = await testServer.executeOperation({
+      query: `{
+  getBook(id: "${testData.book.id}") {
+    id,
+    divisions {
+      id,
+      label,
+      fullBookComponents,
+      bookComponents(take: 3, skip: 0) {
+        metadata{skip, take, total},
+        results{id}
+      }
+    },
+    bookComponents {
+      id,
+      bookComponents(take: 3, skip: 0) {
+        metadata{skip, take, total},
+        results{id}
+      },
+      title
+    }
+  }}`,
+    })
+
+    // Validate getBook.id
+    const bookResult = res.data.getBook
+    expect(bookResult.id).toEqual(testData.book.id)
+
+    // Validate getBook.divisions
+    const divisionResult = _.keyBy(bookResult.divisions, 'label')
+
+    expect(_.sortBy(_.keys(divisionResult))).toEqual([
+      'backMatter',
+      'body',
+      'frontMatter',
+    ])
+
+    expect(divisionResult.frontMatter.id).toEqual(testData.frontMatter.id)
+
+    expect(divisionResult.frontMatter.fullBookComponents).toEqual([
+      testData.frontMatter.bookComponents[0].id,
+    ])
+
+    expect(divisionResult.frontMatter.bookComponents.metadata).toEqual({
       skip: '0',
       take: '3',
-      total: '2', // Total top level BookComponents bound to "body" division
+      total: '1',
     })
 
-    const bookResult = body.data.getBook.results
-    expect(bookResult.id).toEqual(testData.book.id)
+    expect(divisionResult.frontMatter.bookComponents.results).toEqual([
+      { id: testData.frontMatter.bookComponents[0].id },
+    ])
 
-    expect(bookResult.divisions.length).toEqual(3)
+    expect(divisionResult.body.id).toEqual(testData.body.id)
 
-    // frontMatter components must be excluded due to 'divisionLabel:"body"'
-    expect(bookResult.divisions[0]).toEqual({
-      id: testData.frontMatter.id,
-      label: testData.frontMatter.label,
-      bookComponents: [],
+    expect(divisionResult.body.fullBookComponents).toEqual([
+      testData.body.bookComponents[0].id,
+      testData.body.bookComponents[1].id,
+    ])
+
+    expect(divisionResult.body.bookComponents.metadata).toEqual({
+      skip: '0',
+      take: '3',
+      total: '2',
     })
 
-    // Body book components should be paginated but take exceeds total
-    expect(bookResult.divisions[1]).toEqual({
-      id: testData.body.id,
-      label: testData.body.label,
-      bookComponents: testData.body.bookComponents.map(bc => bc.id),
-    })
+    expect(divisionResult.body.bookComponents.results).toEqual([
+      { id: testData.body.bookComponents[0].id },
+      { id: testData.body.bookComponents[1].id },
+    ])
 
     // backMatter has no book components
-    expect(bookResult.divisions[2]).toEqual({
-      id: testData.backMatter.id,
-      label: testData.backMatter.label,
-      bookComponents: [],
+    expect(divisionResult.backMatter.id).toEqual(testData.backMatter.id)
+
+    expect(divisionResult.backMatter.fullBookComponents).toEqual([])
+
+    expect(divisionResult.backMatter.bookComponents.metadata).toEqual({
+      skip: '0',
+      take: '3',
+      total: '0',
     })
 
-    // All book components belonging to the body division should be returned
-    expectBookComponentsToMatch(
-      [
-        testData.body.bookComponents[0],
-        testData.body.bookComponents[1],
-        testData.body.bookComponents[0].bookComponents[0],
-        testData.body.bookComponents[0].bookComponents[1],
-        testData.body.bookComponents[0].bookComponents[2],
-        testData.body.bookComponents[0].bookComponents[3],
-        testData.body.bookComponents[0].bookComponents[4],
-        testData.body.bookComponents[1].bookComponents[0],
-      ],
-      bookResult.bookComponents,
-    )
-  })
+    expect(divisionResult.backMatter.bookComponents.results).toEqual([])
 
-  it('validates single page "getBook" query with no "divisionLabel"', async () => {
-    const { body } = await graphqlQuery(
-      `{
-  getBook(id: "${testData.book.id}", take: 5, skip: 1)
-  {metadata{skip, take, total}, results{id, divisions{id, label, bookComponents}, bookComponents{id, title, bookComponents}}}
-}`,
-    )
+    // Validate getBook.bookComponents
+    const bookComponentRefs = _.keyBy(bookResult.bookComponents, 'title')
 
-    expect(body.data.getBook.metadata).toEqual({
-      skip: '0', // "skip" is ignored when looking at multiple divisions
-      take: '3', // "take" is ignored when looking at multiple divisions
-      total: '3', // Total top level BookComponents bound to bookId
-    })
+    // getBook.bookComponents is unordered BUT all components must be present
+    expect(_.sortBy(_.keys(bookComponentRefs))).toEqual([
+      '1.1',
+      '1.2',
+      '1.3',
+      '1.4',
+      '1.5',
+      '2.1',
+      'Part 1',
+      'Part 2',
+      'Preface',
+    ])
 
-    const bookResult = body.data.getBook.results
-    expect(bookResult.id).toEqual(testData.book.id)
-
-    // frontMatter components must be included due to empty 'divisionLabel'
-    expect(bookResult.divisions[0]).toEqual({
-      id: testData.frontMatter.id,
-      label: testData.frontMatter.label,
-      bookComponents: [testData.frontMatter.bookComponents[0].id],
-    })
-
-    // Body book components should be paginated but take exceeds total
-    expect(bookResult.divisions[1]).toEqual({
-      id: testData.body.id,
-      label: testData.body.label,
-      bookComponents: testData.body.bookComponents.map(bc => bc.id),
-    })
-
-    // backMatter has no book components
-    expect(bookResult.divisions[2]).toEqual({
-      id: testData.backMatter.id,
-      label: testData.backMatter.label,
-      bookComponents: [],
-    })
-
-    // All book components belonging to the body division should be returned
-    expectBookComponentsToMatch(
-      [
-        // frontMatter is included because 'divisionLabel' is empty
-        testData.frontMatter.bookComponents[0],
-        testData.body.bookComponents[0],
-        testData.body.bookComponents[1],
-        testData.body.bookComponents[0].bookComponents[0],
-        testData.body.bookComponents[0].bookComponents[1],
-        testData.body.bookComponents[0].bookComponents[2],
-        testData.body.bookComponents[0].bookComponents[3],
-        testData.body.bookComponents[0].bookComponents[4],
-        testData.body.bookComponents[1].bookComponents[0],
-      ],
-      bookResult.bookComponents,
-    )
-  })
-})
-
-describe.skip('Book GraphQL', () => {
-  let token
-  let user
-  let server
-  let graphqlQuery
-
-  beforeAll(async () => {
-    server = await startServer()
-    await dbCleaner()
-    user = await new User(fixtures.user).save()
-    token = authentication.token.create(user)
-
-    graphqlQuery = (query, variables) => {
-      const request = supertest(server)
-      const req = request.post('/graphql').send({ query, variables })
-      if (token) req.set('Authorization', `Bearer ${token}`)
-      return req
-    }
-  })
-
-  afterAll(done => {
-    server.close(done)
-  })
-
-  beforeEach(async () => {
-    await dbCleaner()
-  })
-
-  it('can get Books', async () => {
-    const input = {
-      email: 'org@test.org',
-      name: 'testorg',
-    }
-
-    const organisation = await createOrganization(input, graphqlQuery)
-
-    await new Book({
-      organisationId: organisation.id,
-      title: 'testorg',
-    }).save()
-
-    await new Book({
-      organisationId: organisation.id,
-      title: 'testorg1',
-    }).save()
-
-    const { body } = await graphqlQuery(
-      `query ($input: SearchModelInput)
-        { getBooks(input: $input) {
-          metadata {
-            total
-            skip
-            take
-          }
-          results {
-            id
-            title
-          }
-        }
-      }`,
-      {
-        input: {
-          skip: 0,
-          take: 20,
-        },
-      },
-    )
-
-    expect(body.data.getBooks.results).toHaveLength(2)
-  })
-
-  it('can create a book', async () => {
-    const input = {
-      email: 'org@test.org',
-      name: 'testorg',
-    }
-
-    const createInput = {
-      settings: {
-        chapterIndependently: false,
-        wholeBook: false,
-        eachChapter: true,
-        multiplePublishedVersions: true,
-      },
-      title: 'test book',
-      workflow: 'word',
-    }
-
-    const { book, organisation } = await createBookAndOrganization(
-      input,
-      createInput,
-      graphqlQuery,
-    )
-
-    expect(book).toMatchObject({
-      data: {
-        createBook: {
-          organisation: { id: organisation.id, name: input.name },
-          ...createInput,
-        },
-      },
-    })
-  })
-
-  it('can update book ', async () => {
-    const input = {
-      email: 'org@test.org',
-      name: 'testorg',
-    }
-
-    const createInput = {
+    // BookComponents with children
+    expect(bookComponentRefs['Part 1'].bookComponents).toEqual({
       metadata: {
-        language: 'fr',
+        skip: '0',
+        take: '3',
+        total: '5',
       },
-      settings: {
-        chapterIndependently: false,
-        wholeBook: false,
-        eachChapter: true,
-        multiplePublishedVersions: true,
-      },
-      title: 'test book',
-      workflow: 'word',
-    }
-
-    const metadata = {
-      author: [
-        {
-          affiliation: 'String',
-          degrees: 'String',
-          email: 'String',
-          givenName: 'String',
-          role: 'String',
-          suffix: 'String',
-          surname: 'String',
-        },
-      ],
-      bookId: 'ncbik359',
-      editor: [],
-      language: 'en',
-      pubDate: '2020-04-15 11:57:53Z',
-      pub_loc: 'l',
-      pub_name: 'Z',
-    }
-
-    const { settings } = createInput
-
-    const updateFields = {
-      abstract: 'my abstract',
-      edition: '0',
-      metadata,
-      settings,
-      title: 'test book update',
-    }
-
-    const { book } = await createBookAndOrganization(
-      input,
-      createInput,
-      graphqlQuery,
-    )
-
-    const { body } = await graphqlQuery(
-      `mutation ($id: ID!, $input: UpdateInput)
-        {
-          updateBook(id: $id, input: $input) {
-            id
-            title
-            abstract
-            edwholeBook
-            settings {
-              chapterIndependently
-              wholeBook
-              eachChapter
-              multiplePublishedVersions
-            }
-            metadata {
-              author {
-                affiliation
-                degrees
-                email
-                givenName
-                role
-                suffix
-                surname
-              }
-              bookId
-              editor {
-                affiliation
-                degrees
-                email
-                givenName
-                role
-                suffix
-                surname
-              }
-              language
-              pubDate
-              pub_loc
-              pub_name
-            }
-        }
-      }`,
-      {
-        id: book.data.createBook.id,
-        input: updateFields,
-      },
-    )
-
-    expect(body).toMatchObject({
-      data: {
-        updateBook: { metadata, ...updateFields },
-      },
+      results: _.range(0, 3).map(i => {
+        return { id: testData.body.bookComponents[0].bookComponents[i].id }
+      }),
     })
-  })
 
-  it('can delete a book', async () => {
-    const input = {
-      email: 'org@test.org',
-      name: 'testorg',
-    }
-
-    const createInput = {
-      settings: {
-        chapterIndependently: false,
-        wholeBook: false,
-        eachChapter: true,
-        multiplePublishedVersions: true,
+    expect(bookComponentRefs['Part 2'].bookComponents).toEqual({
+      metadata: {
+        skip: '0',
+        take: '3',
+        total: '1',
       },
-      title: 'test book',
-      workflow: 'word',
-    }
+      results: [{ id: testData.body.bookComponents[1].bookComponents[0].id }],
+    })
 
-    const { book, organisation } = await createBookAndOrganization(
-      input,
-      createInput,
-      graphqlQuery,
-    )
+    // BookComponents with no children
+    const noChildren = ['1.1', '1.2', '1.3', '1.4', '1.5', '2.1', 'Preface']
 
-    const {
-      data: { createBook: book1 },
-    } = await createBook(
-      {
-        ...createInput,
-        organisationId: organisation.id,
-        title: 'test book 1',
-      },
-      graphqlQuery,
-    )
-
-    const { body } = await graphqlQuery(
-      `mutation($id: [ID]) {
-          deleteBook(id: $id)
-        }`,
-      { id: [book1.id, book.data.createBook.id] },
-      token,
-    )
-
-    expect(body).toEqual({
-      data: { deleteBook: [book1.id, book.data.createBook.id] },
+    noChildren.forEach(ref => {
+      expect(bookComponentRefs[ref].bookComponents).toEqual({
+        metadata: {
+          skip: '0',
+          take: '3',
+          total: '0',
+        },
+        results: [],
+      })
     })
   })
 })

@@ -1,0 +1,2 @@
+CREATE INDEX ncbi_notification_messages_object_id_updated_proccessed_idx ON public.ncbi_notification_messages (object_id,updated,proccessed);
+CREATE INDEX ncbi_notification_messages_object_id_proccessed_uploaded_idx ON public.ncbi_notification_messages (object_id,proccessed,uploaded);

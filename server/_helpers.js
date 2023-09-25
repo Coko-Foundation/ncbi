@@ -1,4 +1,4 @@
-const { cloneDeep, set } = require('lodash')
+const { cloneDeep, set, isEmpty, isNil } = require('lodash')
 const db = require('@pubsweet/db-manager/src/db')
 const sax = require('sax')
 
@@ -97,6 +97,10 @@ const replaceSpecialChars = str => {
   return str.toString().replaceAll('&', '&amp;')
 }
 
+const isStringNotEmptyOrNull = str => {
+  return !isEmpty(str) && !isNil(str)
+}
+
 const getAllProcessingInstructions = content => {
   const strict = true
   const parser = sax.parser(strict)
@@ -119,5 +123,6 @@ module.exports = {
   getNewAlias,
   getAliasWithoutVersion,
   replaceSpecialChars,
+  isStringNotEmptyOrNull,
   getAllProcessingInstructions,
 }

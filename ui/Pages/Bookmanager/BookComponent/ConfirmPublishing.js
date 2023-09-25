@@ -76,7 +76,7 @@ export default ({
 
     {
       cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
-      dataKey: 'versionName',
+      dataKey: 'version',
       disableSort: true,
       label: 'Version',
       width: 250,

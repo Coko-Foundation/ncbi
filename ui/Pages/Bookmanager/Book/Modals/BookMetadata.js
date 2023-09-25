@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
+
 import React, { useState, useRef } from 'react'
-import { useMutation } from '@apollo/client'
 import cloneDeep from 'lodash/cloneDeep'
 import omit from 'lodash/omit'
 
@@ -15,20 +15,21 @@ import {
 } from '../../../../components'
 import MetadataForm from '../../../../components/MetadataForm'
 import DisplayInlineEditor from '../../../../components/wax/DisplayInlneEditor'
+import DragAndDrop from '../../../../components/DragAndDrop'
 import {
   bookAPIToBookMetadata,
   bookMetadataToBookAPI,
 } from '../../../../../app/pages/_helpers/bookSettingsToApiConverter'
 import Granthub from '../../../../../app/pages/_helpers/Granthub'
 import PermissionsGate from '../../../../common/PermissionsGate'
-import query from '../../graphql'
 
 const PAGE = 'bookManager'
 
-export default ({ book }) => {
+const BookMetadata = props => {
+  const { book, onUpdateBook, loadingUpdateBook: loading } = props
+
   const [modalIsOpen, setIsOpen] = useState(false)
   const formRef = useRef(null)
-  const [updateBookMetadata, { loading }] = useMutation(query.UPDATE_BOOK, {})
 
   const submissionType = book.settings.chapterIndependently
     ? 'chapterProcessed'
@@ -69,37 +70,18 @@ export default ({ book }) => {
 
     const transformedValues = await bookMetadataToBookAPI(submittedValues, PAGE)
 
-    updateBookMetadata({
-      refetchQueries: [
-        {
-          query: query.GET_BOOK_USERS,
-          variables: {
-            id: book.id,
-          },
-        },
-      ],
-      variables: { id: book.id, input: transformedValues },
+    onUpdateBook(transformedValues).then(() => {
+      Notification({
+        type: 'success',
+        message: 'Metadata were updated successfully',
+      })
     })
-      .then(() => {
-        Notification({
-          type: 'success',
-          message: 'Metadata were updated successfully',
-        })
-      })
-      .catch(res => {
-        console.error(res)
-
-        Notification({
-          type: 'danger',
-          message: 'Metadata could not be saved',
-        })
-      })
   }
 
   const searchGranthubFn = searchValue => Granthub.search(searchValue, PAGE)
 
   return (
-    <>
+    <DragAndDrop>
       <Button
         data-test-id="bookMetadata"
         onClick={toggleModal}
@@ -111,7 +93,8 @@ export default ({ book }) => {
 
       <Modal fullSize isOpen={modalIsOpen} onClose={toggleModal}>
         <ModalHeader hideModal={toggleModal}>
-          Metadata: <DisplayInlineEditor content={book.title} />
+          Metadata:{' '}
+          <DisplayInlineEditor content={book.title} key={book.title} />
         </ModalHeader>
 
         <ModalBody noPadding>
@@ -159,6 +142,8 @@ export default ({ book }) => {
         </ModalFooter>
       </Modal>
       {!modalIsOpen && loading && <FixedLoader title="Saving metadata..." />}
-    </>
+    </DragAndDrop>
   )
 }
+
+export default BookMetadata

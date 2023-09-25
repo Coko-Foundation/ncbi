@@ -14,6 +14,12 @@ const {
   Organisation,
 } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 const { domainRequest } = require('../../../axiosService')
 const { model: Events } = require('../../../events/eventService')
@@ -72,6 +78,12 @@ class UpdateCommand {
     )
 
     if (status === 204 && !isEmpty(this.data)) {
+      logger.info(
+        `Remote Ncbi Domain with domain : ${domainId} was updated successfully with data : ${JSON.stringify(
+          updateObject,
+        )} from user id: ${this.user}`,
+      )
+
       this.data = await FileService.updateCover(
         this.fileCover,
         'cover',
@@ -107,6 +119,14 @@ class UpdateCommand {
       const updatedBook = await Book.query(this.transaction).patchAndFetchById(
         this.id,
         patchData,
+      )
+
+      logger.info(
+        `Book id: ${updatedBook.id}, bcms${
+          updatedBook.alias
+        } was updated successfully with data : ${JSON.stringify(
+          patchData,
+        )} from user ${this.user}`,
       )
 
       // handle book belonging to collection

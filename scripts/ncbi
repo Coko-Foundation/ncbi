@@ -46,11 +46,23 @@ pushBookNotification () {
 }
 
 loadJobMessage () {
-  node ./server/services/kafkaService/messageProducer.js --message fc43ca41-0b01-4c00-9eec-a0e8df24f178
+  node ./server/services/kafkaService/messageProducer.js --message e74d879d-2373-4772-a6f4-c93463f294bf
 }
 
 createPreview () {
   node ./scripts/triggerCreatePreview.js --bookComponent dbc929bb-7d42-4d90-9a88-7249a9bd91bb
+}
+
+createPublish () {
+  node ./scripts/triggerPublish.js --bookComponent dc1981f5-c295-4437-94d8-446a6be690c9
+}
+
+createPgBossQueue () {
+  node ./scripts/triggerPgBoss.js
+}
+
+createTocXml () {
+  node ./scripts/triggerCreateTocXml.js --bookComponent d59e6bdc-6fd8-4eb3-90f0-a53cb233328d
 }
 
 loadJobString () {
@@ -215,6 +227,24 @@ while test $# -gt 0; do
     --create-preview)
       if test $# -gt 0; then
         createPreview
+      fi
+      shift
+      ;;
+    --create-publish)
+      if test $# -gt 0; then
+        createPublish
+      fi
+      shift
+      ;;
+    --create-pg-boss)
+      if test $# -gt 0; then
+        createPgBossQueue
+      fi
+      shift
+      ;;
+    --create-toc-xml)
+      if test $# -gt 0; then
+        createTocXml
       fi
       shift
       ;;

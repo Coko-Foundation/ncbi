@@ -50,31 +50,39 @@ const allowedStatusesToMove = [
   'published',
 ]
 
-const Preview = ({
-  componentId,
-  componentStatus,
-  componentDivisionId,
-  componentTitle,
-  componentErrors,
-  versionName,
-  url,
-  convertedFile,
-  sourceFiles,
-  bookId,
-  componentReviewResponse,
-  bookBodyDivision,
-  groupChaptersInParts,
-  listOfPartsOfBook,
-  canPublish,
-  workflow,
-  parentPartsOfComponent,
-  FeedBack, // component
-  isWholeBook = false,
-  isLatestVersion,
-  enableUpload,
-  sourceType = '',
-  collectionSourceType = '',
-}) => {
+const Preview = props => {
+  const {
+    bookBodyDivision,
+    bookId,
+    canPublish,
+    collectionSourceType = '',
+    componentDivisionId,
+    componentErrors,
+    componentId,
+    componentReviewResponse,
+    componentStatus,
+    componentTitle,
+    convertedFile,
+    enableUpload,
+    FeedBack, // component
+    groupChaptersInParts,
+    isBookOrderedManually,
+    isLatestVersion,
+    isWholeBook = false,
+    listOfPartsOfBook,
+    moveLoading,
+    onMoveSearch,
+    onReorder,
+    parentPartsOfComponent,
+    searchMoveComponentsData,
+    searchMoveComponentsLoading,
+    sourceFiles,
+    sourceType = '',
+    url,
+    versionName,
+    workflow,
+  } = props
+
   const [previewLink, setLink] = useState(null)
   const [confirmIsOpen, setConfirmIsOpen] = useState(false)
   const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
@@ -123,6 +131,10 @@ const Preview = ({
     } else {
       setBookSourceTypeModalIsOpen(true)
     }
+  }
+
+  const handleReorder = ({ componentIds, targetId, action, partId }) => {
+    onReorder(componentIds, targetId, action, partId)
   }
 
   const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
@@ -388,11 +400,17 @@ const Preview = ({
             {groupChaptersInParts && (
               <PermissionsGate scopes={['order-by-drag-drop', 'move-book-to']}>
                 <MoveComponents
+                  autoSorted={!isBookOrderedManually}
                   bodyId={bodyDivisionId}
-                  idDisabled={!isAllowedToMove}
+                  divisionId={componentDivisionId}
+                  groupInParts={groupChaptersInParts}
+                  isDisabled={!isAllowedToMove}
                   isLoading={updatingOrder}
                   key="move-book-component"
-                  listOfParts={listOfPartsOfBook}
+                  listOfParts={searchMoveComponentsData}
+                  loadingParts={searchMoveComponentsLoading || moveLoading}
+                  onReorder={handleReorder}
+                  onSearch={onMoveSearch}
                   selectedBookComponents={[
                     { id: componentId, title: componentTitle },
                   ]}
@@ -400,7 +418,7 @@ const Preview = ({
                 />
 
                 <MoveComponents
-                  idDisabled={!isAllowedToRepeatChapters}
+                  isDisabled={!isAllowedToRepeatChapters}
                   isLoading={loadingRepeat}
                   key="repeat-book-component"
                   listOfParts={listOfPartsOfBook}

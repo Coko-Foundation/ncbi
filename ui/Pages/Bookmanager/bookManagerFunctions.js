@@ -183,7 +183,7 @@ export const pushCardFn = (
     client.readQuery({
       query: query.GET_BOOK_USERS,
       variables: {
-        id: data.getBook.results.id,
+        id: data.getBook.id,
         input: {
           skip: 0,
           sort: { direction: 'asc', field: ['username'] },
@@ -198,7 +198,7 @@ export const pushCardFn = (
   const foundDivisionComponents = foundDivision.bookComponents || []
 
   // previous devision
-  const previousDivision = data.getBook.results.divisions.find(
+  const previousDivision = data.getBook.divisions.find(
     div => div.id === bookComponent.listId,
   )
 
@@ -232,29 +232,29 @@ export const pushCardFn = (
     id: `Division:${sectionId}`,
   })
 
-  dataUpdate.getBook.results.divisions = cloneDeep(
-    dataUpdate.getBook.results.divisions,
-  ).map(div => {
-    if (div.id === previousDivision.id) {
-      return previousDivision
-    }
+  dataUpdate.getBook.divisions = cloneDeep(dataUpdate.getBook.divisions).map(
+    div => {
+      if (div.id === previousDivision.id) {
+        return previousDivision
+      }
 
-    if (div.id === sectionId) {
-      return foundDivision
-    }
+      if (div.id === sectionId) {
+        return foundDivision
+      }
 
-    return div
-  })
+      return div
+    },
+  )
 
   const bcOrdered = []
 
-  _.forEach(dataUpdate.getBook.results.divisions, item => {
+  _.forEach(dataUpdate.getBook.divisions, item => {
     bcOrdered.push(...item.bookComponents)
   })
 
-  const result = data.getBook.results.bookComponents
+  const result = data.getBook.bookComponents
 
-  dataUpdate.getBook.results.bookComponents = _.set(result)
+  dataUpdate.getBook.bookComponents = _.set(result)
 
   return dataUpdate
 }
@@ -476,8 +476,8 @@ export const dragComponentFn = async ({
 }
 
 export const bcListFlat = data => {
-  const bcFullList = cloneDeep([...data?.getBook.results.bookComponents])
-  const bcFullList1 = cloneDeep([...data?.getBook.results.bookComponents])
+  const bcFullList = cloneDeep([...data?.getBook.bookComponents])
+  const bcFullList1 = cloneDeep([...data?.getBook.bookComponents])
   const returnArr = []
 
   _.forEach(bcFullList, item => {
@@ -639,15 +639,15 @@ export const bodyPartsList = book => {
     const item = allParts.find(p => p.id === partId)
     if (!item) return null
 
-    const parts = item.bookComponents.filter(part =>
-      allParts.find(p => p.id === part),
-    )
+    const parts = item.bookComponents.results
+      .map(r => r.id)
+      .filter(part => allParts.find(p => p.id === part))
 
     return {
       id: item.id,
       title: item.title,
       parts: parts.map(p => structParts(p)).filter(el => el),
-      bookComponents: item.bookComponents,
+      bookComponents: item.bookComponents.results.map(r => r.id),
     }
   }
 

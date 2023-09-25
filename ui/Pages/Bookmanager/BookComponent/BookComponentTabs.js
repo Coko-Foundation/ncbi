@@ -14,7 +14,7 @@ import PermissionsGate from '../../../common/PermissionsGate'
 import FeedBack from './FeedBack'
 import ErrorsHelp from './ErrorsHelp'
 import { getBookComponentReviewResponse } from '../../../common/utils'
-import { bodyPartsList, selectedParentParts } from '../bookManagerFunctions'
+import { selectedParentParts } from '../bookManagerFunctions'
 
 const Wrapper = styled.div`
   display: flex;
@@ -47,9 +47,16 @@ const BookComponentTabs = props => {
     bookComponent,
     bookComponentMetadata,
     handleSaveMetadata,
+    isBookOrderedManually,
     isSaving,
+    moveLoading,
+    onMoveSearch,
+    onReorder,
     organizationId,
+    partsList,
     searchGranthub,
+    searchMoveComponentsData,
+    searchMoveComponentsLoading,
     tabsRightComponent,
   } = props
 
@@ -89,8 +96,6 @@ const BookComponentTabs = props => {
     component: bookComponent,
     bookTeams: book.teams,
   })
-
-  const partsList = book && bodyPartsList(book)
 
   const parentParts = selectedParentParts({
     book,
@@ -156,8 +161,14 @@ const BookComponentTabs = props => {
           convertedFile={bookComponent.convertedFile}
           FeedBack={FeedBackUI}
           groupChaptersInParts={book.settings.toc.group_chapters_in_parts}
+          isBookOrderedManually={isBookOrderedManually}
           listOfPartsOfBook={partsList}
+          moveLoading={moveLoading}
+          onMoveSearch={onMoveSearch}
+          onReorder={onReorder}
           parentPartsOfComponent={parentParts}
+          searchMoveComponentsData={searchMoveComponentsData}
+          searchMoveComponentsLoading={searchMoveComponentsLoading}
           sourceFiles={bookComponent.sourceFiles}
           sourceType={book.metadata.sourceType}
           url={bookComponent.metadata.url}

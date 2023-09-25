@@ -198,7 +198,7 @@ class ParseUploadedFile {
         const UpdatedBookComponent = await chapter.executeCommand('update')
 
         pubsub.publish(`${CONVERSION_COMPLETED}.${book.id}`, {
-          id: UpdatedBookComponent.id,
+          conversionCompleted: UpdatedBookComponent,
         })
       }
     }
