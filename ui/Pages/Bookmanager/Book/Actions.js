@@ -6,7 +6,7 @@ import styled from 'styled-components'
 
 import { grid } from '@pubsweet/ui-toolkit'
 
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
 import { Button, Checkbox } from '../../../components'
 import Search from '../../../components/common/Search'
 import { BookUpload } from './Modals'

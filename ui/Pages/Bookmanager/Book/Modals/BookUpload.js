@@ -11,7 +11,7 @@ import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import ConstantsContext from '../../../../../app/constantsContext'
-import useUploadFile from '../../../../common/useUploadFile'
+import useUploadFile from '../../../../common/useUploadFile' // ARCH
 import {
   Modal,
   ModalBody,

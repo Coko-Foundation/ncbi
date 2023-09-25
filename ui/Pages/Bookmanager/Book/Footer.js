@@ -1,10 +1,6 @@
 /* eslint-disable react/prop-types */
 
 import React from 'react'
-// import PropTypes from 'prop-types'
-// import styled from 'styled-components'
-
-// import { grid, th } from '@pubsweet/ui-toolkit'
 
 import {
   ActionBar,
@@ -15,7 +11,7 @@ import {
 } from '../../../components'
 import MoveComponents from '../../../components/MoveComponents'
 import Information from '../../../components/Information'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
 
 const Footer = props => {
   const {

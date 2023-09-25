@@ -13,7 +13,7 @@ import { Select } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
 
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
 import DateRangePicker from '../../../components/common/DateRangePicker'
 
 import Header from './Header'
@@ -138,7 +138,7 @@ export const disablePublish = ({ url, status }) => {
 }
 // #endregion status actions
 
-const BookManagerPage = props => {
+const BookChapterProcessed = props => {
   const {
     activeTab,
     allowedStatusesToMove,
@@ -161,6 +161,7 @@ const BookManagerPage = props => {
     loadingRepeat,
     loadingSearchResults,
     loadingUpdateBook,
+    loadingUpdateBookTeams,
     moveLoading,
     onAddPart,
     onAfterSearchAction,
@@ -175,6 +176,7 @@ const BookManagerPage = props => {
     onSubmit,
     onTabChange,
     onUpdateBook,
+    onUpdateBookTeams,
     onUpdateOrder,
     onUpload,
     pageSize,
@@ -530,7 +532,9 @@ const BookManagerPage = props => {
         collectionOptions={collectionOptions}
         history={history}
         loadingUpdateBook={loadingUpdateBook}
+        loadingUpdateBookTeams={loadingUpdateBookTeams}
         onUpdateBook={onUpdateBook}
+        onUpdateBookTeams={onUpdateBookTeams}
         organizationId={organizationId}
         title={title}
         tocComponent={tocComponent}
@@ -627,7 +631,7 @@ const BookManagerPage = props => {
         updatingOrder={updatingOrder}
       />
 
-      <ConfirmPublishing
+      <ConfirmPublishing // ARCH
         bookComponents={selectedRows}
         modalIsOpen={confirmIsOpen}
         publishBookComponent={publishBookcompFn}
@@ -638,4 +642,4 @@ const BookManagerPage = props => {
   )
 }
 
-export default BookManagerPage
+export default BookChapterProcessed
