@@ -457,6 +457,7 @@ module.exports = {
       )
 
       return Object.assign(organisation, {
+        settings: organisation.boundSettings,
         teams,
         users: {
           metadata: {},

@@ -79,6 +79,13 @@ class Organisation extends BaseModel {
     }
   }
 
+  get boundSettings() {
+    return {
+      id: `organisation/${this.id}/settings`,
+      ...this.settings,
+    }
+  }
+
   getBooks() {
     return this.$query().joinEager('books')
   }

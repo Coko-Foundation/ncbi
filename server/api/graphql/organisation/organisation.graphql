@@ -12,6 +12,7 @@ type Organisation {
 }
 
 type OrganisationSettings {
+  id: ID!
   collections: CollectionType
   word: Boolean
   xml: Boolean

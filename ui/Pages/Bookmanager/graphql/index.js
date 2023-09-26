@@ -623,7 +623,7 @@ const GET_BOOK_USERS = gql`
 // ${BOOK_COMPONENT_BOOK}
 const GET_BOOK = gql`
   ${COMPONENT_FILE}
-  
+
   query getBook($id: ID!) {
     getBook(id: $id) {
       id
@@ -1962,6 +1962,7 @@ const GET_ORGANIZATION = gql`
         name
       }
       settings {
+        id
         pdf
         word
         xml

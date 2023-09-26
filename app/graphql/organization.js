@@ -19,6 +19,7 @@ const GET_ORGANIZATION = gql`
         title
       }
       settings {
+        id
         type {
           publisher
           funder

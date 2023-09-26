@@ -5,6 +5,7 @@ const GET_ORGANIZATION = gql`
     getOrganisation(id: $id) {
       id
       settings {
+        id
         collections {
           funded
           bookSeries

@@ -14,6 +14,7 @@ const GET_ORGANIZATION = gql`
         name
       }
       settings {
+        id
         pdf
         word
         xml

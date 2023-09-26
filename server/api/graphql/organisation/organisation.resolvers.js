@@ -163,6 +163,9 @@ module.exports = {
     searchOrganisationUsers,
   },
   Organisation: {
+    async settings(organisation) {
+      return organisation.boundSettings
+    },
     collections: organisationCollections,
     publisherOptions,
     teams: organisationTeams,
