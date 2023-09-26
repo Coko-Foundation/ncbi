@@ -79,16 +79,6 @@ class Organisation extends BaseModel {
     }
   }
 
-  /**
-   * Use this to retrieve a JSONB field with a consistent cacheable id.
-   */
-  getWithCacheId(propName) {
-    return {
-      id: `organisation/${this.id}/${propName}`,
-      ...this[propName],
-    }
-  }
-
   getBooks() {
     return this.$query().joinEager('books')
   }

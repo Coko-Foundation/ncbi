@@ -4,6 +4,7 @@
 const { get } = require('lodash')
 
 const { Organisation, Team } = require('@pubsweet/models')
+const { withCacheIdInjected } = require('../util')
 const User = require('../../../models/user/user')
 
 const { SearchService, Publisher } = require('../../../services')
@@ -164,7 +165,7 @@ module.exports = {
   },
   Organisation: {
     async settings(organisation) {
-      return organisation.getWithCacheId('settings')
+      return withCacheIdInjected(organisation, 'settings')
     },
     collections: organisationCollections,
     publisherOptions,

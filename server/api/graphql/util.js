@@ -180,8 +180,19 @@ const paginatedBookComponents = async (
   }
 }
 
+/**
+ * Use this to retrieve a JSONB field with a consistent cacheable id.
+ */
+const withCacheIdInjected = (modelInstance, propName) => {
+  return {
+    id: `${modelInstance.id}/${propName}`,
+    ...modelInstance[propName],
+  }
+}
+
 module.exports = {
   uploadStreamFile,
   validateUpload,
   paginatedBookComponents,
+  withCacheIdInjected,
 }
