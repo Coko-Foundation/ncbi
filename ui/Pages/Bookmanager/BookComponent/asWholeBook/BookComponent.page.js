@@ -12,7 +12,7 @@ import {
   GET_BOOK_VERSIONS,
 } from '../../../../../app/graphql/bookComponent'
 import Granthub from '../../../../../app/pages/_helpers/Granthub'
-import useGetCollections from '../../../../common/useGetCollectionsList'
+import useGetCollections from '../../../../../app/pages/_helpers/useGetCollectionsList'
 import { GET_ORGANIZATION } from '../../../../../app/graphql/createBook'
 
 const PAGE = 'bookComponent'
