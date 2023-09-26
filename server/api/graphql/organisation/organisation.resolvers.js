@@ -164,7 +164,7 @@ module.exports = {
   },
   Organisation: {
     async settings(organisation) {
-      return organisation.boundSettings
+      return organisation.getWithCacheId('settings')
     },
     collections: organisationCollections,
     publisherOptions,

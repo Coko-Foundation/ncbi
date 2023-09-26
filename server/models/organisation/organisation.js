@@ -79,10 +79,13 @@ class Organisation extends BaseModel {
     }
   }
 
-  get boundSettings() {
+  /**
+   * Use this to retrieve a JSONB field with a consistent cacheable id.
+   */
+  getWithCacheId(propName) {
     return {
-      id: `organisation/${this.id}/settings`,
-      ...this.settings,
+      id: `organisation/${this.id}/${propName}`,
+      ...this[propName],
     }
   }
 

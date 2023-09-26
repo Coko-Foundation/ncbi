@@ -457,7 +457,7 @@ module.exports = {
       )
 
       return Object.assign(organisation, {
-        settings: organisation.boundSettings,
+        settings: organisation.getWithCacheId('settings'),
         teams,
         users: {
           metadata: {},
