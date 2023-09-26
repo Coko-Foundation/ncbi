@@ -9,9 +9,42 @@ const _ = require('lodash')
 const addSeedFactory = require('../../../../services/dbSeederFactory')
 const createGraphQLServer = require('../../helpers/createTestServer')
 
+const createBook = async (input, testServer) => {
+  const res = await testServer.executeOperation({
+    query: `mutation($input: CreateBookInput!) {
+          createBook(input: $input) {
+            id
+            organisation {
+              id
+              name
+            }
+            updated
+            title
+            workflow
+            status
+            settings {
+              chapterIndependently
+              multiplePublishedVersions
+              createWholebookPdf
+              chapterIndependently
+            }
+          }
+        }`,
+    variables: { input },
+  })
+
+  return res
+}
+
+/* eslint-disable-next-line jest/no-export */
+module.exports = {
+  createBook,
+}
+
 describe('Book GraphQL Query', () => {
   let seeder
   let testServer
+  let organisationId
   let testData
   let allBodyBookComponents
 
@@ -52,6 +85,8 @@ describe('Book GraphQL Query', () => {
         bookComponents: [{ title: 'Glossary' }, { title: 'Index' }],
       },
     })
+
+    organisationId = testData.book.organisationId
 
     allBodyBookComponents = [
       {
@@ -326,6 +361,168 @@ describe('Book GraphQL Query', () => {
         return { id: testData.body.bookComponents[i].id }
       }),
     )
+  })
+
+  // TODO - Mock axiosService: "Running command: Book Create Command Failed"
+  it.skip('can create a book', async () => {
+    const createInput = {
+      organisationId,
+      settings: {
+        chapterIndependently: false,
+        createWholebookPdf: false,
+        multiplePublishedVersions: true,
+      },
+      title: 'test book',
+      workflow: 'word',
+    }
+
+    const res = await createBook(createInput, testServer)
+
+    expect(res).toMatchObject({
+      data: {
+        createBook: {
+          organisation: { id: organisationId },
+          ...createInput,
+        },
+      },
+    })
+  })
+
+  // TODO - mock axiosService
+  it.skip('can update book ', async () => {
+    const createInput = {
+      metadata: {
+        language: 'fr',
+      },
+      settings: {
+        chapterIndependently: false,
+        createWholebookPdf: false,
+        multiplePublishedVersions: true,
+      },
+      title: 'test book',
+      workflow: 'word',
+    }
+
+    const metadata = {
+      author: [
+        {
+          affiliation: 'String',
+          degrees: 'String',
+          email: 'String',
+          givenName: 'String',
+          role: 'String',
+          suffix: 'String',
+          surname: 'String',
+        },
+      ],
+      bookId: 'ncbik359',
+      editor: [],
+      language: 'en',
+      pubDate: '2020-04-15 11:57:53Z',
+      pub_loc: 'l',
+      pub_name: 'Z',
+    }
+
+    const { settings } = createInput
+
+    const updateFields = {
+      abstract: 'my abstract',
+      edition: '0',
+      metadata,
+      settings,
+      title: 'test book update',
+    }
+
+    const book = await createBook(createInput, testServer)
+
+    const res = await testServer.executeOperation({
+      query: `mutation ($id: ID!, $input: UpdateInput)
+        {
+          updateBook(id: $id, input: $input) {
+            id
+            title
+            abstract
+            edwholeBook
+            settings {
+              createWholebookPdf
+              chapterIndependently
+              multiplePublishedVersions
+            }
+            metadata {
+              author {
+                affiliation
+                degrees
+                email
+                givenName
+                role
+                suffix
+                surname
+              }
+              bookId
+              editor {
+                affiliation
+                degrees
+                email
+                givenName
+                role
+                suffix
+                surname
+              }
+              language
+              pubDate
+              pub_loc
+              pub_name
+            }
+        }
+      }`,
+      variables: {
+        id: book.data.createBook.id,
+        input: updateFields,
+      },
+    })
+
+    expect(res).toMatchObject({
+      data: {
+        updateBook: { metadata, ...updateFields },
+      },
+    })
+  })
+
+  it.skip('can delete a book', async () => {
+    const createInput = {
+      settings: {
+        chapterIndependently: false,
+        createWholebookPdf: false,
+        multiplePublishedVersions: true,
+      },
+      title: 'test book',
+      workflow: 'word',
+    }
+
+    const book = await createBook(createInput, testServer)
+
+    const {
+      data: { createBook: book1 },
+    } = await createBook(
+      {
+        ...createInput,
+        organisationId,
+        title: 'test book 1',
+      },
+      testServer,
+    )
+
+    const res = await testServer.executeOperation({
+      query: `mutation($id: [ID]) {
+          deleteBook(id: $id)
+        }`,
+      variables: { id: [book1.id, book.data.createBook.id] },
+      // token,
+    })
+
+    expect(res).toEqual({
+      data: { deleteBook: [book1.id, book.data.createBook.id] },
+    })
   })
 })
 
