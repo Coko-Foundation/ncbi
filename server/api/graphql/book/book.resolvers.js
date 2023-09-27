@@ -20,8 +20,6 @@ const {
   Issue,
 } = require('@pubsweet/models')
 
-const { withCacheIdInjected } = require('../util')
-
 const { SearchService, Domain, Notify } = require('../../../services')
 
 const getBooks = async (_, args, ctx) => {
@@ -459,7 +457,6 @@ module.exports = {
       )
 
       return Object.assign(organisation, {
-        settings: withCacheIdInjected(organisation, 'settings'),
         teams,
         users: {
           metadata: {},
