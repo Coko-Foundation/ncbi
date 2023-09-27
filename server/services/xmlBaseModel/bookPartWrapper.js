@@ -1,6 +1,6 @@
 /* eslint-disable class-methods-use-this */
 const XmlBase = require('./xmlBase')
-const Metadata = require('./metadata')
+const BookPart = require('./bookPart')
 const Body = require('./body')
 
 const XmlFactory = require('./xmlFactory')
@@ -31,7 +31,16 @@ class BookPartWrapper extends XmlBase {
       },
       metadata: {
         path: {
-          location: [`book-part-meta`, `article-meta`],
+          location: [
+            'book-app',
+            'book-app-group',
+            'book-part',
+            'dedication',
+            'foreword',
+            'front-matter-part',
+            'preface',
+          ],
+          onlyInChildren: true,
         },
         defaultValue: {},
       },
@@ -52,7 +61,8 @@ class BookPartWrapper extends XmlBase {
 
   metadata(value) {
     if (!value) return {}
-    return new Metadata(`<book-part-meta>${value}</book-part-meta>`)
+    const bookPart = new BookPart(value)
+    return bookPart.metadata
   }
 
   body(value) {

@@ -659,7 +659,7 @@ const updateBookComponentOrder = async (
   ctx,
 ) => {
   // Clear divisions of bookComponents
-  const divisions = await Division.query().where({ bookId }).debug()
+  const divisions = await Division.query().where({ bookId })
 
   const divisionBookComponents = divisions.map(division => {
     division.bookComponents = division.bookComponents.filter(

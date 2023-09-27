@@ -190,7 +190,7 @@ class Submit {
       search.bookSubmitId = bookSubmitId
     }
 
-    const [book] = await Book.query(transaction).where(search).debug()
+    const [book] = await Book.query(transaction).where(search)
 
     return book
   }
