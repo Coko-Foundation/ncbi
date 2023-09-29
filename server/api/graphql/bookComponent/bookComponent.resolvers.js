@@ -182,7 +182,7 @@ const searchBookComponents = async (_, { input }, ctx) => {
 }
 
 const getBookComponent = async (_, { id }, ctx) =>
-  BookComponent.query().findOne({ bookComponentVersionId: id })
+  BookComponent.query().findOne({ id })
 
 const getBookComponentById = async (_, { id }, ctx) =>
   BookComponent.query().findById(id).throwIfNotFound()
@@ -892,9 +892,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
 }
 
 const getNextPrevious = async (_, { id, partId }, context) => {
-  const bookComponent = await BookComponent.query().findOne({
-    bookComponentVersionId: id,
-  })
+  const bookComponent = await BookComponent.query().findOne({ id })
 
   const divisions = await Division.query()
     .where({ bookId: bookComponent.bookId })
@@ -945,7 +943,7 @@ const getNextPrevious = async (_, { id, partId }, context) => {
     })
 
     nextBookComponent = orderedArray[index + 1]
-    nextBookComponent.id = next.bookComponentVersionId
+    nextBookComponent.id = next.id
   }
 
   if (orderedArray[index - 1]) {
@@ -954,7 +952,7 @@ const getNextPrevious = async (_, { id, partId }, context) => {
     })
 
     previousBookComponent = orderedArray[index - 1]
-    previousBookComponent.id = previous.bookComponentVersionId
+    previousBookComponent.id = previous.id
   }
 
   return [previousBookComponent, nextBookComponent]

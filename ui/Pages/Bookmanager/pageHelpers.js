@@ -200,7 +200,7 @@ const transformData = (
         client,
       )
 
-    const href = `/organizations/${organizationId}/bookmanager/${book.id}/${c.bookComponentVersionId}#${c.parentId}`
+    const href = `/organizations/${organizationId}/bookmanager/${book.id}/${c.id}#${c.parentId}`
 
     const isPart = componentType === 'part'
 
