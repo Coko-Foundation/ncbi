@@ -4,7 +4,7 @@ import UserContext from '../userContext'
 import {
   GET_BOOK_COMPONENT,
   GET_BOOK,
-} from '../../ui/common/bookComponentQuery'
+} from '../pages/_helpers/bookComponentQuery'
 
 const useGetRole = ({ organizationId, bookId, bookComponentVersionId }) => {
   const roles = []
