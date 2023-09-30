@@ -6,7 +6,7 @@ import {
   GET_BOOK,
 } from '../pages/_helpers/bookComponentQuery'
 
-const useGetRole = ({ organizationId, bookId, bookComponentVersionId }) => {
+const useGetRole = ({ organizationId, bookId, bookComponentId }) => {
   const roles = []
 
   const { currentUser } = useContext(UserContext)
@@ -62,19 +62,19 @@ const useGetRole = ({ organizationId, bookId, bookComponentVersionId }) => {
   // if we are inside book component page
 
   const { data: bookComponentData } = useQuery(GET_BOOK_COMPONENT, {
-    skip: !bookComponentVersionId,
-    variables: { id: bookComponentVersionId },
+    skip: !bookComponentId,
+    variables: { id: bookComponentId },
   })
 
-  const bookComponentId = bookComponentData?.getBookComponent.id
+  const fetchedBookComponentId = bookComponentData?.getBookComponent.id
 
-  currentUser.auth.editorForBookComponent.includes(bookComponentId) &&
+  currentUser.auth.editorForBookComponent.includes(fetchedBookComponentId) &&
     roles.push('editorForBookComponent')
 
-  currentUser.auth.authorForBookComponent?.includes(bookComponentId) &&
+  currentUser.auth.authorForBookComponent?.includes(fetchedBookComponentId) &&
     roles.push('authorForBookComponent')
 
-  currentUser.auth.previewerForBookComponent.includes(bookComponentId) &&
+  currentUser.auth.previewerForBookComponent.includes(fetchedBookComponentId) &&
     roles.push('previewerForBookComponent')
 
   return { roles }
