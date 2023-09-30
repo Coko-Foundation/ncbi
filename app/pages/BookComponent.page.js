@@ -392,7 +392,7 @@ const BookComponentManager = () => {
     })
 
     window.location.assign(
-      `/organizations/${organizationId}/bookmanager/${bookId}/${createNewPublishedVersion?.bookComponentVersionId}${partId}`,
+      `/organizations/${organizationId}/bookmanager/${bookId}/${createNewPublishedVersion?.id}${partId}`,
     )
   }
 
