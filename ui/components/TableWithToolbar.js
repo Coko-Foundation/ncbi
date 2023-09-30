@@ -4,7 +4,7 @@ import styled from 'styled-components'
 import merge from 'deepmerge'
 import { get } from 'lodash'
 
-import useCustomQuery from '../common/useCustomQuery'
+import useCustomQuery from '../../app/useCustomQuery'
 import FixedLoader from './common/FixedLoader'
 import { ActionBar, ButtonGroup } from './common'
 import Pagination from './Datatable/Pagination'

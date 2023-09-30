@@ -8,6 +8,3 @@ export { default as Pagination } from './components/Datatable/Pagination'
 
 // eslint-disable-next-line import/no-cycle
 export { ActionBar } from './components'
-
-// Pages
-export { default as UseConstant } from './common/useConstants'
