@@ -8,7 +8,7 @@ import { getOperationName } from '@apollo/client/utilities'
 import { Radio, ErrorText } from '@pubsweet/ui'
 import { MentionsInput, Mention } from 'react-mentions'
 import _ from 'lodash'
-import useUploadFile from '../../common/useUploadFile'
+import useUploadFile from '../../../app/useUploadFile'
 
 import {
   PapperIcon,

@@ -6,7 +6,7 @@ import moment from 'moment'
 import { Link } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
 
-import useUploadFile from '../../common/useUploadFile'
+import useUploadFile from '../../../app/useUploadFile'
 import { getDataTableFiles } from './common'
 import { getDisplayName } from '../../common/utils'
 import { getDownloadLink } from '../../common/utilsConfig'

@@ -7,7 +7,7 @@ import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
 import { TextFieldComponent, Button, Link } from '../../../../../components'
-import useUploadFile from '../../../../../common/useUploadFile'
+import useUploadFile from '../../../../../../app/useUploadFile'
 import { getDownloadLink } from '../../../../../common/utilsConfig'
 import { EditorMentions } from '../../../../../components/wax'
 

@@ -4,7 +4,7 @@ import moment from 'moment'
 import { Button, FileSection, FlexSpace } from '..'
 import { getDisplayName, validateImagesFile } from '../../common/utils'
 import { getDownloadLink } from '../../common/utilsConfig'
-import useUploadFile from '../../common/useUploadFile'
+import useUploadFile from '../../../app/useUploadFile'
 // eslint-disable-next-line import/no-cycle
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 import { getDataTableFiles } from './common'
