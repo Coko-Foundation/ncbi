@@ -1,5 +1,6 @@
 const { cloneDeep, set, isEmpty, isNil } = require('lodash')
 const db = require('@pubsweet/db-manager/src/db')
+const moment = require('moment')
 const sax = require('sax')
 
 /**
@@ -116,7 +117,28 @@ const getAllProcessingInstructions = content => {
   return processingInstructions
 }
 
+const formatDate = inputDate => {
+  // Parse the input date string
+  const parsedDate = moment(inputDate, [
+    'YYYY',
+    'YYYY-MM',
+    'YYYY-M',
+    'YYYY-MM-DD',
+    'YYYY-M-DD',
+    'YYYY-MM-D',
+  ])
+
+  // Check if the parsed date is valid
+  if (parsedDate.isValid()) {
+    // Format the date to "yyyymmdd"
+    return parsedDate.format('YYYYMMDD')
+  }
+
+  return false
+}
+
 module.exports = {
+  formatDate,
   flattenKeys,
   makeRandomString,
   unflattenKeys,

@@ -86,7 +86,7 @@ class Metadata extends XmlBase {
             date: { year = '', month = '', day = '' },
           } = value
 
-          resolve(`${year}-${month}-${day}`)
+          resolve(`${year}${month ? `-${month}` : ''}${day ? `-${day}` : ''}`)
         },
       )
     })
@@ -103,7 +103,7 @@ class Metadata extends XmlBase {
             date: { year = '', month = '', day = '' },
           } = value
 
-          resolve(`${year}-${month}-${day}`)
+          resolve(`${year}${month ? `-${month}` : ''}${day ? `-${day}` : ''}`)
         },
       )
     })
@@ -120,7 +120,7 @@ class Metadata extends XmlBase {
             date: { year = '', month = '', day = '' },
           } = value
 
-          resolve(`${year}-${month}-${day}`)
+          resolve(`${year}${month ? `-${month}` : ''}${day ? `-${day}` : ''}`)
         },
       )
     })
@@ -137,7 +137,7 @@ class Metadata extends XmlBase {
             date: { year = '', month = '', day = '' },
           } = value
 
-          resolve(`${year}-${month}-${day}`)
+          resolve(`${year}${month ? `-${month}` : ''}${day ? `-${day}` : ''}`)
         },
       )
     })

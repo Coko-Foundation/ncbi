@@ -1,8 +1,7 @@
 /* eslint-disable class-methods-use-this */
-const dateFormat = require('dateformat')
 const XmlBuilder = require('./xmlBuilder')
 const ContribGroup = require('./contribGroup')
-const { replaceSpecialChars } = require('../../../_helpers')
+const { replaceSpecialChars, formatDate } = require('../../../_helpers')
 
 class TocEntry extends XmlBuilder {
   get isFragment() {
@@ -91,32 +90,28 @@ class TocEntry extends XmlBuilder {
     // if they are single digits
     chapterLevelDates = `${
       this.data.toc.metadata.date_created
-        ? `<?date-created ${dateFormat(
-            this.data.toc.metadata.date_created,
-            'yyyymmdd',
-          )}?>`
+        ? `<?date-created ${
+            formatDate(this.data.toc.metadata.date_created) || ''
+          }?>`
         : ''
     } ${
       this.data.toc.metadata.date_updated
-        ? `<?date-updated ${dateFormat(
-            this.data.toc.metadata.date_updated,
-            'yyyymmdd',
-          )}?>`
+        ? `<?date-updated ${
+            formatDate(this.data.toc.metadata.date_updated) || ''
+          }?>`
         : ''
     }   ${
       this.data.toc.metadata.date_revised
-        ? `<?date-revised ${dateFormat(
-            this.data.toc.metadata.date_revised,
-            'yyyymmdd',
-          )}?>`
+        ? `<?date-revised ${
+            formatDate(this.data.toc.metadata.date_revised) || ''
+          }?>`
         : ''
     }
         ${
           this.data.toc.metadata.date_publication
-            ? `<?${datePublicationFormatToken} ${dateFormat(
-                this.data.toc.metadata.date_publication,
-                'yyyymmdd',
-              )}?>`
+            ? `<?${datePublicationFormatToken} ${
+                formatDate(this.data.toc.metadata.date_publication) || ''
+              }?>`
             : ''
         }
     

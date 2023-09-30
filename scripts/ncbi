@@ -46,7 +46,11 @@ pushBookNotification () {
 }
 
 loadJobMessage () {
-  node ./server/services/kafkaService/messageProducer.js --message e74d879d-2373-4772-a6f4-c93463f294bf
+  node ./server/services/kafkaService/messageProducer.js --message e0f5567c-1fbf-4b02-b348-017c35362b28
+}
+
+downloadfile() {
+  node ./scripts/downloadfile.js --file 86c4cad2-8e22-485f-bef0-aa81d4fa4ab9
 }
 
 createPreview () {
@@ -245,6 +249,12 @@ while test $# -gt 0; do
     --create-toc-xml)
       if test $# -gt 0; then
         createTocXml
+      fi
+      shift
+      ;;
+    --download|-d)
+      if test $# -gt 0; then
+        downloadfile
       fi
       shift
       ;;

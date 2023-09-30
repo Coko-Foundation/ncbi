@@ -85,7 +85,6 @@
     "compression-webpack-plugin": "^1.1.11",
     "concat-stream": "^2.0.0",
     "config": "^3.2.5",
-    "dateformat": "^4.5.1",
     "debounce-promise": "^3.1.2",
     "deepmerge": "^4.2.2",
     "faker": "^4.1.0",
