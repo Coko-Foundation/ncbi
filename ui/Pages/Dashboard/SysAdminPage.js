@@ -4,7 +4,7 @@ import { Redirect } from 'react-router-dom'
 import { BooksCollectionsPage, OrganisationsList, AllUsersTab } from './Tabs'
 import { Tabs } from '../../components'
 import CurrentUserContext from '../../../app/userContext'
-import PermissionsGate from '../../common/PermissionsGate'
+import PermissionsGate from '../../../app/components/PermissionsGate'
 
 const Root = styled.div`
   display: flex;

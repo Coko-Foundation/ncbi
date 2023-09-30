@@ -14,7 +14,7 @@ import {
 import { getDisplayName } from '../../../common/utils'
 import { UserForm } from '../Form'
 import ConstantsContext from '../../../../app/constantsContext'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 const Modal = styled(UIModal)`
   max-height: 770px;

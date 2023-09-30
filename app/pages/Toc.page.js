@@ -13,7 +13,6 @@ import {
   CONVERT_SUBSCRIPTION,
 } from '../graphql/toc'
 // import CurrentUserContext from '../userContext'
-// import PermissionsGate from '../../ui/common/PermissionsGate'
 
 const PUBLISHING = 'publishing'
 const UNPUBLISHED = 'unpublished'

@@ -6,7 +6,7 @@ import React, { useState, useEffect } from 'react'
 import { SelectDropdown } from '@pubsweet/ui'
 import styled from 'styled-components'
 import { Button, Modal, ModalFooter } from '../../../components'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 const ModalBody = styled.div`
   align-items: center;

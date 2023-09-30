@@ -15,7 +15,7 @@ import {
   Notification,
 } from '../../../../components'
 import { FormIssue, FormComment } from './Form'
-import PermissionsGate from '../../../../common/PermissionsGate'
+import PermissionsGate from '../../../../../app/components/PermissionsGate'
 
 const IssueTitle = styled.span`
   color: ${darken('colorpPrimary', 0.5)};

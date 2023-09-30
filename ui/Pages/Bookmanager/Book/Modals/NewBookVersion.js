@@ -17,7 +17,7 @@ import {
 } from '../../../../components'
 
 import NewBookVersionForm from '../Form/NewBookVersionForm'
-import PermissionsGate from '../../../../common/PermissionsGate'
+import PermissionsGate from '../../../../../app/components/PermissionsGate'
 import {
   GET_BOOK_USERS,
   GET_BOOK_VERSIONS,

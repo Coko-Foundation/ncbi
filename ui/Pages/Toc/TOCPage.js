@@ -7,7 +7,7 @@ import Errors from './Tabs/ErrorsTab'
 import Status from '../../components/Status'
 import Tabs from '../../components/common/Tabs'
 import Spinner from '../../components/common/Spinner'
-import PermissionsGate from '../../common/PermissionsGate'
+import PermissionsGate from '../../../app/components/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;

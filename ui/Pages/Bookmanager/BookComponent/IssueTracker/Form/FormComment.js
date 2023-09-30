@@ -10,7 +10,7 @@ import { v4 as uuid } from 'uuid'
 import { Button } from '../../../../../components'
 import useUploadFile from '../../../../../common/useUploadFile'
 import IssueComments from './IssueComments'
-import PermissionsGate from '../../../../../common/PermissionsGate'
+import PermissionsGate from '../../../../../../app/components/PermissionsGate'
 import { EditorMentions } from '../../../../../components/wax'
 
 const AlignStart = styled.div`

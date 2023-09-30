@@ -30,7 +30,7 @@ import {
   collectionMetadataToCollectionAPI,
 } from './_helpers/collectionSettingsToApiConverter'
 import { Notification, Information } from '../../ui/components'
-import PermissionsGate from '../../ui/common/PermissionsGate'
+import PermissionsGate from '../components/PermissionsGate'
 
 import {
   disableReloadPreview,

@@ -13,7 +13,7 @@ import { Select } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
 
-import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
+import PermissionsGate from '../../../../app/components/PermissionsGate' // PERMISSIONS
 import DateRangePicker from '../../../components/common/DateRangePicker'
 
 import Header from './Header'

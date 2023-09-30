@@ -25,7 +25,7 @@ import {
 } from './_helpers'
 import ConstantsContext from '../constantsContext'
 import { getDisplayName } from '../../ui/common/utils'
-import PermissionsGate from '../../ui/common/PermissionsGate'
+import PermissionsGate from '../components/PermissionsGate'
 import useGetCurrentUser from '../../ui/common/useGetCurrentUser'
 
 const Organization = () => {

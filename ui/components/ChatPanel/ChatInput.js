@@ -24,7 +24,7 @@ import {
 import { ApproveIcon, ReviewIcon, ReviseIcon } from '../Icons'
 import { Spinner, Icon } from '../common'
 import Notification from '../Notification'
-import PermissionsGate from '../../common/PermissionsGate'
+import PermissionsGate from '../../../app/components/PermissionsGate'
 
 const [RequestReview, RequestChanges, Approve, Comment] = [
   'in-review',

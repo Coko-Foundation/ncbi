@@ -15,7 +15,7 @@ import {
 import { getDisplayName, getFromNowDate } from '../../../../common/utils'
 import { Table } from '../../../../components/Datatable'
 import IssueModal from './IssueModal'
-import PermissionsGate from '../../../../common/PermissionsGate'
+import PermissionsGate from '../../../../../app/components/PermissionsGate'
 
 const Page = styled.div`
   display: flex;

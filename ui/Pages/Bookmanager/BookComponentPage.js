@@ -24,7 +24,7 @@ import {
   LastUpdatedDate,
 } from './bookManagerFunctions'
 import { canModifyBook } from '../../common/userRights'
-import PermissionsGate from '../../common/PermissionsGate'
+import PermissionsGate from '../../../app/components/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;

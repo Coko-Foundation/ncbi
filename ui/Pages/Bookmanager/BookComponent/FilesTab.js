@@ -42,7 +42,7 @@ import {
   disableUploadSupport,
   disableUploadPDFs,
 } from '../../../common/statusActions'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 const Root = styled.div`
   display: flex;

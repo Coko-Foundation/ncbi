@@ -20,7 +20,7 @@ import {
   bookSettingsToBookAPI,
 } from '../../../../../app/pages/_helpers'
 import CurrentUserContext from '../../../../../app/userContext'
-import PermissionsGate from '../../../../common/PermissionsGate' // PERMISSIONS
+import PermissionsGate from '../../../../../app/components/PermissionsGate' // PERMISSIONS
 
 const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};

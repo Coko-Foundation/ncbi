@@ -10,7 +10,7 @@ import {
   Icon,
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 const SuccessText = styled.div`
   align-content: center;

@@ -19,7 +19,7 @@ import {
 import ConfirmPublishing from './ConfirmPublishing'
 import ConfirmReviewPublishModal from './ConfirmReviewPublish'
 import MoveComponents from '../../../components/MoveComponents'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;

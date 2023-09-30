@@ -4,7 +4,7 @@ import styled from 'styled-components'
 
 import BookSettingsTemplateChooser from './BookSettingsTemplateChooser'
 import { Spinner, Tabs } from '../../components'
-import PermissionsGate from '../../common/PermissionsGate'
+import PermissionsGate from '../../../app/components/PermissionsGate'
 import {
   BooksCollectionsPage,
   SettingsOrganization,

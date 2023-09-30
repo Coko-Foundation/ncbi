@@ -31,7 +31,7 @@ import ContributorsComponent from './Contributors/ContributorsComponent'
 import NotesContainer from './Note'
 import Note from './common/Note'
 import ScrollToFieldError from './common/ScrollToFieldError'
-import PermissionsGate from '../common/PermissionsGate'
+import PermissionsGate from '../../app/components/PermissionsGate'
 import Checkbox from './common/Checkbox'
 
 // #region styled

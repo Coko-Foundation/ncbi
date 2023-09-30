@@ -3,7 +3,7 @@
 import React, { Component } from 'react'
 import { map } from 'lodash'
 import { countComponents } from '../bookManagerFunctions'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 const canDragComp = ({
   allowedStatusesToMove,

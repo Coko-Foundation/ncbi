@@ -1,7 +1,10 @@
 import { useContext } from 'react'
 import { useQuery } from '@apollo/client'
-import UserContext from '../../app/userContext'
-import { GET_BOOK_COMPONENT, GET_BOOK } from './bookComponentQuery'
+import UserContext from '../userContext'
+import {
+  GET_BOOK_COMPONENT,
+  GET_BOOK,
+} from '../../ui/common/bookComponentQuery'
 
 const useGetRole = ({ organizationId, bookId, bookComponentVersionId }) => {
   const roles = []

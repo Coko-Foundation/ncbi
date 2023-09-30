@@ -18,7 +18,7 @@ import {
   SelectList,
   Icon,
 } from '../../../components'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 const Organization = styled.div`
   border-left: 3px solid transparent;

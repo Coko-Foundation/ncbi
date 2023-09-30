@@ -11,7 +11,7 @@ import {
   FixedLoader,
 } from '../../../components'
 import FormBookComponentTeam from './teams/FormBookComponentTeam'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 import query from '../graphql'
 
 const FormWrapper = styled.div`

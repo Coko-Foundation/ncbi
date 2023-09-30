@@ -27,7 +27,7 @@ import {
   validateFileName,
 } from '../../common/utils'
 import { getDownloadLink } from '../../common/utilsConfig'
-import PermissionsGate from '../../common/PermissionsGate'
+import PermissionsGate from '../../../app/components/PermissionsGate'
 
 const ACCEPTED_TYPES_SUPPLEMENTARY =
   '.doc,.docx,application/mswor.pdf,.ppt,.txt,.xml,.csv,.xls ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip'
