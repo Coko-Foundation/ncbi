@@ -397,12 +397,12 @@ const BookComponentManager = () => {
   }
 
   const onPageClick = page => {
-    const { bookComponentVersionId } = bookComponent?.publishedVersions[
+    const { id: clickedBookComponentId } = bookComponent?.publishedVersions[
       page.currentPage - 1
     ]
 
     history.push(
-      `/organizations/${organizationId}/bookmanager/${bookId}/${bookComponentVersionId}${partId}`,
+      `/organizations/${organizationId}/bookmanager/${bookId}/${clickedBookComponentId}${partId}`,
     )
   }
 
