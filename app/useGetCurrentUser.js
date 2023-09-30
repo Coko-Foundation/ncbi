@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import UserContext from '../../app/userContext'
+import UserContext from './userContext'
 
 const useGetCurrentUser = () => {
   const { currentUser } = useContext(UserContext)
