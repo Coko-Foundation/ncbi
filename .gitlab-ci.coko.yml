@@ -80,10 +80,6 @@ test-chrome:
     paths:
       - cypress/screenshots
     expire_in: 3 days
-  only:
-    - develop
-    - staging
-    - master
 
 build_develop_image:
   stage: build_deploy_image
