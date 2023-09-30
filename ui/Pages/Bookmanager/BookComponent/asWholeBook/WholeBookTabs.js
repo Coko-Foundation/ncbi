@@ -14,7 +14,7 @@ import {
   isOnlyPreviewer,
   canPublish,
   hasOneModifierRole,
-} from '../../../../common/userRights'
+} from '../../../../../app/userRights'
 import { OpenIssuesIcon } from '../../../../components/Icons'
 
 import WholeBookSettingsTab from './SettingsTab'

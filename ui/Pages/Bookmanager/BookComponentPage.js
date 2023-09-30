@@ -23,7 +23,7 @@ import {
   StatusView,
   LastUpdatedDate,
 } from './bookManagerFunctions'
-import { canModifyBook } from '../../common/userRights'
+import { canModifyBook } from '../../../app/userRights'
 import PermissionsGate from '../../../app/components/PermissionsGate'
 
 const Wrapper = styled.div`

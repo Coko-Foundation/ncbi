@@ -39,7 +39,7 @@ import {
   areFilesTaged,
 } from '../../ui/common/statusActions'
 
-import { canPublishMultiple } from '../../ui/common/userRights'
+import { canPublishMultiple } from '../userRights'
 
 const PAGE = 'collectionManager'
 
