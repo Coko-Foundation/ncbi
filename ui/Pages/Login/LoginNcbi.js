@@ -4,7 +4,7 @@ import { useMutation } from '@apollo/client'
 import config from 'config'
 import styled from 'styled-components'
 import { LOGIN_NCBI_USER } from './graphql'
-import { getNcbiCookie } from '../../common/cookie'
+import { getNcbiCookie } from '../../../app/cookie'
 import { Spinner } from '../../components'
 
 const Centered = styled.div`
