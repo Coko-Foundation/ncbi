@@ -8,7 +8,7 @@ import { isEmpty } from 'lodash'
 import styled from 'styled-components'
 import { TextFieldComponent, Button, Link } from '../../../../../components'
 import useUploadFile from '../../../../../../app/useUploadFile'
-import { getDownloadLink } from '../../../../../common/utilsConfig'
+import { getDownloadLink } from '../../../../../../app/utilsConfig'
 import { EditorMentions } from '../../../../../components/wax'
 
 const Block = styled.div`

@@ -6,7 +6,7 @@ import moment from 'moment'
 import useUploadFile from '../../../app/useUploadFile'
 import { FileSection, Button } from '..'
 import { getDisplayName, validateFileNameConverted } from '../../common/utils'
-import { getDownloadLink } from '../../common/utilsConfig'
+import { getDownloadLink } from '../../../app/utilsConfig'
 import { getDataTableFiles } from './common'
 import {
   versionName as versionNameCol,

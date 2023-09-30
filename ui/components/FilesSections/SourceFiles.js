@@ -9,7 +9,7 @@ import { grid } from '@pubsweet/ui-toolkit'
 import useUploadFile from '../../../app/useUploadFile'
 import { getDataTableFiles } from './common'
 import { getDisplayName } from '../../common/utils'
-import { getDownloadLink } from '../../common/utilsConfig'
+import { getDownloadLink } from '../../../app/utilsConfig'
 import { ButtonGroup, Button, FileSection, Tags as TagsDefault } from '..'
 import {
   versionName as versionNameCol,

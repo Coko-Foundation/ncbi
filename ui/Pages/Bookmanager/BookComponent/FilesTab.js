@@ -30,7 +30,7 @@ import {
   validateWholeBookSourceFiles,
   openWindowWithPost,
 } from '../../../common/utils'
-import { serverUrl } from '../../../common/utilsConfig'
+import { serverUrl } from '../../../../app/utilsConfig'
 import {
   areFilesTaged,
   disableReloadPreview,

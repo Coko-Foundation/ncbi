@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react'
 import moment from 'moment'
 import { Button, FileSection, FlexSpace } from '..'
 import { getDisplayName, validateImagesFile } from '../../common/utils'
-import { getDownloadLink } from '../../common/utilsConfig'
+import { getDownloadLink } from '../../../app/utilsConfig'
 import useUploadFile from '../../../app/useUploadFile'
 // eslint-disable-next-line import/no-cycle
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'

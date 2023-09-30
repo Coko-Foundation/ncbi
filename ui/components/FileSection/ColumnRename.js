@@ -6,7 +6,7 @@ import { TextField as uiTextField } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
 import { Button, Link } from '..'
-import { getDownloadLink } from '../../common/utilsConfig'
+import { getDownloadLink } from '../../../app/utilsConfig'
 
 const TextField = styled(uiTextField)`
   margin-bottom: 0;

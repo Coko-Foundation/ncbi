@@ -26,7 +26,7 @@ import {
   validateSupplementaryFile,
   validateFileName,
 } from '../../common/utils'
-import { getDownloadLink } from '../../common/utilsConfig'
+import { getDownloadLink } from '../../../app/utilsConfig'
 import PermissionsGate from '../../../app/components/PermissionsGate'
 
 const ACCEPTED_TYPES_SUPPLEMENTARY =
