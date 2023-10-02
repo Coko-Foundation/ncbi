@@ -72,7 +72,7 @@ type BookComponentOutput {
 type ReviewResponse {
   id: ID!
   messageId: ID!
-  bookComponentVersionId: ID!
+  bookComponentId: ID!
   userId: ID!
   decision: String
 }

@@ -3,7 +3,6 @@ import { gql } from '@apollo/client'
 const bookComponentCore = `
   id
   bookId
-  bookComponentVersionId
   title
   componentType
   updated
@@ -48,7 +47,7 @@ const bookComponentCore = `
   reviewsResponse {
     id
     messageId
-    bookComponentVersionId
+    bookComponentId
     userId
     decision
   }
@@ -76,7 +75,6 @@ const PUBLISHED_VERSION_FIELDS = gql`
   fragment publishedVersions on BookComponent {
     id
     bookId
-    bookComponentVersionId
     metadata {
       filename
     }
@@ -284,7 +282,7 @@ const GET_BOOK_USERS = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }
@@ -583,7 +581,7 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }
@@ -943,7 +941,7 @@ const UPLOAD_CONVERT_FILE = gql`
         reviewsResponse {
           id
           messageId
-          bookComponentVersionId
+          bookComponentId
           userId
           decision
         }
@@ -1181,7 +1179,7 @@ const NEW_PART = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }

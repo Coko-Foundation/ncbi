@@ -134,7 +134,7 @@ const bookComponentCore = `
   publishedDate
   reviewsResponse {
     id
-    bookComponentVersionId
+    bookComponentId
     decision
     messageId
     userId
@@ -335,7 +335,7 @@ const GET_BOOK_USERS = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }
@@ -662,7 +662,7 @@ const GET_BOOK = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }
@@ -1244,7 +1244,7 @@ const UPLOAD_CONVERT_FILE = gql`
           reviewsResponse {
             id
             messageId
-            bookComponentVersionId
+            bookComponentId
             userId
             decision
           }
