@@ -280,7 +280,6 @@ class OrderModel {
           this.orderMappings.field.idColumn
         ],
       })
-      .debug()
 
     return items
   }

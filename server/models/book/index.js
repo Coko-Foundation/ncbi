@@ -11,7 +11,6 @@ module.exports = {
         .andWhere({
           componentType: 'part',
         })
-        .debug()
 
       return bookId.map(id => parts.filter(result => result.bookId === id))
     },
