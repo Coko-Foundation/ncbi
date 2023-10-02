@@ -490,12 +490,15 @@ describe('Files Tab - Upload check for all the sections', () => {
     ])
 
     cy.contains('Save').click()
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(2000)
 
     cy.contains(
       'Innovations for Improving Access to Quality Health Care: The Prospects for Municipal Health Insurance in Guatemala',
     )
 
     cy.get('[data-test-id="metadata-tab"]').click()
+    cy.reload()
 
     cy.get('[name="title"]')
       .should(
