@@ -14,7 +14,7 @@ import {
 import MetadataForm from '../../../components/MetadataForm'
 import ConstantsContext from '../../../../app/constantsContext'
 import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 const CollectionMetadata = props => {
   const {

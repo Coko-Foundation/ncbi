@@ -10,7 +10,7 @@ import {
 } from '../graphql/navigation'
 
 import CurrentUserContext from '../userContext'
-import { getNcbiCookie } from '../../ui/common/cookie'
+import { getNcbiCookie } from '../cookie'
 import { AppBar } from '../../ui/components'
 import AccessModal from '../../ui/Pages/Dashboard/Organization/AccessModal'
 

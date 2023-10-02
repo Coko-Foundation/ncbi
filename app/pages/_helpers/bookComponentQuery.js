@@ -33,7 +33,6 @@ const GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS = gql`
   }
 `
 
-// eslint-disable-next-line import/prefer-default-export
 export {
   GET_BOOK,
   GET_BOOK_COMPONENT,

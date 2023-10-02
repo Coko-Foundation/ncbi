@@ -6,14 +6,14 @@ import { useHistory, useParams } from 'react-router-dom'
 import cloneDeep from 'lodash/cloneDeep'
 import isEmpty from 'lodash/isEmpty'
 
-import { canPublishMultiple } from '../../../common/userRights'
+import { canPublishMultiple } from '../../../../app/userRights'
 import CurrentUserContext from '../../../../app/userContext'
 import ConstantsContext from '../../../../app/constantsContext'
 import { Select } from '../../../components'
 
 import { ConfirmPublishing } from '../BookComponent'
 
-import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
+import PermissionsGate from '../../../../app/components/PermissionsGate' // PERMISSIONS
 import DateRangePicker from '../../../components/common/DateRangePicker'
 
 import Header from './Header'

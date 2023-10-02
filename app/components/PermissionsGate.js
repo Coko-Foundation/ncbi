@@ -2,7 +2,7 @@
 /* eslint-disable react/prop-types */
 import React, { cloneElement } from 'react'
 import { useParams } from 'react-router-dom'
-import { PERMISSIONS } from './permission-maps'
+import { PERMISSIONS } from './permissionMaps'
 import useGetRole from './useGetRole'
 
 const hasPermission = ({ permissions, scopes }) => {

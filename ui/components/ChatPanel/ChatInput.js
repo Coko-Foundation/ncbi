@@ -8,7 +8,7 @@ import { getOperationName } from '@apollo/client/utilities'
 import { Radio, ErrorText } from '@pubsweet/ui'
 import { MentionsInput, Mention } from 'react-mentions'
 import _ from 'lodash'
-import useUploadFile from '../../common/useUploadFile'
+import useUploadFile from '../../../app/useUploadFile'
 
 import {
   PapperIcon,
@@ -24,7 +24,7 @@ import {
 import { ApproveIcon, ReviewIcon, ReviseIcon } from '../Icons'
 import { Spinner, Icon } from '../common'
 import Notification from '../Notification'
-import PermissionsGate from '../../common/PermissionsGate'
+import PermissionsGate from '../../../app/components/PermissionsGate'
 
 const [RequestReview, RequestChanges, Approve, Comment] = [
   'in-review',

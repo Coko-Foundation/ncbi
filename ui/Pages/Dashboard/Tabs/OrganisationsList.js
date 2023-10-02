@@ -12,7 +12,7 @@ import { Button, TableWithToolbar } from '../../../components'
 import DeleteBulkOrg from '../BulkActions/DeleteBulkOrg'
 import CreateOrganisationModal from '../Modals/CreateOrganisation'
 import ConstantsContext from '../../../../app/constantsContext'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 // #region styled-components
 const Root = styled.div`

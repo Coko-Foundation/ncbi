@@ -14,7 +14,7 @@ import * as icons from 'react-feather'
 import { Status, Checkbox, Notification } from '../../../components'
 import { getLongDate } from '../../../common/utils'
 import { Icon, TOCLabel } from '../../../components/common'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 // #region  Styles
 const Wrapper = styled.div`

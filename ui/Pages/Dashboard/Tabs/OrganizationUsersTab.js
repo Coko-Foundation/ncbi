@@ -15,7 +15,7 @@ import { TableWithToolbar } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 import InviteUser from '../Modals/InviteUser'
 import { getDisplayName } from '../../../common/utils'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 // #region styled
 const Root = styled.div`

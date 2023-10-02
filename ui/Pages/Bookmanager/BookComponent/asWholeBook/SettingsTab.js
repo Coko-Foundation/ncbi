@@ -18,7 +18,7 @@ import {
 } from '../../../../../app/pages/_helpers'
 import CurrentUserContext from '../../../../../app/userContext'
 import query from '../../graphql'
-import PermissionsGate from '../../../../common/PermissionsGate'
+import PermissionsGate from '../../../../../app/components/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;

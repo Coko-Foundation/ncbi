@@ -6,7 +6,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 // eslint-disable-next-line import/no-cycle
 import { Link } from '.'
-import { getDownloadLink } from '../common/utilsConfig'
+import { getDownloadLink } from '../../app/utilsConfig'
 
 const Wrapper = styled.div`
   background: ${th('colorBackground')};

@@ -6,7 +6,7 @@ import { Formik, Form } from 'formik'
 import * as yup from 'yup'
 import { v4 as uuid } from 'uuid'
 import { grid } from '@pubsweet/ui-toolkit'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 import {
   TextFieldComponent as UITextField,

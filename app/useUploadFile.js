@@ -3,7 +3,7 @@
 import { useDropzone } from 'react-dropzone'
 import { useEffect, useReducer, createRef } from 'react'
 import { useSubscription } from '@apollo/client'
-import query from '../Pages/Bookmanager/graphql'
+import query from '../ui/Pages/Bookmanager/graphql'
 
 const reducer = (state, action) => {
   switch (action.type) {

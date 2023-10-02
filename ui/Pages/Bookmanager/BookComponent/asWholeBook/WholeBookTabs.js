@@ -8,13 +8,13 @@ import 'react-datepicker/dist/react-datepicker.css'
 import { Tabs } from '../../../../components'
 import { Files, Preview, Errors } from '..'
 import IssuesTracker from '../IssueTracker/IssueTracker'
-import PermissionsGate from '../../../../common/PermissionsGate'
+import PermissionsGate from '../../../../../app/components/PermissionsGate'
 import CurrentUserContext from '../../../../../app/userContext'
 import {
   isOnlyPreviewer,
   canPublish,
   hasOneModifierRole,
-} from '../../../../common/userRights'
+} from '../../../../../app/userRights'
 import { OpenIssuesIcon } from '../../../../components/Icons'
 
 import WholeBookSettingsTab from './SettingsTab'

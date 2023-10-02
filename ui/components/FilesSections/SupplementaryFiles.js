@@ -9,7 +9,7 @@ import { Link } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
 
 import { getDataTableFiles } from './common'
-import useUploadFile from '../../common/useUploadFile'
+import useUploadFile from '../../../app/useUploadFile'
 // eslint-disable-next-line import/no-cycle
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 
@@ -26,8 +26,8 @@ import {
   validateSupplementaryFile,
   validateFileName,
 } from '../../common/utils'
-import { getDownloadLink } from '../../common/utilsConfig'
-import PermissionsGate from '../../common/PermissionsGate'
+import { getDownloadLink } from '../../../app/utilsConfig'
+import PermissionsGate from '../../../app/components/PermissionsGate'
 
 const ACCEPTED_TYPES_SUPPLEMENTARY =
   '.doc,.docx,application/mswor.pdf,.ppt,.txt,.xml,.csv,.xls ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip'

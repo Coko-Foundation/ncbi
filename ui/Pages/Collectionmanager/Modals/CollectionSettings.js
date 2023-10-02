@@ -14,7 +14,7 @@ import {
 import { CollectionSettingsForm } from '../index'
 import BookSettingsTemplateChooser from '../../Dashboard/BookSettingsTemplateChooser'
 import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 const Modal = styled(UIModal)`
   height: 810px;

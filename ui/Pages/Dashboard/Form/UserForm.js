@@ -12,7 +12,7 @@ import {
   TextFieldComponent as UITextField,
   ToggleComponent as UIToggle,
 } from '../../../components/FormElements/FormikElements'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 // #region styled
 const Wrapper = styled.div`

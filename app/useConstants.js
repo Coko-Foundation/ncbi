@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import ConstantsContext from '../../app/constantsContext'
+import ConstantsContext from './constantsContext'
 
 const UseConstant = prop => {
   const { s } = useContext(ConstantsContext)

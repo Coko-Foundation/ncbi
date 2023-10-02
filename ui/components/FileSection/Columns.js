@@ -4,7 +4,7 @@ import moment from 'moment'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
 import { getDisplayName } from '../../common/utils'
-import { getDownloadLink } from '../../common/utilsConfig'
+import { getDownloadLink } from '../../../app/utilsConfig'
 import { DeleteFileVersion } from '.'
 import { ButtonGroup, Button, Status } from '..'
 

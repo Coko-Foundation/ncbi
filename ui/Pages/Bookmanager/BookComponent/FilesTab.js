@@ -30,7 +30,7 @@ import {
   validateWholeBookSourceFiles,
   openWindowWithPost,
 } from '../../../common/utils'
-import { serverUrl } from '../../../common/utilsConfig'
+import { serverUrl } from '../../../../app/utilsConfig'
 import {
   areFilesTaged,
   disableReloadPreview,
@@ -42,7 +42,7 @@ import {
   disableUploadSupport,
   disableUploadPDFs,
 } from '../../../common/statusActions'
-import PermissionsGate from '../../../common/PermissionsGate'
+import PermissionsGate from '../../../../app/components/PermissionsGate'
 
 const Root = styled.div`
   display: flex;

@@ -6,7 +6,7 @@ import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import { getAllRoles, getAllUsers } from '../../../common/utils'
 
-import { onClickFileDownload } from '../../../common/utilsConfig'
+import { onClickFileDownload } from '../../../../app/utilsConfig'
 
 export default ({ book, bookComponent }) => {
   if (!book) return null

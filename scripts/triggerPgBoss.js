@@ -1,11 +1,10 @@
 const PgBoss = require('pg-boss')
 
-// eslint-disable-next-line padding-line-between-statements
-const test = async () => {
+const run = async () => {
   const connectionString = `postgres://${process.env.POSTGRES_USER}:${process.env.POSTGRES_PASSWORD}@${process.env.POSTGRES_HOST}:${process.env.POSTGRES_PORT}/${process.env.POSTGRES_DB}`
   const boss = new PgBoss(connectionString)
   boss.on('error', error => console.error(error))
-  // eslint-disable-next-line no-return-await
+
   await boss.start()
 
   await boss.send('extract-queue', {
@@ -40,4 +39,4 @@ const test = async () => {
   })
 }
 
-test()
+run()

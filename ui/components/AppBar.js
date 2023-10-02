@@ -15,8 +15,7 @@ import {
 import DisplayInlineEditor from './wax/DisplayInlneEditor'
 
 import Logo from '../../public/bcms-logo.png'
-// import PermissionsGate from '../common/PermissionsGate'
-import PermissionsGate from '../common/PermissionsGate'
+import PermissionsGate from '../../app/components/PermissionsGate'
 
 // #region styled
 const Root = styled.nav`

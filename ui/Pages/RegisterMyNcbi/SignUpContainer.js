@@ -3,7 +3,7 @@ import { withFormik } from 'formik'
 import { useMutation } from '@apollo/client'
 import query from './graphql'
 import Signup from './SignUpForm'
-import { getNcbiCookie } from '../../common/cookie'
+import { getNcbiCookie } from '../../../app/cookie'
 
 const handleSubmit = (
   values,

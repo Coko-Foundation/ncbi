@@ -21,7 +21,7 @@ import {
   bookMetadataToBookAPI,
 } from '../../../../../app/pages/_helpers/bookSettingsToApiConverter'
 import Granthub from '../../../../../app/pages/_helpers/Granthub'
-import PermissionsGate from '../../../../common/PermissionsGate' // PERMISSIONS
+import PermissionsGate from '../../../../../app/components/PermissionsGate' // PERMISSIONS
 
 const PAGE = 'bookManager'
 

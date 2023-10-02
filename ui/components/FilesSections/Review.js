@@ -3,7 +3,7 @@ import React from 'react'
 import sortBy from 'lodash/sortBy'
 
 import { FileSection } from '..'
-import { getDownloadLink } from '../../common/utilsConfig'
+import { getDownloadLink } from '../../../app/utilsConfig'
 import { name as nameCol, created as createdCol } from '../FileSection/Columns'
 
 const Review = ({ files, selectedRows, setSelectedRows, checkboxColumn }) => {

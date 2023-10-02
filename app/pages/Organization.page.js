@@ -25,8 +25,8 @@ import {
 } from './_helpers'
 import ConstantsContext from '../constantsContext'
 import { getDisplayName } from '../../ui/common/utils'
-import PermissionsGate from '../../ui/common/PermissionsGate'
-import useGetCurrentUser from '../../ui/common/useGetCurrentUser'
+import PermissionsGate from '../components/PermissionsGate'
+import useGetCurrentUser from '../useGetCurrentUser'
 
 const Organization = () => {
   const history = useHistory()

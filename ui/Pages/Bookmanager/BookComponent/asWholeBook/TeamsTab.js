@@ -11,7 +11,7 @@ import {
 } from '../../../../components'
 
 import { FormBookTeam } from '../../Book/Form'
-import PermissionsGate from '../../../../common/PermissionsGate'
+import PermissionsGate from '../../../../../app/components/PermissionsGate'
 import query from '../../graphql'
 
 const Wrapper = styled.div`

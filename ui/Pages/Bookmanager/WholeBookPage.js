@@ -26,7 +26,7 @@ import {
   LastUpdatedDate,
 } from './bookManagerFunctions'
 import { getVersionTitle } from '../../common/utils'
-import PermissionsGate from '../../common/PermissionsGate'
+import PermissionsGate from '../../../app/components/PermissionsGate'
 
 const Wrapper = styled.div`
   display: flex;

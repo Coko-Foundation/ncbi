@@ -11,7 +11,7 @@ import {
 } from '../../../components'
 import MoveComponents from '../../../components/MoveComponents'
 import Information from '../../../components/Information'
-import PermissionsGate from '../../../common/PermissionsGate' // PERMISSIONS
+import PermissionsGate from '../../../../app/components/PermissionsGate' // PERMISSIONS
 
 const Footer = props => {
   const {
