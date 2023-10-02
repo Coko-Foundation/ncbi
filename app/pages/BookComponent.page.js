@@ -408,9 +408,8 @@ const BookComponentManager = () => {
 
   const [bookComponentVersionsCount, activeBookComponentVersion] = [
     bookComponent?.publishedVersions.length || 1,
-    bookComponent?.publishedVersions.findIndex(
-      x => x.bookComponentVersionId === bookComponentId,
-    ) + 1,
+    bookComponent?.publishedVersions.findIndex(x => x.id === bookComponentId) +
+      1,
   ]
 
   const bookComponentMetadata =
