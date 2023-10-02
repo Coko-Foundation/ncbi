@@ -90,7 +90,9 @@ const WholeBookPage = props => {
     collectionOptions,
     bookVersions = [],
     onUpdateBook,
+    onUpdateBookTeams,
     loadingUpdateBook,
+    loadingUpdateBookTeams,
   } = props
 
   const isWholeBook = !book?.settings.chapterIndependently
@@ -120,7 +122,11 @@ const WholeBookPage = props => {
             ) : (
               <ButtonGroup>
                 <PermissionsGate scopes={['view-book-metadata']}>
-                  <BookMetadata book={book} />
+                  <BookMetadata
+                    book={book}
+                    loadingUpdateBook={loadingUpdateBook}
+                    onUpdateBook={onUpdateBook}
+                  />
                 </PermissionsGate>
                 <PermissionsGate scopes={['view-book-settings']}>
                   <BookSettings
@@ -131,7 +137,11 @@ const WholeBookPage = props => {
                   />
                 </PermissionsGate>
                 <PermissionsGate scopes={['view-book-team']}>
-                  <BookTeams book={book} />
+                  <BookTeams
+                    book={book}
+                    loadingUpdateBookTeams={loadingUpdateBookTeams}
+                    onUpdateBookTeams={onUpdateBookTeams}
+                  />
                 </PermissionsGate>
               </ButtonGroup>
             )
