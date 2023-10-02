@@ -163,6 +163,57 @@ const BookComponentManager = () => {
     },
   )
 
+  // const [updateBook, { loading: loadingUpdateBook }] = useMutation(
+  //   query.UPDATE_BOOK,
+  //   mutationOptions,
+  // )
+
+  // const [updateBookTeam, { loading: loadingUpdateBookTeams }] = useMutation(
+  //   query.UPDATE_BOOK_TEAM,
+  // )
+
+  // const handleUpdateBook = input => {
+  //   return updateBook({
+  //     variables: {
+  //       id: bookId,
+  //       input,
+  //     },
+  //   }).catch(err => {
+  //     console.error(err)
+
+  //     Notification({
+  //       message: `Could not update - ${err.message}`,
+  //       type: 'danger',
+  //       title: 'Error',
+  //     })
+  //   })
+  // }
+
+  // const handleUpdateBookTeams = teams => {
+  //   const members = teams.map(team => ({
+  //     id: team.id,
+  //     team: {
+  //       members: team.members.map(tm => ({
+  //         status: tm.status,
+  //         user: { id: tm.user.id },
+  //       })),
+  //     },
+  //   }))
+
+  //   return updateBookTeam({
+  //     awaitRefetchQueries: true,
+  //     refetchQueries: [
+  //       {
+  //         query: query.GET_BOOK,
+  //         variables: { id: bookId },
+  //       },
+  //     ],
+  //     variables: {
+  //       input: members,
+  //     },
+  //   })
+  // }
+
   const handleSaveMetadata = async submittedValues => {
     const transformed = await componentMetadataToComponentAPI(
       submittedValues,
@@ -440,11 +491,15 @@ const BookComponentManager = () => {
       loadingBook={loadingBook}
       loadingBookComponent={loadingBookComponent}
       loadingNewVersion={loadingNewVersion}
+      // loadingUpdateBook={loadingUpdateBook}
+      // loadingUpdateBookTeams={loadingUpdateBookTeams}
       moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
       nextComponent={nextPreviousData?.getNextPrevious[1]}
       onMoveSearch={handleMoveSearch}
       onPageClick={onPageClick}
       onReorder={handleReorder}
+      // onUpdateBook={handleUpdateBook}
+      // onUpdateBookTeams={handleUpdateBookTeams}
       partsList={partsList}
       prevComponent={nextPreviousData?.getNextPrevious[0]}
       searchGranthub={searchGranthubFn}

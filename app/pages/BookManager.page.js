@@ -684,8 +684,6 @@ const BookManagerPage = ({
           query: GET_BOOK,
           variables: { id: bookId },
         },
-        // getOperationName(query.GET_BOOK_USERS),
-        // getOperationName(query.GET_BOOK_COMPONENT),
       ],
       variables: {
         input: members,
@@ -854,8 +852,10 @@ const BookManagerPage = ({
       <WholeBookPage
         history={history}
         loadingUpdateBook={loadingUpdateBook}
+        loadingUpdateBookTeams={loadingUpdateBookTeams}
         match={{ params: { bookId, organizationId } }}
         onUpdateBook={handleUpdateBook}
+        onUpdateBookTeams={handleUpdateBookTeams}
       />
     )
   }

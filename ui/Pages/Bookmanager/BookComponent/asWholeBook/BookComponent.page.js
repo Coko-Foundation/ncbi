@@ -20,7 +20,12 @@ const PAGE = 'bookComponent'
 const BookComponentManager = props => {
   const { bookId, organizationId } = useParams()
 
-  const { onUpdateBook, loadingUpdateBook } = props
+  const {
+    onUpdateBook,
+    loadingUpdateBook,
+    onUpdateBookTeams,
+    loadingUpdateBookTeams,
+  } = props
 
   const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
     GET_BOOK_USERS,
@@ -99,7 +104,9 @@ const BookComponentManager = props => {
       loadingBook={loadingBook}
       loadingNewVersion={false}
       loadingUpdateBook={loadingUpdateBook}
+      loadingUpdateBookTeams={loadingUpdateBookTeams}
       onUpdateBook={onUpdateBook}
+      onUpdateBookTeams={onUpdateBookTeams}
       searchGranthub={searchGranthubFn}
       workflow={workflow}
     />

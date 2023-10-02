@@ -121,11 +121,15 @@ const BookComponentPage = props => {
     loadingBook,
     loadingBookComponent,
     loadingNewVersion,
+    // loadingUpdateBook,
+    // loadingUpdateBookTeams,
     moveLoading,
     nextComponent,
     onMoveSearch,
     onPageClick,
     onReorder,
+    // onUpdateBook,
+    // onUpdateBookTeams,
     partsList,
     prevComponent,
     searchGranthub,
@@ -150,22 +154,33 @@ const BookComponentPage = props => {
 
   return (
     <Wrapper>
+      {/* TO DO: this will never be true? you can only get to this page from a chapter processed book */}
       {!book?.settings.chapterIndependently && (
         <BookHeader
           childrenRight={
             hasEditRight && (
               <ButtonGroup>
                 <PermissionsGate scopes={['view-book-metadata']}>
-                  <BookMetadata book={book} />
+                  <BookMetadata
+                    book={book}
+                    // loadingUpdateBook={loadingUpdateBook}
+                    // onUpdateBook={onUpdateBook}
+                  />
                 </PermissionsGate>
                 <PermissionsGate scopes={['view-book-settings']}>
                   <BookSettings
                     book={book}
                     collectionOptions={collectionOptions}
+                    // loadingUpdateBook={loadingUpdateBook}
+                    // onUpdateBook={onUpdateBook}
                   />
                 </PermissionsGate>
                 <PermissionsGate scopes={['view-book-team']}>
-                  <BookTeams book={book} />
+                  <BookTeams
+                    book={book}
+                    // loadingUpdateBookTeams={loadingUpdateBookTeams}
+                    // onUpdateBookTeams={onUpdateBookTeams}
+                  />
                 </PermissionsGate>
               </ButtonGroup>
             )
