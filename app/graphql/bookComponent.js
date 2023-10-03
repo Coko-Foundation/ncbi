@@ -385,7 +385,6 @@ const GET_BOOK_USERS = gql`
       parts {
         id
         bookId
-        bookComponentVersionId
         title
         updated
         created
@@ -680,7 +679,6 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
       parts {
         id
         bookId
-        bookComponentVersionId
         bookComponents {
           results {
             id
@@ -909,7 +907,6 @@ const UPLOAD_CONVERT_FILE = gql`
       bookComponents {
         id
         bookId
-        bookComponentVersionId
         title
         componentType
         updated
@@ -1124,7 +1121,6 @@ const NEW_PART = gql`
     addBookComponent(id: $id, input: $input) {
       id
       bookId
-      bookComponentVersionId
       componentType
       title
       updated
@@ -1316,7 +1312,6 @@ const CONVERT_SUBSCRIPTION = gql`
       status
       bookId
       divisionId
-      bookComponentVersionId
       componentType
       metadata {
         chapter_number

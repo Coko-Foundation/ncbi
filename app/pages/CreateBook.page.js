@@ -150,7 +150,7 @@ const CreateBook = props => {
         } = responseData
 
         if (!settings.chapterIndependently && bookComponents.length > 0) {
-          const bookComponentId = bookComponents[0].bookComponentVersionId
+          const bookComponentId = bookComponents[0].id
           history.push(`bookmanager/${bookId}/${bookComponentId}`)
         } else {
           history.push(`bookmanager/${bookId}`)

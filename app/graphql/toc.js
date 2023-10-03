@@ -170,7 +170,6 @@ const GET_BOOK = gql`
       bookComponents(divisionLabels: $divisionLabels) {
         id
         bookId
-        bookComponentVersionId
         title
         componentType
         updated
@@ -263,7 +262,6 @@ const CONVERT_SUBSCRIPTION = gql`
       status
       bookId
       divisionId
-      bookComponentVersionId
       componentType
       metadata {
         chapter_number
