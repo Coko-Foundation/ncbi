@@ -92,7 +92,7 @@ export const bookComponentsFlatList = ({ book, divisionId }) => {
 export const getNavigationComponents = ({
   book,
   divisionId,
-  bookComponentVersionId,
+  bookComponentId,
   partId,
 }) => {
   const flatOrderedBookComponents = cloneDeep(
@@ -105,7 +105,7 @@ export const getNavigationComponents = ({
   const itemsReturn = flatOrderedBookComponents.map(x => ({
     id: x.id,
     title: x.title,
-    bookComponentVersionId: x.bookComponentVersionId,
+    bookComponentId: x.id,
     partId: x.parentId,
     metadata: {
       filename: x.metadata?.filename,
@@ -116,13 +116,9 @@ export const getNavigationComponents = ({
   let prevComp = null
 
   const index = !partId
-    ? itemsReturn?.findIndex(
-        x => x.bookComponentVersionId === bookComponentVersionId,
-      )
+    ? itemsReturn?.findIndex(x => x.id === bookComponentId)
     : itemsReturn?.findIndex(
-        x =>
-          x.bookComponentVersionId === bookComponentVersionId &&
-          x.partId === partId,
+        x => x.id === bookComponentId && x.partId === partId,
       )
 
   const currentComp = itemsReturn[index]

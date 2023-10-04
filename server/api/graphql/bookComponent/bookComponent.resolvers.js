@@ -600,9 +600,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
-  let bookComponent = await BookComponent.query().findOne({
-    bookComponentVersionId: id,
-  })
+  let bookComponent = await BookComponent.query().findOne({ id })
 
   if (input.metadata) {
     input.metadata = { ...bookComponent.metadata, ...input.metadata }

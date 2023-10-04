@@ -323,7 +323,7 @@ const BookComponentManager = () => {
   // const flatOrderedBookComponents = getNavigationComponents({
   //   book,
   //   divisionId: bodyDivisionId,
-  //   bookComponentVersionId: bookComponentId,
+  //   bookComponentId,
   //   partId, // optional
   // })
 
