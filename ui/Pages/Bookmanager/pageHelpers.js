@@ -98,7 +98,6 @@ const transformData = (
   return data.map(c => {
     const {
       assigneeErrors,
-      bookComponentVersionId,
       componentType,
       convertedFile,
       division,
@@ -206,7 +205,6 @@ const transformData = (
 
     return {
       assigneeErrors,
-      bookComponentVersionId,
       chapterNumber: chapter_number,
       children: transformedChildren,
       convertedFileStatus: convertedFile.length > 0 && convertedFile[0].status,

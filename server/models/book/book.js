@@ -735,7 +735,6 @@ class Book extends BaseModel {
     return await Book.relatedQuery('files', transaction)
       .for(this)
       .insert({
-        bookComponentVersionId: null,
         category,
         fileId: file.id,
         status,

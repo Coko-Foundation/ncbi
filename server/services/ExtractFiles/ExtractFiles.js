@@ -229,7 +229,6 @@ class ExtractFiles {
     if (this.filesCategory[id].convertedFile) {
       files.push({
         ...this.filesCategory[id].convertedFile,
-        bookComponentVersionId: null,
         category: 'converted',
       })
     }
@@ -237,7 +236,6 @@ class ExtractFiles {
     files = files.concat(
       (this.filesCategory[id].source || []).map(source => ({
         ...source,
-        bookComponentVersionId: null,
         category: 'source',
       })),
     )
@@ -245,7 +243,6 @@ class ExtractFiles {
     files = files.concat(
       (this.filesCategory[id].pdf || []).map(pdf => ({
         ...pdf,
-        bookComponentVersionId: null,
         category: 'pdf',
       })),
     )
@@ -253,7 +250,6 @@ class ExtractFiles {
     files = files.concat(
       (this.filesCategory[id].support || []).map(support => ({
         ...support,
-        bookComponentVersionId: null,
         category: 'support',
       })),
     )
@@ -261,7 +257,6 @@ class ExtractFiles {
     files = files.concat(
       (this.filesCategory[id].image || []).map(image => ({
         ...image,
-        bookComponentVersionId: null,
         category: 'image',
       })),
     )
@@ -269,7 +264,6 @@ class ExtractFiles {
     files = files.concat(
       (this.filesCategory[id].cover || []).map(cover => ({
         ...cover,
-        bookComponentVersionId: null,
         category: 'cover',
       })),
     )
@@ -277,7 +271,6 @@ class ExtractFiles {
     files = files.concat(
       (this.filesCategory[id].supplement || []).map(supplement => ({
         ...supplement,
-        bookComponentVersionId: null,
         category: 'supplement',
       })),
     )

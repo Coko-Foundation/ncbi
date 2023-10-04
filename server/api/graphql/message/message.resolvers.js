@@ -48,7 +48,6 @@ const resolvers = {
         fileModels.map(
           async savedFile =>
             await Model.relatedQuery('files').for(object).insert({
-              bookComponentVersionId: null,
               category: 'review',
               fileId: savedFile.id,
               parentId: null,

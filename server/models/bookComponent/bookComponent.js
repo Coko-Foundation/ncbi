@@ -93,11 +93,6 @@ class BookComponent extends BaseModel {
     }
   }
 
-  $beforeInsert() {
-    super.$beforeInsert()
-    this.bookComponentVersionId = this.bookComponentVersionId || uuid.v4()
-  }
-
   static async beforeInsert({ transaction, inputItems }) {
     super.beforeInsert()
     const [item] = inputItems
@@ -200,7 +195,6 @@ class BookComponent extends BaseModel {
         abstract: stringNullable,
         alias: stringNullable,
         bookComponents: arrayOfIdsDefaultEmpty,
-        bookComponentVersionId: idNullable,
         bookId: idNullable,
         componentType: stringNullable,
         divisionId: stringNullable,
@@ -489,7 +483,6 @@ class BookComponent extends BaseModel {
     return await BookComponent.relatedQuery('files', transaction)
       .for(this)
       .insert({
-        bookComponentVersionId: null,
         category,
         fileId: file.id,
         status,

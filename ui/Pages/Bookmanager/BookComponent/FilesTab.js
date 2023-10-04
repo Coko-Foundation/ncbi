@@ -79,7 +79,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
     workflow: conversionWorkflow,
     chapterIndependently,
     bookStatus,
-    bookComponentVersionId,
+    bookComponentId,
     sourceType,
     collectionSourceType,
     isLatestVersion,
@@ -116,7 +116,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
       ? [
           {
             query: GET_BOOK_COMPONENT,
-            variables: { id: bookComponentVersionId },
+            variables: { id: bookComponentId },
           },
         ]
       : [{ query: GET_BOOK_USERS, variables: { id: bookId || id } }]
@@ -126,7 +126,7 @@ const Files = ({ values = {}, canUpload: hasUploadRight }) => {
         { query: GET_BOOK_USERS, variables: { id: bookId || id } },
         {
           query: GET_BOOK_COMPONENT,
-          variables: { id: bookComponentVersionId },
+          variables: { id: bookComponentId },
         },
       ]
     }

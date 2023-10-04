@@ -1,6 +1,5 @@
 const omit = require('lodash/omit')
 const pick = require('lodash/pick')
-const uuid = require('uuid')
 
 const {
   BookComponent,
@@ -45,7 +44,7 @@ class NewVersionCommand {
   }
 
   async run() {
-    const { bookComponentVersionId, versionName, publishedDate } = this.data
+    const { id: bookComponentId, versionName, publishedDate } = this.data
 
     const trx = await BookComponent.startTransaction()
 
@@ -59,7 +58,6 @@ class NewVersionCommand {
         ...this.data.metadata,
         url: null,
       },
-      bookComponentVersionId: uuid.v4(),
       alias: await getNewAlias({ from: this.data.alias }),
     })
 
@@ -67,7 +65,7 @@ class NewVersionCommand {
 
     const clonedComponent = new BookComponent(
       Object.assign(omit(this.data, ['id', 'alias']), {
-        bookComponentVersionId,
+        id: bookComponentId,
         parentId: this.data.id,
         publishedDate: new Date(publishedDate).toISOString(),
         status: 'published',

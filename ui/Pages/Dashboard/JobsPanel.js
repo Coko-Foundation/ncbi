@@ -67,7 +67,7 @@ const ChaptersPanel = () => {
           target="_blank"
           to={`/organizations/${rowData.organisationId}/bookmanager/${
             rowData.bookId || rowData.id
-          }/${rowData.bookId ? rowData.bookComponentVersionId : ''}`}
+          }/${rowData.bookId ? rowData.id : ''}`}
         >
           {`BCMS${cellData}`}
         </JobLink>
