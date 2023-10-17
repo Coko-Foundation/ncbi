@@ -59,8 +59,8 @@ const Warning = styled.p`
   }
 `
 
-const AuthFormWrapper = ({ children }) => (
-  <Container>
+const AuthFormWrapper = ({ className, children }) => (
+  <Container className={className}>
     <StyledColumn>
       <Logo alt="Logo" src={FormLogo} />
       <Warning>This the tool is not suitable for mobile use !</Warning>

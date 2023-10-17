@@ -59,7 +59,7 @@
   },
   "dependencies": {
     "@ant-design/icons": "^5.2.5",
-    "@apollo/client": "^3.2.6",
+    "@apollo/client": "^3.8.4",
     "@coko/client": "^0.0.7",
     "@coko/server": "^2.0.0-beta.1",
     "@fontsource/source-sans-pro": "^4.1.0",
