@@ -6,14 +6,21 @@ import Footer from '../../components/LayoutElement/PageFooter'
 import SignupContainer from './SignUpContainer'
 
 const PageWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
   font-family: ${props => props.theme.fontInterface};
   font-weight: 400;
+  height: 100%;
+`
+
+const StyledSignupContainer = styled(SignupContainer)`
+  flex-grow: 1;
 `
 
 const Signup = () => (
   <PageWrapper>
     <Header />
-    <SignupContainer />
+    <StyledSignupContainer />
     <Footer />
   </PageWrapper>
 )

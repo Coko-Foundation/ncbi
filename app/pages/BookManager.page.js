@@ -602,15 +602,10 @@ const BookManagerPage = ({
   }
 
   const handleLoadNestedData = async node => {
-    getBookComponentChildren({
+    return getBookComponentChildren({
       variables: {
         id: node.id,
       },
-    })
-
-    // remove when you figure out how to handle loading of a lazy query
-    return new Promise(resolve => {
-      resolve()
     })
   }
 

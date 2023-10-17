@@ -36,7 +36,7 @@ Cypress.Commands.add('addUser', user => {
   cy.get('[name="username"]').type(user.username)
   cy.get('[name="email"]').type(user.email)
   cy.get('[name="password"]').type(user.password)
-  cy.get('[name="confirmpassword"]').type(user.password)
+  cy.get('[name="confirmPassword"]').type(user.password)
   cy.contains('button', 'Register').click()
   cy.contains('div', 'User has been created successfully!')
 })

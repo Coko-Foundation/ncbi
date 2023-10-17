@@ -872,9 +872,11 @@ const CollectionMetadataForm = props => {
           return (
             <Form noValidate>
               <ScrollToFieldError errors={errors} />
+
               {isWholeBook && (
                 <Note content="Fields containing metadata provided in source files for conversion and tagging are read-only and cannot be updated." />
               )}
+
               {show('coverSection') && (
                 <FormSection label="Cover">
                   {applyCoverFromParent && appliedTag}
@@ -930,6 +932,7 @@ const CollectionMetadataForm = props => {
                         required={allow('title')}
                       />
                     ))}
+
                   {show('subtitle') &&
                     (isWholeBook ? (
                       (values.subtitle || []).map((subtitle, index) => (
