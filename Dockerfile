@@ -1,5 +1,5 @@
 # IMAGE FOR BUILDING
-FROM node:16.14.2-bullseye-slim
+FROM node:18.16.0-bullseye-slim
 
 RUN apt-get update && apt-get install -y \
     make \
@@ -32,13 +32,13 @@ ENV SERVER_PROTOCOL=$server_protocol
 ENV SERVER_PUBLIC_URL=$server_public_url
 ENV ENABLE_DEVELOPMENT_LOGIN=$enable_development_login
 
-RUN yarn pubsweet build
+RUN NODE_OPTIONS=--openssl-legacy-provider yarn pubsweet build
 
 ######################################################################
 ######################################################################
 
 # IMAGE FOR RUNNING
-FROM node:16.14.2-buster-slim as server
+FROM node:18.16.0-buster-slim as server
 
 RUN apt-get update && apt-get install -y p7zip-full
 
