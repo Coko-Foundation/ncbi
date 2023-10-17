@@ -67,6 +67,10 @@ class SaxParser {
     return this.currentLevel <= 2
   }
 
+  isRoot() {
+    return this.currentLevel <= 1
+  }
+
   isClosest(nd) {
     if (!this.fieldPos[nd]) return true
     return this.fieldPos[nd].every(field => field.level <= this.currentLevel)
@@ -139,7 +143,7 @@ class SaxParser {
     this.fields.forEach(field => {
       const {
         hasMultiple,
-        path: { location, onlyInChildren },
+        path: { location, onlyInChildren = false, inRoot = false },
       } = this.schema[field]
 
       const nodes = isArray(location) ? location : [location]
@@ -148,7 +152,20 @@ class SaxParser {
         const [, attribute] = nd.split(':')
 
         if (this.checkNode(n, nd) && this.isClosest()) {
-          const proccess = onlyInChildren === true ? !!this.isChildren() : true
+          if (onlyInChildren === true && inRoot === true)
+            throw new Error(
+              'You cannot have both onlyInChildren AND InRoot active',
+            )
+
+          let proccess =
+            onlyInChildren === true && inRoot === false
+              ? !!this.isChildren()
+              : true
+
+          proccess =
+            onlyInChildren === false && inRoot === true
+              ? !!this.isRoot()
+              : proccess
 
           if (proccess) {
             const valid = isFunction(this.model.validate)
@@ -160,6 +177,10 @@ class SaxParser {
                 attribute && n.attributes[attribute]
                   ? n.attributes[attribute]
                   : null
+
+              // if (attribute === 'id' && n.name === 'sec') {
+              //   console.log({ value })
+              // }
 
               if (this.isSameLevel(nd)) {
                 this.fieldPos[nd].push({
@@ -250,11 +271,13 @@ class SaxParser {
 
   async getData() {
     const parserResponse = await this.promise
+
     const entries = Object.entries(parserResponse)
 
     // eslint-disable-next-line no-plusplus
     for (let i = 0; i < entries.length; i++) {
       const [key, value] = entries[i]
+
       // eslint-disable-next-line no-await-in-loop
       await this.loadModel(key, value)
     }
