@@ -30,7 +30,7 @@ startApp () {
         array=("npx pubsweet server &")
         runApp "${array[@]}"
       else
-        array=("npx pubsweet start:client" "npx pubsweet start:server")
+        array=("env NODE_OPTIONS=--openssl-legacy-provider npx pubsweet start:client" "npx pubsweet start:server")
         runApp "${array[@]}"
       fi
     else
