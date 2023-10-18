@@ -204,6 +204,7 @@ const BookComponentTabs = props => {
               collectionSourceType:
                 book?.collection?.metadata?.chapterProcessedSourceType,
               ...bookComponent,
+              bookComponentId: bookComponent.id,
             }}
           />
         </PermissionsGate>
