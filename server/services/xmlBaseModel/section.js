@@ -23,6 +23,7 @@ class Section extends XmlBase {
       id: {
         path: {
           location: `sec:id`,
+          inRoot: true,
         },
       },
       label: {

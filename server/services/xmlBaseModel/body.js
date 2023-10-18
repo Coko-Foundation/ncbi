@@ -21,8 +21,8 @@ class Body extends XmlBase {
       },
       section: {
         path: {
-          children: ['sec'],
           location: `sec`,
+          onlyInChildren: true,
         },
         hasMultiple: true,
       },
