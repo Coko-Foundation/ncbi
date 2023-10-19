@@ -182,10 +182,7 @@ const searchBookComponents = async (_, { input }, ctx) => {
 }
 
 const getBookComponent = async (_, { id }, ctx) =>
-  BookComponent.query().findOne({ id })
-
-const getBookComponentById = async (_, { id }, ctx) =>
-  BookComponent.query().findById(id).throwIfNotFound()
+  BookComponent.query().findOne({ id }).throwIfNotFound()
 
 const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponent = await BookComponent.query().findOne({ id })
@@ -1413,7 +1410,6 @@ module.exports = {
   },
   Query: {
     getBookComponent,
-    getBookComponentById,
     getBookComponents,
     getBookComponentsById,
     searchBookComponents,

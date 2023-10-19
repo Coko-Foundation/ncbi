@@ -954,7 +954,7 @@ const GET_DIVISION = gql`
 
 const GET_BOOK_COMPONENT_CHILDREN = gql`
   query GetBookComponentChildren($id: ID!) {
-    getBookComponentById(id: $id) {
+    getBookComponent(id: $id) {
       id
       bookComponents {
         results {

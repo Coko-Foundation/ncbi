@@ -126,7 +126,7 @@ const transformData = (
         variables: { id },
       })
 
-      children = cachedValue?.getBookComponentById?.bookComponents.results || []
+      children = cachedValue?.getBookComponent?.bookComponents.results || []
     }
 
     // #region show toc
