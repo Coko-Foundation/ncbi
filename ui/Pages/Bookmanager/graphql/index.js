@@ -793,7 +793,7 @@ const GET_BOOK = gql`
         id
         label
         fullBookComponents
-        partsNested
+		partsNested
       }
       settings {
         alternateVersionsPdf
@@ -951,6 +951,7 @@ const GET_DIVISION = gql`
           ${bookComponentRow}
         }
       }
+      partsNested
     }
   }
 `

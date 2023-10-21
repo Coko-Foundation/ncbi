@@ -1526,6 +1526,18 @@ const MOVE_INSIDE = gql`
   }
 `
 
+const REPEAT_BOOK_COMPONENT = gql`
+  mutation repeatBookComponent($partIds: [ID], $componentId: ID, $bookId: ID) {
+    repeatBookComponent(
+      componentId: $componentId
+      partIds: $partIds
+      bookId: $bookId
+    ) {
+      id
+    }
+  }
+`
+
 export {
   UPDATE_BOOK_COMPONENT,
   UPDATE_BOOK_COMPONENTS,
@@ -1561,4 +1573,5 @@ export {
   MOVE_ABOVE,
   MOVE_BELOW,
   MOVE_INSIDE,
+  REPEAT_BOOK_COMPONENT,
 }

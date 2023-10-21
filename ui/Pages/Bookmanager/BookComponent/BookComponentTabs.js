@@ -46,18 +46,17 @@ const BookComponentTabs = props => {
     book,
     bookComponent,
     bookComponentMetadata,
+    divisionsMap,
     handleSaveMetadata,
     isBookOrderedManually,
     isComponentInDivisionTopLevel,
     isSaving,
-    moveLoading,
     onMoveSearch,
     onReorder,
+    onRepeat,
     organizationId,
-    partsList,
+    partsTree,
     searchGranthub,
-    searchMoveComponentsData,
-    searchMoveComponentsLoading,
     tabsRightComponent,
   } = props
 
@@ -148,7 +147,6 @@ const BookComponentTabs = props => {
       <TabContainer>
         <Preview
           bookBodyDivision={book.divisions.find(div => div.label === 'body')}
-          bookId={book.id}
           canPublish={book.settings.approvalOrgAdminEditor}
           collectionSourceType={
             book?.collection?.metadata?.chapterProcessedSourceType
@@ -160,17 +158,16 @@ const BookComponentTabs = props => {
           componentStatus={bookComponent.status}
           componentTitle={bookComponent.title}
           convertedFile={bookComponent.convertedFile}
+          divisionsMap={divisionsMap}
           FeedBack={FeedBackUI}
           groupChaptersInParts={book.settings.toc.group_chapters_in_parts}
           isBookOrderedManually={isBookOrderedManually}
           isComponentInDivisionTopLevel={isComponentInDivisionTopLevel}
-          listOfPartsOfBook={partsList}
-          moveLoading={moveLoading}
           onMoveSearch={onMoveSearch}
           onReorder={onReorder}
+          onRepeat={onRepeat}
           parentPartsOfComponent={parentParts}
-          searchMoveComponentsData={searchMoveComponentsData}
-          searchMoveComponentsLoading={searchMoveComponentsLoading}
+          partsTree={partsTree}
           sourceFiles={bookComponent.sourceFiles}
           sourceType={book.metadata.sourceType}
           url={bookComponent.metadata.url}

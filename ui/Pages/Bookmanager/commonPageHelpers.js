@@ -1,9 +1,8 @@
-import uniq from 'lodash/uniq'
+import { forEach, uniq } from 'lodash'
 
 const moveSearch = ({
   searchTerm,
   divisionId,
-  repeatChapters,
   autoSorted,
   selectedRows,
   bookId,
@@ -46,7 +45,7 @@ const moveSearch = ({
     },
   ]
 
-  if (repeatChapters || autoSorted) {
+  if (autoSorted) {
     criteria.push({
       field: 'componentType',
       operator: {
@@ -194,4 +193,90 @@ const handleComponentReorder = async (
   })
 }
 
-export { moveSearch, parseMoveSearchData, handleComponentReorder }
+const handleComponentRepeat = async (
+  bookId,
+  componentId,
+  partIds,
+  parentIdsToRefresh,
+  repeatBookComponent,
+  refetchBookComponentChildren,
+) => {
+  const messages = []
+  const baseMessage = 'Handle repeat:'
+
+  if (!bookId) messages.push(`${baseMessage} Missing book id`)
+  if (!componentId) messages.push(`${baseMessage} Missing component id`)
+
+  if (!Array.isArray(parentIdsToRefresh))
+    messages.push(`${baseMessage} Parent ids to refresh needs to be an array`)
+
+  if (!refetchBookComponentChildren)
+    messages.push(
+      `${baseMessage} Missing refetch book component children definition`,
+    )
+
+  if (messages.length > 0) {
+    messages.forEach(message => console.error(message))
+    return null
+  }
+
+  const args = {
+    variables: {
+      bookId,
+      componentId,
+      partIds,
+    },
+  }
+
+  return repeatBookComponent(args)
+    .then(() => {
+      const idsToRefetch = uniq(parentIdsToRefresh).filter(i => i)
+
+      refetchBookComponentChildren({
+        variables: {
+          ids: idsToRefetch,
+        },
+      })
+    })
+    .catch(error => {
+      console.error(`onRepeat failed: ${error}`)
+      throw error
+    })
+}
+
+const searchTree = (element, id) => {
+  const array = []
+
+  if (element.bookComponents?.includes(id)) {
+    array.push(element.id)
+  }
+
+  if (element.children?.length) {
+    let result = []
+
+    forEach(element.children, (part, i) => {
+      result = searchTree(element.children[i], id)
+      array.push(...result)
+    })
+  }
+
+  return array
+}
+
+const parentPartsForRepeatedComponent = (bookComponentId, parts) => {
+  const temp = []
+
+  forEach(parts, part => {
+    temp.push(...searchTree(part, bookComponentId))
+  })
+
+  return temp
+}
+
+export {
+  moveSearch,
+  parseMoveSearchData,
+  handleComponentReorder,
+  handleComponentRepeat,
+  parentPartsForRepeatedComponent,
+}

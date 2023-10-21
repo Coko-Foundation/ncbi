@@ -8,8 +8,9 @@ import {
   ButtonGroup,
   Pagination,
   FixedLoader,
+  MoveComponents,
+  RepeatComponent,
 } from '../../../components'
-import MoveComponents from '../../../components/MoveComponents'
 import Information from '../../../components/Information'
 import PermissionsGate from '../../../../app/components/PermissionsGate' // PERMISSIONS
 
@@ -31,48 +32,26 @@ const Footer = props => {
     isAllowedToMoveChapters,
     isAllowedToRepeatChapters,
     isDisabledSubmit,
-    isMoved,
     isOrderedManually,
-    isSelectedRowInDivisionTopLevel,
     isSubmitting,
-    loadingRepeat,
-    moveLoading,
     onMoveSearch,
     onReorder,
+    onRepeat,
     pageSize,
-    partsList,
+    partsTree,
     publishing,
     reconvertingBc,
-    repeatChapters,
-    searchMoveComponentsData,
-    searchMoveComponentsLoading,
     searchOrFilterActive,
+    selectedPartsForRepeatedComponent,
     selectedRows,
     setBookSourceTypeModalIsOpen,
-    setIsMoved,
-    setSelectedRows,
     totalRecords,
-    updatePlacement,
-    updatingOrder,
   } = props
-
-  const handleReorder = (
-    componentIds,
-    targetId,
-    action,
-    partId,
-    parentIdsToRefresh,
-  ) => {
-    setIsMoved(isMoved + 1)
-    setSelectedRows([])
-    return onReorder(componentIds, targetId, action, partId, parentIdsToRefresh)
-  }
 
   return (
     <>
       {publishing && <FixedLoader title="Publishing in progress..." />}
       {isSubmitting && <FixedLoader title="Submitting Files..." />}
-      {updatingOrder && <FixedLoader title="Updating order" />}
       {reconvertingBc && <FixedLoader title="Reloading preview..." />}
 
       <ActionBar
@@ -133,42 +112,28 @@ const Footer = props => {
                   autoSorted={!isOrderedManually}
                   bodyId={bodyDivisionId}
                   divisionId={divisionsMap[activeTab].id}
+                  divisionsMap={divisionsMap}
                   groupInParts={groupChaptersInParts}
                   isDisabled={!isAllowedToMoveChapters}
-                  isLoading={updatingOrder || moveLoading}
                   key="move-book-component"
-                  listOfParts={searchMoveComponentsData}
-                  loadingParts={searchMoveComponentsLoading}
-                  onReorder={handleReorder}
+                  onReorder={onReorder}
                   onSearch={onMoveSearch}
                   selectedBookComponents={selectedRows}
-                  updatePlacement={params => {
-                    updatePlacement(params)
-                    setIsMoved(isMoved + 1)
-                  }}
                 />
               </PermissionsGate>
             )}
 
             {groupChaptersInParts && activeTab === 'body' && (
               <PermissionsGate scopes={['repeat-book-to']}>
-                <MoveComponents
-                  bodyId={bodyDivisionId}
+                <RepeatComponent
                   isDisabled={!isAllowedToRepeatChapters}
-                  isLoading={loadingRepeat}
-                  isSelectedRowInDivisionTopLevel={
-                    isSelectedRowInDivisionTopLevel
-                  }
                   key="repeat-book-component"
-                  listOfParts={partsList}
-                  loadingParts={searchMoveComponentsLoading}
-                  onSearch={onMoveSearch}
-                  repeatChapters
-                  selectedBookComponents={selectedRows}
-                  updatePlacement={params => {
-                    repeatChapters(params)
-                    setIsMoved(isMoved + 1)
-                  }}
+                  onRepeat={onRepeat}
+                  partsTree={partsTree}
+                  selectedBookComponent={selectedRows[0]}
+                  selectedPartIdsForRepeatedComponent={
+                    selectedPartsForRepeatedComponent
+                  }
                 />
               </PermissionsGate>
             )}

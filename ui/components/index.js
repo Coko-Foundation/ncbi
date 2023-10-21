@@ -28,6 +28,9 @@ export { default as AppBar } from './AppBar'
 export { default as Filter } from './Filter'
 export { default as CoverComponent } from './CoverComponent'
 
+export { default as MoveComponents } from './MoveComponents'
+export { default as RepeatComponent } from './RepeatComponent'
+
 export {
   Accordion,
   ActionBar,

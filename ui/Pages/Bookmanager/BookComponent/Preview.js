@@ -15,11 +15,13 @@ import {
   FixedLoader,
   Spinner,
   Information,
+  MoveComponents,
+  RepeatComponent,
 } from '../../../components'
 import ConfirmPublishing from './ConfirmPublishing'
 import ConfirmReviewPublishModal from './ConfirmReviewPublish'
-import MoveComponents from '../../../components/MoveComponents'
 import PermissionsGate from '../../../../app/components/PermissionsGate'
+import { parentPartsForRepeatedComponent } from '../commonPageHelpers'
 
 const Wrapper = styled.div`
   display: flex;
@@ -51,7 +53,6 @@ const allowedStatusesToMove = [
 const Preview = props => {
   const {
     bookBodyDivision,
-    bookId,
     canPublish,
     collectionSourceType = '',
     componentDivisionId,
@@ -61,6 +62,7 @@ const Preview = props => {
     componentStatus,
     componentTitle,
     convertedFile,
+    divisionsMap,
     enableUpload,
     FeedBack, // component
     groupChaptersInParts,
@@ -68,13 +70,11 @@ const Preview = props => {
     isComponentInDivisionTopLevel,
     isLatestVersion,
     isWholeBook = false,
-    listOfPartsOfBook,
-    moveLoading,
+    partsTree,
     onMoveSearch,
     onReorder,
+    onRepeat,
     parentPartsOfComponent,
-    searchMoveComponentsData,
-    searchMoveComponentsLoading,
     sourceFiles,
     sourceType = '',
     url,
@@ -89,12 +89,7 @@ const Preview = props => {
 
   const bodyDivisionId = bookBodyDivision?.id
 
-  const {
-    GET_BOOK_USERS,
-    BOOK_COMPONENT_PUBLISH,
-    UPDATE_BOOK_COMPONENT_ORDER,
-    REPEAT_BOOK_COMPONENT,
-  } = query
+  const { BOOK_COMPONENT_PUBLISH } = query
 
   const [publishBookComponent, { loading: publishing }] = useMutation(
     BOOK_COMPONENT_PUBLISH,
@@ -139,59 +134,7 @@ const Preview = props => {
     partId,
     parentIdsToRefresh,
   ) => {
-    onReorder(componentIds, targetId, action, partId, parentIdsToRefresh)
-  }
-
-  const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
-    UPDATE_BOOK_COMPONENT_ORDER,
-  )
-
-  const [repeatBookComponent, { loading: loadingRepeat }] = useMutation(
-    REPEAT_BOOK_COMPONENT,
-  )
-
-  const updatePlacement = ({ selectedParts }) => {
-    const finalPostObject = {
-      bookId,
-      divisionId: bodyDivisionId,
-      ids: [componentId],
-      index: 0,
-      partId: selectedParts.includes(bodyDivisionId) ? null : selectedParts[0],
-    }
-
-    return updateBookComponentOrder({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
-      variables: finalPostObject,
-    }).catch(res => {
-      console.error(res)
-
-      Notification({
-        message: 'Could not update',
-        type: 'danger',
-        title: 'Error',
-      })
-    })
-  }
-
-  const repeatChapters = ({ selectedParts }) => {
-    const finalPostObject = {
-      bookId,
-      componentId,
-      partIds: selectedParts,
-    }
-
-    return repeatBookComponent({
-      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
-      variables: finalPostObject,
-    }).catch(res => {
-      console.error(res)
-
-      Notification({
-        message: 'Could not update',
-        type: 'danger',
-        title: 'Error',
-      })
-    })
+    return onReorder(componentIds, targetId, action, partId, parentIdsToRefresh)
   }
 
   const isAllowedToMove =
@@ -199,7 +142,9 @@ const Preview = props => {
     allowedStatusesToMove.includes(componentStatus)
 
   const isAllowedToRepeatChapters =
-    isAllowedToMove && parentPartsOfComponent.length > 0
+    isAllowedToMove &&
+    parentPartsOfComponent.length > 0 &&
+    !isComponentInDivisionTopLevel
 
   const { approvedUsers, pendingUsers, revisedUsers } = componentReviewResponse
 
@@ -207,6 +152,11 @@ const Preview = props => {
     revisedUsers.length >= pendingUsers.length
       ? revisedUsers.length
       : pendingUsers.length
+
+  const selectedPartsForRepeatedComponent = parentPartsForRepeatedComponent(
+    componentId,
+    partsTree,
+  )
 
   const getReviewData = () => {
     const reviewData = []
@@ -398,34 +348,29 @@ const Preview = props => {
                   autoSorted={!isBookOrderedManually}
                   bodyId={bodyDivisionId}
                   divisionId={componentDivisionId}
+                  divisionsMap={divisionsMap}
                   groupInParts={groupChaptersInParts}
                   isDisabled={!isAllowedToMove}
-                  isLoading={updatingOrder}
                   key="move-book-component"
-                  listOfParts={searchMoveComponentsData}
-                  loadingParts={searchMoveComponentsLoading || moveLoading}
                   onReorder={handleReorder}
                   onSearch={onMoveSearch}
                   selectedBookComponents={[
                     { id: componentId, title: componentTitle },
                   ]}
-                  updatePlacement={updatePlacement}
                 />
 
-                <MoveComponents
-                  bodyId={bodyDivisionId}
+                <RepeatComponent
                   isDisabled={!isAllowedToRepeatChapters}
-                  isLoading={loadingRepeat}
-                  isSelectedRowInDivisionTopLevel={
-                    isComponentInDivisionTopLevel
-                  }
                   key="repeat-book-component"
-                  listOfParts={listOfPartsOfBook}
-                  repeatChapters
-                  selectedBookComponents={[
-                    { id: componentId, title: componentTitle },
-                  ]}
-                  updatePlacement={repeatChapters}
+                  onRepeat={onRepeat}
+                  partsTree={partsTree}
+                  selectedBookComponent={{
+                    id: componentId,
+                    title: componentTitle,
+                  }}
+                  selectedPartIdsForRepeatedComponent={
+                    selectedPartsForRepeatedComponent
+                  }
                 />
               </PermissionsGate>
             )}

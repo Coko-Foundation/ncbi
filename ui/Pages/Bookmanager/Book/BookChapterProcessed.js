@@ -21,6 +21,7 @@ import Actions from './Actions'
 import Footer from './Footer'
 import Components from './Components'
 import { isAllSelected } from '../pageHelpers'
+import { parentPartsForRepeatedComponent } from '../commonPageHelpers'
 
 // #region styled
 const Root = styled.div`
@@ -158,11 +159,9 @@ const BookChapterProcessed = props => {
     isSubmitting,
     loadingAddPart,
     loadingDivision,
-    loadingRepeat,
     loadingSearchResults,
     loadingUpdateBook,
     loadingUpdateBookTeams,
-    moveLoading,
     onAddPart,
     onAfterSearchAction,
     onLoadNestedData,
@@ -177,15 +176,12 @@ const BookChapterProcessed = props => {
     onTabChange,
     onUpdateBook,
     onUpdateBookTeams,
-    onUpdateOrder,
     onUpload,
     pageSize,
-    partsList,
+    partsTree,
     publishing,
     reconvertingBc,
     searchMetadata,
-    searchMoveComponentsData,
-    searchMoveComponentsLoading,
     searchQueryParams,
     searchResults,
     searchResultsFlat,
@@ -200,7 +196,6 @@ const BookChapterProcessed = props => {
     treeData,
     treeDataFlat,
     treeDataKeyList,
-    updatingOrder,
     workflow,
   } = props
 
@@ -229,7 +224,6 @@ const BookChapterProcessed = props => {
     selectedRows.length === 1 &&
     currentDivisionBookComponentIds.includes(selectedRows[0].id)
 
-  const [isMoved, setIsMoved] = useState(0)
   const [bookSourceTypeModal, setBookSourceTypeModalIsOpen] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
 
@@ -305,6 +299,11 @@ const BookChapterProcessed = props => {
       dateFormat: 'yyyy-MM-dd',
     },
   ])
+
+  const selectedPartsForRepeatedComponent =
+    selectedRows.length === 1
+      ? parentPartsForRepeatedComponent(selectedRows[0].id, partsTree)
+      : []
   // #endregion state
 
   // #region rules
@@ -349,7 +348,8 @@ const BookChapterProcessed = props => {
     selectedRows.length === 1 &&
     isAllowedToMoveChapters &&
     // parentParts.length > 0 &&
-    !selectedRows[0].isPart
+    !selectedRows[0].isPart &&
+    !isSelectedRowInDivisionTopLevel
 
   const canPublishBc =
     canPublishMultiple({
@@ -419,23 +419,26 @@ const BookChapterProcessed = props => {
     onPageChange(page)
   }
 
-  const repeatChapters = ({ selectedBookComponents, selectedParts }) => {
-    const componentId = selectedBookComponents[0].id
-    const partIds = selectedParts
-
-    return onRepeat(componentId, partIds).then(() => {
-      if (searchOrFilterActive) onAfterSearchAction()
+  const handleReorder = (
+    componentIds,
+    targetId,
+    action,
+    partId,
+    parentIdsToRefresh,
+  ) => {
+    return onReorder(
+      componentIds,
+      targetId,
+      action,
+      partId,
+      parentIdsToRefresh,
+    ).then(() => {
+      setSelectedRows([])
     })
   }
 
-  const updatePlacement = ({ selectedBookComponents, selectedParts }) => {
-    const ids = selectedBookComponents.map(x => x.id)
-
-    const partId = selectedParts.includes(bodyDivisionId)
-      ? null
-      : selectedParts[0]
-
-    return onUpdateOrder(ids, partId, bodyDivisionId).then(() => {
+  const handleRepeat = (sourceId, targetIds, parentIdsToRefresh) => {
+    return onRepeat(sourceId, targetIds, parentIdsToRefresh).then(() => {
       setSelectedRows([])
       if (searchOrFilterActive) onAfterSearchAction()
     })
@@ -604,31 +607,22 @@ const BookChapterProcessed = props => {
         isAllowedToMoveChapters={isAllowedToMoveChapters}
         isAllowedToRepeatChapters={isAllowedToRepeatChapters}
         isDisabledSubmit={isDisabledSubmit}
-        isMoved={isMoved}
         isOrderedManually={
           data?.getBook?.settings.toc.order_chapters_by === 'manual'
         }
-        isSelectedRowInDivisionTopLevel={isSelectedRowInDivisionTopLevel}
         isSubmitting={isSubmitting}
-        loadingRepeat={loadingRepeat}
-        moveLoading={moveLoading}
         onMoveSearch={onMoveSearch}
-        onReorder={onReorder}
+        onReorder={handleReorder}
+        onRepeat={handleRepeat}
         pageSize={pageSize}
-        partsList={partsList}
+        partsTree={partsTree}
         publishing={publishing}
         reconvertingBc={reconvertingBc}
-        repeatChapters={repeatChapters}
-        searchMoveComponentsData={searchMoveComponentsData}
-        searchMoveComponentsLoading={searchMoveComponentsLoading}
         searchOrFilterActive={searchOrFilterActive}
+        selectedPartsForRepeatedComponent={selectedPartsForRepeatedComponent}
         selectedRows={selectedRows}
         setBookSourceTypeModalIsOpen={setBookSourceTypeModalIsOpen}
-        setIsMoved={setIsMoved}
-        setSelectedRows={setSelectedRows}
         totalRecords={totalRecords}
-        updatePlacement={updatePlacement}
-        updatingOrder={updatingOrder}
       />
 
       <ConfirmPublishing // ARCH
