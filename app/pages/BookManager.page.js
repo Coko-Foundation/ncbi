@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState, useContext } from 'react'
+import React, { useEffect, useState, useContext, useMemo } from 'react'
 import {
   useQuery,
   useLazyQuery,
@@ -20,8 +20,8 @@ import {
 } from '../../ui/Pages/Bookmanager/pageHelpers'
 import {
   handleComponentReorder,
+  handleComponentRepeat,
   moveSearch,
-  parseMoveSearchData,
 } from '../../ui/Pages/Bookmanager/commonPageHelpers'
 import CurrentUserContext from '../userContext'
 
@@ -36,7 +36,6 @@ const {
   MOVE_INSIDE,
   SUBMIT_BOOK_COMPONENTS,
   BOOK_COMPONENT_PUBLISH,
-  UPDATE_BOOK_COMPONENT_ORDER,
   RECONVERT_FILE,
   REPEAT_BOOK_COMPONENT,
   CONVERT_SUBSCRIPTION,
@@ -103,7 +102,6 @@ const BookManagerPage = ({
   const [searchCriteria, setSearchCriteria] = useState([])
   const [showingSearch, setShowingSearch] = useState(false)
   const [searchBookComponentsData, setSearchBookComponentsData] = useState(null)
-  const [searchMoveComponentsData, setSearchMoveComponentsData] = useState(null)
   const [changingSearchPage, setChangingSearchPage] = useState(false)
   // #endregion state
 
@@ -118,6 +116,12 @@ const BookManagerPage = ({
 
   const currentDivision = book?.divisions.find(d => d.label === activeTab)
   const currentDivisionId = currentDivision?.id
+
+  const currentDivisionNestedParts = useMemo(() => {
+    return currentDivision && currentDivision.partsNested
+      ? JSON.parse(currentDivision.partsNested)
+      : undefined
+  }, [currentDivision?.partsNested])
 
   const {
     data: divisionData,
@@ -176,20 +180,8 @@ const BookManagerPage = ({
     fetchPolicy: 'no-cache',
   })
 
-  const [
-    searchMoveComponents,
-    { loading: searchMoveComponentsLoading },
-  ] = useLazyQuery(SEARCH_BOOK_COMPONENTS, {
+  const [searchMoveComponents] = useLazyQuery(SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
-    onCompleted: rawData => {
-      const divisions = data?.getBook.divisions.map(d => ({
-        id: d.id,
-        fullBookComponents: d.fullBookComponents,
-      }))
-
-      const parsedData = parseMoveSearchData(rawData, divisions)
-      setSearchMoveComponentsData(parsedData)
-    },
   })
 
   const [getBookComponentChildren] = useLazyQuery(GET_BOOK_COMPONENT_CHILDREN, {
@@ -218,27 +210,13 @@ const BookManagerPage = ({
     ],
   }
 
-  const [moveAbove, { loading: moveAboveLoading }] = useMutation(
-    MOVE_ABOVE,
-    mutationOptions,
-  )
+  const [moveAbove] = useMutation(MOVE_ABOVE, mutationOptions)
 
-  const [moveBelow, { loading: moveBelowLoading }] = useMutation(
-    MOVE_BELOW,
-    mutationOptions,
-  )
+  const [moveBelow] = useMutation(MOVE_BELOW, mutationOptions)
 
-  const [moveInside, { loading: moveInsideLoading }] = useMutation(
-    MOVE_INSIDE,
-    mutationOptions,
-  )
+  const [moveInside] = useMutation(MOVE_INSIDE, mutationOptions)
 
-  const [updateBookComponentOrder, { loading: updatingOrder }] = useMutation(
-    UPDATE_BOOK_COMPONENT_ORDER,
-    mutationOptions,
-  )
-
-  const [repeatBookComponent, { loading: loadingRepeat }] = useMutation(
+  const [repeatBookComponent] = useMutation(
     REPEAT_BOOK_COMPONENT,
     mutationOptions,
   )
@@ -490,42 +468,15 @@ const BookManagerPage = ({
     })
   }
 
-  const handleRepeat = (id, partIds) => {
-    return repeatBookComponent({
-      variables: {
-        bookId,
-        componentId: id,
-        partIds,
-      },
-    }).catch(res => {
-      console.error(res)
-
-      Notification({
-        message: 'Could not update',
-        type: 'danger',
-        title: 'Error',
-      })
-    })
-  }
-
-  const handleUpdateOrder = (ids, partId, divisionId) => {
-    return updateBookComponentOrder({
-      variables: {
-        bookId,
-        divisionId,
-        ids,
-        partId,
-        index: 0,
-      },
-    }).catch(res => {
-      console.error(res)
-
-      Notification({
-        message: 'Could not update',
-        type: 'danger',
-        title: 'Error',
-      })
-    })
+  const handleRepeat = (componentId, partIds, parentIdsToRefresh) => {
+    return handleComponentRepeat(
+      bookId,
+      componentId,
+      partIds,
+      parentIdsToRefresh,
+      repeatBookComponent,
+      getMultipleBookComponentsById,
+    )
   }
 
   const handleSearch = () => {
@@ -711,9 +662,6 @@ const BookManagerPage = ({
     backMatter,
   }
 
-  const currentDivisionNestedParts = JSON.parse(currentDivision.partsNested)
-  const currentDivisionBookComponentIds = currentDivision.fullBookComponents
-
   const bodyDivisionId = body.id
 
   const chapterProcessedSourceType = collection
@@ -734,6 +682,8 @@ const BookManagerPage = ({
 
   const division = divisionData?.getDivision
   const divisionBookComponents = division?.bookComponents.results
+
+  const currentDivisionBookComponentIds = currentDivision.fullBookComponents
 
   const treeData = transformData(
     divisionBookComponents,
@@ -790,7 +740,6 @@ const BookManagerPage = ({
         loadingDivision={
           loadingDivision || !treeData || !treeDataFlat || !treeDataKeyList
         }
-        loadingRepeat={loadingRepeat}
         loadingSearchResults={
           loadingSearchResults ||
           changingSearchPage ||
@@ -799,7 +748,6 @@ const BookManagerPage = ({
         }
         loadingUpdateBook={loadingUpdateBook}
         loadingUpdateBookTeams={loadingUpdateBookTeams}
-        moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
         onAddPart={handleAddPart}
         onAfterSearchAction={handleAfterSearchAction}
         onLoadNestedData={handleLoadNestedData}
@@ -814,15 +762,12 @@ const BookManagerPage = ({
         onTabChange={handleTabChange}
         onUpdateBook={handleUpdateBook}
         onUpdateBookTeams={handleUpdateBookTeams}
-        onUpdateOrder={handleUpdateOrder}
         onUpload={handleUpload}
         pageSize={PAGE_SIZE}
-        partsList={currentDivisionNestedParts}
+        partsTree={currentDivisionNestedParts}
         publishing={publishing}
         reconvertingBc={reconvertingBc}
         searchMetadata={searchMetadata}
-        searchMoveComponentsData={searchMoveComponentsData}
-        searchMoveComponentsLoading={searchMoveComponentsLoading}
         searchQueryParams={searchQueryParams}
         searchResults={searchData}
         searchResultsFlat={searchResultsFlat}
@@ -837,7 +782,6 @@ const BookManagerPage = ({
         treeData={treeData}
         treeDataFlat={treeDataFlat}
         treeDataKeyList={treeDataKeyList}
-        updatingOrder={updatingOrder}
         workflow={workflow}
       />
     )

@@ -110,6 +110,7 @@ const BookComponentPage = props => {
     bookComponentVersionsCount,
     collectionOptions,
     createNewBookcomponentVersion,
+    divisionsMap,
     filename,
     handleSaveMetadata,
     iconName,
@@ -123,18 +124,16 @@ const BookComponentPage = props => {
     loadingNewVersion,
     // loadingUpdateBook,
     // loadingUpdateBookTeams,
-    moveLoading,
     nextComponent,
     onMoveSearch,
     onPageClick,
     onReorder,
     // onUpdateBook,
     // onUpdateBookTeams,
-    partsList,
+    onRepeat,
+    partsTree,
     prevComponent,
     searchGranthub,
-    searchMoveComponentsData,
-    searchMoveComponentsLoading,
     workflow,
   } = props
 
@@ -285,18 +284,17 @@ const BookComponentPage = props => {
               book={book}
               bookComponent={bookComponent}
               bookComponentMetadata={bookComponentMetadata}
+              divisionsMap={divisionsMap}
               handleSaveMetadata={handleSaveMetadata}
               isBookOrderedManually={isBookOrderedManually}
               isComponentInDivisionTopLevel={isComponentInDivisionTopLevel}
               isSaving={isSaving}
-              moveLoading={moveLoading}
               onMoveSearch={onMoveSearch}
               onReorder={onReorder}
+              onRepeat={onRepeat}
               organizationId={organizationId}
-              partsList={partsList}
+              partsTree={partsTree}
               searchGranthub={searchGranthub}
-              searchMoveComponentsData={searchMoveComponentsData}
-              searchMoveComponentsLoading={searchMoveComponentsLoading}
               tabsRightComponent={
                 <RightComponent>
                   <LastUpdatedDate bookComponent={bookComponent} />

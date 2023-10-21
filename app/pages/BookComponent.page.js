@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client'
 import { useHistory, useParams, useLocation } from 'react-router-dom'
 import query from '../../ui/Pages/Bookmanager/graphql'
@@ -19,13 +19,14 @@ import {
   MOVE_ABOVE,
   MOVE_BELOW,
   MOVE_INSIDE,
+  REPEAT_BOOK_COMPONENT,
 } from '../graphql/bookComponent'
 
 import { GET_ORGANIZATION } from '../graphql/createBook'
 import {
   handleComponentReorder,
+  handleComponentRepeat,
   moveSearch,
-  parseMoveSearchData,
 } from '../../ui/Pages/Bookmanager/commonPageHelpers'
 
 import {
@@ -41,8 +42,6 @@ const BookComponentManager = () => {
   const { bookId, bookComponentId, organizationId } = useParams()
   const { hash: partId } = useLocation()
   const history = useHistory()
-
-  const [searchMoveComponentsData, setSearchMoveComponentsData] = useState(null)
 
   const {
     data: bookComponentData,
@@ -135,18 +134,14 @@ const BookComponentManager = () => {
     ],
   }
 
-  const [moveAbove, { loading: moveAboveLoading }] = useMutation(
-    MOVE_ABOVE,
-    mutationOptions,
-  )
+  const [moveAbove] = useMutation(MOVE_ABOVE, mutationOptions)
 
-  const [moveBelow, { loading: moveBelowLoading }] = useMutation(
-    MOVE_BELOW,
-    mutationOptions,
-  )
+  const [moveBelow] = useMutation(MOVE_BELOW, mutationOptions)
 
-  const [moveInside, { loading: moveInsideLoading }] = useMutation(
-    MOVE_INSIDE,
+  const [moveInside] = useMutation(MOVE_INSIDE, mutationOptions)
+
+  const [repeatBookComponent] = useMutation(
+    REPEAT_BOOK_COMPONENT,
     mutationOptions,
   )
 
@@ -243,20 +238,8 @@ const BookComponentManager = () => {
       })
   }
 
-  const [
-    searchMoveComponents,
-    { loading: searchMoveComponentsLoading },
-  ] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
+  const [searchMoveComponents] = useLazyQuery(query.SEARCH_BOOK_COMPONENTS, {
     fetchPolicy: 'no-cache',
-    onCompleted: rawData => {
-      const divisions = bookData?.getBook.divisions.map(d => ({
-        id: d.id,
-        fullBookComponents: d.fullBookComponents,
-      }))
-
-      const parsedData = parseMoveSearchData(rawData, divisions)
-      setSearchMoveComponentsData(parsedData)
-    },
   })
 
   const handleMoveSearch = options => {
@@ -283,6 +266,17 @@ const BookComponentManager = () => {
       moveAbove,
       moveInside,
       moveBelow,
+      getMultipleBookComponentsById,
+    )
+  }
+
+  const handleRepeat = (componentId, partIds, parentIdsToRefresh) => {
+    return handleComponentRepeat(
+      bookId,
+      componentId,
+      partIds,
+      parentIdsToRefresh,
+      repeatBookComponent,
       getMultipleBookComponentsById,
     )
   }
@@ -344,7 +338,22 @@ const BookComponentManager = () => {
   // const isWord = workflow === 'word'
 
   const division = book?.divisions.find(d => d.id === bookComponent?.divisionId)
-  const partsList = division ? JSON.parse(division?.partsNested) : []
+
+  const partsTree = useMemo(() => {
+    return division && division.partsNested
+      ? JSON.parse(division.partsNested)
+      : undefined
+  }, [division?.partsNested])
+
+  const body = book?.divisions.find(d => d.label === 'body')
+  const frontMatter = book?.divisions.find(d => d.label === 'frontMatter')
+  const backMatter = book?.divisions.find(d => d.label === 'backMatter')
+
+  const divisionsMap = {
+    body,
+    frontMatter,
+    backMatter,
+  }
 
   const filename = bookComponent?.metadata?.filename
   const isPart = bookComponent?.componentType === 'part'
@@ -480,6 +489,7 @@ const BookComponentManager = () => {
       bookComponentVersionsCount={bookComponentVersionsCount}
       collectionOptions={collectionOptions}
       createNewBookcomponentVersion={createNewBookcomponentVersion}
+      divisionsMap={divisionsMap}
       filename={filename}
       handleSaveMetadata={handleSaveMetadata}
       iconName={iconName}
@@ -493,18 +503,16 @@ const BookComponentManager = () => {
       loadingNewVersion={loadingNewVersion}
       // loadingUpdateBook={loadingUpdateBook}
       // loadingUpdateBookTeams={loadingUpdateBookTeams}
-      moveLoading={moveAboveLoading || moveBelowLoading || moveInsideLoading}
       nextComponent={nextPreviousData?.getNextPrevious[1]}
       onMoveSearch={handleMoveSearch}
       onPageClick={onPageClick}
       onReorder={handleReorder}
       // onUpdateBook={handleUpdateBook}
       // onUpdateBookTeams={handleUpdateBookTeams}
-      partsList={partsList}
+      onRepeat={handleRepeat}
+      partsTree={partsTree}
       prevComponent={nextPreviousData?.getNextPrevious[0]}
       searchGranthub={searchGranthubFn}
-      searchMoveComponentsData={searchMoveComponentsData}
-      searchMoveComponentsLoading={searchMoveComponentsLoading}
       workflow={workflow}
     />
   )
