@@ -195,6 +195,7 @@ class BookComponent extends BaseModel {
         abstract: stringNullable,
         alias: stringNullable,
         bookComponents: arrayOfIdsDefaultEmpty,
+        bookComponentVersionId: idNullable,
         bookId: idNullable,
         componentType: stringNullable,
         divisionId: stringNullable,
