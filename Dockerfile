@@ -39,6 +39,7 @@ RUN NODE_OPTIONS=--openssl-legacy-provider yarn pubsweet build
 
 # IMAGE FOR RUNNING
 FROM node:18.16.0-buster-slim as server
+LABEL gov.nih.nlm.ncbi.devops.cistack=nodejs 
 
 RUN apt-get update && apt-get install -y p7zip-full
 
