@@ -3,7 +3,6 @@ import { gql } from '@apollo/client'
 const bookComponentCore = `
   id
   bookId
-  bookComponentVersionId
   title
   componentType
   updated
@@ -48,7 +47,7 @@ const bookComponentCore = `
   reviewsResponse {
     id
     messageId
-    bookComponentVersionId
+    bookComponentId
     userId
     decision
   }
@@ -76,7 +75,6 @@ const PUBLISHED_VERSION_FIELDS = gql`
   fragment publishedVersions on BookComponent {
     id
     bookId
-    bookComponentVersionId
     metadata {
       filename
     }
@@ -284,7 +282,7 @@ const GET_BOOK_USERS = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }
@@ -387,7 +385,6 @@ const GET_BOOK_USERS = gql`
       parts {
         id
         bookId
-        bookComponentVersionId
         title
         updated
         created
@@ -583,7 +580,7 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }
@@ -682,7 +679,6 @@ const GET_BOOK_USERS_OPTIMIZED = gql`
       parts {
         id
         bookId
-        bookComponentVersionId
         bookComponents {
           results {
             id
@@ -911,7 +907,6 @@ const UPLOAD_CONVERT_FILE = gql`
       bookComponents {
         id
         bookId
-        bookComponentVersionId
         title
         componentType
         updated
@@ -943,7 +938,7 @@ const UPLOAD_CONVERT_FILE = gql`
         reviewsResponse {
           id
           messageId
-          bookComponentVersionId
+          bookComponentId
           userId
           decision
         }
@@ -1126,7 +1121,6 @@ const NEW_PART = gql`
     addBookComponent(id: $id, input: $input) {
       id
       bookId
-      bookComponentVersionId
       componentType
       title
       updated
@@ -1181,7 +1175,7 @@ const NEW_PART = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }
@@ -1318,7 +1312,6 @@ const CONVERT_SUBSCRIPTION = gql`
       status
       bookId
       divisionId
-      bookComponentVersionId
       componentType
       metadata {
         chapter_number

@@ -13,7 +13,6 @@ const editorAuthor = `
 const publishedVersions = `
   id
   bookId
-  bookComponentVersionId
   metadata {
     filename
   }
@@ -54,7 +53,6 @@ const bookComponentFile = `
 const bookComponentRow = `
   id
   assigneeErrors
-  bookComponentVersionId
   componentType
   convertedFile {
     id
@@ -89,7 +87,6 @@ const bookComponentRow = `
 const bookComponentCore = `
   id
   abstract
-  bookComponentVersionId
   bookId
   componentType
   created
@@ -134,7 +131,7 @@ const bookComponentCore = `
   publishedDate
   reviewsResponse {
     id
-    bookComponentVersionId
+    bookComponentId
     decision
     messageId
     userId
@@ -335,7 +332,7 @@ const GET_BOOK_USERS = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }
@@ -454,7 +451,6 @@ const GET_BOOK_USERS = gql`
       parts {
         id
         bookId
-        bookComponentVersionId
         title
         updated
         created
@@ -662,7 +658,7 @@ const GET_BOOK = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }
@@ -958,7 +954,7 @@ const GET_DIVISION = gql`
 
 const GET_BOOK_COMPONENT_CHILDREN = gql`
   query GetBookComponentChildren($id: ID!) {
-    getBookComponentById(id: $id) {
+    getBookComponent(id: $id) {
       id
       bookComponents {
         results {
@@ -1208,7 +1204,6 @@ const UPLOAD_CONVERT_FILE = gql`
       bookComponents {
           id
           bookId
-          bookComponentVersionId
           title
           componentType
           updated
@@ -1244,7 +1239,7 @@ const UPLOAD_CONVERT_FILE = gql`
           reviewsResponse {
             id
             messageId
-            bookComponentVersionId
+            bookComponentId
             userId
             decision
           }
@@ -1515,7 +1510,6 @@ const NEW_PART = gql`
     addBookComponent(id: $id, input: $input) {
       id
       bookId
-      bookComponentVersionId
       componentType
       title
       updated
@@ -1564,7 +1558,7 @@ const NEW_PART = gql`
       reviewsResponse {
         id
         messageId
-        bookComponentVersionId
+        bookComponentId
         userId
         decision
       }
@@ -1701,7 +1695,6 @@ const CONVERT_SUBSCRIPTION = gql`
       status
       bookId
       # divisionId
-      bookComponentVersionId
       componentType
       metadata {
         chapter_number

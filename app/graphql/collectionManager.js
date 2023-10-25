@@ -17,7 +17,6 @@ const COLLECTION_FIELDS = gql`
         workflow
         bookComponents {
           id
-          bookComponentVersionId
           status
           sourceFiles {
             id
@@ -275,7 +274,6 @@ const COLLECTION_FIELDS = gql`
       }
       bookComponents {
         id
-        bookComponentVersionId
         status
         sourceFiles {
           id

@@ -178,7 +178,6 @@ class Conversion {
     status,
     updated,
     divisionId,
-    bookComponentVersionId,
     componentType,
     metadata,
   }) {
@@ -192,7 +191,6 @@ class Conversion {
         updated,
         bookId,
         divisionId,
-        bookComponentVersionId,
         componentType,
         metadata: {
           chapter_number: metadata.chapter_number,

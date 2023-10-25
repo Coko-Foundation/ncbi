@@ -12,7 +12,6 @@ type BookComponent {
   publishedDate: DateTime
   componentType: String
   metadata: MetadataBookComponent
-  bookComponentVersionId: ID!
   bookComponents(skip: Int, take: Int): BookComponentOutput!
   sourceFiles: [FileVersion]
   convertedFile: [FileVersion]
@@ -39,7 +38,6 @@ type BookComponentOverview {
   id: ID!
   url: String
   status: String
-  bookComponentVersionId: ID
   bookId: ID
   alias: String
   organisationId: ID
@@ -72,7 +70,7 @@ type BookComponentOutput {
 type ReviewResponse {
   id: ID!
   messageId: ID!
-  bookComponentVersionId: ID!
+  bookComponentId: ID!
   userId: ID!
   decision: String
 }
@@ -184,7 +182,6 @@ extend type Query {
   getBookComponents(bookId: ID!): [BookComponent!]
   searchBookComponents(input: SearchModelInput): BookComponentOutput!
   getBookComponent(id: ID!): BookComponent!
-  getBookComponentById(id: ID!): BookComponent!
   getBookComponentsById(ids: [ID!]!): [BookComponent!]!
   getNextPrevious(id: ID!, partId: ID!): [OrderBookComponent]
 }

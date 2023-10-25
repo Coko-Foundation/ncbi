@@ -85,7 +85,6 @@ const GET_COLLECTION = gql`
           updated
           bookComponents {
             id
-            bookComponentVersionId
           }
           settings {
             chapterIndependently
@@ -127,7 +126,6 @@ const GET_COLLECTION = gql`
         }
         bookComponents {
           id
-          bookComponentVersionId
         }
         metadata {
           pubDate {
@@ -249,7 +247,6 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
           }
           bookComponents {
             id
-            bookComponentVersionId
           }
           edition
           status
@@ -296,7 +293,6 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
         }
         bookComponents {
           id
-          bookComponentVersionId
         }
         metadata {
           pubDate {

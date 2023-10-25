@@ -98,7 +98,6 @@ const transformData = (
   return data.map(c => {
     const {
       assigneeErrors,
-      bookComponentVersionId,
       componentType,
       convertedFile,
       division,
@@ -127,7 +126,7 @@ const transformData = (
         variables: { id },
       })
 
-      children = cachedValue?.getBookComponentById?.bookComponents.results || []
+      children = cachedValue?.getBookComponent?.bookComponents.results || []
     }
 
     // #region show toc
@@ -200,13 +199,12 @@ const transformData = (
         client,
       )
 
-    const href = `/organizations/${organizationId}/bookmanager/${book.id}/${c.bookComponentVersionId}#${c.parentId}`
+    const href = `/organizations/${organizationId}/bookmanager/${book.id}/${c.id}#${c.parentId}`
 
     const isPart = componentType === 'part'
 
     return {
       assigneeErrors,
-      bookComponentVersionId,
       chapterNumber: chapter_number,
       children: transformedChildren,
       convertedFileStatus: convertedFile.length > 0 && convertedFile[0].status,

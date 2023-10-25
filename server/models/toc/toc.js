@@ -198,7 +198,6 @@ class Toc extends BaseModel {
       .for(this)
       .insert({
         bookComponentId: null,
-        bookComponentVersionId: null,
         category,
         fileId: file.id,
         status,

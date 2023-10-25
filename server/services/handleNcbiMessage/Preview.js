@@ -104,7 +104,6 @@ class Preview {
     updated,
     divisionId,
     collectionId,
-    bookComponentVersionId,
     componentType,
     metadata,
   }) {
@@ -119,7 +118,6 @@ class Preview {
         bookId,
         divisionId,
         collectionId,
-        bookComponentVersionId,
         componentType,
         metadata: {
           chapter_number: metadata.chapter_number,

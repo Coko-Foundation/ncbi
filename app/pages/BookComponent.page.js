@@ -323,7 +323,7 @@ const BookComponentManager = () => {
   // const flatOrderedBookComponents = getNavigationComponents({
   //   book,
   //   divisionId: bodyDivisionId,
-  //   bookComponentVersionId: bookComponentId,
+  //   bookComponentId,
   //   partId, // optional
   // })
 
@@ -392,25 +392,24 @@ const BookComponentManager = () => {
     })
 
     window.location.assign(
-      `/organizations/${organizationId}/bookmanager/${bookId}/${createNewPublishedVersion?.bookComponentVersionId}${partId}`,
+      `/organizations/${organizationId}/bookmanager/${bookId}/${createNewPublishedVersion?.id}${partId}`,
     )
   }
 
   const onPageClick = page => {
-    const { bookComponentVersionId } = bookComponent?.publishedVersions[
+    const { id: clickedBookComponentId } = bookComponent?.publishedVersions[
       page.currentPage - 1
     ]
 
     history.push(
-      `/organizations/${organizationId}/bookmanager/${bookId}/${bookComponentVersionId}${partId}`,
+      `/organizations/${organizationId}/bookmanager/${bookId}/${clickedBookComponentId}${partId}`,
     )
   }
 
   const [bookComponentVersionsCount, activeBookComponentVersion] = [
     bookComponent?.publishedVersions.length || 1,
-    bookComponent?.publishedVersions.findIndex(
-      x => x.bookComponentVersionId === bookComponentId,
-    ) + 1,
+    bookComponent?.publishedVersions.findIndex(x => x.id === bookComponentId) +
+      1,
   ]
 
   const bookComponentMetadata =

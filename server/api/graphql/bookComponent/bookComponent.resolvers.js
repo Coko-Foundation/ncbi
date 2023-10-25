@@ -182,10 +182,7 @@ const searchBookComponents = async (_, { input }, ctx) => {
 }
 
 const getBookComponent = async (_, { id }, ctx) =>
-  BookComponent.query().findOne({ bookComponentVersionId: id })
-
-const getBookComponentById = async (_, { id }, ctx) =>
-  BookComponent.query().findById(id).throwIfNotFound()
+  BookComponent.query().findOne({ id }).throwIfNotFound()
 
 const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponent = await BookComponent.query().findOne({ id })
@@ -600,9 +597,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
-  let bookComponent = await BookComponent.query().findOne({
-    bookComponentVersionId: id,
-  })
+  let bookComponent = await BookComponent.query().findOne({ id })
 
   if (input.metadata) {
     input.metadata = { ...bookComponent.metadata, ...input.metadata }
@@ -892,9 +887,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
 }
 
 const getNextPrevious = async (_, { id, partId }, context) => {
-  const bookComponent = await BookComponent.query().findOne({
-    bookComponentVersionId: id,
-  })
+  const bookComponent = await BookComponent.query().findOne({ id })
 
   const divisions = await Division.query()
     .where({ bookId: bookComponent.bookId })
@@ -945,7 +938,7 @@ const getNextPrevious = async (_, { id, partId }, context) => {
     })
 
     nextBookComponent = orderedArray[index + 1]
-    nextBookComponent.id = next.bookComponentVersionId
+    nextBookComponent.id = next.id
   }
 
   if (orderedArray[index - 1]) {
@@ -954,7 +947,7 @@ const getNextPrevious = async (_, { id, partId }, context) => {
     })
 
     previousBookComponent = orderedArray[index - 1]
-    previousBookComponent.id = previous.bookComponentVersionId
+    previousBookComponent.id = previous.id
   }
 
   return [previousBookComponent, nextBookComponent]
@@ -1417,7 +1410,6 @@ module.exports = {
   },
   Query: {
     getBookComponent,
-    getBookComponentById,
     getBookComponents,
     getBookComponentsById,
     searchBookComponents,

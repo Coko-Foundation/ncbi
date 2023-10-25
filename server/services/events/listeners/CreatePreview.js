@@ -47,8 +47,6 @@ class CreatePreview {
                 updated: updateBookComponent.updated,
                 bookId: updateBookComponent.bookId,
                 divisionId: updateBookComponent.divisionId,
-                bookComponentVersionId:
-                  updateBookComponent.bookComponentVersionId,
                 componentType: updateBookComponent.componentType,
                 metadata: {
                   chapter_number: updateBookComponent.metadata.chapter_number,

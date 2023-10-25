@@ -40,7 +40,7 @@ export default function PermissionsGate({
   const { roles } = useGetRole({
     organizationId,
     bookId,
-    bookComponentVersionId: bookComponentId,
+    bookComponentId,
   })
 
   const permissions = []

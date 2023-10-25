@@ -107,7 +107,6 @@ class Publish {
     status,
     updated,
     divisionId,
-    bookComponentVersionId,
     componentType,
     metadata,
   }) {
@@ -121,7 +120,6 @@ class Publish {
         updated,
         bookId,
         divisionId,
-        bookComponentVersionId,
         componentType,
         metadata: {
           chapter_number: metadata.chapter_number,

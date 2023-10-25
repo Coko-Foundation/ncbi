@@ -64,7 +64,6 @@ const GET_DASHBOARD = gql`
           publishedDate
           bookComponents {
             id
-            bookComponentVersionId
             issues {
               id
               status
@@ -120,7 +119,6 @@ const GET_CHAPTERS_OVERVIEW = gql`
         id
         url
         status
-        bookComponentVersionId
         bookId
         organisationId
         alias

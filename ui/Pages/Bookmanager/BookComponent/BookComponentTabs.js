@@ -70,9 +70,8 @@ const BookComponentTabs = props => {
 
   const isOldVersion =
     bookComponent.teams.length === 0 &&
-    bookComponent.publishedVersions.findIndex(
-      x => x.bookComponentVersionId === bookComponent.bookComponentVersionId,
-    ) > -1
+    bookComponent.publishedVersions.findIndex(x => x.id === bookComponent.id) >
+      -1
 
   const { currentUser } = useContext(CurrentUserContext)
 
@@ -205,6 +204,7 @@ const BookComponentTabs = props => {
               collectionSourceType:
                 book?.collection?.metadata?.chapterProcessedSourceType,
               ...bookComponent,
+              bookComponentId: bookComponent.id,
             }}
           />
         </PermissionsGate>

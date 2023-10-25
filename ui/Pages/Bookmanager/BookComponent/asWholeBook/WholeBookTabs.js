@@ -169,8 +169,7 @@ const WholeBookTabs = ({
               isLatestVersion,
               enableUpload,
               ...book,
-              bookComponentVersionId:
-                book?.bookComponents[0]?.bookComponentVersionId,
+              bookComponentId: book?.bookComponents[0]?.id,
             }}
           />
         </PermissionsGate>
