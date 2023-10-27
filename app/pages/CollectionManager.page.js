@@ -58,11 +58,15 @@ const CollectionManager = () => {
   }
 
   // #region QUERIES
-  const { data, loading } = useQuery(GET_COLLECTION, {
+  const { data, loading, refetch } = useQuery(GET_COLLECTION, {
     variables: {
       id: collectionId,
     },
   })
+
+  useEffect(() => {
+    refetch()
+  }, [])
 
   const {
     data: templatesData,
