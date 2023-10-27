@@ -760,7 +760,7 @@ const repeatBookComponent = async (
     )
 
     if (
-      parentBookComponents.length > 1 ||
+      parentBookComponents.length > 1 &&
       !partIds.includes(parentBookComponents.id)
     ) {
       // remove book components ids from nested previous parts
@@ -773,6 +773,7 @@ const repeatBookComponent = async (
           )
 
           filteredComponents.splice(indexToRemove, 1)
+
           return await BookComponent.query()
             .patch({ bookComponents: filteredComponents })
             .findOne({ id: bc.id })
@@ -786,7 +787,9 @@ const repeatBookComponent = async (
 
       await Promise.all(
         targetParts.map(async target => {
-          target.bookComponents.splice(index, 0, componentId)
+          if (!target.bookComponents.includes(componentId)) {
+            target.bookComponents.splice(index, 0, componentId)
+          }
 
           await BookComponent.query()
             .patch({ bookComponents: target.bookComponents })
