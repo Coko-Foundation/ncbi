@@ -49,17 +49,26 @@ class Metadata extends XmlBase {
       },
       date_revised: {
         path: {
-          location: `pub-history date[date-type=revised]`,
+          location: [
+            `pub-history date[date-type=revised]`,
+            `pub-date[date-type=revised]`,
+          ],
         },
       },
       date_created: {
         path: {
-          location: `pub-history date[date-type=created]`,
+          location: [
+            `pub-history date[date-type=created]`,
+            `pub-date[date-type=created]`,
+          ],
         },
       },
       date_updated: {
         path: {
-          location: `pub-history date[date-type=updated]`,
+          location: [
+            `pub-history date[date-type=updated]`,
+            `pub-date[date-type=updated]`,
+          ],
         },
       },
       sub_title: {
