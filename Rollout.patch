@@ -1,0 +1,10 @@
+#@ load("@ytt:overlay", "overlay")
+ 
+#@overlay/match by=overlay.subset({"spec":{"template":{"metadata":{"labels":{"app": "root-app"}}}}})
+---
+spec:
+  template:
+    metadata:
+      annotations:
+         #@overlay/match missing_ok=True
+         traffic.sidecar.istio.io/excludeOutboundIPRanges: "130.14.250.5/32,130.14.250.6/32"

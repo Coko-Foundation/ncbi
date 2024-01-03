@@ -1,6 +1,7 @@
 external_ref:
   - requires: domainservice
   - requires: domainserviceprod
+  - requires: publisherportalservice
   - requires: myncbiauth
   - requires: kafkadev
   - requires: kafkaprod
